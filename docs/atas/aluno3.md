@@ -1,9 +1,9 @@
-# 📊 Portal de Acompanhamento e Avaliação: Aluno 3
+# 📊 Portal de Acompanhamento e Avaliação: Kelven Silva
 
 Este portal registra a participação real do estudante, seu progresso em cada rubrica do projeto e os pareceres de feedback estruturados de acordo com as entregas planejadas.
 
-- **Nome Completo**: *Aguardando preenchimento em STUDENTS.md*
-- **Usuário do GitHub**: *Aguardando preenchimento em STUDENTS.md*
+- **Kelven Rodrigues da Silva**: *Aguardando preenchimento em STUDENTS.md*
+- **puckelvensilva**: *Aguardando preenchimento em STUDENTS.md*
 
 ---
 
