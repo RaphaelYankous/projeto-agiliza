@@ -16,7 +16,7 @@ Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo de
 * [Leticia Beatriz da Silva](docs/atas/aluno4.md)
 * [Pedro Ivo Dias Ferreira da Silva](docs/atas/aluno5.md)
 * [Raphael Yankous Machado Clemente](docs/atas/aluno6.md)
-* [Vinícius Claret Nunes](docs/atas/aluno6.md)
+* [Vinícius Claret Nunes](docs/atas/aluno7.md)
 
 ## Orientador
 
