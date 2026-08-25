@@ -265,8 +265,12 @@ Descreva e justifique as escolhas da pilha de desenvolvimento distribuída:
 
 # 8. Referências Acadêmicas e de Engenharia
 
-[Utilize literatura formal para dar suporte técnico ao seu planejamento.]
+1. **RIBEIRO, José Luis Duarte; THIESEN, João Paulo Kappaun; TINOCO, Maria Auxiliadora Cannarozzo**. *Determinantes da satisfação e atributos da qualidade em serviços de salão de beleza*. Production, v. 23, n. 3, p. 609-624, 2013. Disponível em https://www.scielo.br/j/prod/a/MpcJFvLhkVJ6LPyj9Q7bv4q/abstract/?format=html&lang=pt&ilang=pt_BR. Acesso em: mar. 2026.
 
-1. **SOMMERVILLE, Ian**. *Engenharia de Software*. 10. ed. São Paulo: Pearson, 2011.
-2. **COULOURIS, George et al**. *Sistemas Distribuídos: conceitos e projeto*. 5. ed. Porto Alegre: Bookman, 2013.
-3. **FIELDING, Roy Thomas**. *Architectural Styles and the Design of Network-based Software Architectures*. Dissertação (Doutorado) - University of California, Irvine, 2000.
+2. **GHISI, Marcos Angeli; MERLO, Edgard Monforte; NAGANO, Marcelo Seido**. *A mensuração da importância de atributos em serviços: uma comparação de escalas*. Revista de Administração Mackenzie, v. 7, n. 2, p. 123-145, 2006. Disponível em https://editorarevistas.mackenzie.br/RAM/article/view/95. Acesso em: mar. 2026.
+
+3. **LIMA-FILHO, Dario de Oliveira et al.** *As necessidades dos clientes de salão de beleza: uma análise sob a ótica dos 7Ps*. Revista Ciências Administrativas, Fortaleza, v. 18, n. 1, p. 331-358, 2012. Disponível em  https://ojs.unifor.br/rca/article/view/3332. Acesso em: mar. 2026.
+
+4. **SILVA, Henrique Perim Thiengo da; DIAS, Víctor Davi Mafra; ARAÚJO, Andréa Cristina Marques de**. *Transformação digital: um estudo de caso em um salão de beleza*. Brazilian Journal of Development, Curitiba, v. 7, n. 11, p. 105343-105369, 2021. Disponível em https://ojs.brazilianjournals.com.br/ojs/index.php/BRJD/article/view/39654. Acesso em: mar. 2026.
+
+5. **NÚCLEO DE INFORMAÇÃO E COORDENAÇÃO DO PONTO BR**. *Pesquisa sobre o uso das tecnologias de informação e comunicação nos domicílios brasileiros: TIC Domicílios 2024*. São Paulo: NIC.br, 2024. Disponível em https://cetic.br/pt/arquivos/domicilios/2024/domicilios/. Acesso em: mar. 2026.
