@@ -134,16 +134,32 @@ O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Bras
 
 | ID | Descrição do Requisito | Canal Prático (Onde ocorre?) | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RF-101` | [Ex: Permitir que o gestor despache uma frota de entregadores] | Web | Alta | `H37a` |
-| `RF-102` | [Ex: Permitir que o entregador de campo aceite a corrida] | Móvel | Alta | `H38a` |
-| `RF-103` | [Ex: Expor serviços de geolocalização sincronizados] | API / Backend | Alta | `H36a` |
+| `RF-001` | O sistema deve permitir cadastro e login diferenciando os perfis de Administrador/Lojista, Profissional e Cliente em ambas as plataformas | Web e Mobile | Alta | `H37a` |
+| `RF-002` | O Administrador deve poder gerenciar o estabelecimento, definindo dados de contato, endereço, horários de abertura/fechamento e dias de funcionamento e serviços ofertados. | Web e Mobile | Alta | `H38a` |
+| `RF-003` | O sistema deve permitir ao Administrador cadastrar profissionais vinculados ao estabelecimento, definindo horários de expediente individual, dias de trabalho e especialidades. | API / Backend | Alta | `H36a` |
+| `RF-004` | O sistema deve permitir ao Administrador cadastrar serviços individuais e combos com valor e tempo de duração estimado parametrizado. | Web | Alta | `H37a` |
+| `RF-005` | O sistema deve calcular dinamicamente e exibir para o cliente apenas intervalos contínuos de horários livres compatíveis com a duração total do serviço ou combo selecionado. | Móvel | Alta | `H38a` |
+| `RF-006` | O cliente deve poder agendar serviços escolhendo barbearia, profissional, serviço/combo, data e horário, com suporte completo tanto via Web quanto via aplicativo móvel. | API / Backend | Alta | `H36a` |
+| `RF-007` | O profissional deve poder visualizar sua própria agenda de atendimentos em tempo real por meio do aplicativo móvel ou navegador Web. | Web | Alta | `H37a` |
+| `RF-008` | O sistema deve permitir o registro de bloqueios de agenda e folgas (férias, imprevistos ou ausências pontuais) por profissional, impedindo novas reservas no período. | Móvel | Alta | `H38a` |
+| `RF-009` | O sistema deve permitir o cancelamento de agendamentos pelo cliente ou pelo estabelecimento, liberando automaticamente o horário na grade em todas as plataformas. | API / Backend | Alta | `H36a` |
+| `RF-010` | O sistema deve permitir o cancelamento de agendamentos pelo cliente ou pelo estabelecimento, liberando automaticamente o horário na grade em todas as plataformas. | Web | Média | `H37a` |
+| `RF-011` | O sistema deve permitir que o cliente busque e ordene estabelecimentos por proximidade via geolocalização ou endereço cadastrado (Web e Mobile). | Móvel | Média | `H38a` |
+| `RF-012` | O Administrador deve dispor de um painel de métricas analíticas com histórico de atendimentos, faturamento, fluxo de clientes, serviços mais procurados e profissionais de destaque. | API / Backend | Média | `H36a` |
+| `RF-013` | O sistema deve permitir que o cliente envie avaliações e comentários após a conclusão do serviço. | Web | Baixa | `H37a` |
+| `RF-014` | O sistema deve permitir que o cliente acumule pontos por meio dos serviços realizados no estabelecimento e, ao atingir a quantidade necessária, utilize seus pontos para trocar por serviços disponíveis, realizando a validação do saldo e registrando o resgate no histórico. | Móvel | Baixa | `H38a` |
 
 ### Requisitos Não Funcionais (RNF)
 
 | ID | Descrição do Requisito Técnico | Categoria | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RNF-201` | [Ex: Sincronização offline-first das corridas no cliente móvel] | Disponibilidade | Alta | `H38a`, `H35a` |
-| `RNF-202` | [Ex: Tempo de resposta para requisições de leitura menor que 1.5s] | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-001` | A exibição de mapas e geolocalização deve utilizar bibliotecas JavaScript leves (ex.: Leaflet, GeoJSON) sem dependência mandatória de APIs proprietárias pagas. | Disponibilidade | Média| `H38a`, `H35a` |
+| `RNF-002` | A exibição de mapas e geolocalização deve utilizar bibliotecas JavaScript leves (ex.: Leaflet, GeoJSON) sem dependência mandatória de APIs proprietárias pagas. | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-003` | O sistema deve aplicar controle de acesso baseado em papéis (RBAC) com isolamento completo de dados entre estabelecimentos e restrições por perfil. | Disponibilidade | Alta | `H38a`, `H35a` |
+| `RNF-004` | A aplicação deve fornecer interfaces responsivas sincronizadas via API centralizada (Node.js), atendendo a navegadores Web (React) e dispositivos móveis (React Native). | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-005` | O backend deve assegurar consistência transacional e bloqueio pessimista/otimista para prevenir agendamentos duplicados no mesmo horário (*double booking*). | Disponibilidade | Alta | `H38a`, `H35a` |
+| `RNF-006` | Credenciais, senhas e tráfego de dados devem utilizar criptografia segura. | Desempenho | Alta | `H36a`, `H35a` |
+
 
 ---
 
