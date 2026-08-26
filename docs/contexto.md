@@ -56,9 +56,9 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
+| **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | João Pedro Lopes | `JoaoLopes994` | `✔️ Entregue` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
 | **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
-| **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
+| **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | Julio de Oliveira | `xSC4Rx` | `📝 Em Progresso` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
 | **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
 | **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
@@ -75,20 +75,21 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 ## 1.1. Problema, Objetivos e Justificativa
 
 * **O Problema**:
-  [Descreva a dor específica do mercado que gerou a necessidade deste sistema. Não fale sobre as soluções tecnológicas aqui; foque na atividade humana ou do negócio que está sofrendo a ineficiência.]
-  
-  *Exemplo de Orientação:* Para uma plataforma de logística urbana, o problema reside na latência de roteamento de pacotes pequenos e na falta de visibilidade em tempo real para os destinatários.
+ Barbearias e salões de beleza no Brasil costumam gerenciar suas agendas de forma manual: cadernos, planilhas ou combinados por WhatsApp. Isso gera choques de horário entre clientes de um mesmo profissional, ociosidade em períodos de baixo movimento e nenhuma forma clara de saber qual profissional está rendendo mais para o negócio. Para o cliente, o problema é parecido: ferramentas como o Google Maps mostram que o estabelecimento existe, mas não dizem quem está livre, em qual horário, nem para qual serviço — sobrando a ele ligar ou mandar mensagem até achar um encaixe.
+O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Brasil já tem mais de 1,3 milhão de empresas de beleza ativas, e o ritmo de abertura de novos negócios chegou a 27 por hora em 2025, com faturamento crescendo 18,5% no ano (SEBRAE, 2025). Quanto mais estabelecimentos estiverem concorrendo numa mesma região, mais decisivo se torna organizar bem a agenda internamente e aparecer para o cliente certo, na hora certa.
+
 
 * **Objetivo Geral**:
-  [O objetivo geral deve começar com um verbo no infinitivo (ex: Desenvolver, Implementar, Criar) e refletir a solução global do problema.]
+  Desenvolver uma plataforma de gerenciamento para barbearias e salões de beleza, unindo o controle do lojista sobre loja, profissionais e agendas à busca de serviços por parte do cliente com base na sua localização.
 
-* **Objetivos Críticos Específicos (Mínimo de 3)**:
-  1. [Objetivo técnico focado em interoperabilidade/API distribuída]
-  2. [Objetivo operacional focado na experiência web ou móvel]
-  3. [Objetivo de infraestrutura focado em tolerância a falhas ou performance]
+* **Objetivos Críticos **:
+  1. Implementar uma API que integre os dados de estabelecimentos, profissionais e horários entre o painel do lojista e o app do cliente
+  2. Criar uma busca geolocalizada onde o cliente filtra por serviço, avaliação e horário disponível, e agenda direto pelo sistema.
+  3. Garantir que a agenda dos profissionais não sofra conflitos de horário mesmo com vários acessos simultâneos.
+
 
 * **Justificativa**:
-  [Por que este projeto é relevante sob o ponto de vista prático, social, ambiental, ou de otimização de TI? Use números, estatísticas ou justificativas de mercado.]
+ O setor de beleza é um dos que mais crescem entre pequenos negócios no Brasil: só entre janeiro e setembro de 2024 foram abertos mais de 170 mil novos negócios do ramo, quase 700 por dia (SEBRAE, 2025). São, em geral, negócios pequenos, com pouco investimento e sem estrutura para sistemas caros ou complexos — o que justifica uma solução acessível e direta ao ponto. Some-se a isso o fato de que 62% dos consumidores já pagam mais por atendimento personalizado, segundo o mesmo levantamento, o que reforça a necessidade de conectar o cliente a um profissional específico, e não só a um estabelecimento genérico, na região onde ele está.
 
 ---
 
@@ -133,32 +134,54 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 
 | ID | Descrição do Requisito | Canal Prático (Onde ocorre?) | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RF-101` | [Ex: Permitir que o gestor despache uma frota de entregadores] | Web | Alta | `H37a` |
-| `RF-102` | [Ex: Permitir que o entregador de campo aceite a corrida] | Móvel | Alta | `H38a` |
-| `RF-103` | [Ex: Expor serviços de geolocalização sincronizados] | API / Backend | Alta | `H36a` |
+| `RF-001` | O sistema deve permitir cadastro e login diferenciando os perfis de Administrador/Lojista, Profissional e Cliente em ambas as plataformas | Web e Mobile | Alta | `H37a` |
+| `RF-002` | O Administrador deve poder gerenciar o estabelecimento, definindo dados de contato, endereço, horários de abertura/fechamento e dias de funcionamento e serviços ofertados. | Web e Mobile | Alta | `H38a` |
+| `RF-003` | O sistema deve permitir ao Administrador cadastrar profissionais vinculados ao estabelecimento, definindo horários de expediente individual, dias de trabalho e especialidades. | API / Backend | Alta | `H36a` |
+| `RF-004` | O sistema deve permitir ao Administrador cadastrar serviços individuais e combos com valor e tempo de duração estimado parametrizado. | Web | Alta | `H37a` |
+| `RF-005` | O sistema deve calcular dinamicamente e exibir para o cliente apenas intervalos contínuos de horários livres compatíveis com a duração total do serviço ou combo selecionado. | Móvel | Alta | `H38a` |
+| `RF-006` | O cliente deve poder agendar serviços escolhendo barbearia, profissional, serviço/combo, data e horário, com suporte completo tanto via Web quanto via aplicativo móvel. | API / Backend | Alta | `H36a` |
+| `RF-007` | O profissional deve poder visualizar sua própria agenda de atendimentos em tempo real por meio do aplicativo móvel ou navegador Web. | Web | Alta | `H37a` |
+| `RF-008` | O sistema deve permitir o registro de bloqueios de agenda e folgas (férias, imprevistos ou ausências pontuais) por profissional, impedindo novas reservas no período. | Móvel | Alta | `H38a` |
+| `RF-009` | O sistema deve permitir o cancelamento de agendamentos pelo cliente ou pelo estabelecimento, liberando automaticamente o horário na grade em todas as plataformas. | API / Backend | Alta | `H36a` |
+| `RF-010` | O sistema deve permitir o cancelamento de agendamentos pelo cliente ou pelo estabelecimento, liberando automaticamente o horário na grade em todas as plataformas. | Web | Média | `H37a` |
+| `RF-011` | O sistema deve permitir que o cliente busque e ordene estabelecimentos por proximidade via geolocalização ou endereço cadastrado (Web e Mobile). | Móvel | Média | `H38a` |
+| `RF-012` | O Administrador deve dispor de um painel de métricas analíticas com histórico de atendimentos, faturamento, fluxo de clientes, serviços mais procurados e profissionais de destaque. | API / Backend | Média | `H36a` |
+| `RF-013` | O sistema deve permitir que o cliente envie avaliações e comentários após a conclusão do serviço. | Web | Baixa | `H37a` |
+| `RF-014` | O sistema deve permitir que o cliente acumule pontos por meio dos serviços realizados no estabelecimento e, ao atingir a quantidade necessária, utilize seus pontos para trocar por serviços disponíveis, realizando a validação do saldo e registrando o resgate no histórico. | Móvel | Baixa | `H38a` |
 
 ### Requisitos Não Funcionais (RNF)
 
 | ID | Descrição do Requisito Técnico | Categoria | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RNF-201` | [Ex: Sincronização offline-first das corridas no cliente móvel] | Disponibilidade | Alta | `H38a`, `H35a` |
-| `RNF-202` | [Ex: Tempo de resposta para requisições de leitura menor que 1.5s] | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-001` | A exibição de mapas e geolocalização deve utilizar bibliotecas JavaScript leves (ex.: Leaflet, GeoJSON) sem dependência mandatória de APIs proprietárias pagas. | Disponibilidade | Média| `H38a`, `H35a` |
+| `RNF-002` | A exibição de mapas e geolocalização deve utilizar bibliotecas JavaScript leves (ex.: Leaflet, GeoJSON) sem dependência mandatória de APIs proprietárias pagas. | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-003` | O sistema deve aplicar controle de acesso baseado em papéis (RBAC) com isolamento completo de dados entre estabelecimentos e restrições por perfil. | Disponibilidade | Alta | `H38a`, `H35a` |
+| `RNF-004` | A aplicação deve fornecer interfaces responsivas sincronizadas via API centralizada (Node.js), atendendo a navegadores Web (React) e dispositivos móveis (React Native). | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-005` | O backend deve assegurar consistência transacional e bloqueio pessimista/otimista para prevenir agendamentos duplicados no mesmo horário (*double booking*). | Disponibilidade | Alta | `H38a`, `H35a` |
+| `RNF-006` | Credenciais, senhas e tráfego de dados devem utilizar criptografia segura. | Desempenho | Alta | `H36a`, `H35a` |
+
 
 ---
 
-# 3. Catálogo de Serviços Web
+### 3. Catálogo de Serviços Web
 
 *(Esta seção atende diretamente à rubrica **H34a**)*
 
-[Análise técnica de como a lógica de TI será gerenciada. No contexto de Aplicações Distribuídas, descreva quais serviços do sistema são executados como processos independentes ou acoplados].
+A lógica de TI deste sistema foi estruturada sob o modelo de Aplicações Distribuídas, visando garantir escalabilidade e alta disponibilidade para as plataformas Web e Mobile. Os serviços foram desacoplados em processos independentes e expostos via APIs centralizadas, permitindo que cada domínio do negócio evolua e seja escalado de maneira autônoma. 
+
+Essa abordagem arquitetural permite isolar responsabilidades críticas — como a prevenção de conflitos de agenda (*double booking*) no core de agendamentos e o controle de acesso por papéis (RBAC) no serviço de identidade. Além de otimizar o tempo de resposta, o desacoplamento garante resiliência ao sistema e facilita a divisão de tarefas e manutenção independente de cada módulo pela equipe de engenharia.
 
 Use a tabela abaixo para mapear a Gestão de Serviços de TI que o grupo irá disponibilizar:
 
 | Serviço de TI | Canal de Comunicação | Nível de Serviço (SLA) Esperado | Mecanismo de Monitoração | Responsável |
 | :--- | :---: | :---: | :--- | :---: |
-| **Serviço de Autenticação Centralizado (Identity)** | JSON / HTTPS | 99.9% de uptime / Up em < 2s pós queda | LOGs de Auditoria / Middleware de telemetria | [Nome do Aluno] |
-| **Serviço de Processamento de Pagamento** | Mensageria / AMQP | Processamento em no máximo 10 segundos | Fila Morta (Dead Letter Queues) | [Nome do Aluno] |
-| **Serviço de Geolocalização em Tempo Real** | WebSockets | Latência máxima de sincronismo < 300ms | Heartbeats a cada 5 segundos | [Nome do Aluno] |
+| **Serviço de Autenticação e Perfis (Identity)** <br> *(Gerencia acessos de Admin, Profissional e Cliente)* | JSON / HTTPS | 99.9% de uptime / Up em < 2s pós queda | LOGs de Auditoria / Middleware de telemetria | João Pedro Lopes da Silva |
+| **API Core de Agendamentos** <br> *(Calcula horários livres dinamicamente e previne double booking)* | JSON / HTTPS | Tempo de resposta para busca de slots < 1s | Monitoramento de APM / Health Checks | Julio de Oliveira Nascimento |
+| **Serviço de Catálogo e Gestão** <br> *(Gerencia dados da loja, dias de funcionamento, profissionais e combos)* | JSON / HTTPS | 99.5% de uptime / Resposta < 800ms | Monitoramento de taxa de acerto de cache | Kelven Rodrigues da Silva |
+| **Serviço de Notificações** <br> *(Dispara e-mails e alertas de confirmação/lembrete)* | Mensageria / WebSockets | Processamento em no máximo 5 segundos | Fila Morta (Dead Letter Queues) | Leticia Beatriz da Silva |
+| **Serviço de Analytics e Métricas** <br> *(Alimenta o painel corporativo com histórico de faturamento e fluxo)* | JSON / HTTPS | Atualização de dados assíncrona (D+1) | Logs de processamento em lote | Pedro Ivo Dias Ferreira da Silva |
+| **Serviço de Mapas e Geolocalização** <br> *(Integração geoespacial para ordenação por proximidade)* | JSON / HTTPS | Resposta < 1s para consultas geoespaciais | Logs de requisição / Monitoramento de tráfego | Raphael Yankous Machado Clemente |
+| **Serviço de Avaliações e Fidelidade** <br> *(Gerencia notas pós-atendimento e acúmulo de pontos/reputação)* | JSON / HTTPS | 99.5% de uptime / Tolerância a falhas parciais | Logs estruturados / Análise de sentimento | Vinícius Claret Nunes |
 
 ---
 
@@ -279,6 +302,7 @@ Descreva e justifique as escolhas da pilha de desenvolvimento distribuída:
 # 8. Referências Acadêmicas e de Engenharia
 
 [Utilize literatura formal para dar suporte técnico ao seu planejamento.]
+
 
 1. **SOMMERVILLE, Ian**. *Engenharia de Software*. 10. ed. São Paulo: Pearson, 2011.
 2. **COULOURIS, George et al**. *Sistemas Distribuídos: conceitos e projeto*. 5. ed. Porto Alegre: Bookman, 2013.
