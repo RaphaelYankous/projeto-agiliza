@@ -227,7 +227,7 @@ graph TD
 
 ---
 
-### 4.2. Tecnologias e Hospedagem
+## 4.2. Tecnologias e Hospedagem
 
 **Backend / API (Node.js, Express e Axios)**
 * **O que escolhemos:** Node.js com Express e Axios.
