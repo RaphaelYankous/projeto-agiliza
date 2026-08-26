@@ -14,7 +14,7 @@ Esses dados servem como chave primária para realizar o acompanhamento do reposi
 | :---: | :--- | :--- | :--- |
 | **Aluno 1** | [Insira Nome Completo] | `username_github_1` | [Ex: APIs Backend / DevOps] |
 | **Aluno 2** | [Insira Nome Completo] | `username_github_2` | [Ex: Designer / Frontend Web] |
-| **Aluno 3** | Kelven Rodrigues da Silva | `puckelvensilva` | | APIs Backend |
+| **Aluno 3** | Kelven Rodrigues da Silva | `puckelvensilva` | APIs Backend |
 | **Aluno 4** | [Insira Nome Completo] | `username_github_4` | [Ex: APIs Backend / Banco de Dados] |
 | **Aluno 5** | Pedro Ivo Dias Ferreira da Silva | `PedroD98` | APIs Backend / Testes |
 | **Aluno 6** | [Insira Nome Completo] | `username_github_6` | [Ex: Designer / Frontend Mobile] |
