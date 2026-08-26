@@ -56,7 +56,7 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
+| **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Nome do Aluno 1] | `JoaoLopes994` | `⌛ Não Iniciado` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
 | **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
 | **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
@@ -75,20 +75,21 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 ## 1.1. Problema, Objetivos e Justificativa
 
 * **O Problema**:
-  [Descreva a dor específica do mercado que gerou a necessidade deste sistema. Não fale sobre as soluções tecnológicas aqui; foque na atividade humana ou do negócio que está sofrendo a ineficiência.]
-  
-  *Exemplo de Orientação:* Para uma plataforma de logística urbana, o problema reside na latência de roteamento de pacotes pequenos e na falta de visibilidade em tempo real para os destinatários.
+ Barbearias e salões de beleza no Brasil costumam gerenciar suas agendas de forma manual: cadernos, planilhas ou combinados por WhatsApp. Isso gera choques de horário entre clientes de um mesmo profissional, ociosidade em períodos de baixo movimento e nenhuma forma clara de saber qual profissional está rendendo mais para o negócio. Para o cliente, o problema é parecido: ferramentas como o Google Maps mostram que o estabelecimento existe, mas não dizem quem está livre, em qual horário, nem para qual serviço — sobrando a ele ligar ou mandar mensagem até achar um encaixe.
+O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Brasil já tem mais de 1,3 milhão de empresas de beleza ativas, e o ritmo de abertura de novos negócios chegou a 27 por hora em 2025, com faturamento crescendo 18,5% no ano (SEBRAE, 2025). Quanto mais estabelecimentos estiverem concorrendo numa mesma região, mais decisivo se torna organizar bem a agenda internamente e aparecer para o cliente certo, na hora certa.
+
 
 * **Objetivo Geral**:
-  [O objetivo geral deve começar com um verbo no infinitivo (ex: Desenvolver, Implementar, Criar) e refletir a solução global do problema.]
+  Desenvolver uma plataforma de gerenciamento para barbearias e salões de beleza, unindo o controle do lojista sobre loja, profissionais e agendas à busca de serviços por parte do cliente com base na sua localização.
 
-* **Objetivos Críticos Específicos (Mínimo de 3)**:
-  1. [Objetivo técnico focado em interoperabilidade/API distribuída]
-  2. [Objetivo operacional focado na experiência web ou móvel]
-  3. [Objetivo de infraestrutura focado em tolerância a falhas ou performance]
+* **Objetivos Críticos **:
+  1. Implementar uma API que integre os dados de estabelecimentos, profissionais e horários entre o painel do lojista e o app do cliente
+  2. Criar uma busca geolocalizada onde o cliente filtra por serviço, avaliação e horário disponível, e agenda direto pelo sistema.
+  3. Garantir que a agenda dos profissionais não sofra conflitos de horário mesmo com vários acessos simultâneos.
+
 
 * **Justificativa**:
-  [Por que este projeto é relevante sob o ponto de vista prático, social, ambiental, ou de otimização de TI? Use números, estatísticas ou justificativas de mercado.]
+ O setor de beleza é um dos que mais crescem entre pequenos negócios no Brasil: só entre janeiro e setembro de 2024 foram abertos mais de 170 mil novos negócios do ramo, quase 700 por dia (SEBRAE, 2025). São, em geral, negócios pequenos, com pouco investimento e sem estrutura para sistemas caros ou complexos — o que justifica uma solução acessível e direta ao ponto. Some-se a isso o fato de que 62% dos consumidores já pagam mais por atendimento personalizado, segundo o mesmo levantamento, o que reforça a necessidade de conectar o cliente a um profissional específico, e não só a um estabelecimento genérico, na região onde ele está.
 
 ---
 
@@ -279,6 +280,7 @@ Descreva e justifique as escolhas da pilha de desenvolvimento distribuída:
 # 8. Referências Acadêmicas e de Engenharia
 
 [Utilize literatura formal para dar suporte técnico ao seu planejamento.]
+
 
 1. **SOMMERVILLE, Ian**. *Engenharia de Software*. 10. ed. São Paulo: Pearson, 2011.
 2. **COULOURIS, George et al**. *Sistemas Distribuídos: conceitos e projeto*. 5. ed. Porto Alegre: Bookman, 2013.
