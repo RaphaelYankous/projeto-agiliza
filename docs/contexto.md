@@ -227,15 +227,30 @@ graph TD
 
 ---
 
-## 4.2. Tecnologias e Hospedagem
+### 4.2. Tecnologias e Hospedagem
 
-Descreva e justifique as escolhas da pilha de desenvolvimento distribuída:
+**Backend / API (Node.js, Express e Axios)**
+* **O que escolhemos:** Node.js com Express e Axios.
+* **Por que escolhemos:** Como o sistema é para agendamento de barbearia, a API precisa responder rápido quando várias pessoas tentam marcar horário ao mesmo tempo. O Node.js é ótimo nisso porque é leve e não trava esperando uma resposta para atender a próxima chamada. O Express entra para organizar as rotas e a segurança do login, e o Axios facilita a conversa da nossa API com serviços de fora.
 
-* **Backend / API**: [Ex: Node.js (TypeScript) ou .NET 8 (C#) ou Spring Boot (Java)]. *Justificativa técnica baseada em performance concorrente.*
-* **Frontend Web**: [Ex: React ou Angular]. *Justificativa com foco no dinamismo e Single Page Application.*
-* **Frontend Móvel**: [Ex: React Native via Expo]. *Enquadramento das características nativas necessárias (câmera, sensores, offline).*
-* **Banco de Dados**: [Ex: PostgreSQL e Redis]. *Papel de persistência relacional ácida e cache em memória distributed.*
-* **Hospedagem em Nuvem**: [Ex: AWS para API e Banco de Dados, Vercel para interface Web, e Expo Go / APK para Mobile].
+**Painel Web do Administrador (React.js)**
+* **O que escolhemos:** React.js.
+* **Por que escolhemos:** O dono da barbearia precisa de uma tela rápida para mexer na agenda e nos serviços sem ter que ficar recarregando a página toda hora. O React resolve isso mudando só o pedaço da tela que atualizou, deixando tudo mais fluido.
+
+**Aplicativo do Cliente (React Native e Expo)**
+* **O que escolhemos:** React Native usando Expo.
+* **Por que escolhemos:** Como já usamos React Native no semestre passado, decidimos aproveitar a experiência do grupo. Além disso, o app precisa usar funções do próprio celular:
+  * **Notificações:** Para avisar o cliente sobre o horário agendado.
+  * **Memória do celular:** Para manter o cliente conectado sem pedir senha toda hora.
+
+**Banco de Dados (PostgreSQL e Redis)**
+* **O que escolhemos:** PostgreSQL e Redis.
+* **Por que escolhemos:** O Postgres cuida da parte principal para não deixar dois clientes marcarem o mesmo horário com o mesmo barbeiro. Já o Redis fica com a lista de horários livres em uma memória ultra rápida, evitando sobrecarregar o banco principal nos horários de pico.
+
+**Onde vamos hospedar**
+* **API e Banco de Dados:** Vamos usar serviços em nuvem como Render ou Supabase.
+* **Painel Web:** Vai ficar na Vercel, que carrega as páginas de forma quase instantânea.
+* **App Mobile:** Usamos o Expo Go para testar no celular enquanto desenvolvemos e depois geramos o arquivo de instalação (APK) para a entrega.
 
 ---
 
