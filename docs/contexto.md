@@ -60,7 +60,7 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
 | **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
-| **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
+| **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | Pedro Ivo | `PedroD98` | `📝 Em Progresso` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
 | **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
 | **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
 | **H37a** | `T1.8` | `ATV1.2` | Wireframes do Frontend Web e Fluxograma de Navegação | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 6.0](#-projeto-do-frontend-web) | [ ] |
@@ -169,38 +169,41 @@ Use a tabela abaixo para mapear a Gestão de Serviços de TI que o grupo irá di
 
 ## 4.1. Diagrama de Arquitetura
 
-[Insira aqui o link ou imagem do Diagrama de Componentes que demonstra fisicamente a distribuição do seu sistema. Mostre o fluxo de chamadas entre as interfaces Web e Mobile passando pelo API Gateway/API Backend, e a consequente comunicação com Bancos de Dados e Serviços de mensageria ou serviços externos.]
-
 ```mermaid
 graph TD
     subgraph Clientes [Camada de Interface]
-        Web[Interface Web: React/Vue/HTML]
-        Mobile[Interface Móvel: React Native/Flutter]
+        Web[Interface Web: React]
+        Mobile[Interface Móvel: React Native]
     end
 
-    subgraph Roteamente [API Gateway / Roteador]
-        GW[Serviço Gateway / Proxy Reverso]
+    subgraph Roteamento [Entrada da Rede]
+        GW[API Gateway: Nginx]
     end
 
     subgraph Backend [Serviços Distribuídos]
-        Auth[Serviço de Autenticação - JWT]
-        Core[API Principal - Lógica de Negócio]
-        Notif[Serviço Assíncrono de Notificação]
+        Auth[Autenticação JWT: Node.js]
+        Core[API Principal: Node.js / NestJS]
+        Broker[Fila de Eventos: RabbitMQ ou Redis]
+        Worker[Serviço de Notificações: Node Worker]
     end
 
     subgraph Dados [Camada de Dados]
-        DB[Banco de Dados Relacionado: SQL Server/Postgres]
-        NoSQL[Banco Chave-Valor: Redis ou MongoDB]
+        DB[Banco de Dados: MongoDB]
+    end
+
+    subgraph Externo [Serviços Terceirizados]
+        Mail[Provedor de E-mail: SendGrid]
     end
 
     Web -->|HTTPS| GW
     Mobile -->|HTTPS / WSS| GW
-    GW -->|Internal Route| Auth
-    GW -->|Internal Route| Core
-    Core -->|Event/PubSub| Notif
-    Auth -->|Queries| DB
-    Core -->|Queries| DB
-    Core -->|Caching| NoSQL
+    GW -->|Rota /auth| Auth
+    GW -->|Rota /api| Core
+    Auth -->|Valida Usuário| DB
+    Core -->|Leitura / Escrita| DB
+    Core -->|Publica Evento| Broker
+    Broker -->|Consome Evento| Worker
+    Worker -->|Requisição API| Mail
 ```
 
 ---
