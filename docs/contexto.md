@@ -133,19 +133,25 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 
 ---
 
-# 3. Catálogo de Serviços Web
+### 3. Catálogo de Serviços Web
 
 *(Esta seção atende diretamente à rubrica **H34a**)*
 
-[Análise técnica de como a lógica de TI será gerenciada. No contexto de Aplicações Distribuídas, descreva quais serviços do sistema são executados como processos independentes ou acoplados].
+A lógica de TI deste sistema foi estruturada sob o modelo de Aplicações Distribuídas, visando garantir escalabilidade e alta disponibilidade para as plataformas Web e Mobile. Os serviços foram desacoplados em processos independentes e expostos via APIs centralizadas, permitindo que cada domínio do negócio evolua e seja escalado de maneira autônoma. 
+
+Essa abordagem arquitetural permite isolar responsabilidades críticas — como a prevenção de conflitos de agenda (*double booking*) no core de agendamentos e o controle de acesso por papéis (RBAC) no serviço de identidade. Além de otimizar o tempo de resposta, o desacoplamento garante resiliência ao sistema e facilita a divisão de tarefas e manutenção independente de cada módulo pela equipe de engenharia.
 
 Use a tabela abaixo para mapear a Gestão de Serviços de TI que o grupo irá disponibilizar:
 
 | Serviço de TI | Canal de Comunicação | Nível de Serviço (SLA) Esperado | Mecanismo de Monitoração | Responsável |
 | :--- | :---: | :---: | :--- | :---: |
-| **Serviço de Autenticação Centralizado (Identity)** | JSON / HTTPS | 99.9% de uptime / Up em < 2s pós queda | LOGs de Auditoria / Middleware de telemetria | [Nome do Aluno] |
-| **Serviço de Processamento de Pagamento** | Mensageria / AMQP | Processamento em no máximo 10 segundos | Fila Morta (Dead Letter Queues) | [Nome do Aluno] |
-| **Serviço de Geolocalização em Tempo Real** | WebSockets | Latência máxima de sincronismo < 300ms | Heartbeats a cada 5 segundos | [Nome do Aluno] |
+| **Serviço de Autenticação e Perfis (Identity)** <br> *(Gerencia acessos de Admin, Profissional e Cliente)* | JSON / HTTPS | 99.9% de uptime / Up em < 2s pós queda | LOGs de Auditoria / Middleware de telemetria | João Pedro Lopes da Silva |
+| **API Core de Agendamentos** <br> *(Calcula horários livres dinamicamente e previne double booking)* | JSON / HTTPS | Tempo de resposta para busca de slots < 1s | Monitoramento de APM / Health Checks | Julio de Oliveira Nascimento |
+| **Serviço de Catálogo e Gestão** <br> *(Gerencia dados da loja, dias de funcionamento, profissionais e combos)* | JSON / HTTPS | 99.5% de uptime / Resposta < 800ms | Monitoramento de taxa de acerto de cache | Kelven Rodrigues da Silva |
+| **Serviço de Notificações** <br> *(Dispara e-mails e alertas de confirmação/lembrete)* | Mensageria / WebSockets | Processamento em no máximo 5 segundos | Fila Morta (Dead Letter Queues) | Leticia Beatriz da Silva |
+| **Serviço de Analytics e Métricas** <br> *(Alimenta o painel corporativo com histórico de faturamento e fluxo)* | JSON / HTTPS | Atualização de dados assíncrona (D+1) | Logs de processamento em lote | Pedro Ivo Dias Ferreira da Silva |
+| **Serviço de Mapas e Geolocalização** <br> *(Integração geoespacial para ordenação por proximidade)* | JSON / HTTPS | Resposta < 1s para consultas geoespaciais | Logs de requisição / Monitoramento de tráfego | Raphael Yankous Machado Clemente |
+| **Serviço de Avaliações e Fidelidade** <br> *(Gerencia notas pós-atendimento e acúmulo de pontos/reputação)* | JSON / HTTPS | 99.5% de uptime / Tolerância a falhas parciais | Logs estruturados / Análise de sentimento | Vinícius Claret Nunes |
 
 ---
 
