@@ -57,7 +57,7 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
-| **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
+| **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
 | **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
 | **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
@@ -94,21 +94,34 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 
 ## 1.2. Personas e Stakeholders
 
-[As personas e stakeholders ajudam a desenhar as interfaces de usuário da aplicação distribuída (Web e Mobile).]
+### Persona 1: Roberto Silva (Dono de Estabelecimento)
+- **Perfil e Atitude**: 45 anos, dono de uma barbearia com 4 cadeiras. Tem familiaridade moderada com tecnologia; usa o smartphone o dia todo para WhatsApp e redes sociais, mas prefere fazer tarefas de gestão sentado em frente a um computador ou notebook para ter uma visão mais ampla.
+- **Frustração**: Perde muito tempo gerenciando agendamentos pelo WhatsApp ou no caderno. Agendamentos duplicados, confusão nos dias de folga dos seus barbeiros e tempo perdido avisando clientes quando um profissional falta são dores do seu dia a dia.
+- **Como a Solução o Ajuda**: Utilizará a aplicação web para cadastrar a barbearia, configurar os serviços, e definir a escala de trabalho dos profissionais. O sistema o ajuda automatizando os agendamentos, bloqueando horários indisponíveis e notificando os clientes automaticamente sobre cancelamentos, tirando esse peso operacional de suas costas.
 
-### Persona 1: [Nome Fictício]
-- **Perfil e Atitude**: [Idade, profissão, nível de familiaridade com tecnologia e ferramentas móveis/web]
-- **Frustração com o Modelo Atual**: [O que o irrita no problema que estamos resolvendo?]
-- **Como a Solução o Ajuda**: [Qual software/aplicativo ele usará e qual o valor que extrai de maneira direta]
+### Persona 2: Sônia Albuquerque (Dona de Estabelecimento)
+- **Perfil e Atitude**: 52 anos, proprietária de uma clínica de estética e salão de beleza de médio porte. Tem familiaridade intermediária com tecnologia; usa sistemas básicos de caixa, mas depende de planilhas complexas e papéis para análises mais profundas.
+- **Frustração**: Tem muita dificuldade em medir o desempenho da sua equipe e entender a saúde financeira do negócio. Sofre no fim do mês tentando cruzar dados para descobrir quais serviços dão mais lucro, qual profissional atrai mais clientes e como está a satisfação geral do público.
+- **Como a Solução o Ajuda**: Utilizará a aplicação web, focando fortemente no dashboard. A solução entrega valor direto ao compilar automaticamente dados estatísticos precisos (volume de agendamentos, serviços mais populares, ranking de profissionais e avaliações gerais). Isso permite que ela tome decisões estratégicas baseadas em dados reais.
 
-### Persona 2: [Nome Fictício]
-- **Perfil e Atitude**: [Ex: Gerente de Operações, Motorista parceiro, etc.]
-- **Frustração**: ...
-- **Como a Solução o Ajuda**: ...
+### Persona 3: Mariana Costa (Profissional)
+- **Perfil e Atitude**: 29 anos, nail designer (manicure especializada) que atua como parceira em um grande salão. Familiaridade alta com aplicativos móveis, usa o smartphone constantemente entre um atendimento e outro.
+- **Frustração**: Presta um serviço de altíssima qualidade, mas fica desmotivada por não ter um retorno claro sobre o que os clientes acharam. Além disso, irrita-se com a falta de organização da recepção do salão, que às vezes gera intervalos ociosos muito longos entre os clientes sem avisá-la.
+- **Como a Solução o Ajuda**: Utilizará a aplicação para ter controle total sobre a visualização de sua rotina diária. A solução a ajuda garantindo que ela veja sua agenda sempre atualizada e sem buracos surpresa. Além disso, o sistema de avaliações implementado no fluxo permite que ela saiba que seu trabalho está sendo reconhecido e bem avaliado.
 
+### Persona 4: João Pedro (Profissional)
+- **Perfil e Atitude**: 32 anos, cabeleireiro parceiro em um grande salão de beleza. Muito habituado a usar aplicativos móveis e redes sociais, sempre com o celular no bolso do avental.
+- **Frustração**: Não tem controle ou previsibilidade do seu próprio dia de trabalho. Irrita-se quando precisa interromper algo para ir até a recepção (ou perguntar ao dono) quem é o próximo cliente, se houve algum cancelamento ou que horas é seu intervalo.
+- **Como a Solução o Ajuda**: Utilizará a aplicação apenas para visualizar sua agenda atualizada em tempo real. O valor extraído é a previsibilidade e a autonomia, permitindo que ele saiba exatamente como será o seu dia sem depender de comunicação constante com o dono do salão.
+
+### Persona 5: Camila Mendes (Cliente)
+- **Perfil e Atitude**: 28 anos, advogada, alta familiaridade com tecnologia e ferramentas móveis. Resolve praticamente tudo da sua vida pelo celular, valoriza a autonomia e detesta processos lentos.
+- **Frustração**: Não gosta de ter que ligar para o salão ou mandar mensagem e esperar horas para que a recepção envie os horários disponíveis da sua manicure favorita. Fica muito frustrada quando um imprevisto acontece no salão e ela dá viagem perdida por não ter sido avisada a tempo.
+- **Como a Solução o Ajuda**: Utilizará a aplicação mobile para buscar salões próximos ao seu endereço, checar as agendas em tempo real e marcar seu horário em poucos cliques. O valor direto extraído é a conveniência, além da segurança de receber um e-mail de aviso caso o estabelecimento cancele o horário, evitando viagens perdidas.
+  
 ### Mapa de Interesses dos Stakeholders:
-- **Stakeholders Diretos (Atores principais)**: [Usuários web, usuários móveis]
-- **Stakeholders Indiretos (Quem é alterado pelo sistema)**: [Administradores de infraestrutura, fornecedores]
+- **Stakeholders Diretos (Atores principais)**: Donos/Gerentes dos estabelecimentos de beleza (usuários focados na aplicação web para gestão), Clientes finais (usuários focados na aplicação mobile para busca e agendamento) e Profissionais de beleza (usuários da aplicação web/mobile para consulta de rotina).
+- **Stakeholders Indiretos (Quem é alterado pelo sistema)**: Desenvolvedores e mantenedores do software, Provedores de serviços de e-mail (infraestrutura terceirizada responsável pelos disparos automáticos de cancelamento) e Provedores de mapas/geolocalização (serviços terceirizados impactados pelas buscas de estabelecimentos próximos).
 
 ---
 
