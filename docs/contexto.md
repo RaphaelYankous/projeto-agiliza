@@ -265,12 +265,8 @@ Descreva e justifique as escolhas da pilha de desenvolvimento distribuída:
 
 # 8. Referências Acadêmicas e de Engenharia
 
-1. **RIBEIRO, José Luis Duarte; THIESEN, João Paulo Kappaun; TINOCO, Maria Auxiliadora Cannarozzo**. *Determinantes da satisfação e atributos da qualidade em serviços de salão de beleza*. Production, v. 23, n. 3, p. 609-624, 2013. Disponível em https://www.scielo.br/j/prod/a/MpcJFvLhkVJ6LPyj9Q7bv4q/abstract/?format=html&lang=pt&ilang=pt_BR. Acesso em: agos. 2026.
+1. **GOMES, André.** *A cada hora, 27 negócios de beleza são abertos no país. Crescimento foi de 18,5% em 2025*. Agência Sebrae de Notícias, 16 jan. 2026. Disponível em https://agenciasebrae.com.br/cultura-empreendedora/a-cada-hora-27-negocios-de-beleza-sao-abertos-no-pais-crescimento-foi-de-185-em-2025/. Acesso em: ago. 2026.
 
-2. **GHISI, Marcos Angeli; MERLO, Edgard Monforte; NAGANO, Marcelo Seido**. *A mensuração da importância de atributos em serviços: uma comparação de escalas*. Revista de Administração Mackenzie, v. 7, n. 2, p. 123-145, 2006. Disponível em https://editorarevistas.mackenzie.br/RAM/article/view/95. Acesso em: agos. 2026.
+2. **AGÊNCIA SEBRAE DE NOTÍCIAS.** *Com 700 novos pequenos negócios abertos por dia, Brasil se consolida no segmento de beleza*. Agência Sebrae de Notícias, 18 set. 2024. Disponível em https://agenciasebrae.com.br/economia-e-politica/com-700-novos-pequenos-negocios-abertos-por-dia-brasil-se-consolida-no-segmento-de-beleza/. Acesso em: ago. 2026.
 
-3. **LIMA-FILHO, Dario de Oliveira et al.** *As necessidades dos clientes de salão de beleza: uma análise sob a ótica dos 7Ps*. Revista Ciências Administrativas, Fortaleza, v. 18, n. 1, p. 331-358, 2012. Disponível em  https://ojs.unifor.br/rca/article/view/3332. Acesso em: agos. 2026.
-
-4. **SILVA, Henrique Perim Thiengo da; DIAS, Víctor Davi Mafra; ARAÚJO, Andréa Cristina Marques de**. *Transformação digital: um estudo de caso em um salão de beleza*. Brazilian Journal of Development, Curitiba, v. 7, n. 11, p. 105343-105369, 2021. Disponível em https://ojs.brazilianjournals.com.br/ojs/index.php/BRJD/article/view/39654. Acesso em: agos. 2026.
-
-5. **NÚCLEO DE INFORMAÇÃO E COORDENAÇÃO DO PONTO BR**. *Pesquisa sobre o uso das tecnologias de informação e comunicação nos domicílios brasileiros: TIC Domicílios 2024*. São Paulo: NIC.br, 2024. Disponível em https://cetic.br/pt/arquivos/domicilios/2024/domicilios/. Acesso em: agos. 2026.
+3. **GOMES, André.** *Lei Salão Parceiro: tudo o que donos e profissionais da beleza precisam saber*. Agência Sebrae de Notícias, 31 mar. 2026. Disponível em https://agenciasebrae.com.br/economia-e-politica/lei-salao-parceiro-tudo-o-que-donos-e-profissionais-da-beleza-precisam-saber/. Acesso em: ago. 2026.
