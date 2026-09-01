@@ -316,9 +316,8 @@ graph TD
 
 # 8. Referências Acadêmicas e de Engenharia
 
-[Utilize literatura formal para dar suporte técnico ao seu planejamento.]
+1. **GOMES, André.** *A cada hora, 27 negócios de beleza são abertos no país. Crescimento foi de 18,5% em 2025*. Agência Sebrae de Notícias, 16 jan. 2026. Disponível em https://agenciasebrae.com.br/cultura-empreendedora/a-cada-hora-27-negocios-de-beleza-sao-abertos-no-pais-crescimento-foi-de-185-em-2025/. Acesso em: ago. 2026.
 
+2. **AGÊNCIA SEBRAE DE NOTÍCIAS.** *Com 700 novos pequenos negócios abertos por dia, Brasil se consolida no segmento de beleza*. Agência Sebrae de Notícias, 18 set. 2024. Disponível em https://agenciasebrae.com.br/economia-e-politica/com-700-novos-pequenos-negocios-abertos-por-dia-brasil-se-consolida-no-segmento-de-beleza/. Acesso em: ago. 2026.
 
-1. **SOMMERVILLE, Ian**. *Engenharia de Software*. 10. ed. São Paulo: Pearson, 2011.
-2. **COULOURIS, George et al**. *Sistemas Distribuídos: conceitos e projeto*. 5. ed. Porto Alegre: Bookman, 2013.
-3. **FIELDING, Roy Thomas**. *Architectural Styles and the Design of Network-based Software Architectures*. Dissertação (Doutorado) - University of California, Irvine, 2000.
+3. **GOMES, André.** *Lei Salão Parceiro: tudo o que donos e profissionais da beleza precisam saber*. Agência Sebrae de Notícias, 31 mar. 2026. Disponível em https://agenciasebrae.com.br/economia-e-politica/lei-salao-parceiro-tudo-o-que-donos-e-profissionais-da-beleza-precisam-saber/. Acesso em: ago. 2026.
