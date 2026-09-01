@@ -192,40 +192,55 @@ Use a tabela abaixo para mapear a Gestão de Serviços de TI que o grupo irá di
 ## 4.1. Diagrama de Arquitetura
 
 ```mermaid
+---
+config:
+  layout: dagre
+---
 graph TD
-    subgraph Clientes [Camada de Interface]
-        Web[Interface Web: React]
-        Mobile[Interface Móvel: React Native]
+    subgraph Clientes ["Camada de Interface"]
+        Web["Interface Web: React"]
+        Mobile["Interface Móvel: React Native"]
     end
 
-    subgraph Roteamento [Entrada da Rede]
-        GW[API Gateway: Nginx]
+    subgraph Backend ["Serviços Distribuídos"]
+        Auth["Autenticação e Autorização: JWT / OAuth"]
+        Core["API Principal: Node.js / NestJS"]
     end
 
-    subgraph Backend [Serviços Distribuídos]
-        Auth[Autenticação JWT: Node.js]
-        Core[API Principal: Node.js / NestJS]
-        Broker[Fila de Eventos: RabbitMQ ou Redis]
-        Worker[Serviço de Notificações: Node Worker]
+    subgraph Dados ["Camada de Dados"]
+        direction TB
+        MySQL[("Banco Relacional: MySQL")]
+        Mongo[("Banco NoSQL: MongoDB")]
+        MySQL ~~~ Mongo
     end
 
-    subgraph Dados [Camada de Dados]
-        DB[Banco de Dados: MongoDB]
+    subgraph Externo ["Serviços Terceirizados"]
+        OAuthProvider["Provedor OAuth"]
+        Mail["Provedor de E-mail: SendGrid"]
     end
 
-    subgraph Externo [Serviços Terceirizados]
-        Mail[Provedor de E-mail: SendGrid]
-    end
+    Web -->|HTTPS| Auth
+    Mobile -->|HTTPS / WSS| Auth
+    Auth -->|Token JWT validado| Core
+    Auth <-->|Autorização OAuth| OAuthProvider
 
-    Web -->|HTTPS| GW
-    Mobile -->|HTTPS / WSS| GW
-    GW -->|Rota /auth| Auth
-    GW -->|Rota /api| Core
-    Auth -->|Valida Usuário| DB
-    Core -->|Leitura / Escrita| DB
-    Core -->|Publica Evento| Broker
-    Broker -->|Consome Evento| Worker
-    Worker -->|Requisição API| Mail
+    Core -->|Leitura / Escrita<br/>Relacional| MySQL
+    Core -->|Logs e Artefatos<br/>Documentos| Mongo
+
+    Core -->|"Chamada Assíncrona<br/>(API REST)"| Mail
+
+    %% Correção: Adição de color:#1e293b (cinza escuro) para garantir a legibilidade do texto no GitHub
+    classDef clientLayer stroke:#818cf8,fill:#eef2ff,color:#1e293b
+    classDef backendLayer stroke:#2dd4bf,fill:#f0fdfa,color:#1e293b
+    classDef dataLayer stroke:#a78bfa,fill:#f5f3ff,color:#1e293b
+    classDef externalLayer stroke:#fb923c,fill:#fff7ed,color:#1e293b
+    classDef authLayer stroke:#f87171,fill:#fef2f2,color:#1e293b
+
+    class Web,Mobile clientLayer
+    class Core backendLayer
+    class MySQL,Mongo dataLayer
+    class Mail,OAuthProvider externalLayer
+    class Auth authLayer
 ```
 
 ---
