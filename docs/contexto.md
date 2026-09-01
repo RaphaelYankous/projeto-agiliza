@@ -336,29 +336,65 @@ Telas individuais e usabilidade aplicada
 
 Cada tela abaixo é apresentada isoladamente, com a leitura de usabilidade específica que ela demonstra (uma mão, tabs, hambúrguer ou transição). A numeração é a mesma da tabela "Telas mapeadas" e do fluxograma.
 
-1. Login / Cadastro <img width="220" height="486" alt="Tela 1 - Login/Cadastro" src="img/01-login-cadastro.png"> Logo da marca no topo (substitui o título em texto); botão primário Entrar ancorado na base, dentro da thumb zone, com o link "Novo por aqui? Criar conta" logo abaixo dele — sem depender de um bloco de login social; ausência de tabs (fluxo de autenticação é isolado, sem navegação principal ativa).
+1. Login / Cadastro 
+<img width="220" height="486" alt="Tela 1 - Login/Cadastro" src="img/01-login-cadastro.png"> 
 
-2. Home – Mapa/Listagem <img width="220" height="486" alt="Tela 2 - Home Mapa/Listagem" src="img/02-home-mapalista.png"> A pré-seleção de categoria acontece na própria Home: faixa de chips (Todos/Cabelo/Unhas/Estética) logo abaixo da busca, com "Cabelo" ativo no exemplo — tocar em outro chip atualiza mapa e lista sem trocar de tela; barra de tabs fixa na base (Início/Buscar/Agenda/Perfil) inaugura a navegação por guias do perfil Cliente.
+Logo da marca no topo; botão primário Entrar ancorado na base, dentro da thumb zone, com o link "Novo por aqui? Criar conta" logo abaixo dele; ausência de tabs (fluxo de autenticação é isolado, sem navegação principal ativa).
 
-3. Busca e Filtros <img width="220" height="486" alt="Tela 3 - Busca e Filtros" src="img/03-busca-e-filtros.png"> Reaproveita o mesmo padrão de chips da Home (agora para ordenar/filtrar) e a mesma barra de tabs (aba "Buscar" ativa) — reforça consistência em vez de introduzir um componente novo; lista de resultados no mesmo formato de card usado na Home, mantendo a leitura previsível.
+2. Home – Mapa/Listagem 
+<img width="220" height="486" alt="Tela 2 - Home Mapa/Listagem" src="img/02-home-mapalista.png"> 
 
-4. Detalhe do Estabelecimento <img width="220" height="486" alt="Tela 4 - Detalhe do Estabelecimento" src="img/04-detalhe-do-salao.png"> Transição em pilha a partir da Home ou da Busca (seta de "voltar" no cabeçalho); botão Agendar horário fixo na base, com folga suficiente acima da home indicator para não ficar espremido.
+A pré-seleção de categoria acontece na própria Home: faixa de chips (Todos/Cabelo/Unhas/Estética) logo abaixo da busca, com "Cabelo" ativo no exemplo, tocar em outro chip atualiza mapa e lista sem trocar de tela; barra de tabs fixa na base (Início/Buscar/Agenda/Perfil) inaugura a navegação por guias do perfil Cliente.
 
-5. Horários Disponíveis <img width="220" height="486" alt="Tela 5 - Horários Disponíveis" src="img/05-horarios-livres.png"> Continua a transição em pilha (voltar no cabeçalho); estados de slot (disponível/selecionado/indisponível) e botão de confirmação na base tornam a ação possível só com o polegar.
+3. Busca e Filtros 
+<img width="220" height="486" alt="Tela 3 - Busca e Filtros" src="img/03-busca-e-filtros.png"> 
 
-6. Confirmação de Agendamento <img width="220" height="486" alt="Tela 6 - Confirmação" src="img/06-confirmacao.png"> Rompe a pilha de propósito: sem seta de "voltar" no cabeçalho — abre como modal (bottom sheet) para impedir reenvio do mesmo agendamento; as duas ações de saída (Ver no mapa, Meus agendamentos) ficam empilhadas na base, ambas com boa distância do rodapé do aparelho.
+Reaproveita o mesmo padrão de chips da Home (agora para ordenar/filtrar) e a mesma barra de tabs (aba "Buscar" ativa); lista de resultados no mesmo formato de card usado na Home, mantendo a leitura previsível.
 
-7. Meus Agendamentos <img width="220" height="486" alt="Tela 7 - Meus Agendamentos" src="img/07-meus-agendamentos.png"> Retorna à navegação por tabs (aba "Agenda" ativa); ação "Cancelar" pensada para gesto de swipe lateral no card, sem precisar abrir uma nova tela.
+4. Detalhe do Estabelecimento 
+<img width="220" height="486" alt="Tela 4 - Detalhe do Estabelecimento" src="img/04-detalhe-do-salao.png"> 
 
-8. Avaliação Pós-Atendimento <img width="220" height="486" alt="Tela 8 - Avaliação" src="img/08-avaliacao.png"> Transição em pilha a partir de "Meus Agendamentos" (voltar no cabeçalho); nota por toque num componente grande de estrelas — alvo de toque generoso, pensado para um único gesto — com o comentário e o botão Enviar avaliação mantidos abaixo, sempre alcançáveis com o polegar.
+Transição em pilha a partir da Home ou da Busca (seta de "voltar" no cabeçalho); botão Agendar horário fixo na base.
 
-9. Perfil / Fidelidade <img width="220" height="486" alt="Tela 9 - Perfil/Fidelidade" src="img/09-perfil-fidelidade.png"> Acessível pela tab "Perfil"; cartão de pontos com barra de progresso até o próximo resgate; lista de opções em linhas com chevron, padrão nativo de tela de configurações, cada linha já é um alvo de toque de altura confortável.
+5. Horários Disponíveis 
+<img width="220" height="486" alt="Tela 5 - Horários Disponíveis" src="img/05-horarios-livres.png"> 
 
-10. Agenda do Profissional <img width="220" height="486" alt="Tela 10 - Agenda do Profissional" src="img/10-agenda-do-profissional.png"> Introduz o menu ☰ (hambúrguer) no cabeçalho para ações secundárias do Profissional (notificações, sair), enquanto a navegação primária permanece nas tabs da base (Agenda/Bloqueios/Perfil).
+Continua a transição em pilha (voltar no cabeçalho); estados de slot (disponível/selecionado/indisponível) e botão de confirmação na base tornam a ação possível só com o polegar.
 
-11. Bloqueio de Agenda / Folga <img width="220" height="486" alt="Tela 11 - Bloqueio/Folga" src="img/11-bloqueio-folga.png"> Transição em pilha a partir da Agenda (voltar no cabeçalho); Switch de "Dia inteiro" e botão Salvar bloqueio na base, com a mesma folga de respiro aplicada em todas as telas do app.
+6. Confirmação de Agendamento 
+<img width="220" height="486" alt="Tela 6 - Confirmação" src="img/06-confirmacao.png"> 
 
-12. Perfil Profissional <img width="220" height="486" alt="Tela 12 - Perfil Profissional" src="img/12-perfil-profissional.png"> Mesmo padrão de lista com chevron da Tela 9, agora para dados do Profissional (serviços, avaliações recebidas, dados bancários); tab "Perfil" ativa na barra do Profissional (Agenda/Bloqueios/Perfil).
+Rompe a pilha de propósito: sem seta de "voltar" no cabeçalho — abre como modal (bottom sheet) para impedir reenvio do mesmo agendamento; as duas ações de saída (Ver no mapa, Meus agendamentos) ficam empilhadas na base, ambas com boa distância do rodapé do aparelho.
+
+7. Meus Agendamentos 
+<img width="220" height="486" alt="Tela 7 - Meus Agendamentos" src="img/07-meus-agendamentos.png"> 
+
+Retorna à navegação por tabs (aba "Agenda" ativa); ação "Cancelar" pensada para gesto de swipe lateral no card, sem precisar abrir uma nova tela.
+
+8. Avaliação Pós-Atendimento 
+<img width="220" height="486" alt="Tela 8 - Avaliação" src="img/08-avaliacao.png"> 
+
+Transição em pilha a partir de "Meus Agendamentos" (voltar no cabeçalho); nota por toque num componente grande de estrelas — alvo de toque generoso, pensado para um único gesto — com o comentário e o botão Enviar avaliação mantidos abaixo, sempre alcançáveis com o polegar.
+
+9. Perfil / Fidelidade 
+<img width="220" height="486" alt="Tela 9 - Perfil/Fidelidade" src="img/09-perfil-fidelidade.png"> 
+
+Acessível pela tab "Perfil"; cartão de pontos com barra de progresso até o próximo resgate; lista de opções em linhas com chevron, padrão nativo de tela de configurações, cada linha já é um alvo de toque de altura confortável.
+
+10. Agenda do Profissional 
+<img width="220" height="486" alt="Tela 10 - Agenda do Profissional" src="img/10-agenda-do-profissional.png"> 
+
+Introduz o menu ☰ (hambúrguer) no cabeçalho para ações secundárias do Profissional (notificações, sair), enquanto a navegação primária permanece nas tabs da base (Agenda/Bloqueios/Perfil).
+
+11. Bloqueio de Agenda / Folga 
+<img width="220" height="486" alt="Tela 11 - Bloqueio/Folga" src="img/11-bloqueio-folga.png">
+
+Transição em pilha a partir da Agenda (voltar no cabeçalho); Switch de "Dia inteiro" e botão Salvar bloqueio na base.
+
+13. Perfil Profissional
+<img width="220" height="486" alt="Tela 12 - Perfil Profissional" src="img/12-perfil-profissional.png"> 
+
+Mesmo padrão de lista com chevron da Tela 9, agora para dados do Profissional (serviços, avaliações recebidas, dados bancários); tab "Perfil" ativa na barra do Profissional (Agenda/Bloqueios/Perfil).
 
 
 # 8. Referências Acadêmicas e de Engenharia
