@@ -335,27 +335,27 @@ Visão geral de todas as telas lado a lado:
 - **Tela 1 – Login / Cadastro**: 
 <img width="220" height="486" alt="01-login-cadastro" src="https://github.com/user-attachments/assets/40118beb-cb90-4821-897a-ae128e956114" />
 
-alterna Cliente/Profissional; o campo de e-mail abre teclado com atalho de "@" e domínios; o campo de senha usa entrada segura com ícone de mostrar/ocultar; atende a criptografia de credenciais exigida em `RNF-006`.
+Alterna Cliente/Profissional; o campo de e-mail abre teclado com atalho de "@" e domínios; o campo de senha usa entrada segura com ícone de mostrar/ocultar; atende a criptografia de credenciais exigida em `RNF-006`.
 - **Tela 2 – Home (Mapa/Listagem)**: 
 <img width="220" height="486" alt="02-home-mapalista" src="https://github.com/user-attachments/assets/d7fcf8c1-1509-4a3f-abda-6fbd0b308559" />
 
-logo abaixo da busca, uma faixa horizontal de seleção de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local; solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema.
+Logo abaixo da busca, uma faixa horizontal de seleção de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local; solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema.
 - **Tela 3 – Busca e Filtros**: 
 <img width="220" height="486" alt="03-busca-e-filtros" src="https://github.com/user-attachments/assets/0f41eeea-00a4-498c-b398-ea30e7a2bbd1" />
 
-os filtros (serviço, avaliação, horário) abrem em uma caixa de seleção nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um filtro nativo de dois pontos; categorias aparecem como botões selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
+Os filtros (serviço, avaliação, horário) abrem em uma caixa de seleção nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um filtro nativo de dois pontos; categorias aparecem como botões selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
 - **Tela 4 – Detalhe do Estabelecimento**: 
 <img width="220" height="486" alt="04-detalhe-do-salao" src="https://github.com/user-attachments/assets/ef16e4b4-f5a1-4a52-9d73-66b90760a9ac" />
 
-cabeçalho recolhível ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a deslize horizontal.
+Cabeçalho recolhível ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a deslize horizontal.
 - **Tela 5 – Horários Disponíveis**: 
 <img width="220" height="486" alt="05-horarios-livres" src="https://github.com/user-attachments/assets/1a1efe2d-99c9-4c88-ac64-53579cc88e94" />
 
-seletor de data em carrossel horizontal com barra de rolagem; a grade de horários aciona uma vibração leve ao selecionar um horário, confirmando o toque sem exigir que o usuário olhe para a tela.
+Seletor de data em carrossel horizontal com barra de rolagem; a grade de horários aciona uma vibração leve ao selecionar um horário, confirmando o toque sem exigir que o usuário olhe para a tela.
 - **Tela 6 – Confirmação de Agendamento**: 
 <img width="220" height="486" alt="06-confirmacao" src="https://github.com/user-attachments/assets/f40ee34e-35ce-4cdc-89a6-5abce0c47c0b" />
 
-abre como um modal, sem botão de voltar disponível reduzindo o risco de reenvio do mesmo agendamento (`RNF-005`).
+Abre como um modal, sem botão de voltar disponível reduzindo o risco de reenvio do mesmo agendamento (`RNF-005`).
 - **Tela 7 – Meus Agendamentos**: 
 <img width="220" height="486" alt="07-meus-agendamentos" src="https://github.com/user-attachments/assets/0b8d988e-3b31-4ff7-ad13-85fb366b7991" />
 
@@ -363,11 +363,11 @@ Cada item usa o deslize padrão de lista (arrastar o card para o lado para revel
 - **Tela 8 – Avaliação Pós-Atendimento**: 
 <img width="220" height="486" alt="08-avaliacao" src="https://github.com/user-attachments/assets/83f98098-32e6-4482-a568-79685d0e8ba8" />
 
-nota por toque em componente nativo de estrelas; campo de comentário abre teclado padrão com contador de caracteres (`RF-013`).
+Nota por toque em componente nativo de estrelas; campo de comentário abre teclado padrão com contador de caracteres (`RF-013`).
 - **Tela 9 – Perfil / Pontos de Fidelidade**: 
 <img width="220" height="486" alt="09-perfil-fidelidade" src="https://github.com/user-attachments/assets/62953ee0-3779-468c-b121-b8846c1af739" />
 
-solicita permissão de notificações locais para avisos de pontos e promoções (`RF-014`); usa o menu de compartilhamento padrão do celular para convidar os amigos.
+Solicita permissão de notificações locais para avisos de pontos e promoções (`RF-014`); usa o menu de compartilhamento padrão do celular para convidar os amigos.
 - **Tela 10 – Agenda do Profissional**: 
 <img width="220" height="486" alt="10-agenda-do-profissional" src="https://github.com/user-attachments/assets/eb44eac8-9742-4857-9bf9-6ba9a75028d8" />
 
@@ -375,11 +375,11 @@ Puxa a lista para atualizar; app avisa na hora, por notificação no celular, se
 - **Tela 11 – Bloqueio de Agenda / Folga**: 
 <img width="220" height="486" alt="11-bloqueio-folga" src="https://github.com/user-attachments/assets/6c9f0049-078d-417e-85b6-10e7e817d631" />
 
-campos "De"/"Até" abrem aquele seletor de roleta padrão do celular; a opção "Dia inteiro" usa um toggle (`RF-008`).
+Campos "De"/"Até" abrem aquele seletor de roleta padrão do celular; a opção "Dia inteiro" usa um toggle (`RF-008`).
 - **Tela 12 – Perfil Profissional**: 
 <img width="220" height="486" alt="12-perfil-profissional" src="https://github.com/user-attachments/assets/6ff6b9eb-c221-4398-808d-3348ef9a04f7" />
 
-reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 para alterações sensíveis de conta.
+Reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 para alterações sensíveis de conta.
 
 
 
