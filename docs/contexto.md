@@ -324,7 +324,7 @@ Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de de categori
 | 12 | Perfil Profissional | Profissional | Avaliações recebidas e dados da conta | — |
 
 ### Diagrama de navegação
-está faltando
+<img width="219" height="219" alt="image" src="https://github.com/user-attachments/assets/740a643a-f08e-4638-b31e-dc37e991ca09" />
 
 ### Detalhamento das telas e componentes nativos
 
