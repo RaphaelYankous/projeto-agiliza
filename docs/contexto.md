@@ -324,8 +324,22 @@ Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de de categori
 | 12 | Perfil Profissional | Profissional | Avaliações recebidas e dados da conta | — |
 
 ### Diagrama de navegação
+está faltando
 
+### Detalhamento das telas e componentes nativos
 
+- **Tela 1 – Login / Cadastro**: alterna Cliente/Profissional em um *segmented control* nativo; o campo de e-mail abre teclado no formato `email-address` (atalho de "@" e domínios); o campo de senha usa entrada segura (`secureTextEntry`) com ícone de mostrar/ocultar.
+- **Tela 2 – Home (Mapa/Listagem)**: logo abaixo da busca, uma faixa horizontal de *chips* de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local (`AsyncStorage`/`SharedPreferences`); solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema; a lista de destaques suporta o gesto de *pull-to-refresh*.
+- **Tela 3 – Busca e Filtros**: os filtros (serviço, avaliação, horário) abrem em uma *bottom sheet* nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um *slider* nativo de dois pontos; categorias aparecem como *chips* selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
+- **Tela 4 – Detalhe do Estabelecimento**: cabeçalho recolhível (*collapsing header*) ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a *swipe* horizontal, padrão nativo de `TabView`.
+- **Tela 5 – Horários Disponíveis**: seletor de data em carrossel horizontal com *scroll* nativo; a grade de horários aciona *haptic feedback* (vibração leve) ao selecionar um slot, confirmando o toque sem exigir que o usuário olhe para a tela.
+- **Tela 6 – Confirmação de Agendamento**: abre como *bottom sheet modal* (desliza de baixo para cima), sem gesto de "voltar" disponível — único caminho é seguir adiante, reduzindo o risco de reenvio do mesmo agendamento (`RNF-005`).
+- **Tela 7 – Meus Agendamentos**: cada item usa o gesto nativo de lista com *swipe actions* (arrastar o card para revelar "Cancelar"), padrão comum em iOS/Android para ações destrutivas contextuais (`RF-009`, `RF-010`).
+- **Tela 8 – Avaliação Pós-Atendimento**: nota por toque em componente nativo de estrelas (*tap to rate*); campo de comentário abre teclado padrão com contador de caracteres (`RF-013`).
+- **Tela 9 – Perfil / Pontos de Fidelidade**: solicita permissão de notificações locais para avisos de pontos e promoções (`RF-014`); usa o *Share Sheet* nativo do sistema operacional para convidar amigos.
+- **Tela 10 – Agenda do Profissional**: lista com *pull-to-refresh*; recebe atualizações em tempo real via notificação *push* nativa quando um agendamento é confirmado ou cancelado (`RF-007`).
+- **Tela 11 – Bloqueio de Agenda / Folga**: campos "De"/"Até" abrem o seletor nativo tipo *wheel picker* (iOS) / *time picker* (Android); a opção "Dia inteiro" usa um `Switch` (toggle) nativo (`RF-008`).
+- **Tela 12 – Perfil Profissional**: reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 (reconfirmação biométrica) para alterações sensíveis de conta.
 
 ### 7.2. Wireframes Móveis:
 
