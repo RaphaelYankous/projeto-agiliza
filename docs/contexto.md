@@ -325,40 +325,12 @@ Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de de categori
 
 ### Diagrama de navegação
 
-```mermaid
-flowchart TD
-    Splash([Abertura do App]) --> Login["1. Login / Cadastro"]
-    Login -->|"Criar conta"| Cadastro["Cadastro"]
-    Cadastro --> Login
-
-    Login -->|"perfil: Cliente"| HomeC["2. Home Cliente<br/>Mapa/Listagem"]
-    Login -->|"perfil: Profissional"| AgendaP["10. Agenda do<br/>Profissional"]
-
-    %% ---- Fluxo Cliente ----
-    HomeC -->|"toca em categoria (chip)"| HomeC
-    HomeC -->|"tab Buscar"| Busca["3. Busca e Filtros"]
-    Busca -->|"toca no resultado"| Detalhe["4. Detalhe do<br/>Estabelecimento"]
-    HomeC -->|"toca no card"| Detalhe
-    Detalhe -->|"Agendar horário"| Horarios["5. Horários<br/>Disponíveis"]
-    Horarios -->|"Confirmar"| Confirma["6. Confirmação"]
-    Confirma -->|"Meus agendamentos"| MeusAg["7. Meus<br/>Agendamentos"]
-    HomeC -->|"tab Agenda"| MeusAg
-    MeusAg -->|"swipe / Cancelar"| MeusAg
-    MeusAg -->|"serviço concluído"| Avalia["8. Avaliação<br/>Pós-Atendimento"]
-    HomeC -->|"tab Perfil"| PerfilC["9. Perfil Cliente /<br/>Fidelidade"]
-
-    %% ---- Fluxo Profissional ----
-    AgendaP -->|"toca no atendimento"| DetalheAg["Detalhe do<br/>Atendimento"]
-    AgendaP -->|"tab Bloqueios"| BloqueioP["11. Bloqueio de<br/>Agenda / Folga"]
-    AgendaP -->|"tab Perfil"| PerfilP["12. Perfil<br/>Profissional"]
-    AgendaP -->|"menu ☰"| MenuP["Menu: Notificações /<br/>Sair"]
-    BloqueioP -->|"Salvar"| AgendaP
-```
 
 
 ### 7.2. Wireframes Móveis:
 
-- **Tela 1 – Login / Cadastro**: alterna Cliente/Profissional; o campo de e-mail abre teclado com atalho de "@" e domínios; o campo de senha usa entrada segura com ícone de mostrar/ocultar; atende a criptografia de credenciais exigida em `RNF-006`.
+- **Tela 1 – Login / Cadastro**: 
+alterna Cliente/Profissional; o campo de e-mail abre teclado com atalho de "@" e domínios; o campo de senha usa entrada segura com ícone de mostrar/ocultar; atende a criptografia de credenciais exigida em `RNF-006`.
 - **Tela 2 – Home (Mapa/Listagem)**: logo abaixo da busca, uma faixa horizontal de seleção de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local; solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema.
 - **Tela 3 – Busca e Filtros**: os filtros (serviço, avaliação, horário) abrem em uma caixa de seleção nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um filtro nativo de dois pontos; categorias aparecem como botões selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
 - **Tela 4 – Detalhe do Estabelecimento**: cabeçalho recolhível ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a deslize horizontal.
