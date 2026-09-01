@@ -260,29 +260,139 @@ graph TD
 
 [Definição formal dos endpoints chaves de comunicação que servirão para o desenvolvimento na Etapa 2.]
 
-### Endpoint Exemplo 1: Autenticação de Usuários (`/api/v1/auth/login`)
-- **Método**: `POST`
-- **Payload de Requisição**:
-  ```json
-  {
-    "email": "user@pucminas.br",
-    "password": "hashed_password"
-  }
-  ```
-- **Resposta Sucesso (`200 OK`)**:
-  ```json
-  {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "expiresIn": 3600,
-    "user": { "id": 123, "nome": "Aluno Exemplar", "funcao": "admin" }
-  }
-  ```
-
-### Endpoint Exemplo 2: Recuperação de Dados do Usuário (`/api/v1/users/{id}`)
-- **Método**: `GET`
-- ...
 
 ---
+
+## 5.1 Endpoint 1 — Autenticação de Usuários
+
+**Endpoint:** (`/api/v1/auth/login`)
+
+**Método:** `POST`
+
+### Payload de Requisição
+
+```json
+{
+  "email": "cliente@email.com",
+  "password": "senha_encriptada"
+}
+```
+
+Resposta de Sucesso — 200 OK
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "expiresIn": 86400,
+  "user": {
+    "id": 1,
+    "nome": "Carlos Silva",
+    "email": "cliente@email.com",
+    "tipo": "cliente"
+  }
+}
+```
+
+## 5.2 Endpoint 2 — Listagem de Horários Disponíveis
+
+
+Payload de Requisição
+
+Não possui payload, pois se trata de uma requisição GET.
+
+Resposta de Sucesso — 200 OK
+
+```json
+{
+  "data": "2026-09-10",
+  "barbeiroId": 2,
+  "horariosDisponiveis": [
+    "09:00",
+    "10:00",
+    "11:00",
+    "14:00",
+    "15:30"
+  ]
+}
+```
+
+## 5.3 Endpoint 3 — Criação de Novo Agendamento pelo Aplicativo
+
+Endpoint: (`/api/v1/agendamentos`)
+
+- **Método**: `POST`
+
+Cabeçalho
+Authorization: Bearer <TOKEN_JWT>
+
+Payload de Requisição
+```json
+{
+  "barbeiroId": 2,
+  "servicoId": 1,
+  "dataHora": "2026-09-10T10:00:00Z"
+}
+```
+
+Resposta de Sucesso — 201 Created
+```json
+{
+  "id": 105,
+  "status": "confirmado",
+  "dataHora": "2026-09-10T10:00:00Z",
+  "servico": {
+    "id": 1,
+    "nome": "Corte de Cabelo",
+    "preco": 45.00
+  },
+  "barbeiro": {
+    "id": 2,
+    "nome": "João do Corte"
+  }
+}
+```
+
+## 5.4 Endpoint 4 — Listagem Geral de Agendamentos para o Painel Web
+
+Endpoint: (`/api/v1/admin/agendamentos`)
+
+- **Método**: `GET`
+
+Cabeçalho
+Authorization: Bearer <TOKEN_JWT>
+Parâmetros de Query
+data=2026-09-10
+
+Payload de Requisição
+
+Não possui payload, pois se trata de uma requisição GET.
+
+Resposta de Sucesso — 200 OK
+```json
+{
+  "totalAgendamentos": 2,
+  "agendamentos": [
+    {
+      "id": 105,
+      "cliente": "Carlos Silva",
+      "telefone": "(31) 99999-8888",
+      "barbeiro": "João do Corte",
+      "servico": "Corte de Cabelo",
+      "horario": "10:00",
+      "status": "confirmado"
+    },
+    {
+      "id": 106,
+      "cliente": "Lucas Mendes",
+      "telefone": "(31) 97777-6666",
+      "barbeiro": "João do Corte",
+      "servico": "Barba Completa",
+      "horario": "11:00",
+      "status": "confirmado"
+    }
+  ]
+}
+```
 
 # 6. Projeto do Frontend Web
 
