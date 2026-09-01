@@ -333,6 +333,7 @@ Visão geral de todas as telas lado a lado:
 <img width="800" height="1184" alt="wireframes-mobile-agiliza" src="https://github.com/user-attachments/assets/b05abdee-e7e5-42f4-aae1-de50ed94af9b" />
 
 **1. Login / Cadastro**
+docs/img/01-login-cadastro.png
 Logo da marca no topo (substitui o título em texto); botão primário `Entrar` ancorado na base, dentro da *thumb zone*, com o link "Novo por aqui? Criar conta" logo abaixo dele — sem depender de um bloco de login social; ausência de tabs (fluxo de autenticação é isolado, sem navegação principal ativa).
 
 **2. Home – Mapa/Listagem**
