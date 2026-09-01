@@ -60,7 +60,7 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
 | **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | Julio de Oliveira | `xSC4Rx` | `📝 Em Progresso` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
-| **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
+| **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
 | **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | Kelven Rodrigues da Silva | `puckelvensilva` | `📝 Em Progresso` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
 | **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
 | **H37a** | `T1.8` | `ATV1.2` | Wireframes do Frontend Web e Fluxograma de Navegação | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 6.0](#-projeto-do-frontend-web) | [ ] |
@@ -191,38 +191,56 @@ Use a tabela abaixo para mapear a Gestão de Serviços de TI que o grupo irá di
 
 ## 4.1. Diagrama de Arquitetura
 
-[Insira aqui o link ou imagem do Diagrama de Componentes que demonstra fisicamente a distribuição do seu sistema. Mostre o fluxo de chamadas entre as interfaces Web e Mobile passando pelo API Gateway/API Backend, e a consequente comunicação com Bancos de Dados e Serviços de mensageria ou serviços externos.]
-
 ```mermaid
+---
+config:
+  layout: dagre
+---
 graph TD
-    subgraph Clientes [Camada de Interface]
-        Web[Interface Web: React/Vue/HTML]
-        Mobile[Interface Móvel: React Native/Flutter]
+    subgraph Clientes ["Camada de Interface"]
+        Web["Interface Web: React"]
+        Mobile["Interface Móvel: React Native"]
     end
 
-    subgraph Roteamente [API Gateway / Roteador]
-        GW[Serviço Gateway / Proxy Reverso]
+    subgraph Backend ["Serviços Distribuídos"]
+        Auth["Autenticação e Autorização: JWT / OAuth"]
+        Core["API Principal: Node.js / NestJS"]
     end
 
-    subgraph Backend [Serviços Distribuídos]
-        Auth[Serviço de Autenticação - JWT]
-        Core[API Principal - Lógica de Negócio]
-        Notif[Serviço Assíncrono de Notificação]
+    subgraph Dados ["Camada de Dados"]
+        direction TB
+        MySQL[("Banco Relacional: MySQL")]
+        Mongo[("Banco NoSQL: MongoDB")]
+        MySQL ~~~ Mongo
     end
 
-    subgraph Dados [Camada de Dados]
-        DB[Banco de Dados Relacionado: SQL Server/Postgres]
-        NoSQL[Banco Chave-Valor: Redis ou MongoDB]
+    subgraph Externo ["Serviços Terceirizados"]
+        OAuthProvider["Provedor OAuth"]
+        Mail["Provedor de E-mail: SendGrid"]
     end
 
-    Web -->|HTTPS| GW
-    Mobile -->|HTTPS / WSS| GW
-    GW -->|Internal Route| Auth
-    GW -->|Internal Route| Core
-    Core -->|Event/PubSub| Notif
-    Auth -->|Queries| DB
-    Core -->|Queries| DB
-    Core -->|Caching| NoSQL
+    Web -->|HTTPS| Auth
+    Mobile -->|HTTPS / WSS| Auth
+    Auth -->|Token JWT validado| Core
+    Auth <-->|Autorização OAuth| OAuthProvider
+
+    Core -->|Leitura / Escrita<br/>Relacional| MySQL
+    Core -->|Logs e Artefatos<br/>Documentos| Mongo
+
+    Core -->|"Chamada Assíncrona<br/>(API REST)"| Mail
+
+    %% Correção: Adição de color:#1e293b (cinza escuro) para garantir a legibilidade do texto no GitHub
+    classDef clientLayer stroke:#818cf8,fill:#eef2ff,color:#1e293b
+    classDef backendLayer stroke:#2dd4bf,fill:#f0fdfa,color:#1e293b
+    classDef dataLayer stroke:#a78bfa,fill:#f5f3ff,color:#1e293b
+    classDef externalLayer stroke:#fb923c,fill:#fff7ed,color:#1e293b
+    classDef authLayer stroke:#f87171,fill:#fef2f2,color:#1e293b
+
+    class Web,Mobile clientLayer
+    class Core backendLayer
+    class MySQL,Mongo dataLayer
+    class Mail,OAuthProvider externalLayer
+    class Auth authLayer
 ```
 
 ---
