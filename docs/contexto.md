@@ -329,10 +329,10 @@ Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de de categori
 
 ### 7.2. Wireframes Móveis:
 
-Visão geral de todas as telas lado a lado:
+### Visão geral de todas as telas lado a lado:
 <img width="800" height="1184" alt="wireframes-mobile-agiliza" src="https://github.com/user-attachments/assets/b05abdee-e7e5-42f4-aae1-de50ed94af9b" />
 
-Telas individuais e usabilidade aplicada
+### Telas individuais e usabilidade aplicada
 
 Cada tela abaixo é apresentada isoladamente, com a leitura de usabilidade específica que ela demonstra (uma mão, tabs, hambúrguer ou transição). A numeração é a mesma da tabela "Telas mapeadas" e do fluxograma.
 
