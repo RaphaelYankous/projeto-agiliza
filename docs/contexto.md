@@ -303,16 +303,75 @@ graph TD
 
 *(Esta seção atende diretamente à rubrica **H38a**)*
 
-[Aqui deve ser demonstrada a preocupação espacial e gestual exclusiva do ecossistema móvel.]
+O aplicativo móvel atende dois perfis definidos em `RF-001`: **Cliente** (busca, agendamento e fidelidade) e **Profissional** (consulta de agenda e bloqueios de horário). 
+Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de de categoria (Todos, Cabelo, Unhas, Estética), ao tocar em uma categoria, o mapa e a listagem são refiltrados na hora, sem sair da tela. A navegação foi projetada em torno de barras de guias fixas na base inferior da tela, mantendo as ações mais usadas ao alcance do polegar. A tela de confirmação está formato modal (sem opção de "voltar") para evitar o reenvio do mesmo agendamento.
 
 ### 7.1. Fluxograma de Navegação (Navegabilidade):
-- **Tela 1: Tela de Entrada e Login**: [Explique o formulário nativo]
-- **Tela 2: Tela Principal com Mapa / Listagem Interativa**: ...
+
+| Nº | Tela | Perfil | Descrição | Requisito atendido |
+| :---: | :--- | :---: | :--- | :---: |
+| 1 | Login / Cadastro | Ambos | Autenticação com seleção de perfil (Cliente/Profissional) | `RF-001` |
+| 2 | Home – Mapa/Listagem | Cliente | Busca geolocalizada de estabelecimentos, com filtro de categoria (Cabelo/Unhas/Estética) embutido na própria tela | `RF-011` |
+| 3 | Busca e Filtros | Cliente | Filtro adicional por serviço, avaliação e horário disponível | `RF-011` |
+| 4 | Detalhe do Estabelecimento | Cliente | Serviços, combos, profissionais e avaliações do salão | `RF-004` |
+| 5 | Horários Disponíveis | Cliente | Cálculo dinâmico de slots livres compatíveis com a duração do serviço | `RF-005` |
+| 6 | Confirmação de Agendamento | Cliente | Resumo do agendamento realizado | `RF-006` |
+| 7 | Meus Agendamentos | Cliente | Lista de agendamentos ativos/histórico e cancelamento | `RF-009`, `RF-010` |
+| 8 | Avaliação Pós-Atendimento | Cliente | Envio de nota e comentário | `RF-013` |
+| 9 | Perfil / Pontos de Fidelidade | Cliente | Saldo e resgate de pontos acumulados | `RF-014` |
+| 10 | Agenda do Profissional | Profissional | Visualização da agenda do dia em tempo real | `RF-007` |
+| 11 | Bloqueio de Agenda / Folga | Profissional | Registro de indisponibilidades e ausências | `RF-008` |
+| 12 | Perfil Profissional | Profissional | Avaliações recebidas e dados da conta | — |
+
+### Diagrama de navegação
+
+```mermaid
+flowchart TD
+    Splash([Abertura do App]) --> Login["1. Login / Cadastro"]
+    Login -->|"Criar conta"| Cadastro["Cadastro"]
+    Cadastro --> Login
+
+    Login -->|"perfil: Cliente"| HomeC["2. Home Cliente<br/>Mapa/Listagem"]
+    Login -->|"perfil: Profissional"| AgendaP["10. Agenda do<br/>Profissional"]
+
+    %% ---- Fluxo Cliente ----
+    HomeC -->|"toca em categoria (chip)"| HomeC
+    HomeC -->|"tab Buscar"| Busca["3. Busca e Filtros"]
+    Busca -->|"toca no resultado"| Detalhe["4. Detalhe do<br/>Estabelecimento"]
+    HomeC -->|"toca no card"| Detalhe
+    Detalhe -->|"Agendar horário"| Horarios["5. Horários<br/>Disponíveis"]
+    Horarios -->|"Confirmar"| Confirma["6. Confirmação"]
+    Confirma -->|"Meus agendamentos"| MeusAg["7. Meus<br/>Agendamentos"]
+    HomeC -->|"tab Agenda"| MeusAg
+    MeusAg -->|"swipe / Cancelar"| MeusAg
+    MeusAg -->|"serviço concluído"| Avalia["8. Avaliação<br/>Pós-Atendimento"]
+    HomeC -->|"tab Perfil"| PerfilC["9. Perfil Cliente /<br/>Fidelidade"]
+
+    %% ---- Fluxo Profissional ----
+    AgendaP -->|"toca no atendimento"| DetalheAg["Detalhe do<br/>Atendimento"]
+    AgendaP -->|"tab Bloqueios"| BloqueioP["11. Bloqueio de<br/>Agenda / Folga"]
+    AgendaP -->|"tab Perfil"| PerfilP["12. Perfil<br/>Profissional"]
+    AgendaP -->|"menu ☰"| MenuP["Menu: Notificações /<br/>Sair"]
+    BloqueioP -->|"Salvar"| AgendaP
+```
+
 
 ### 7.2. Wireframes Móveis:
-[Insira aqui o link ou imagens dos wireframes desenhados para telefones. Demonstre usabilidade focada em uma mão, menus hamburguer, navegação por guias (tabs) e comportamentos de transição de tela.]
 
----
+- **Tela 1 – Login / Cadastro**: alterna Cliente/Profissional; o campo de e-mail abre teclado com atalho de "@" e domínios; o campo de senha usa entrada segura com ícone de mostrar/ocultar; atende a criptografia de credenciais exigida em `RNF-006`.
+- **Tela 2 – Home (Mapa/Listagem)**: logo abaixo da busca, uma faixa horizontal de seleção de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local; solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema.
+- **Tela 3 – Busca e Filtros**: os filtros (serviço, avaliação, horário) abrem em uma caixa de seleção nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um filtro nativo de dois pontos; categorias aparecem como botões selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
+- **Tela 4 – Detalhe do Estabelecimento**: cabeçalho recolhível ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a deslize horizontal.
+- **Tela 5 – Horários Disponíveis**: seletor de data em carrossel horizontal com barra de rolagem; a grade de horários aciona uma vibração leve ao selecionar um horário, confirmando o toque sem exigir que o usuário olhe para a tela.
+- **Tela 6 – Confirmação de Agendamento**: abre como um modal, sem botão de voltar disponível reduzindo o risco de reenvio do mesmo agendamento (`RNF-005`).
+- **Tela 7 – Meus Agendamentos**: Cada item usa o deslize padrão de lista (arrastar o card para o lado para revelar 'Cancelar') (`RF-009`, `RF-010`).
+- **Tela 8 – Avaliação Pós-Atendimento**: nota por toque em componente nativo de estrelas; campo de comentário abre teclado padrão com contador de caracteres (`RF-013`).
+- **Tela 9 – Perfil / Pontos de Fidelidade**: solicita permissão de notificações locais para avisos de pontos e promoções (`RF-014`); usa o menu de compartilhamento padrão do celular para convidar os amigos.
+- **Tela 10 – Agenda do Profissional**: Puxa a lista para atualizar; app avisa na hora, por notificação no celular, sempre que um agendamento for confirmado ou cancelado (`RF-007`).
+- **Tela 11 – Bloqueio de Agenda / Folga**: campos "De"/"Até" abrem aquele seletor de roleta padrão do celular; a opção "Dia inteiro" usa um toggle (`RF-008`).
+- **Tela 12 – Perfil Profissional**: reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 para alterações sensíveis de conta.
+
+
 
 # 8. Referências Acadêmicas e de Engenharia
 
