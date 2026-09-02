@@ -13,11 +13,11 @@ Esses dados servem como chave primária para realizar o acompanhamento do reposi
 | Aluno | Nome Completo | GitHub Username | Função Principal Pretendida |
 | :---: | :--- | :--- | :--- |
 | **Aluno 1** | João Pedro Lopes da Silva | `JoaoLopes994` | [ Estruturas de Dados / APIs Backend / DB / DevOps] |
-| **Aluno 2** | [Insira Nome Completo] | `username_github_2` | [Ex: Designer / Frontend Web] |
+| **Aluno 2** | Raphael Yankous Machado Clemente | `RaphaelYankous` | Designer / Frontend Web / Testes |
 | **Aluno 3** | Kelven Rodrigues da Silva | `puckelvensilva` | APIs Backend |
-| **Aluno 4** | [Insira Nome Completo] | `username_github_4` | [Ex: APIs Backend / Banco de Dados] |
+| **Aluno 4** | Leticia Beatriz da Silva | `leticiabeatrizs` | Banco de dados / Frontend Web |
 | **Aluno 5** | Pedro Ivo Dias Ferreira da Silva | `PedroD98` | APIs Backend / Testes |
-| **Aluno 6** | [Insira Nome Completo] | `username_github_6` | [Ex: Designer / Frontend Mobile] |
+| **Aluno 6** | [Vinícius Claret Nunes] | `viniciusclaretnuns` | [Ex: Designer / Frontend Web] |
 | **Aluno 7** | Julio de Oliveira Nascimento | `xSC4Rx` | APIs Backend / Frontend Mobile |
 
 ---
