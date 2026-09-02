@@ -251,7 +251,7 @@ graph TD
 * **O que escolhemos:** Node.js com NestJS e Axios.
 * **Por que escolhemos:** Como o sistema é para agendamento de barbearia, a API precisa responder rápido quando várias pessoas tentam marcar horário ao mesmo tempo. O Node.js é ótimo nisso porque é leve e não trava esperando uma resposta para atender a próxima chamada. O NestJS entra para organizar a estrutura da API de forma modular, e o Axios facilita a conversa da nossa API com serviços de fora, como o provedor de e-mail.
 
-**Autenticação e Autorização (JWT e OAuth)
+**Autenticação e Autorização (JWT e OAuth)**
 * **O que escolhemos:** JWT para validação de sessão e OAuth para login.
 * **Por que escolhemos:** Fica como um serviço isolado que valida o token JWT e trata a autorização OAuth antes de liberar o acesso à API principal.
 
@@ -269,7 +269,7 @@ graph TD
 * **O que escolhemos:** MySQL e MongoDB
 * **Por que escolhemos:** O MySQL cuida da parte principal, estruturando os dados relacionais para não deixar dois clientes marcarem o mesmo horário com o mesmo barbeiro. Já o MongoDB fica responsável por armazenar logs e artefatos, como documentos, que não precisam de uma estrutura relacional fixa.
 
-**Envio de E-mail (SendGrid)
+**Envio de E-mail (SendGrid)**
 * **O que escolhemos: SendGrid.
 * **Por que escolhemos: Serviço terceirizado para envio de e-mails transacionais (ex: confirmação de agendamento).
 
