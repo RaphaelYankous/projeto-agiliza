@@ -247,9 +247,13 @@ graph TD
 
 ## 4.2. Tecnologias e Hospedagem
 
-**Backend / API (Node.js, Express e Axios)**
-* **O que escolhemos:** Node.js com Express e Axios.
-* **Por que escolhemos:** Como o sistema é para agendamento de barbearia, a API precisa responder rápido quando várias pessoas tentam marcar horário ao mesmo tempo. O Node.js é ótimo nisso porque é leve e não trava esperando uma resposta para atender a próxima chamada. O Express entra para organizar as rotas e a segurança do login, e o Axios facilita a conversa da nossa API com serviços de fora.
+**Backend / API (Node.js, NestJS e Axios)**
+* **O que escolhemos:** Node.js com NestJS e Axios.
+* **Por que escolhemos:** Como o sistema é para agendamento de barbearia, a API precisa responder rápido quando várias pessoas tentam marcar horário ao mesmo tempo. O Node.js é ótimo nisso porque é leve e não trava esperando uma resposta para atender a próxima chamada. O NestJS entra para organizar a estrutura da API de forma modular, e o Axios facilita a conversa da nossa API com serviços de fora, como o provedor de e-mail.
+
+**Autenticação e Autorização (JWT e OAuth)
+* **O que escolhemos:** JWT para validação de sessão e OAuth para login.
+* **Por que escolhemos:** Fica como um serviço isolado que valida o token JWT e trata a autorização OAuth antes de liberar o acesso à API principal.
 
 **Painel Web do Administrador (React.js)**
 * **O que escolhemos:** React.js.
@@ -261,12 +265,16 @@ graph TD
   * **Notificações:** Para avisar o cliente sobre o horário agendado.
   * **Memória do celular:** Para manter o cliente conectado sem pedir senha toda hora.
 
-**Banco de Dados (PostgreSQL e Redis)**
-* **O que escolhemos:** PostgreSQL e Redis.
-* **Por que escolhemos:** O Postgres cuida da parte principal para não deixar dois clientes marcarem o mesmo horário com o mesmo barbeiro. Já o Redis fica com a lista de horários livres em uma memória ultra rápida, evitando sobrecarregar o banco principal nos horários de pico.
+**Banco de Dados (MySQL e MongoDB)**
+* **O que escolhemos:** MySQL e MongoDB
+* **Por que escolhemos:** O MySQL cuida da parte principal, estruturando os dados relacionais para não deixar dois clientes marcarem o mesmo horário com o mesmo barbeiro. Já o MongoDB fica responsável por armazenar logs e artefatos, como documentos, que não precisam de uma estrutura relacional fixa.
+
+**Envio de E-mail (SendGrid)
+* **O que escolhemos: SendGrid.
+* **Por que escolhemos: Serviço terceirizado para envio de e-mails transacionais (ex: confirmação de agendamento).
 
 **Onde vamos hospedar**
-* **API e Banco de Dados:** Vamos usar serviços em nuvem como Render ou Supabase.
+* **API e Banco de Dados:** Vamos usar serviços em nuvem como Render.
 * **Painel Web:** Vai ficar na Vercel, que carrega as páginas de forma quase instantânea.
 * **App Mobile:** Usamos o Expo Go para testar no celular enquanto desenvolvemos e depois geramos o arquivo de instalação (APK) para a entrega.
 
