@@ -347,7 +347,8 @@ O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **C
 ### 7.2. Wireframes Móveis:
 
 ### Visão geral de todas as telas lado a lado:
-<img width="800" height="1184" alt="wireframes-mobile-agiliza" src="https://github.com/user-attachments/assets/b05abdee-e7e5-42f4-aae1-de50ed94af9b" />
+<img width="800" height="1562" alt="Wireframes Móveis - Agiliza (visão geral)" src="img/wireframes-mobile-agiliza.png">
+
 
 ### Telas individuais e usabilidade aplicada
 
@@ -414,11 +415,13 @@ Transição em pilha a partir da Agenda (voltar no cabeçalho); Switch de "Dia i
 Mesmo padrão de lista com chevron da Tela 9, agora para dados do Profissional (serviços, avaliações recebidas, dados bancários); tab "Perfil" ativa na barra do Profissional (Agenda/Bloqueios/Perfil).
 
 **13. Painel do Administrador**
+
 <img width="220" height="486" alt="Tela 13 - Painel do Administrador" src="img/13-painel-do-administrador.png">
 
 Tela de entrada do perfil Admin (RF-002): cartões de resumo do dia seguidos de uma lista de atalhos de gestão.
 
 **14. Dados do Estabelecimento**
+
 <img width="220" height="486" alt="Tela 14 - Dados do Estabelecimento" src="img/14-dados-do-estabelecimento.png">
 
 Transição em pilha a partir do Painel (voltar no cabeçalho); formulário com campos de texto, dois seletores de horário lado a lado e chips de dia da semana com multi-seleção; botão `Salvar alterações` fixo na base, com a mesma folga de respiro das demais telas.
