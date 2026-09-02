@@ -303,14 +303,13 @@ graph TD
 
 *(Esta seção atende diretamente à rubrica **H38a**)*
 
-O aplicativo móvel atende dois perfis definidos em `RF-001`: **Cliente** (busca, agendamento e fidelidade) e **Profissional** (consulta de agenda e bloqueios de horário). 
-Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de de categoria (Todos, Cabelo, Unhas, Estética), ao tocar em uma categoria, o mapa e a listagem são refiltrados na hora, sem sair da tela. A navegação foi projetada em torno de barras de guias fixas na base inferior da tela, mantendo as ações mais usadas ao alcance do polegar. A tela de confirmação está formato modal (sem opção de "voltar") para evitar o reenvio do mesmo agendamento.
+O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **Cliente** (busca, agendamento e fidelidade), **Profissional** (consulta de agenda e bloqueios de horário) e **Administrador/Lojista** (gestão rápida do estabelecimento, conforme `RF-002`). Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de chips de categoria (Todos, Cabelo, Unhas, Estética), ao tocar em uma categoria, o mapa e a listagem são refiltrados na hora, sem sair da tela. A navegação foi projetada em torno de barras de guias (*tabs*) fixas na base da tela — mantendo as ações mais usadas ao alcance do polegar, com transições em pilha para fluxos sequenciais, como o agendamento, e uma tela de confirmação em formato modal (sem opção de "voltar") para evitar o reenvio do mesmo agendamento.
 
 ### 7.1. Fluxograma de Navegação (Navegabilidade):
 
 | Nº | Tela | Perfil | Descrição | Requisito atendido |
 | :---: | :--- | :---: | :--- | :---: |
-| 1 | Login / Cadastro | Ambos | Autenticação com seleção de perfil (Cliente/Profissional) | `RF-001` |
+| 1 | Login / Cadastro | Todos | Autenticação com seleção de perfil (Cliente/Profissional/Admin) | `RF-001` |
 | 2 | Home – Mapa/Listagem | Cliente | Busca geolocalizada de estabelecimentos, com filtro de categoria (Cabelo/Unhas/Estética) embutido na própria tela | `RF-011` |
 | 3 | Busca e Filtros | Cliente | Filtro adicional por serviço, avaliação e horário disponível | `RF-011` |
 | 4 | Detalhe do Estabelecimento | Cliente | Serviços, combos, profissionais e avaliações do salão | `RF-004` |
@@ -322,13 +321,15 @@ Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de de categori
 | 10 | Agenda do Profissional | Profissional | Visualização da agenda do dia em tempo real | `RF-007` |
 | 11 | Bloqueio de Agenda / Folga | Profissional | Registro de indisponibilidades e ausências | `RF-008` |
 | 12 | Perfil Profissional | Profissional | Avaliações recebidas e dados da conta | — |
+| 13 | Painel do Administrador | Admin | Resumo diário (atendimentos, faturamento, avaliação) e atalhos de gestão | `RF-002` |
+| 14 | Dados do Estabelecimento | Admin | Nome, endereço, telefone, horário e dias de funcionamento | `RF-002` |
 
 ### Diagrama de navegação
-<img width="219" height="219" alt="image" src="https://github.com/user-attachments/assets/740a643a-f08e-4638-b31e-dc37e991ca09" />
+<img width="900" height="588" alt="Fluxograma de Navegação - Agiliza" src="img/fluxograma-navegacao-agiliza.png">
 
 ### Detalhamento das telas e componentes nativos
 
-- **Tela 1 – Login / Cadastro**: alterna Cliente/Profissional em um *segmented control* nativo; o campo de e-mail abre teclado no formato `email-address` (atalho de "@" e domínios); o campo de senha usa entrada segura (`secureTextEntry`) com ícone de mostrar/ocultar.
+- **Tela 1 – Login / Cadastro**: alterna Cliente/Profissional/Admin em um *segmented control* nativo; o campo de e-mail abre teclado no formato `email-address` (atalho de "@" e domínios); o campo de senha usa entrada segura (`secureTextEntry`) com ícone de mostrar/ocultar.
 - **Tela 2 – Home (Mapa/Listagem)**: logo abaixo da busca, uma faixa horizontal de *chips* de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local (`AsyncStorage`/`SharedPreferences`); solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema; a lista de destaques suporta o gesto de *pull-to-refresh*.
 - **Tela 3 – Busca e Filtros**: os filtros (serviço, avaliação, horário) abrem em uma *bottom sheet* nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um *slider* nativo de dois pontos; categorias aparecem como *chips* selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
 - **Tela 4 – Detalhe do Estabelecimento**: cabeçalho recolhível (*collapsing header*) ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a *swipe* horizontal, padrão nativo de `TabView`.
@@ -340,6 +341,8 @@ Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de de categori
 - **Tela 10 – Agenda do Profissional**: lista com *pull-to-refresh*; recebe atualizações em tempo real via notificação *push* nativa quando um agendamento é confirmado ou cancelado (`RF-007`).
 - **Tela 11 – Bloqueio de Agenda / Folga**: campos "De"/"Até" abrem o seletor nativo tipo *wheel picker* (iOS) / *time picker* (Android); a opção "Dia inteiro" usa um `Switch` (toggle) nativo (`RF-008`).
 - **Tela 12 – Perfil Profissional**: reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 (reconfirmação biométrica) para alterações sensíveis de conta.
+- **Tela 13 – Painel do Administrador**: cartões de resumo diário (atendimentos, faturamento, avaliação média) atualizados via *pull-to-refresh*; lista de gestão com o mesmo padrão de linha com *chevron* usado nas telas 9 e 12.
+- **Tela 14 – Dados do Estabelecimento**: campos de horário abrem o mesmo *time picker* nativo da Tela 11 (consistência entre Profissional e Admin); dias da semana usam *chips* multi-seleção (mesmo padrão da categoria na Home).
 
 ### 7.2. Wireframes Móveis:
 
@@ -405,10 +408,20 @@ Introduz o menu ☰ (hambúrguer) no cabeçalho para ações secundárias do Pro
 
 Transição em pilha a partir da Agenda (voltar no cabeçalho); Switch de "Dia inteiro" e botão Salvar bloqueio na base.
 
-13. Perfil Profissional
+12. Perfil Profissional
 <img width="220" height="486" alt="Tela 12 - Perfil Profissional" src="img/12-perfil-profissional.png"> 
 
 Mesmo padrão de lista com chevron da Tela 9, agora para dados do Profissional (serviços, avaliações recebidas, dados bancários); tab "Perfil" ativa na barra do Profissional (Agenda/Bloqueios/Perfil).
+
+**13. Painel do Administrador**
+<img width="220" height="486" alt="Tela 13 - Painel do Administrador" src="img/13-painel-do-administrador.png">
+
+Tela de entrada do perfil Admin (RF-002): cartões de resumo do dia seguidos de uma lista de atalhos de gestão.
+
+**14. Dados do Estabelecimento**
+<img width="220" height="486" alt="Tela 14 - Dados do Estabelecimento" src="img/14-dados-do-estabelecimento.png">
+
+Transição em pilha a partir do Painel (voltar no cabeçalho); formulário com campos de texto, dois seletores de horário lado a lado e chips de dia da semana com multi-seleção; botão `Salvar alterações` fixo na base, com a mesma folga de respiro das demais telas.
 
 
 # 8. Referências Acadêmicas e de Engenharia
