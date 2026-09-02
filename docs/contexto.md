@@ -62,7 +62,7 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
 | **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
 | **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | Kelven Rodrigues da Silva | `puckelvensilva` | `📝 Em Progresso` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
-| **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
+| **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | Kelven Rodrigues da Silva | `puckelvensilva` | `📝 Em Progresso` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
 | **H37a** | `T1.8` | `ATV1.2` | Wireframes do Frontend Web e Fluxograma de Navegação | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 6.0](#-projeto-do-frontend-web) | [ ] |
 | **H38a** | `T1.9` | `ATV1.2` | Wireframes do Frontend Móvel e Fluxo de Gestos | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 7.0](#-projeto-do-frontend-movel) | [ ] |
 
@@ -263,7 +263,7 @@ graph TD
 
 ---
 
-## 5.1 Endpoint 1 — Autenticação de Usuários
+## 5.1 — Autenticação de Usuários
 
 **Endpoint:** (`/api/v1/auth/login`)
 
@@ -278,7 +278,7 @@ graph TD
 }
 ```
 
-Resposta de Sucesso — 200 OK
+**Resposta de Sucesso — 200 OK**
 
 ```json
 {
@@ -293,14 +293,14 @@ Resposta de Sucesso — 200 OK
 }
 ```
 
-## 5.2 Endpoint 2 — Listagem de Horários Disponíveis
+## 5.2 — Listagem de Horários Disponíveis
 
 
-Payload de Requisição
+**Payload de Requisição**
 
 Não possui payload, pois se trata de uma requisição GET.
 
-Resposta de Sucesso — 200 OK
+**Resposta de Sucesso — 200 OK**
 
 ```json
 {
@@ -316,16 +316,16 @@ Resposta de Sucesso — 200 OK
 }
 ```
 
-## 5.3 Endpoint 3 — Criação de Novo Agendamento pelo Aplicativo
+## 5.3 — Criação de Novo Agendamento pelo Aplicativo
 
-Endpoint: (`/api/v1/agendamentos`)
+**Endpoint:** (`/api/v1/agendamentos`)
 
 - **Método**: `POST`
 
 Cabeçalho
 Authorization: Bearer <TOKEN_JWT>
 
-Payload de Requisição
+**Payload de Requisição**
 ```json
 {
   "barbeiroId": 2,
@@ -334,7 +334,7 @@ Payload de Requisição
 }
 ```
 
-Resposta de Sucesso — 201 Created
+**Resposta de Sucesso — 201 Created**
 ```json
 {
   "id": 105,
@@ -352,9 +352,9 @@ Resposta de Sucesso — 201 Created
 }
 ```
 
-## 5.4 Endpoint 4 — Listagem Geral de Agendamentos para o Painel Web
+## 5.4 — Listagem Geral de Agendamentos para o Painel Web
 
-Endpoint: (`/api/v1/admin/agendamentos`)
+**Endpoint**: (`/api/v1/admin/agendamentos`)
 
 - **Método**: `GET`
 
@@ -363,11 +363,11 @@ Authorization: Bearer <TOKEN_JWT>
 Parâmetros de Query
 data=2026-09-10
 
-Payload de Requisição
+**Payload de Requisição**
 
 Não possui payload, pois se trata de uma requisição GET.
 
-Resposta de Sucesso — 200 OK
+**Resposta de Sucesso — 200 OK**
 ```json
 {
   "totalAgendamentos": 2,
@@ -391,6 +391,138 @@ Resposta de Sucesso — 200 OK
       "status": "confirmado"
     }
   ]
+}
+```
+
+## 5.5 — Cadastro de Novo Cliente (App)
+
+**Endpoint:** (`/api/v1/auth/register`)
+
+- **Método**: `POST`
+
+**Payload de Requisição**
+```json
+{
+  "nome": "Lucas Mendes",
+  "email": "lucas.mendes@email.com",
+  "telefone": "(31) 97777-6666",
+  "password": "senha_segura_123"
+}
+```
+
+**Resposta de Sucesso — 201 Created**
+```json
+{
+  "mensagem": "Usuário criado com sucesso",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 42,
+    "nome": "Lucas Mendes",
+    "email": "lucas.mendes@email.com",
+    "tipo": "cliente"
+  }
+}
+```
+## 5.6 — Listagem de Serviços Oferecidos (App e Web)
+
+**Endpoint:** (`/api/v1/servicos`)
+
+- **Método**: `GET`
+
+**Payload de Requisição**
+Não possui payload, pois se trata de uma requisição GET.
+
+**Resposta de Sucesso — 200 OK**
+
+```json
+{
+  "totalServicos": 3,
+  "servicos": [
+    {
+      "id": 1,
+      "nome": "Corte de Cabelo",
+      "descricao": "Corte degradê, social ou máquina",
+      "duracaoMinutos": 30,
+      "preco": 45.00
+    },
+    {
+      "id": 2,
+      "nome": "Barba Completa",
+      "descricao": "Barboterapia com toalha quente",
+      "duracaoMinutos": 30,
+      "preco": 35.00
+    },
+    {
+      "id": 3,
+      "nome": "Combo (Cabelo + Barba)",
+      "descricao": "Corte de cabelo e barboterapia completa",
+      "duracaoMinutos": 60,
+      "preco": 70.00
+    }
+  ]
+}
+```
+## 5.7 — Histórico de Agendamentos do Cliente (App)
+
+**Endpoint:** (`/api/v1/agendamentos/me`)
+
+- **Método**: `GET`
+- 
+**Payload de Requisição**
+
+Não possui payload, pois se trata de uma requisição GET.
+**Resposta de Sucesso — 200 OK**
+
+```json
+{
+  "total": 2,
+  "agendamentos": [
+    {
+      "id": 105,
+      "dataHora": "2026-09-10T10:00:00Z",
+      "servico": "Corte de Cabelo",
+      "barbeiro": "João do Corte",
+      "status": "confirmado",
+      "preco": 45.00
+    },
+    {
+      "id": 48,
+      "dataHora": "2026-08-15T14:30:00Z",
+      "servico": "Combo (Cabelo + Barba)",
+      "barbeiro": "João do Corte",
+      "status": "concluido",
+      "preco": 70.00
+    }
+  ]
+}
+```
+
+## 5.8 — Atualização de Status do Agendamento (Painel Web)
+
+**Endpoint:** (`/api/v1/admin/agendamentos/{id}/status`)
+
+- **Método**: `PATCH`
+
+Parâmetros de Rota
+id = ID do agendamento (ex: 105)
+
+**Payload de Requisição**
+```json
+{
+  "status": "concluido" 
+}
+```
+
+**Resposta de Sucesso — 200 OK**
+
+```json
+{
+  "mensagem": "Status atualizado com sucesso",
+  "agendamento": {
+    "id": 105,
+    "status": "concluido",
+    "dataHora": "2026-09-10T10:00:00Z"
+  }
 }
 ```
 
