@@ -64,7 +64,7 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | Kelven Rodrigues da Silva | `puckelvensilva` | `📝 Em Progresso` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
 | **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
 | **H37a** | `T1.8` | `ATV1.2` | Wireframes do Frontend Web e Fluxograma de Navegação | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 6.0](#-projeto-do-frontend-web) | [ ] |
-| **H38a** | `T1.9` | `ATV1.2` | Wireframes do Frontend Móvel e Fluxo de Gestos | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 7.0](#-projeto-do-frontend-movel) | [ ] |
+| **H38a** | `T1.9` | `ATV1.2` | Wireframes do Frontend Móvel e Fluxo de Gestos | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Seção 7.0](#-projeto-do-frontend-movel) | [ ] |
 
 ---
 
@@ -247,9 +247,13 @@ graph TD
 
 ## 4.2. Tecnologias e Hospedagem
 
-**Backend / API (Node.js, Express e Axios)**
-* **O que escolhemos:** Node.js com Express e Axios.
-* **Por que escolhemos:** Como o sistema é para agendamento de barbearia, a API precisa responder rápido quando várias pessoas tentam marcar horário ao mesmo tempo. O Node.js é ótimo nisso porque é leve e não trava esperando uma resposta para atender a próxima chamada. O Express entra para organizar as rotas e a segurança do login, e o Axios facilita a conversa da nossa API com serviços de fora.
+**Backend / API (Node.js, NestJS e Axios)**
+* **O que escolhemos:** Node.js com NestJS e Axios.
+* **Por que escolhemos:** Como o sistema é para agendamento de barbearia, a API precisa responder rápido quando várias pessoas tentam marcar horário ao mesmo tempo. O Node.js é ótimo nisso porque é leve e não trava esperando uma resposta para atender a próxima chamada. O NestJS entra para organizar a estrutura da API de forma modular, e o Axios facilita a conversa da nossa API com serviços de fora, como o provedor de e-mail.
+
+**Autenticação e Autorização (JWT e OAuth)**
+* **O que escolhemos:** JWT para validação de sessão e OAuth para login.
+* **Por que escolhemos:** Fica como um serviço isolado que valida o token JWT e trata a autorização OAuth antes de liberar o acesso à API principal.
 
 **Painel Web do Administrador (React.js)**
 * **O que escolhemos:** React.js.
@@ -261,12 +265,16 @@ graph TD
   * **Notificações:** Para avisar o cliente sobre o horário agendado.
   * **Memória do celular:** Para manter o cliente conectado sem pedir senha toda hora.
 
-**Banco de Dados (PostgreSQL e Redis)**
-* **O que escolhemos:** PostgreSQL e Redis.
-* **Por que escolhemos:** O Postgres cuida da parte principal para não deixar dois clientes marcarem o mesmo horário com o mesmo barbeiro. Já o Redis fica com a lista de horários livres em uma memória ultra rápida, evitando sobrecarregar o banco principal nos horários de pico.
+**Banco de Dados (MySQL e MongoDB)**
+* **O que escolhemos:** MySQL e MongoDB
+* **Por que escolhemos:** O MySQL cuida da parte principal, estruturando os dados relacionais para não deixar dois clientes marcarem o mesmo horário com o mesmo barbeiro. Já o MongoDB fica responsável por armazenar logs e artefatos, como documentos, que não precisam de uma estrutura relacional fixa.
+
+**Envio de E-mail (SendGrid)**
+* **O que escolhemos: SendGrid.
+* **Por que escolhemos: Serviço terceirizado para envio de e-mails transacionais (ex: confirmação de agendamento).
 
 **Onde vamos hospedar**
-* **API e Banco de Dados:** Vamos usar serviços em nuvem como Render ou Supabase.
+* **API e Banco de Dados:** Vamos usar serviços em nuvem como Render.
 * **Painel Web:** Vai ficar na Vercel, que carrega as páginas de forma quase instantânea.
 * **App Mobile:** Usamos o Expo Go para testar no celular enquanto desenvolvemos e depois geramos o arquivo de instalação (APK) para a entrega.
 
@@ -321,16 +329,129 @@ graph TD
 
 *(Esta seção atende diretamente à rubrica **H38a**)*
 
-[Aqui deve ser demonstrada a preocupação espacial e gestual exclusiva do ecossistema móvel.]
+O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **Cliente** (busca, agendamento e fidelidade), **Profissional** (consulta de agenda e bloqueios de horário) e **Administrador/Lojista** (gestão rápida do estabelecimento, conforme `RF-002`). Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de chips de categoria (Todos, Cabelo, Unhas, Estética), ao tocar em uma categoria, o mapa e a listagem são refiltrados na hora, sem sair da tela. A navegação foi projetada em torno de barras de guias (*tabs*) fixas na base da tela — mantendo as ações mais usadas ao alcance do polegar, com transições em pilha para fluxos sequenciais, como o agendamento, e uma tela de confirmação em formato modal (sem opção de "voltar") para evitar o reenvio do mesmo agendamento.
 
 ### 7.1. Fluxograma de Navegação (Navegabilidade):
-- **Tela 1: Tela de Entrada e Login**: [Explique o formulário nativo]
-- **Tela 2: Tela Principal com Mapa / Listagem Interativa**: ...
+
+| Nº | Tela | Perfil | Descrição | Requisito atendido |
+| :---: | :--- | :---: | :--- | :---: |
+| 1 | Login / Cadastro | Todos | Autenticação com seleção de perfil (Cliente/Profissional/Admin) | `RF-001` |
+| 2 | Home – Mapa/Listagem | Cliente | Busca geolocalizada de estabelecimentos, com filtro de categoria (Cabelo/Unhas/Estética) embutido na própria tela | `RF-011` |
+| 3 | Busca e Filtros | Cliente | Filtro adicional por serviço, avaliação e horário disponível | `RF-011` |
+| 4 | Detalhe do Estabelecimento | Cliente | Serviços, combos, profissionais e avaliações do salão | `RF-004` |
+| 5 | Horários Disponíveis | Cliente | Cálculo dinâmico de slots livres compatíveis com a duração do serviço | `RF-005` |
+| 6 | Confirmação de Agendamento | Cliente | Resumo do agendamento realizado | `RF-006` |
+| 7 | Meus Agendamentos | Cliente | Lista de agendamentos ativos/histórico e cancelamento | `RF-009`, `RF-010` |
+| 8 | Avaliação Pós-Atendimento | Cliente | Envio de nota e comentário | `RF-013` |
+| 9 | Perfil / Pontos de Fidelidade | Cliente | Saldo e resgate de pontos acumulados | `RF-014` |
+| 10 | Agenda do Profissional | Profissional | Visualização da agenda do dia em tempo real | `RF-007` |
+| 11 | Bloqueio de Agenda / Folga | Profissional | Registro de indisponibilidades e ausências | `RF-008` |
+| 12 | Perfil Profissional | Profissional | Avaliações recebidas e dados da conta | — |
+| 13 | Painel do Administrador | Admin | Resumo diário (atendimentos, faturamento, avaliação) e atalhos de gestão | `RF-002` |
+| 14 | Dados do Estabelecimento | Admin | Nome, endereço, telefone, horário e dias de funcionamento | `RF-002` |
+
+### Diagrama de navegação
+<img width="900" height="588" alt="Fluxograma de Navegação - Agiliza" src="img/fluxograma-navegacao-agiliza.png">
+
+### Detalhamento das telas e componentes nativos
+
+- **Tela 1 – Login / Cadastro**: alterna Cliente/Profissional/Admin em um *segmented control* nativo; o campo de e-mail abre teclado no formato `email-address` (atalho de "@" e domínios); o campo de senha usa entrada segura (`secureTextEntry`) com ícone de mostrar/ocultar.
+- **Tela 2 – Home (Mapa/Listagem)**: logo abaixo da busca, uma faixa horizontal de *chips* de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local (`AsyncStorage`/`SharedPreferences`); solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema; a lista de destaques suporta o gesto de *pull-to-refresh*.
+- **Tela 3 – Busca e Filtros**: os filtros (serviço, avaliação, horário) abrem em uma *bottom sheet* nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um *slider* nativo de dois pontos; categorias aparecem como *chips* selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
+- **Tela 4 – Detalhe do Estabelecimento**: cabeçalho recolhível (*collapsing header*) ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a *swipe* horizontal, padrão nativo de `TabView`.
+- **Tela 5 – Horários Disponíveis**: seletor de data em carrossel horizontal com *scroll* nativo; a grade de horários aciona *haptic feedback* (vibração leve) ao selecionar um slot, confirmando o toque sem exigir que o usuário olhe para a tela.
+- **Tela 6 – Confirmação de Agendamento**: abre como *bottom sheet modal* (desliza de baixo para cima), sem gesto de "voltar" disponível — único caminho é seguir adiante, reduzindo o risco de reenvio do mesmo agendamento (`RNF-005`).
+- **Tela 7 – Meus Agendamentos**: cada item usa o gesto nativo de lista com *swipe actions* (arrastar o card para revelar "Cancelar"), padrão comum em iOS/Android para ações destrutivas contextuais (`RF-009`, `RF-010`).
+- **Tela 8 – Avaliação Pós-Atendimento**: nota por toque em componente nativo de estrelas (*tap to rate*); campo de comentário abre teclado padrão com contador de caracteres (`RF-013`).
+- **Tela 9 – Perfil / Pontos de Fidelidade**: solicita permissão de notificações locais para avisos de pontos e promoções (`RF-014`); usa o *Share Sheet* nativo do sistema operacional para convidar amigos.
+- **Tela 10 – Agenda do Profissional**: lista com *pull-to-refresh*; recebe atualizações em tempo real via notificação *push* nativa quando um agendamento é confirmado ou cancelado (`RF-007`).
+- **Tela 11 – Bloqueio de Agenda / Folga**: campos "De"/"Até" abrem o seletor nativo tipo *wheel picker* (iOS) / *time picker* (Android); a opção "Dia inteiro" usa um `Switch` (toggle) nativo (`RF-008`).
+- **Tela 12 – Perfil Profissional**: reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 (reconfirmação biométrica) para alterações sensíveis de conta.
+- **Tela 13 – Painel do Administrador**: cartões de resumo diário (atendimentos, faturamento, avaliação média) atualizados via *pull-to-refresh*; lista de gestão com o mesmo padrão de linha com *chevron* usado nas telas 9 e 12.
+- **Tela 14 – Dados do Estabelecimento**: campos de horário abrem o mesmo *time picker* nativo da Tela 11 (consistência entre Profissional e Admin); dias da semana usam *chips* multi-seleção (mesmo padrão da categoria na Home).
 
 ### 7.2. Wireframes Móveis:
-[Insira aqui o link ou imagens dos wireframes desenhados para telefones. Demonstre usabilidade focada em uma mão, menus hamburguer, navegação por guias (tabs) e comportamentos de transição de tela.]
 
----
+### Visão geral de todas as telas lado a lado:
+<img width="800" height="1562" alt="Wireframes Móveis - Agiliza (visão geral)" src="img/wireframes-mobile-agiliza.png">
+
+
+### Telas individuais e usabilidade aplicada
+
+Cada tela abaixo é apresentada isoladamente, com a leitura de usabilidade específica que ela demonstra (uma mão, tabs, hambúrguer ou transição). A numeração é a mesma da tabela "Telas mapeadas" e do fluxograma.
+
+1. Login / Cadastro 
+<img width="220" height="486" alt="Tela 1 - Login/Cadastro" src="img/01-login-cadastro.png"> 
+
+Logo da marca no topo; botão primário Entrar ancorado na base, dentro da thumb zone, com o link "Novo por aqui? Criar conta" logo abaixo dele; ausência de tabs (fluxo de autenticação é isolado, sem navegação principal ativa).
+
+2. Home – Mapa/Listagem 
+<img width="220" height="486" alt="Tela 2 - Home Mapa/Listagem" src="img/02-home-mapalista.png"> 
+
+A pré-seleção de categoria acontece na própria Home: faixa de chips (Todos/Cabelo/Unhas/Estética) logo abaixo da busca, com "Cabelo" ativo no exemplo, tocar em outro chip atualiza mapa e lista sem trocar de tela; barra de tabs fixa na base (Início/Buscar/Agenda/Perfil) inaugura a navegação por guias do perfil Cliente.
+
+3. Busca e Filtros 
+<img width="220" height="486" alt="Tela 3 - Busca e Filtros" src="img/03-busca-e-filtros.png"> 
+
+Reaproveita o mesmo padrão de chips da Home (agora para ordenar/filtrar) e a mesma barra de tabs (aba "Buscar" ativa); lista de resultados no mesmo formato de card usado na Home, mantendo a leitura previsível.
+
+4. Detalhe do Estabelecimento 
+<img width="220" height="486" alt="Tela 4 - Detalhe do Estabelecimento" src="img/04-detalhe-do-salao.png"> 
+
+Transição em pilha a partir da Home ou da Busca (seta de "voltar" no cabeçalho); botão Agendar horário fixo na base.
+
+5. Horários Disponíveis 
+<img width="220" height="486" alt="Tela 5 - Horários Disponíveis" src="img/05-horarios-livres.png"> 
+
+Continua a transição em pilha (voltar no cabeçalho); estados de slot (disponível/selecionado/indisponível) e botão de confirmação na base tornam a ação possível só com o polegar.
+
+6. Confirmação de Agendamento 
+<img width="220" height="486" alt="Tela 6 - Confirmação" src="img/06-confirmacao.png"> 
+
+Rompe a pilha de propósito: sem seta de "voltar" no cabeçalho — abre como modal (bottom sheet) para impedir reenvio do mesmo agendamento; as duas ações de saída (Ver no mapa, Meus agendamentos) ficam empilhadas na base, ambas com boa distância do rodapé do aparelho.
+
+7. Meus Agendamentos 
+<img width="220" height="486" alt="Tela 7 - Meus Agendamentos" src="img/07-meus-agendamentos.png"> 
+
+Retorna à navegação por tabs (aba "Agenda" ativa); ação "Cancelar" pensada para gesto de swipe lateral no card, sem precisar abrir uma nova tela.
+
+8. Avaliação Pós-Atendimento 
+<img width="220" height="486" alt="Tela 8 - Avaliação" src="img/08-avaliacao.png"> 
+
+Transição em pilha a partir de "Meus Agendamentos" (voltar no cabeçalho); nota por toque num componente grande de estrelas — alvo de toque generoso, pensado para um único gesto — com o comentário e o botão Enviar avaliação mantidos abaixo, sempre alcançáveis com o polegar.
+
+9. Perfil / Fidelidade 
+<img width="220" height="486" alt="Tela 9 - Perfil/Fidelidade" src="img/09-perfil-fidelidade.png"> 
+
+Acessível pela tab "Perfil"; cartão de pontos com barra de progresso até o próximo resgate; lista de opções em linhas com chevron, padrão nativo de tela de configurações, cada linha já é um alvo de toque de altura confortável.
+
+10. Agenda do Profissional 
+<img width="220" height="486" alt="Tela 10 - Agenda do Profissional" src="img/10-agenda-do-profissional.png"> 
+
+Introduz o menu ☰ (hambúrguer) no cabeçalho para ações secundárias do Profissional (notificações, sair), enquanto a navegação primária permanece nas tabs da base (Agenda/Bloqueios/Perfil).
+
+11. Bloqueio de Agenda / Folga 
+<img width="220" height="486" alt="Tela 11 - Bloqueio/Folga" src="img/11-bloqueio-folga.png">
+
+Transição em pilha a partir da Agenda (voltar no cabeçalho); Switch de "Dia inteiro" e botão Salvar bloqueio na base.
+
+12. Perfil Profissional
+<img width="220" height="486" alt="Tela 12 - Perfil Profissional" src="img/12-perfil-profissional.png"> 
+
+Mesmo padrão de lista com chevron da Tela 9, agora para dados do Profissional (serviços, avaliações recebidas, dados bancários); tab "Perfil" ativa na barra do Profissional (Agenda/Bloqueios/Perfil).
+
+**13. Painel do Administrador**
+
+<img width="220" height="486" alt="Tela 13 - Painel do Administrador" src="img/13-painel-do-administrador.png">
+
+Tela de entrada do perfil Admin (RF-002): cartões de resumo do dia seguidos de uma lista de atalhos de gestão.
+
+**14. Dados do Estabelecimento**
+
+<img width="220" height="486" alt="Tela 14 - Dados do Estabelecimento" src="img/14-dados-do-estabelecimento.png">
+
+Transição em pilha a partir do Painel (voltar no cabeçalho); formulário com campos de texto, dois seletores de horário lado a lado e chips de dia da semana com multi-seleção; botão `Salvar alterações` fixo na base, com a mesma folga de respiro das demais telas.
+
 
 # 8. Referências Acadêmicas e de Engenharia
 
