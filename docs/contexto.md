@@ -321,7 +321,59 @@ graph TD
 - **Tela 2: Cadastro de Entidades**: ...
 
 ### 6.2. Wireframes Web:
-[Insira aqui os esboços que demonstram visualmente os layouts desktop, explicando onde haverá consumo assíncrono das APIs mapeadas]
+
+TELA 1 - CADASTRO
+
+<img width="1440" height="1024" alt="01 - Cadastro" src="https://github.com/user-attachments/assets/48c83dc8-6e8a-4535-9186-0cb2f2e31d32" />
+
+TELA 2 - HOME (MAPA-LISTA)
+
+<img width="1440" height="1024" alt="2" src="https://github.com/user-attachments/assets/f78c9d08-fe51-4453-b8bb-3ca300167fc6" />
+
+TELA 3 - BUSCA
+
+<img width="1440" height="1024" alt="03 - Detalhe do Salão" src="https://github.com/user-attachments/assets/c5a7c963-89a6-4dcc-aad6-0151ef05c241" />
+
+TELA 4 - ESCOLHA DE HORÁRIOS
+
+<img width="1440" height="1024" alt="04 - Horários Livres" src="https://github.com/user-attachments/assets/5d242834-0cc5-4722-8dbf-7c1effcdd17e" />
+
+TELA 5 - CONFIRMAÇÃO DE AGENDAMENTO 
+
+<img width="1440" height="1024" alt="05 - Confirmação" src="https://github.com/user-attachments/assets/3c7e6d7a-7984-4237-9ff7-24d839a4bb15" />
+
+TELA 6- MEUS AGENDAMENTOS
+
+<img width="1440" height="1024" alt="06 - Meus Agendamentos" src="https://github.com/user-attachments/assets/ec601151-5ced-4cac-9d27-91a7e5c7b551" />
+
+TELA 7 - AGENDA DO PROFISSIONAL 
+
+<img width="1440" height="1024" alt="07 - Agenda do Profissional" src="https://github.com/user-attachments/assets/ee2a18f9-b9d3-4b4f-a2fe-c481b1d245c8" />
+
+TELA 8 -  AVALIAÇÃO PÓS ATENDIMENTO
+
+<img width="1440" height="1024" alt="08 - Avaliação Pós-Atendimento" src="https://github.com/user-attachments/assets/b20e3816-c44f-4255-8ebd-7d49530b4598" />
+
+TELA 9 - BLOQUEIO - FOLGA
+
+<img width="1440" height="1024" alt="8" src="https://github.com/user-attachments/assets/b644489f-5865-4e42-b292-859f5fdeece5" />
+
+TELA 10 - PERFIL - FIDELIDADE 
+
+<img width="1440" height="1024" alt="9" src="https://github.com/user-attachments/assets/f880c663-9414-4d9c-bead-a5b2933e0955" />
+
+TELA 11 - PERFIL PROFISSIONAL
+
+<img width="1440" height="1024" alt="12 - Perfil Profissional" src="https://github.com/user-attachments/assets/a376cd17-193f-4e42-8dfc-602ba2374d3d" />
+
+TELA 12 - PAINEL DO ADMINISTRADOR
+
+<img width="1440" height="1024" alt="13 - Painel do Administrador" src="https://github.com/user-attachments/assets/4426778a-0902-4445-9de0-d7b410fa7131" />
+
+TELA 13 - DADOS DO ESTABELECIMENTO
+
+<img width="1440" height="1024" alt="14 - Dados do Estabelecimento" src="https://github.com/user-attachments/assets/37569655-8967-4f49-83b0-eafb52df0c90" />
+
 
 ---
 
