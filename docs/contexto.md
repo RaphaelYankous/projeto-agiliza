@@ -564,57 +564,71 @@ id = ID do agendamento (ex: 105)
 
 ### 6.2. Wireframes Web:
 
-TELA 1 - CADASTRO
+### TELA 1 - CADASTRO (RF-001)
 
-<img width="1440" height="1024" alt="01 - Cadastro" src="https://github.com/user-attachments/assets/48c83dc8-6e8a-4535-9186-0cb2f2e31d32" />
+<img width="1440" height="1024" alt="Cadastro" src="https://github.com/user-attachments/assets/f3538b36-fa71-4a5e-97c3-c5a20b2d64c4" />
 
-TELA 2 - HOME (MAPA-LISTA)
 
-<img width="1440" height="1024" alt="2" src="https://github.com/user-attachments/assets/f78c9d08-fe51-4453-b8bb-3ca300167fc6" />
+### TELA 2 - HOME (RF-011)
 
-TELA 3 - BUSCA
+<img width="1440" height="1024" alt="Lista)" src="https://github.com/user-attachments/assets/04bfb26d-161a-426f-9570-80b690747232" />
 
-<img width="1440" height="1024" alt="03 - Detalhe do Salão" src="https://github.com/user-attachments/assets/c5a7c963-89a6-4dcc-aad6-0151ef05c241" />
 
-TELA 4 - ESCOLHA DE HORÁRIOS
+### TELA 3 - BUSCA (RF-011)
 
-<img width="1440" height="1024" alt="04 - Horários Livres" src="https://github.com/user-attachments/assets/5d242834-0cc5-4722-8dbf-7c1effcdd17e" />
+<img width="1440" height="1024" alt="03 - Busca e Filtros" src="https://github.com/user-attachments/assets/ecc06bcd-98e5-4b7d-bd0a-7ac0ca1acc93" />
 
-TELA 5 - CONFIRMAÇÃO DE AGENDAMENTO 
 
-<img width="1440" height="1024" alt="05 - Confirmação" src="https://github.com/user-attachments/assets/3c7e6d7a-7984-4237-9ff7-24d839a4bb15" />
+### TELA 4 - DETALHE DO SALÃO (RF-004)
 
-TELA 6- MEUS AGENDAMENTOS
+<img width="1440" height="1024" alt="04  Detalhe do Salão - Web" src="https://github.com/user-attachments/assets/4b1a7a53-ed44-4e08-9ddc-f931325398ba" />
 
-<img width="1440" height="1024" alt="06 - Meus Agendamentos" src="https://github.com/user-attachments/assets/ec601151-5ced-4cac-9d27-91a7e5c7b551" />
 
-TELA 7 - AGENDA DO PROFISSIONAL 
+### TELA 5 - ESCOLHA DE HORÁRIOS (RF-005)
 
-<img width="1440" height="1024" alt="07 - Agenda do Profissional" src="https://github.com/user-attachments/assets/ee2a18f9-b9d3-4b4f-a2fe-c481b1d245c8" />
+<img width="1440" height="1024" alt="05 - Agendamento de horários" src="https://github.com/user-attachments/assets/543f73bd-465f-4b98-a8bc-ec764960f76a" />
 
-TELA 8 -  AVALIAÇÃO PÓS ATENDIMENTO
 
-<img width="1440" height="1024" alt="08 - Avaliação Pós-Atendimento" src="https://github.com/user-attachments/assets/b20e3816-c44f-4255-8ebd-7d49530b4598" />
+### TELA 6 - CONFIRMAÇÃO DE AGENDAMENTO (RF-006)
 
-TELA 9 - BLOQUEIO - FOLGA
+<img width="1440" height="1024" alt="06 - Confirmação" src="https://github.com/user-attachments/assets/cfb22ac8-5632-415a-a348-9f51a1848042" />
 
-<img width="1440" height="1024" alt="8" src="https://github.com/user-attachments/assets/b644489f-5865-4e42-b292-859f5fdeece5" />
 
-TELA 10 - PERFIL - FIDELIDADE 
+### TELA 7- MEUS AGENDAMENTOS (RF-009 E RF-010)
 
-<img width="1440" height="1024" alt="9" src="https://github.com/user-attachments/assets/f880c663-9414-4d9c-bead-a5b2933e0955" />
+<img width="1440" height="1024" alt="07 - Meus Agendamentos" src="https://github.com/user-attachments/assets/e65f191d-a4e3-4ac4-a96f-8459d34f10bc" />
 
-TELA 11 - PERFIL PROFISSIONAL
+### TELA 8 - AGENDA DO PROFISSIONAL (RF-007)
 
-<img width="1440" height="1024" alt="12 - Perfil Profissional" src="https://github.com/user-attachments/assets/a376cd17-193f-4e42-8dfc-602ba2374d3d" />
+<img width="1440" height="1024" alt="12 - Agenda do Profissional" src="https://github.com/user-attachments/assets/c2da94bf-aaa8-4c35-bf6d-b81f44f25c89" />
 
-TELA 12 - PAINEL DO ADMINISTRADOR
 
-<img width="1440" height="1024" alt="13 - Painel do Administrador" src="https://github.com/user-attachments/assets/4426778a-0902-4445-9de0-d7b410fa7131" />
+### TELA 9 -  AVALIAÇÃO PÓS ATENDIMENTO (RF-013)
 
-TELA 13 - DADOS DO ESTABELECIMENTO
+<img width="1440" height="1024" alt="08 - Avaliação Pós-Atendimento" src="https://github.com/user-attachments/assets/42563855-2e74-41f1-8c80-56c26368dd41" />
 
-<img width="1440" height="1024" alt="14 - Dados do Estabelecimento" src="https://github.com/user-attachments/assets/37569655-8967-4f49-83b0-eafb52df0c90" />
+
+### TELA 10 - BLOQUEIO - FOLGA (RF-008)
+
+<img width="1440" height="1024" alt="Folga" src="https://github.com/user-attachments/assets/7c23694e-34c7-4898-919e-70a1df791d9e" />
+
+
+### TELA 11 - PERFIL - FIDELIDADE (RF-014)
+
+<img width="1440" height="1024" alt="Fidelidade" src="https://github.com/user-attachments/assets/198c74a2-a9e5-41ee-8af4-4a21e47c7857" />
+
+### TELA 12 - PERFIL PROFISSIONAL 
+
+<img width="1440" height="1024" alt="10 - Perfil Profissional" src="https://github.com/user-attachments/assets/697f8db1-a247-4fce-a81b-dd86e8d77b45" />
+
+### TELA 13 - PAINEL DO ADMINISTRADOR (RF-002)
+
+<img width="1440" height="1024" alt="11 - Painel do Administrador" src="https://github.com/user-attachments/assets/720b238d-3cfc-4a0e-998d-5ba2541d947d" />
+
+### TELA 14 - DADOS DO ESTABELECIMENTO (RF-002)
+
+<img width="1440" height="1024" alt="13 - Dados do Estabelecimento" src="https://github.com/user-attachments/assets/174de060-cda1-4075-a7a9-423eb716d888" />
+
 
 
 ---
