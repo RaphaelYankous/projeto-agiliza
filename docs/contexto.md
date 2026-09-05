@@ -61,8 +61,8 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | Julio de Oliveira | `xSC4Rx` | `📝 Em Progresso` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
 | **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
-| **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | Kelven Rodrigues da Silva | `puckelvensilva` | `📝 Em Progresso` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
-| **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | Kelven Rodrigues da Silva | `puckelvensilva` | `📝 Em Progresso` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
+| **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
+| **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
 | **H37a** | `T1.8` | `ATV1.2` | Wireframes do Frontend Web e Fluxograma de Navegação | Vinícius Claret Nunes | `viniciusclaretnuns` | `✔️ Entregue` | [Seção 6.0](#-projeto-do-frontend-web) | [ ] |
 | **H38a** | `T1.9` | `ATV1.2` | Wireframes do Frontend Móvel e Fluxo de Gestos | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Seção 7.0](#-projeto-do-frontend-movel) | [ ] |
 
@@ -289,7 +289,38 @@ graph TD
 
 ---
 
-## 5.1 — Autenticação de Usuários
+
+### 5.1 Cadastro de Novo Cliente (App)
+
+**Endpoint:** (`/api/v1/auth/register`)
+
+- **Método**: `POST`
+
+**Payload de Requisição**
+```json
+{
+  "nome": "Lucas Mendes",
+  "email": "lucas.mendes@email.com",
+  "telefone": "(31) 97777-6666",
+  "password": "senha_segura_123"
+}
+```
+
+**Resposta de Sucesso — 201 Created**
+```json
+{
+  "mensagem": "Usuário criado com sucesso",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 42,
+    "nome": "Lucas Mendes",
+    "email": "lucas.mendes@email.com",
+    "tipo": "cliente"
+  }
+}
+```
+
+### 5.2 Autenticação de Usuários
 
 **Endpoint:** (`/api/v1/auth/login`)
 
@@ -299,8 +330,8 @@ graph TD
 
 ```json
 {
-  "email": "cliente@email.com",
-  "password": "senha_encriptada"
+  "email": "carlos@email.com",
+  "password": "123@mudar"
 }
 ```
 
@@ -313,20 +344,78 @@ graph TD
   "user": {
     "id": 1,
     "nome": "Carlos Silva",
-    "email": "cliente@email.com",
+    "email": "carlos@email.com",
     "tipo": "cliente"
   }
 }
 ```
 
-## 5.2 — Listagem de Horários Disponíveis
+### 5.3 Estabelecimentos (barbearias/salões)
 
+**Endpoint:** (`/api/v1/estabelecimentos`)
 
-**Payload de Requisição**
+**Método:** `GET`
 
-Não possui payload, pois se trata de uma requisição GET.
+### Payload de Requisição
+- **Query Params**: `lat`, `lng`, `raio`, `proximidade`, `servico`, `pagina`, `limite`
+
+```json
+{
+    "total": 3,
+    "estabelecimentos": [
+      {
+        "id": 1,
+        "nome": "Barbearia Clássica",
+        "foto_perfil": "...",
+        "endereco": { "cidade": "Belo Horizonte", "uf": "MG" },
+        "distancia_km": 1.2,
+        "avaliacao_media": 4.8
+      }
+    ]
+```
+
+### 5.4 Listagem de Serviços Oferecidos (App e Web)
+
+**Endpoint:** (`/api/v1/servicos`)
+
+- **Método**: `GET`
 
 **Resposta de Sucesso — 200 OK**
+
+```json
+{
+  "totalServicos": 3,
+  "servicos": [
+    {
+      "id": 1,
+      "nome": "Corte de Cabelo",
+      "descricao": "Corte degradê, social ou máquina",
+      "duracaoMinutos": 30,
+      "preco": 45.00
+    },
+    {
+      "id": 2,
+      "nome": "Barba Completa",
+      "descricao": "Barboterapia com toalha quente",
+      "duracaoMinutos": 30,
+      "preco": 35.00
+    },
+    {
+      "id": 3,
+      "nome": "Combo (Cabelo + Barba)",
+      "descricao": "Corte de cabelo e barboterapia completa",
+      "duracaoMinutos": 60,
+      "preco": 70.00
+    }
+  ]
+}
+```
+
+### 5.5 Listagem de Horários Disponíveis
+**Endpoint:** (`/api/v1/agendamentos/horariosDisponiveis`)
+- **Método**: `GET`
+
+**Payload de Requisição**
 
 ```json
 {
@@ -342,7 +431,24 @@ Não possui payload, pois se trata de uma requisição GET.
 }
 ```
 
-## 5.3 — Criação de Novo Agendamento pelo Aplicativo
+### 5.6 Agendamentos
+**Endpoint:** (`/api/v1/agendamentos/disponibilidade`)
+- **Método**: `GET`
+
+**Payload de Requisição**
+- **Query Params**: `estabelecimento_id`, `profissional_id`, `cliente_id`, `status`, `todos opcionais`
+
+**Resposta de Sucesso — 200 OK**
+
+  ```json
+  {
+    "agendamentos": [
+      { "id": 10, "cliente": "Pedro Ivo", "profissional": "Kelven Rodrigues", "servico": "Corte Clássico", "dataHora": "2026-09-08T14:00:00-03:00", "status": "pendente" }
+    ]
+  }
+  ```
+
+### 5.7 Criação de Novo Agendamento pelo Aplicativo
 
 **Endpoint:** (`/api/v1/agendamentos`)
 
@@ -378,7 +484,7 @@ Authorization: Bearer <TOKEN_JWT>
 }
 ```
 
-## 5.4 — Listagem Geral de Agendamentos para o Painel Web
+### 5.8 Listagem Geral de Agendamentos para o Painel Web
 
 **Endpoint**: (`/api/v1/admin/agendamentos`)
 
@@ -388,10 +494,6 @@ Cabeçalho
 Authorization: Bearer <TOKEN_JWT>
 Parâmetros de Query
 data=2026-09-10
-
-**Payload de Requisição**
-
-Não possui payload, pois se trata de uma requisição GET.
 
 **Resposta de Sucesso — 200 OK**
 ```json
@@ -420,83 +522,12 @@ Não possui payload, pois se trata de uma requisição GET.
 }
 ```
 
-## 5.5 — Cadastro de Novo Cliente (App)
-
-**Endpoint:** (`/api/v1/auth/register`)
-
-- **Método**: `POST`
-
-**Payload de Requisição**
-```json
-{
-  "nome": "Lucas Mendes",
-  "email": "lucas.mendes@email.com",
-  "telefone": "(31) 97777-6666",
-  "password": "senha_segura_123"
-}
-```
-
-**Resposta de Sucesso — 201 Created**
-```json
-{
-  "mensagem": "Usuário criado com sucesso",
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "id": 42,
-    "nome": "Lucas Mendes",
-    "email": "lucas.mendes@email.com",
-    "tipo": "cliente"
-  }
-}
-```
-## 5.6 — Listagem de Serviços Oferecidos (App e Web)
-
-**Endpoint:** (`/api/v1/servicos`)
-
-- **Método**: `GET`
-
-**Payload de Requisição**
-Não possui payload, pois se trata de uma requisição GET.
-
-**Resposta de Sucesso — 200 OK**
-
-```json
-{
-  "totalServicos": 3,
-  "servicos": [
-    {
-      "id": 1,
-      "nome": "Corte de Cabelo",
-      "descricao": "Corte degradê, social ou máquina",
-      "duracaoMinutos": 30,
-      "preco": 45.00
-    },
-    {
-      "id": 2,
-      "nome": "Barba Completa",
-      "descricao": "Barboterapia com toalha quente",
-      "duracaoMinutos": 30,
-      "preco": 35.00
-    },
-    {
-      "id": 3,
-      "nome": "Combo (Cabelo + Barba)",
-      "descricao": "Corte de cabelo e barboterapia completa",
-      "duracaoMinutos": 60,
-      "preco": 70.00
-    }
-  ]
-}
-```
-## 5.7 — Histórico de Agendamentos do Cliente (App)
+### 5.9 Histórico de Agendamentos do Cliente (App)
 
 **Endpoint:** (`/api/v1/agendamentos/me`)
 
 - **Método**: `GET`
-- 
-**Payload de Requisição**
 
-Não possui payload, pois se trata de uma requisição GET.
 **Resposta de Sucesso — 200 OK**
 
 ```json
@@ -523,7 +554,7 @@ Não possui payload, pois se trata de uma requisição GET.
 }
 ```
 
-## 5.8 — Atualização de Status do Agendamento (Painel Web)
+### 5.10 Atualização de Status do Agendamento (Painel Web)
 
 **Endpoint:** (`/api/v1/admin/agendamentos/{id}/status`)
 
@@ -549,6 +580,20 @@ id = ID do agendamento (ex: 105)
     "status": "concluido",
     "dataHora": "2026-09-10T10:00:00Z"
   }
+}
+```
+
+### 5.11 Estrutura Padrão de Erros da API
+
+Para facilitar o tratamento de exceções nos clientes (App Mobile e Painel Web), a API retorna um padrão de erro uniforme para falhas de validação, erro interno ou problemas de autenticação.
+
+Exemplo de Resposta de Erro (400 Bad Request / 401 Unauthorized / 404 Not Found)
+```json
+{
+  "code": 400,
+  "error": "Bad Request",
+  "message": "O horário selecionado não está mais disponível.",
+  "timestamp": "2026-09-04T13:45:00Z"
 }
 ```
 
