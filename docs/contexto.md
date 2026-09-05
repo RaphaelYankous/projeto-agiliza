@@ -290,7 +290,7 @@ graph TD
 ---
 
 
-## 5.1 — Cadastro de Novo Cliente (App)
+### 5.1 Cadastro de Novo Cliente (App)
 
 **Endpoint:** (`/api/v1/auth/register`)
 
@@ -320,7 +320,7 @@ graph TD
 }
 ```
 
-## 5.2 — Autenticação de Usuários
+### 5.2 Autenticação de Usuários
 
 **Endpoint:** (`/api/v1/auth/login`)
 
@@ -350,7 +350,7 @@ graph TD
 }
 ```
 
-## 5.3 — Estabelecimentos (barbearias/salões)
+### 5.3 Estabelecimentos (barbearias/salões)
 
 **Endpoint:** (`/api/v1/estabelecimentos`)
 
@@ -358,7 +358,6 @@ graph TD
 
 ### Payload de Requisição
 - **Query Params**: `lat`, `lng`, `raio`, `proximidade`, `servico`, `pagina`, `limite`
-
 
 ```json
 {
@@ -375,14 +374,11 @@ graph TD
     ]
 ```
 
-## 5.4 — Listagem de Serviços Oferecidos (App e Web)
+### 5.4 Listagem de Serviços Oferecidos (App e Web)
 
 **Endpoint:** (`/api/v1/servicos`)
 
 - **Método**: `GET`
-
-**Payload de Requisição**
-Não possui payload, pois se trata de uma requisição GET.
 
 **Resposta de Sucesso — 200 OK**
 
@@ -415,15 +411,11 @@ Não possui payload, pois se trata de uma requisição GET.
 }
 ```
 
-## 5.5 — Listagem de Horários Disponíveis
+### 5.5 Listagem de Horários Disponíveis
 **Endpoint:** (`/api/v1/agendamentos/horariosDisponiveis`)
 - **Método**: `GET`
 
 **Payload de Requisição**
-
-Não possui payload, pois se trata de uma requisição GET.
-
-**Resposta de Sucesso — 200 OK**
 
 ```json
 {
@@ -439,7 +431,7 @@ Não possui payload, pois se trata de uma requisição GET.
 }
 ```
 
-## 5.6 — Agendamentos
+### 5.6 Agendamentos
 **Endpoint:** (`/api/v1/agendamentos/disponibilidade`)
 - **Método**: `GET`
 
@@ -456,7 +448,7 @@ Não possui payload, pois se trata de uma requisição GET.
   }
   ```
 
-## 5.7 — Criação de Novo Agendamento pelo Aplicativo
+### 5.7 Criação de Novo Agendamento pelo Aplicativo
 
 **Endpoint:** (`/api/v1/agendamentos`)
 
@@ -492,7 +484,7 @@ Authorization: Bearer <TOKEN_JWT>
 }
 ```
 
-## 5.8 — Listagem Geral de Agendamentos para o Painel Web
+### 5.8 Listagem Geral de Agendamentos para o Painel Web
 
 **Endpoint**: (`/api/v1/admin/agendamentos`)
 
@@ -502,10 +494,6 @@ Cabeçalho
 Authorization: Bearer <TOKEN_JWT>
 Parâmetros de Query
 data=2026-09-10
-
-**Payload de Requisição**
-
-Não possui payload, pois se trata de uma requisição GET.
 
 **Resposta de Sucesso — 200 OK**
 ```json
@@ -534,15 +522,11 @@ Não possui payload, pois se trata de uma requisição GET.
 }
 ```
 
-## 5.9 — Histórico de Agendamentos do Cliente (App)
+### 5.9 Histórico de Agendamentos do Cliente (App)
 
 **Endpoint:** (`/api/v1/agendamentos/me`)
 
 - **Método**: `GET`
-  
-**Payload de Requisição**
-
-Não possui payload, pois se trata de uma requisição GET.
 
 **Resposta de Sucesso — 200 OK**
 
@@ -570,7 +554,7 @@ Não possui payload, pois se trata de uma requisição GET.
 }
 ```
 
-## 5.10— Atualização de Status do Agendamento (Painel Web)
+### 5.10 Atualização de Status do Agendamento (Painel Web)
 
 **Endpoint:** (`/api/v1/admin/agendamentos/{id}/status`)
 
@@ -599,7 +583,7 @@ id = ID do agendamento (ex: 105)
 }
 ```
 
-## 5.11— Estrutura Padrão de Erros da API
+### 5.11 Estrutura Padrão de Erros da API
 
 Para facilitar o tratamento de exceções nos clientes (App Mobile e Painel Web), a API retorna um padrão de erro uniforme para falhas de validação, erro interno ou problemas de autenticação.
 
