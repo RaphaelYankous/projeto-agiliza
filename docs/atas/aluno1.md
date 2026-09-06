@@ -93,3 +93,9 @@ Espaço de controle onde constam as atividades de cada etapa, as rubricas associ
     *   *Evidência*: (Ex: Link para vídeo público de demonstração do aplicativo web e mobile integrados)
     *   *Feedback*: Aguardando upload do vídeo expositivo.
 
+
+*** 
+
+## 🎬 Apresentações:
+
+### [Etapa 1](https://youtu.be/oaYOZb6fc44)
