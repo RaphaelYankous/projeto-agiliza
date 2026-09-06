@@ -98,4 +98,4 @@ Espaço de controle onde constam as atividades de cada etapa, as rubricas associ
 
 ## 🎬 Apresentações:
 
-### [Etapa 1] (https://youtu.be/oaYOZb6fc44)
+### [Etapa 1](https://youtu.be/oaYOZb6fc44)
