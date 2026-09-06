@@ -17,7 +17,7 @@ Esses dados servem como chave primária para realizar o acompanhamento do reposi
 | **Aluno 3** | Kelven Rodrigues da Silva | `puckelvensilva` | APIs Backend |
 | **Aluno 4** | Leticia Beatriz da Silva | `leticiabeatrizs` | Banco de dados / Frontend Web |
 | **Aluno 5** | Pedro Ivo Dias Ferreira da Silva | `PedroD98` | APIs Backend / Testes |
-| **Aluno 6** | [Vinícius Claret Nunes] | `viniciusclaretnuns` | [Ex: Designer / Frontend Web] |
+| **Aluno 6** | Vinícius Claret Nunes | `viniciusclaretnuns` | Designer / Frontend Web|
 | **Aluno 7** | Julio de Oliveira Nascimento | `xSC4Rx` | APIs Backend / Frontend Mobile |
 
 ---
