@@ -1,4 +1,4 @@
-# 📊 Portal de Acompanhamento e Avaliação: Aluno 6
+# 📊 Portal de Acompanhamento e Avaliação: Aluno 7
 
 Este portal registra a participação real do estudante, seu progresso em cada rubrica do projeto e os pareceres de feedback estruturados de acordo com as entregas planejadas.
 
@@ -77,3 +77,8 @@ Espaço de controle onde constam as atividades de cada etapa, as rubricas associ
     *   *Evidência*: (Ex: Link para vídeo público de demonstração do aplicativo web e mobile integrados)
     *   *Feedback*: Aguardando upload do vídeo expositivo.
 
+*** 
+
+## 🎬 Apresentações:
+
+### [Etapa 1](https://www.youtube.com/watch?v=V541W_SDxcc)
