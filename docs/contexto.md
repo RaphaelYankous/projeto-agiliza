@@ -599,13 +599,109 @@ Exemplo de Resposta de Erro (400 Bad Request / 401 Unauthorized / 404 Not Found)
 
 # 6. Projeto do Frontend Web
 
-*(Esta seção atende diretamente à rubrica **H37a**)*
+Objetivo
+- Fornecer a interface web que clientes, profissionais e administradores usarão para buscar serviços, agendar horários e gerir o estabelecimento.
 
-[Aqui o grupo deve descrever as interações que o usuário do canal Web executará de forma responsiva.]
+Quem usa:
+- Cliente: busca salões, escolhe serviço e agenda.
+- Profissional: vê sua agenda e registra folgas/bloqueios.
+- Administrador/Lojista: gerencia serviços, profissionais e visualiza métricas básicas.
+
+O que o site permite:
+- Procurar salões por categoria e ver avaliações.
+- Ver a página do salão com serviços e profissionais.
+- Escolher data e horário compatível com o serviço.
+- Confirmar agendamento e ver histórico de agendamentos.
+- Profissionais bloquearem horários e consultarem sua agenda.
+- Administrador editar dados do estabelecimento e ver indicadores simples (atendimentos, avaliações).
+
+Páginas principais:
+- Login / Cadastro — entrar ou criar conta.
+- Home / Lista — lista de salões com busca rápida.
+- Busca e Filtros — refinar resultados por serviço e avaliação.
+- Detalhe do Salão — informações, serviços e botão “Agendar”.
+- Escolha de Horários — selecionar data e horário disponível.
+- Confirmação de Agendamento — resumo final e confirmação.
+- Meus Agendamentos — lista e opção de cancelar/avaliar.
+- Agenda do Profissional — visão do dia para quem trabalha no salão.
+- Avaliação Atendimento — permite avaliar o atendimento e deixar comentario.
+- Bloqueio / Folga — registrar ausências.
+- Perfil / Fidelidade — ver pontos e histórico.
+- Perfil Profissional — ver e gerenciar dados da conta.
+- Painel do Administrador / Dados do Estabelecimento — alterar horários, endereço e dados da loja.
+
 
 ### 6.1. Relação de Telas do Sistema Web:
-- **Tela 1: Dashboard Administrativo**: [Descreva que informações e gráficos estarão expostos na console]
-- **Tela 2: Cadastro de Entidades**: ...
+
+- Tela 1 — Cadastro / Login (RF-001)  
+  Objetivo: criar conta e autenticar com seleção de perfil (Cliente / Profissional / Administrador).  
+  Componentes visíveis: formulário (nome, e‑mail, telefone, senha), botão principal fixo na base, link para cadastro/recuperação de senha.  
+  Ações principais: validação inline, envio do formulário, navegação para a Home.
+
+- Tela 2 — Home / Lista (RF-011)  
+  Objetivo: exibir estabelecimentos próximos e apresentar filtros rápidos.  
+  Componentes visíveis: barra de busca, chips de categoria, lista de cards com imagem/distância/avaliação, mapa preview.  
+  Ações principais: pesquisar, aplicar categoria, abrir detalhe do estabelecimento.
+
+- Tela 3 — Busca e Filtros (RF-011)  
+  Objetivo: refinar a lista exibida na Home.  
+  Componentes visíveis: painel de filtros (serviço, avaliação, horário), sliders e checkboxes, lista atualizável.  
+  Ações principais: aplicar/redefinir filtros e ordenar resultados.
+
+- Tela 4 — Detalhe do Salão (RF-004)  
+  Objetivo: apresentar informações completas do estabelecimento, serviços e profissionais.  
+  Componentes visíveis: galeria/header, abas (Serviços / Profissionais / Avaliações), botão fixo “Agendar”.  
+  Ações principais: visualizar serviço/profissional e ir para seleção de horários.
+
+- Tela 5 — Escolha de Horários (RF-005)  
+  Objetivo: mostrar opções de horários compatíveis com o serviço selecionado.  
+  Componentes visíveis: carrossel de datas, grade de horários com estados (disponível/selecionado/indisponível), botão confirmar fixo.  
+  Ações principais: selecionar data/hora e avançar para confirmação.
+
+- Tela 6 — Confirmação de Agendamento (RF-006)  
+  Objetivo: apresentar resumo final antes da confirmação.  
+  Componentes visíveis: resumo do serviço/profissional/data/hora/valor; botões de ação (Confirmar, Ver no mapa, Meus agendamentos).  
+  Ações principais: confirmar agendamento e escolher próxima ação de navegação.
+
+- Tela 7 — Meus Agendamentos (RF-009 / RF-010)  
+  Objetivo: listar agendamentos ativos e histórico com opções de gerenciamento.  
+  Componentes visíveis: cards de agendamento com horário/status, ação de swipe para cancelar, filtros por data/status.  
+  Ações principais: visualizar detalhes, cancelar, avaliar serviço.
+
+- Tela 8 — Agenda do Profissional (RF-007)  
+  Objetivo: mostrar agenda diária do profissional com visão rápida de ocupação.  
+  Componentes visíveis: lista/grade por horário, indicadores de ocupação, atalhos para bloquear horários.  
+  Ações principais: visualizar atendimentos do dia, acionar bloqueios rápidos.
+
+- Tela 9 — Avaliação Pós-Atendimento (RF-013)  
+  Objetivo: coletar nota e comentário após a conclusão do serviço.  
+  Componentes visíveis: componente de estrelas, campo de comentário com contador, botão Enviar.  
+  Ações principais: submeter avaliação e retornar à lista de agendamentos.
+
+- Tela 10 — Bloqueio / Folga (RF-008)  
+  Objetivo: registrar indisponibilidades do profissional.  
+  Componentes visíveis: seletores De/Até, toggle “Dia inteiro”, campo para motivo, botão Salvar.  
+  Ações principais: definir bloqueio e atualizar visual da agenda.
+
+- Tela 11 — Perfil / Fidelidade (RF-014)  
+  Objetivo: exibir saldo de pontos, progresso e opções de resgate.  
+  Componentes visíveis: cartão de pontos, barra de progresso, lista de recompensas.  
+  Ações principais: visualizar histórico e iniciar resgate.
+
+- Tela 12 — Perfil Profissional  
+  Objetivo: mostrar informações do profissional, serviços e avaliações recebidas.  
+  Componentes visíveis: resumo, lista de serviços, avaliações e botão editar.  
+  Ações principais: editar dados e gerenciar serviços oferecidos.
+
+- Tela 13 — Painel do Administrador (RF-002)  
+  Objetivo: fornecer visão operacional com KPIs e atalhos de gestão.  
+  Componentes visíveis: cartões de KPI, gráfico de tendência, lista de próximos agendamentos, atalhos rápidos.  
+  Ações principais: filtrar por período, acessar áreas de cadastro e relatórios.
+
+- Tela 14 — Dados do Estabelecimento (RF-002)  
+  Objetivo: editar informações operacionais do estabelecimento.  
+  Componentes visíveis: formulário com campos de endereço, horários (timepickers), chips para dias da semana e botão Salvar fixo.  
+  Ações principais: editar e salvar dados operacionais.
 
 ### 6.2. Wireframes Web:
 
