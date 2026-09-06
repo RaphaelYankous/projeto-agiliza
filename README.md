@@ -11,12 +11,12 @@ Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo de
 ## Integrantes
 
 * [João Pedro Lopes da Silva](docs/atas/aluno1.md)
-* [Julio de Oliveira Nascimento](docs/atas/aluno2.md)
+* [Raphael Yankous Machado Clemente](docs/atas/aluno2.md)
 * [Kelven Rodrigues da Silva](docs/atas/aluno3.md)
 * [Leticia Beatriz da Silva](docs/atas/aluno4.md)
 * [Pedro Ivo Dias Ferreira da Silva](docs/atas/aluno5.md)
-* [Raphael Yankous Machado Clemente](docs/atas/aluno6.md)
-* [Vinícius Claret Nunes](docs/atas/aluno7.md)
+* [Vinícius Claret Nunes](docs/atas/aluno6.md)
+* [Julio de Oliveira Nascimento](docs/atas/aluno7.md)
 
 ## Orientador
 
