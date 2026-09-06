@@ -82,7 +82,7 @@ O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Bras
 * **Objetivo Geral**:
   Desenvolver uma plataforma de gerenciamento para barbearias e salões de beleza, unindo o controle do lojista sobre loja, profissionais e agendas à busca de serviços por parte do cliente com base na sua localização.
 
-* **Objetivos Críticos **:
+* **Objetivos Críticos**:
   1. Implementar uma API que integre os dados de estabelecimentos, profissionais e horários entre o painel do lojista e o app do cliente
   2. Criar uma busca geolocalizada onde o cliente filtra por serviço, avaliação e horário disponível, e agenda direto pelo sistema.
   3. Garantir que a agenda dos profissionais não sofra conflitos de horário mesmo com vários acessos simultâneos.
@@ -270,8 +270,8 @@ graph TD
 * **Por que escolhemos:** O MySQL cuida da parte principal, estruturando os dados relacionais para não deixar dois clientes marcarem o mesmo horário com o mesmo barbeiro. Já o MongoDB fica responsável por armazenar logs e artefatos, como documentos, que não precisam de uma estrutura relacional fixa.
 
 **Envio de E-mail (SendGrid)**
-* **O que escolhemos: SendGrid.
-* **Por que escolhemos: Serviço terceirizado para envio de e-mails transacionais (ex: confirmação de agendamento).
+* **O que escolhemos:** SendGrid.
+* **Por que escolhemos:** Serviço terceirizado para envio de e-mails transacionais (ex: confirmação de agendamento).
 
 **Onde vamos hospedar**
 * **API e Banco de Dados:** Vamos usar serviços em nuvem como Render.
