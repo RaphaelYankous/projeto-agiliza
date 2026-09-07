@@ -1,106 +1,83 @@
-# 📊 Painel de Avaliação e Feedback Contínuo: Etapa 1
+# 📊 Feedback da Etapa 1: Etapa 1: Contexto e Planejamento da Solução Distribuída
 
-Este documento serve como painel de monitoramento do progresso individual e coletivo da equipe referente às competências e rubricas da **Etapa 1: Contexto e Planejamento**.
-
----
-
-## 📅 Histórico de Avaliações
-- **Última Execução**: *Aguardando primeira verificação e consolidação do painel de notas*
-- **Avaliador**: Coordenação Acadêmica / Mecanismos de Feedback
-- **Submissão Atual**: `Versão de Inicialização de Planejamento (Template)`
+- **Última Avaliação**: `2026-09-07`
 
 ---
 
-## 📊 PAINEL GERAL DE PARTICIPAÇÃO E RUBRICAS (ETAPA 1)
+## 🌟 Pontos Fortes da Equipe
+- Introdução clara e bem delimitada: o problema (gestão manual de agenda em barbearias/salões) é específico, o objetivo geral decorre diretamente dele e a justificativa usa dados de mercado concretos (Sebrae) — não é um texto genérico.
+- Arquitetura distribuída coerente de ponta a ponta: o diagrama de componentes (4.1), a stack tecnológica (4.2) e o catálogo de serviços com SLA (3.0) contam a mesma história e foram mantidos sincronizados conforme a stack evoluiu (ex.: migração de Express/Postgres/Redis para NestJS/MySQL/MongoDB refletida nos três lugares).
+- Especificação de contratos de API completa e aplicável: os 11 endpoints da Seção 5 cobrem os principais fluxos do sistema, com payload, resposta de sucesso e um padrão único de erro — pronta para orientar a Etapa 2.
+- Wireframes mobile (texto, tabela de navegação, diagrama Mermaid e 14 telas com leitura de usabilidade) e wireframes web (14 telas) entregues de forma completa, com trabalho bem distribuído ao longo de várias sessões, não concentrado na véspera.
 
-Análise estruturada de entregas, autoria das seções nos documentos de planejamento e engajamento prático nas atividades da Etapa 1, calculando os percentuais de 0% a 100%:
-
-| Estudante Avaliado | Nota Contribuição Real | H34a (Serviços TI) | H35a (Arq Distr) | H36a (APIs Plan) | H37a (Web Plan) | H38a (Mobile Plan) | Status Global da Etapa |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Aluno 1** | `0%` | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
-| **Aluno 2** | `0%` | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
-| **Aluno 3** | `0%` | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
-| **Aluno 4** | `0%` | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
-| **Aluno 5** | `0%` | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
-| **Aluno 6** | `0%` | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
-
-*Legenda de Status*: `❌ Pendente (<50%)` | `⚠️ Atenção (51% a 89%)` | `✔️ Concluído (>=90%)`
+## ⚠️ Oportunidades de Melhoria
+- A tabela de Requisitos Não Funcionais tem problemas de conteúdo: RNF-001 e RNF-002 têm texto idêntico em categorias diferentes (aparente erro de cópia), e RNF-003 (RBAC) e RNF-006 (criptografia) estão classificados como "Disponibilidade"/"Desempenho" quando são, na prática, requisitos de Segurança.
+- RF-009 e RF-010 têm a mesma descrição para canais diferentes (Backend e Web) — falta diferenciar o que muda entre eles.
+- A Seção 6 (Frontend Web) não tem um fluxograma de navegação equivalente ao diagrama Mermaid da Seção 7 (Mobile), apesar de a tarefa (H37a) pedir explicitamente "Wireframes... e Fluxograma de Navegação".
+- Participação desigual na qualidade da entrega: enquanto a maior parte da equipe entregou conteúdo tecnicamente coerente e revisado, a atividade de requisitos concentrou a maioria das inconsistências apontadas nesta rodada.
 
 ---
 
-## 🔍 MAPEAMENTO DETALHADO POR ESTUDANTE (ENTREGUE vs. LACUNAS)
+## 👥 Quadro de Participação da Equipe
 
-O quadro abaixo descreve a constatação física das entregas substanciais e lacunas de desenvolvimento planejadas para cada estudante, fornecendo um roteiro de ação individualizado:
-
-### 👤 Aluno 1: [Nome do Aluno 1]
-- **Tarefas Associadas**: `T1.1` (Contexto/Objetivos) e `T1.4` (Catálogo de Serviços)
-- **✔️ O que foi entregue (Sinal de Contribuição Real)**:
-  - *Evidência*: Nenhum texto autoral detectado além do template padrão.
-- **❌ Lacunas Identificadas (O que falta fazer)**:
-  - Definir o problema prático e os objetivos em [docs/contexto.md](docs/contexto.md).
-  - Criar o catálogo contendo as especificações de SLA nos serviços do sistema.
-  - Atualizar o status físico das tarefas no Portal de Acompanhamento [docs/atas/aluno1.md](docs/atas/aluno1.md).
-
----
-
-### 👤 Aluno 2: [Nome do Aluno 2]
-- **Tarefas Associadas**: `T1.2` (Personas/Stakeholders) e `T1.9` (Wireframes Mobile)
-- **✔️ O que foi entregue (Sinal de Contribuição Real)**:
-  - *Evidência*: Nenhuma alteração substantiva encontrada.
-- **❌ Lacunas Identificadas (O que falta fazer)**:
-  - Desenhar as personas do público-alvo com suas aspirações e dores.
-  - Criar e referenciar as imagens de wireframes para smartphones em `docs/img/` e lincá-los na Seção 7 de [docs/contexto.md](docs/contexto.md).
-  - Atualizar o status físico das tarefas no Portal de Acompanhamento [docs/atas/aluno2.md](docs/atas/aluno2.md).
+| Aluno | Nome | GitHub | Commits | % Participação |
+| :---: | :--- | :--- | :---: | :---: |
+| 1 | João Pedro Lopes da Silva | `JoaoLopes994` | 16 | `97%` |
+| 2 | Raphael Yankous Machado Clemente | `RaphaelYankous` | 8 | `97%` |
+| 3 | Kelven Rodrigues da Silva | `puckelvensilva` | 24 | `98%` |
+| 4 | Leticia Beatriz da Silva | `leticiabeatrizs` | 25 | `97%` |
+| 5 | Pedro Ivo Dias Ferreira da Silva | `PedroD98` | 40 | `98%` |
+| 6 | Vinícius Claret Nunes | `viniciusclaretnuns` | 12 | `82%` |
+| 7 | Julio de Oliveira Nascimento | `xSC4Rx` | 8 | `73%` |
 
 ---
 
-### 👤 Aluno 3: [Nome do Aluno 3]
-- **Tarefas Associadas**: `T1.3` (Requisitos/Priorização) e `T1.8` (Wireframes Web)
-- **✔️ O que foi entregue (Sinal de Contribuição Real)**:
-  - *Evidência*: Nenhuma alteração substantiva encontrada.
-- **❌ Lacunas Identificadas (O que falta fazer)**:
-  - Preencher a listagem de requisitos funcionais mínimos com canais específicos.
-  - Adicionar o fluxo navegacional e wireframes responsivos para microcomputadores em [docs/contexto.md](docs/contexto.md).
-  - Atualizar o status físico das tarefas no Portal de Acompanhamento [docs/atas/aluno3.md](docs/atas/aluno3.md).
+## 🔍 Avaliação Individual por Atividades Entregues
+
+### 👤 Aluno 1: João Pedro Lopes da Silva
+- **✔️ Entregue**: Problema, Objetivos e Justificativa (T1.1) — commit `3e85c87`; refinamento extra da seção de Tecnologias e Hospedagem — commits `dfc793b`, `e3b09cb`.
+- **❌ Pendente/Incompleto**: nenhuma pendência na sua tarefa oficial.
+- **Parecer**: Entrega principal clara e bem fundamentada, com engajamento adicional fora do próprio escopo para manter a coerência técnica do documento.
 
 ---
 
-### 👤 Aluno 4: [Nome do Aluno 4]
-- **Tarefas Associadas**: `T1.5` (Diagrama de Componentes Físico/Lógico)
-- **✔️ O que foi entregue (Sinal de Contribuição Real)**:
-  - *Evidência*: Nenhuma alteração substantiva encontrada.
-- **❌ Lacunas Identificadas (O que falta fazer)**:
-  - Atualizar o diagrama Mermaid ou de imagem estrutural que retrate um sistema distribuído realizado em grupo.
-  - Atualizar o status físico das tarefas no Portal de Acompanhamento [docs/atas/aluno4.md](docs/atas/aluno4.md).
+### 👤 Aluno 2: Raphael Yankous Machado Clemente
+- **✔️ Entregue**: Catálogo de Serviços Web e SLA (T1.4) — commit `90c4028`; conteúdo textual da Seção 6 (Frontend Web) — commit `5fb9143`.
+- **❌ Pendente/Incompleto**: nenhuma pendência na sua tarefa oficial.
+- **Parecer**: Cumpriu bem sua tarefa e ainda assumiu a redação do frontend web, ampliando sua contribuição real à equipe.
 
 ---
 
-### 👤 Aluno 5: [Nome do Aluno 5]
-- **Tarefas Associadas**: `T1.6` (Tecnologias Distribuídas e Hospedagem)
-- **✔️ O que foi entregue (Sinal de Contribuição Real)**:
-  - *Evidência*: Nenhuma alteração de texto autoral detectada.
-- **❌ Lacunas Identificadas (O que falta fazer)**:
-  - Justificar e catalogar as escolhas da pilha distribuída (Database, Gateways, Containers, API, etc).
-  - Descrever de que forma estes canais de software serão hospedados paralelamente em nuvem.
-  - Atualizar o status físico das tarefas no Portal de Acompanhamento [docs/atas/aluno5.md](docs/atas/aluno5.md).
+### 👤 Aluno 3: Kelven Rodrigues da Silva
+- **✔️ Entregue**: Tecnologias e Hospedagem (T1.6) — commit `7480256`; Contratos de API (T1.7) — commits `3cf8815`, `3b86775`, `5c89762`, `68c2d8f`, `e4b0a70`.
+- **❌ Pendente/Incompleto**: nenhuma pendência nas suas duas tarefas.
+- **Parecer**: Duas entregas técnicas sólidas e detalhadas, com evolução incremental visível nos commits ao longo de toda a etapa.
 
 ---
 
-### 👤 Aluno 6: [Nome do Aluno 6]
-- **Tarefas Associadas**: `T1.7` (Especificação de Contratos de API)
-- **✔️ O que foi entregue (Sinal de Contribuição Real)**:
-  - *Evidência*: Nenhuma alteração de texto autoral detectada.
-- **❌ Lacunas Identificadas (O que falta fazer)**:
-  - Especificar os endpoints base com payloads estruturados em formato JSON e códigos de retorno HTTP sem usar as estruturas de exemplo pré-definidas.
-  - Atualizar o status físico das tarefas no Portal de Acompanhamento [docs/atas/aluno6.md](docs/atas/aluno6.md).
+### 👤 Aluno 4: Leticia Beatriz da Silva
+- **✔️ Entregue**: Wireframes Móveis e Fluxo de Gestos (T1.9) — texto/tabela/diagrama no commit `9286e49`; imagens nos commits `db7f506`, `a8543f2`, `8c2ad21`.
+- **❌ Pendente/Incompleto**: nenhuma pendência na sua tarefa oficial.
+- **Parecer**: A entrega mais completa e detalhada da etapa, com boa distribuição de trabalho em múltiplas sessões.
 
 ---
 
-## 🛠️ DIRETRIZES DE AVALIAÇÃO DO PROJETO
+### 👤 Aluno 5: Pedro Ivo Dias Ferreira da Silva
+- **✔️ Entregue**: Personas e Stakeholders (T1.2) — commit `89930f8`; Diagrama de Arquitetura (T1.5) — commits `9fc8df7`, `4b05fef`.
+- **❌ Pendente/Incompleto**: nenhuma pendência nas suas duas tarefas.
+- **Parecer**: Entregas coerentes entre si e com o restante do documento, além de forte atuação na integração de contribuições de outros colegas.
 
-Este painel se baseia em critérios objetivos para certificar o progresso da equipe:
+---
 
-1. **Parâmetros de Validação**: O avaliador faz a correspondência dos arquivos modificados de design ou seções temáticas, verificando se os placeholders originais foram substituídos por evidências reais e completas do projeto corporativo.
-2. **Modularização e Coerência**: Avalia se os artefatos de wireframes desenhados, fluxo de dados e design condizem mutuamente, certificando de que a distribuição tecnológica planejada é justificada com base em volume e arquitetura distribuída.
-3. **Cruzamento de Commits**: Confirmação da autoria das modificações de texto e códigos associados aos usernames vinculados no quadro de contribuição.
+### 👤 Aluno 6: Vinícius Claret Nunes
+- **✔️ Entregue**: Wireframes do Frontend Web (T1.8) — commits `c410c86`, `61f12cc`.
+- **❌ Pendente/Incompleto**: falta o fluxograma de navegação web exigido pela própria tarefa (H37a) — hoje só há lista de telas e imagens, sem diagrama de fluxo.
+- **Parecer**: Wireframes entregues com qualidade, mas a tarefa está parcialmente concluída até que o fluxograma de navegação seja adicionado.
+
+---
+
+### 👤 Aluno 7: Julio de Oliveira Nascimento
+- **✔️ Entregue**: Requisitos Funcionais e Não Funcionais (T1.3) — commit `285b354`.
+- **❌ Pendente/Incompleto**: corrigir a duplicidade de texto entre RF-009/RF-010 e entre RNF-001/RNF-002, e reclassificar a categoria de RNF-003 e RNF-006 (são requisitos de Segurança, não de Disponibilidade/Desempenho).
+- **Parecer**: Tarefa entregue com volume relevante, mas com inconsistências de classificação e duplicidade que precisam de revisão antes de considerar o requisito fechado.
 

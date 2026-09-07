@@ -1,83 +1,27 @@
 # 📊 Portal de Acompanhamento e Avaliação: Aluno 6
 
-Este portal registra a participação real do estudante, seu progresso em cada rubrica do projeto e os pareceres de feedback estruturados de acordo com as entregas planejadas.
-
-- **Nome Completo**: *Aguardando preenchimento em STUDENTS.md*
-- **Usuário do GitHub**: *Aguardando preenchimento em STUDENTS.md*
-
----
-
-## 📈 Painel Consolidado de Notas e Rubricas
-
-O progresso é atualizado estruturadamente pelo avaliador de acordo com a integralização das tarefas por etapa.
-
-| Rubrica Curricular | Descrição da Rubrica | % Progresso | Evidência Física Coletada | Status |
-| :--- | :--- | :---: | :--- | :---: |
-| **H34a** | Gerenciar e documentar serviços de TI | `0%` | - | ❌ Pendente |
-| **H35a** | Planejar e documentar Arq. Distribuída | `0%` | - | ❌ Pendente |
-| **H35b** | Desenvolver Arq. Distribuída | `0%` | - | ❌ Pendente |
-| **H35c** | Gerenciar Arq. (Testes/Deploy) | `0%` | - | ❌ Pendente |
-| **H36a** | Planejar APIs e Web Services | `0%` | - | ❌ Pendente |
-| **H36b** | Desenvolver APIs e Web Services | `0%` | - | ❌ Pendente |
-| **H36c** | Gerenciar APIs (Testes/Deploy) | `0%` | - | ❌ Pendente |
-| **H37a** | Planejar Aplicação Web | `0%` | - | ❌ Pendente |
-| **H37b** | Desenvolver Aplicação Web | `0%` | - | ❌ Pendente |
-| **H37c** | Gerenciar Aplicação Web (Testes/Deploy) | `0%` | - | ❌ Pendente |
-| **H38a** | Planejar Aplicação Móvel | `0%` | - | ❌ Pendente |
-| **H38b** | Desenvolver Aplicação Móvel | `0%` | - | ❌ Pendente |
-| **H38c** | Gerenciar Aplicação Móvel (Testes/Deploy) | `0%` | - | ❌ Pendente |
-
-*Status sugeridos:* `❌ Pendente` (0-49%), `⚠️ Parcial` (50-89%), `✔️ Concluído` (90-100%).
+- **Nome Completo**: Vinícius Claret Nunes
+- **Usuário do GitHub**: `viniciusclaretnuns`
+- **Função Pretendida**: Designer / Frontend Web
 
 ---
 
-## 🔍 Feedback de Desempenho por Etapas / Rubricas / Atividades
+## 📈 Histórico de Participação por Etapa
 
-Espaço de controle onde constam as atividades de cada etapa, as rubricas associadas a cada ação sob a responsabilidade do estudante e a respectiva devolutiva pedagógica de andamento e conclusão do processo de aprendizagem.
-
-### 🏗️ ETAPA 1 - Contexto, Planejamento e Design da Solução
-*   **Atividade 1.7: Modelagem e Especificação de Contratos de API** (Rubrica **H36a**)
-    *   *Percentual de Conclusão*: `0%`
-    *   *Evidência*: (Ex: Modelagem e estruturação estruturada dos contratos JSON em docs/contexto.md#5.0)
-    *   *Feedback*: Aguardando a definição física de endpoints, verbos HTTP e payloads de requisição.
+| Etapa | % Participação | Commits |
+| :---: | :---: | :---: |
+| Etapa 1 | `82%` | `12` |
 
 ---
 
-### ⚙️ ETAPA 2 - Desenvolvimento de APIs e Persistência Backend
-*   **Atividade 2.6: Desenvolvimento de Suites de Testes de Integração API** (Rubrica **H36c**)
-    *   *Percentual de Conclusão*: `0%`
-    *   *Evidência*: (Ex: Escrita física de suítes de asserção automatizadas no diretório backend)
-    *   *Feedback*: Aguardando a modelagem das suítes de validação contra quebras lógicas.
+## 🔍 Avaliação por Etapa
 
----
-
-### 💻 ETAPA 3 - Interface Web Responsiva e Integração de APIs
-*   **Atividade 3.6: Desenvolvimento de Testes Unitários de Componentização Web** (Rubrica **H37c**)
-    *   *Percentual de Conclusão*: `0%`
-    *   *Evidência*: (Ex: Escrita de testes funcionais Jest/React Testing Library em src/frontend/)
-    *   *Feedback*: Aguardando a escrita e checagem de renderização reativa de elementos gráficos.
-
----
-
-### 📱 ETAPA 4 - Interface Móvel e Integração de Recursos Físicos
-*   **Atividade 4.6: Execussão de Roteiros de Testes e Emulação do App** (Rubrica **H38c**)
-    *   *Percentual de Conclusão*: `0%`
-    *   *Evidência*: (Ex: Relato e logs de testes analíticos de emulação do binário do celular)
-    *   *Feedback*: Aguardando o preenchimento da matriz de testes táteis operacionais.
-
----
-
-### 🏁 ETAPA 5 - Consolidação e Apresentação da Solução
-*   **Atividade 5.1: Fechamento Final e Revisão de SLAs** (Rubrica **H34a**)
-    *   *Percentual de Conclusão*: `0%`
-    *   *Evidência*: (Ex: Relatório de fechamento final em presentation/README.md)
-    *   *Feedback*: Aguardando consolidação operacional de serviços.
-*   **Atividade 5.2: Vídeo de Demonstração e MVP Integrado** (Rubricas **H35b**, **H37b**, **H38b**)
-    *   *Percentual de Conclusão*: `0%`
-    *   *Evidência*: (Ex: Link para vídeo público de demonstração do aplicativo web e mobile integrados)
-    *   *Feedback*: Aguardando upload do vídeo expositivo.
-
-## 🎬 Apresentações:
-
-### [Etapa 1](https://www.youtube.com/watch?v=OnUDWToFFSo)
+### 🏗️ ETAPA 1 - Etapa 1: Contexto e Planejamento da Solução Distribuída
+*   **Participação**: `82%` — Commits: `12`
+*   **Atividades Entregues**:
+    - Wireframes do Frontend Web — T1.8 (H37a) — commit `c410c86`: inserção das 14 imagens de wireframe web (seção 6.2), com refinamento posterior no commit `61f12cc`.
+    - Referências acadêmicas do documento — commits `3fde6a3`, `4a94213`, `b771a9d`.
+*   **Atividades Pendentes/Incompletas**:
+    - **Fluxograma de Navegação Web**: a T1.8 pede explicitamente "Wireframes do Frontend Web **e Fluxograma de Navegação**" (H37a), mas a Seção 6 do documento só contém a lista de telas (6.1) e as imagens de wireframe (6.2) — não há um diagrama de fluxo de navegação equivalente ao que a Seção 7 (Mobile) apresenta em Mermaid. Falta esse artefato específico.
+*   **Parecer do Professor**: A entrega das imagens de wireframe web foi cumprida integralmente e com qualidade, mas falta o fluxograma de navegação que a própria tarefa exige — hoje o documento tem a lista de telas, não um diagrama de fluxo entre elas. Vale completar esse ponto específico antes de considerar a tarefa totalmente encerrada. Comprometimento revelado ao longo de toda a etapa (25/08 a 06/09), inclusive fora da tarefa principal (referências).
 
