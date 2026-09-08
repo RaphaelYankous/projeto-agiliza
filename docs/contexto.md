@@ -143,7 +143,7 @@ O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Bras
 | `RF-007` | O profissional deve poder visualizar sua própria agenda de atendimentos em tempo real por meio do aplicativo móvel ou navegador Web. | Web | Alta | `H37a` |
 | `RF-008` | O sistema deve permitir o registro de bloqueios de agenda e folgas (férias, imprevistos ou ausências pontuais) por profissional, impedindo novas reservas no período. | Móvel | Alta | `H38a` |
 | `RF-009` | O sistema deve permitir o cancelamento de agendamentos pelo cliente ou pelo estabelecimento, liberando automaticamente o horário na grade em todas as plataformas. | API / Backend | Alta | `H36a` |
-| `RF-010` | O sistema deve permitir o cancelamento de agendamentos pelo cliente ou pelo estabelecimento, liberando automaticamente o horário na grade em todas as plataformas. | Web | Média | `H37a` |
+| `RF-010` | O sistema deve disparar notificações e e-mails de confirmação, lembrete e cancelamento de agendamentos para os usuários envolvidos. | API / Backend | Média | `H36a` |
 | `RF-011` | O sistema deve permitir que o cliente busque e ordene estabelecimentos por proximidade via geolocalização ou endereço cadastrado (Web e Mobile). | Móvel | Média | `H38a` |
 | `RF-012` | O Administrador deve dispor de um painel de métricas analíticas com histórico de atendimentos, faturamento, fluxo de clientes, serviços mais procurados e profissionais de destaque. | API / Backend | Média | `H36a` |
 | `RF-013` | O sistema deve permitir que o cliente envie avaliações e comentários após a conclusão do serviço. | Web | Baixa | `H37a` |
@@ -153,12 +153,12 @@ O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Bras
 
 | ID | Descrição do Requisito Técnico | Categoria | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RNF-001` | A exibição de mapas e geolocalização deve utilizar bibliotecas JavaScript leves (ex.: Leaflet, GeoJSON) sem dependência mandatória de APIs proprietárias pagas. | Disponibilidade | Média| `H38a`, `H35a` |
-| `RNF-002` | A exibição de mapas e geolocalização deve utilizar bibliotecas JavaScript leves (ex.: Leaflet, GeoJSON) sem dependência mandatória de APIs proprietárias pagas. | Desempenho | Alta | `H36a`, `H35a` |
-| `RNF-003` | O sistema deve aplicar controle de acesso baseado em papéis (RBAC) com isolamento completo de dados entre estabelecimentos e restrições por perfil. | Disponibilidade | Alta | `H38a`, `H35a` |
-| `RNF-004` | A aplicação deve fornecer interfaces responsivas sincronizadas via API centralizada (Node.js), atendendo a navegadores Web (React) e dispositivos móveis (React Native). | Desempenho | Alta | `H36a`, `H35a` |
-| `RNF-005` | O backend deve assegurar consistência transacional e bloqueio pessimista/otimista para prevenir agendamentos duplicados no mesmo horário (*double booking*). | Disponibilidade | Alta | `H38a`, `H35a` |
-| `RNF-006` | Credenciais, senhas e tráfego de dados devem utilizar criptografia segura. | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-001` | A exibição de mapas e geolocalização deve utilizar bibliotecas JavaScript leves (ex.: Leaflet, GeoJSON) sem dependência mandatória de APIs proprietárias pagas. | Arquitetura / Custo | Média | `H38a`, `H35a` |
+| `RNF-002` | O algoritmo de processamento e busca de slots de horários livres deve responder com tempo inferior a 3 segundos. | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-003` | O sistema deve aplicar controle de acesso baseado em papéis (RBAC) com isolamento completo de dados entre estabelecimentos e restrições por perfil. | Segurança | Alta | `H38a`, `H35a` |
+| `RNF-004` | A aplicação deve fornecer interfaces responsivas sincronizadas via API centralizada (Node.js), atendendo a navegadores Web (React) e dispositivos móveis (React Native). | Compatibilidade / Usabilidade | Alta | `H36a`, `H35a` |
+| `RNF-005` | O backend deve assegurar consistência transacional e bloqueio pessimista/otimista para prevenir agendamentos duplicados no mesmo horário (*double booking*). | Confiabilidade / Integridade | Alta | `H38a`, `H35a` |
+| `RNF-006` | Credenciais, senhas e tráfego de dados devem utilizar criptografia segura. | Segurança | Alta | `H36a`, `H35a` |
 
 
 ---
