@@ -703,6 +703,30 @@ Páginas principais:
   Componentes visíveis: formulário com campos de endereço, horários (timepickers), chips para dias da semana e botão Salvar fixo.  
   Ações principais: editar e salvar dados operacionais.
 
+
+### Fluxograma de Navegação (Navegabilidade):
+
+| Nº | Tela | Perfil | Descrição | Requisito atendido |
+| :--: | :--- | :---: | :--- | :---: |
+| 1 | Login / Cadastro | Todos | Autenticação e direcionamento do usuário conforme o perfil selecionado (Cliente/Profissional/Admin) | `RF-001` |
+| 2 | Home | Cliente | Busca de estabelecimentos, categorias, mapa de locais próximos e estabelecimentos em destaque | `RF-011` |
+| 3 | Busca e Filtros | Cliente | Pesquisa de serviços e estabelecimentos com filtros por distância, preço, avaliação, disponibilidade e categoria | `RF-011` |
+| 4 | Detalhe do Salão | Cliente | Exibição dos serviços, profissionais, avaliações, endereço, distância e valores do estabelecimento | `RF-004` |
+| 5 | Escolha de Horários | Cliente | Exibição de datas e horários disponíveis de acordo com o serviço e profissional selecionados | `RF-005` |
+| 6 | Confirmação de Agendamento | Cliente | Confirmação do agendamento com estabelecimento, profissional, serviço, data, horário e valor | `RF-006` |
+| 7 | Meus Agendamentos | Cliente | Consulta de agendamentos futuros e histórico, além da possibilidade de cancelamento | `RF-009`, `RF-010` |
+| 8 | Agenda do Profissional | Profissional | Visualização da agenda diária, com horários livres, atendimentos agendados e períodos bloqueados | `RF-007` |
+| 9 | Avaliação Pós-Atendimento | Cliente | Envio de avaliação após a conclusão do serviço, contendo nota, comentário e opção de foto | `RF-013` |
+| 10 | Bloqueio / Folga | Profissional | Cadastro de horários indisponíveis, períodos de folga e demais bloqueios na agenda | `RF-008` |
+| 11 | Perfil / Fidelidade | Cliente | Visualização dos dados do cliente, pontos de fidelidade e configurações da conta | `RF-014` |
+| 12 | Perfil Profissional | Profissional | Consulta dos dados profissionais, serviços, avaliações, dados bancários, notificações e configurações da conta | — |
+| 13 | Painel do Administrador | Admin | Resumo de atendimentos, faturamento e avaliações, com acesso às funcionalidades de gestão | `RF-002` |
+| 14 | Dados do Estabelecimento | Admin | Gerenciamento do nome, endereço, telefone, horário e dias de funcionamento do estabelecimento | `RF-002` |
+
+### Diagrama de navegação
+
+<img width="1536" height="1024" alt="7e59bb4a-cb47-46ea-8a54-1045be0f69e9" src="https://github.com/user-attachments/assets/883e0562-65b8-44d5-ba6a-cf77cb445d72" />
+
 ### 6.2. Wireframes Web:
 
 ### TELA 1 - CADASTRO (RF-001)
