@@ -13,9 +13,8 @@ Para manter a organização e a qualidade do projeto, garanta que:
 
 ## 🛠️ Como Executar a Aplicação (Preencher)
 
-*[Estudantes: substituam esta seção pelas instruções reais de compilação, execução e testes do backend]*
-
-1. **Requisitos Prévios**: [Instalar Node.js, .NET SDK, etc]
-2. **Setup do Projeto**: `[npm install | dotnet restore]`
-3. **Execução**: `[npm run dev | dotnet run]`
-4. **Testes**: `[npm run test | dotnet test]`
+1. **Requisitos Prévios:** Node v26.8.1, mysql/mariadb
+2. **Setup do Projeto:** `npm install`
+3. **Setup do Banco (com variáveis de ambiente configuradas):** `nest build` -> `npm run db:create` -> `npm run migration:run`
+4. **Execução:** `npm run start:dev`
+5. **Testes**: `npm run test`
