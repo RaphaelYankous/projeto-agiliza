@@ -8,19 +8,19 @@ export class Usuario {
   id: number;
 
   @Column()
-  @IsEmail()
+  @IsEmail({}, { message: 'validation.IS_EMAL' })
   email: string;
 
   @Column()
-  @IsString()
+  @IsString({ message: 'validation.IS_STRING' })
   nome: string;
 
   @Column()
-  @IsString()
+  @IsString({ message: 'validation.IS_STRING' })
   sobrenome: string;
 
   @Column()
   @Exclude()
-  @IsString()
+  @IsString({ message: 'validation.IS_STRING' })
   senha: string;
 }

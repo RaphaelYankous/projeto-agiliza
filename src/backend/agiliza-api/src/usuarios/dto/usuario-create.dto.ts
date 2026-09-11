@@ -1,15 +1,15 @@
 import { IsEmail, IsString } from 'class-validator';
 
 export class UsuarioCreateDto {
-  @IsString()
+  @IsString({ message: 'validation.IS_STRING' })
   nome: string;
 
-  @IsString()
+  @IsString({ message: 'validation.IS_STRING' })
   sobrenome: string;
 
-  @IsEmail()
+  @IsEmail({}, { message: 'validation.IS_EMAIL' })
   email: string;
 
-  @IsString()
+  @IsString({ message: 'validation.IS_STRING' })
   senha: string;
 }

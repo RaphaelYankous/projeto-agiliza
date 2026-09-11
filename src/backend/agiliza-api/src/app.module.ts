@@ -4,6 +4,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { I18nModule } from 'nestjs-i18n';
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 @Module({
   imports: [
@@ -23,6 +28,13 @@ import { AuthModule } from './auth/auth.module.js';
         database: configService.get('DB_DATABASE'),
         autoLoadEntities: true,
       }),
+    }),
+    I18nModule.forRoot({
+      fallbackLanguage: 'pt-BR',
+      loaderOptions: {
+        path: path.join(dirname, 'i18n'),
+        watch: true,
+      }
     }),
     UsuariosModule,
     AuthModule,
