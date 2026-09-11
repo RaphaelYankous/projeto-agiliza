@@ -18,7 +18,7 @@ import { APP_GUARD } from '@nestjs/core';
         secret: configService.getOrThrow('JWT_SECRET'),
         signOptions: { expiresIn: '600s' },
       }),
-    })
+    }),
   ],
   controllers: [AuthController],
   providers: [
@@ -26,7 +26,7 @@ import { APP_GUARD } from '@nestjs/core';
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
-    }
+    },
   ],
 })
 export class AuthModule {}

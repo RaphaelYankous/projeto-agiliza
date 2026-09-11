@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { IsEmail, IsString } from 'class-validator';
-import { Exclude } from 'class-transformer'
+import { Exclude } from 'class-transformer';
 
 @Entity('usuarios')
 export class Usuario {

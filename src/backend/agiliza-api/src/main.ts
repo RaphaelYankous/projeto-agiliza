@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { ValidationPipe } from '@nestjs/common';
 import { I18nValidationExceptionFilter, I18nValidationPipe } from 'nestjs-i18n';
+import { DocumentBuilder, SwaggerDocumentOptions, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -10,9 +10,23 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new I18nValidationPipe());
-  app.useGlobalFilters(
-    new I18nValidationExceptionFilter({ detailedErrors: false }),
-  );
+  app.useGlobalFilters(new I18nValidationExceptionFilter({ detailedErrors: false }));
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Agiliza API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+
+  const swaggerOptions: SwaggerDocumentOptions = {
+    operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
+  };
+
+  const documentFactory = () => SwaggerModule.createDocument(app, swaggerConfig, swaggerOptions);
+
+  SwaggerModule.setup('swagger', app, documentFactory, {
+    swaggerOptions: { persistAuthorization: true },
+  });
 
   await app.listen(process.env.PORT ?? 3000);
 }

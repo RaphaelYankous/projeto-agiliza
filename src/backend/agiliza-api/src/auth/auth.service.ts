@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
 import { JwtService } from '@nestjs/jwt';
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
@@ -17,7 +17,7 @@ export class AuthService {
       throw new UnauthorizedException('Email ou senha inválidos.');
     }
 
-    const payload = { sub: usuario.id, email: usuario.email }
-    return { access_token: await this.jwtService.signAsync(payload) }
+    const payload = { sub: usuario.id, email: usuario.email };
+    return { access_token: await this.jwtService.signAsync(payload) };
   }
 }

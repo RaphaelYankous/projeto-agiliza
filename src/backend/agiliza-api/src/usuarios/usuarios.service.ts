@@ -7,9 +7,7 @@ import bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsuariosService {
-  constructor(
-    @InjectRepository(Usuario) private usuarioRepository: Repository<Usuario>,
-  ) {}
+  constructor(@InjectRepository(Usuario) private usuarioRepository: Repository<Usuario>) {}
 
   async findAll(): Promise<Usuario[]> {
     return this.usuarioRepository.find();

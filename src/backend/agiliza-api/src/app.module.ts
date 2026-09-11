@@ -34,7 +34,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
       loaderOptions: {
         path: path.join(dirname, 'i18n'),
         watch: true,
-      }
+      },
     }),
     UsuariosModule,
     AuthModule,
