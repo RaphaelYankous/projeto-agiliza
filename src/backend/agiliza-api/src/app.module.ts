@@ -1,4 +1,10 @@
-import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
+import {
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  OnModuleInit,
+  RequestMethod,
+} from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
@@ -7,6 +13,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { I18nModule } from 'nestjs-i18n';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
+import { IsUnique } from './common/validators/isUnique.validator.js';
+import { EntityManager } from 'typeorm';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,8 +47,15 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     UsuariosModule,
     AuthModule,
   ],
+  providers: [IsUnique],
 })
-export class AppModule implements NestModule {
+export class AppModule implements NestModule, OnModuleInit {
+  constructor(private readonly entityManager: EntityManager) {}
+
+  onModuleInit() {
+    IsUnique.init(this.entityManager);
+  }
+
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(LoggerMiddleware).forRoutes({ path: '*splat', method: RequestMethod.ALL });
   }

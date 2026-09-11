@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
-import { UsuarioLoginDto } from '../usuarios/dto/usuario-login.dto.js';
+import { UsuarioLoginDto } from '../usuarios/dtos/usuario-login.dto.js';
 import { Public } from '../common/decorators/public.decorator.js';
 
 @Controller('auth')

@@ -1,6 +1,6 @@
 import { IsEmail, IsString } from 'class-validator';
 
-export class UsuarioCreateDto {
+export class UsuarioDto {
   @IsString({ message: 'validation.IS_STRING' })
   nome: string;
 

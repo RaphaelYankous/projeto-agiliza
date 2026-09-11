@@ -23,7 +23,7 @@ export class AuthGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest();
-    const token = this.regatarToken(request);
+    const token = this.resgatarToken(request);
 
     if (!token) {
       throw new UnauthorizedException();
@@ -39,7 +39,7 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 
-  private regatarToken(request: Request): string | undefined {
+  private resgatarToken(request: Request): string | undefined {
     const [type, token] = request.headers.authorization?.split(' ') ?? [];
     return type === 'Bearer' ? token : undefined;
   }

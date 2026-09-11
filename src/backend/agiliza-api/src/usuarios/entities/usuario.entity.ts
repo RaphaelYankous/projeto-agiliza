@@ -8,7 +8,7 @@ export class Usuario {
   id: number;
 
   @Column()
-  @IsEmail({}, { message: 'validation.IS_EMAL' })
+  @IsEmail({}, { message: 'validation.IS_EMAIL' })
   email: string;
 
   @Column()
