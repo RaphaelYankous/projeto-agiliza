@@ -22,4 +22,8 @@ export class UsuariosService {
       this.usuarioRepository.create({ ...usuario, senha: senhaHash }),
     );
   }
+
+  async findByEmail(email: string): Promise<Usuario | null> {
+    return this.usuarioRepository.findOneBy({ email });
+  }
 }
