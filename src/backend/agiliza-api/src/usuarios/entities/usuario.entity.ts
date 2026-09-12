@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { IsEmail, IsString } from 'class-validator';
 import { Exclude } from 'class-transformer';
 
@@ -8,6 +8,7 @@ export class Usuario {
   id: number;
 
   @Column()
+  @Index('idx_email_unique', { unique: true })
   @IsEmail({}, { message: 'validation.IS_EMAIL' })
   email: string;
 
