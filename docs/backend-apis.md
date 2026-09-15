@@ -34,14 +34,14 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/backend/README.md) | [ ] |
+| **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | [Nome do Aluno 1] | `PedroD98` | `✔️ Entregue` | [Instalação/README](../src/backend/README.md) | [ ] |
 | **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
-| **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificacao-avancada-de-endpoints) | [ ] |
-| **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.3](#33-seguranca-e-autorizacao) | [ ] |
-| **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
-| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.0](#4-estrategia-e-relatorio-de-testes-automatizados) | [ ] |
-| **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerizacao-de-servicos) | [ ] |
-| **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-producao) | [ ] |
+| **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificação-avançada-de-endpoints) | [ ] |
+| **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | [Nome do Aluno 4] | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
+| **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-integração-e-infraestrutura-distribuída) | [ ] |
+| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
+| **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerização-de-serviços) | [ ] |
+| **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
 
 ---
 
@@ -73,60 +73,834 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 *(Esta seção atende diretamente à rubrica **H36b**)*
 
-Abaixo devem estar listados os contratos reais que foram ou serão implementados no diretório [src/backend/](src/backend/). Cada endpoint deve ser detalhado descrevendo métodos HTTP, URLs, payloads aceitos e possíveis status codes.
+Abaixo devem estar listados os contratos reais que foram ou serão implementados no diretório [src/backend/](../src/backend/). Cada endpoint deve ser detalhado descrevendo métodos HTTP, URLs, payloads aceitos e possíveis status codes.
 
 ### 3.1. Relação Geral de Endpoints
 
 | Método / Verbo | Caminho da Rota (URI) | Descrição do Recurso / Ação | Reclama Autenticação? | Responsável Técnico |
 | :---: | :--- | :--- | :---: | :---: |
-| `POST` | `/api/v1/users/register` | Criação de novos usuários na plataforma | Não | [Nome do Aluno] |
+| `POST` | `/api/v1/auth/register` | Criação de conta (cliente, admin ou profissional) | Não | [Nome do Aluno] |
 | `POST` | `/api/v1/auth/login` | Autenticação e geração de JWT | Não | [Nome do Aluno] |
-| `GET` | `/api/v1/orders` | Listagem paginada de pedidos com filtros de busca | Sim | [Nome do Aluno] |
-| `POST` | `/api/v1/orders` | Criação e despacho de um novo pedido de transporte | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/estabelecimentos` | Listagem paginada de estabelecimentos com filtros de busca | Não | [Nome do Aluno] |
+| `POST` | `/api/v1/estabelecimentos` | Criação de um novo estabelecimento | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | [Nome do Aluno] |
+| `PUT` | `/api/v1/estabelecimentos/{id}` | Edição de um estabelecimento | Sim | [Nome do Aluno] |
+| `DELETE` | `/api/v1/estabelecimentos/{id}` | Exclusão de um estabelecimento | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento | Sim | [Nome do Aluno] |
+| `POST` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional | Sim | [Nome do Aluno] |
+| `PUT` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional | Sim | [Nome do Aluno] |
+| `DELETE` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão de um profissional | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Não | [Nome do Aluno] |
+| `POST` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` | Criação de serviço no estabelecimento | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Detalhes de um serviço | Não | [Nome do Aluno] |
+| `PUT` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Edição de um serviço | Sim | [Nome do Aluno] |
+| `DELETE` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Exclusão de um serviço | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/clientes/{id}` | Perfil de um cliente | Sim | [Nome do Aluno] |
+| `PUT` | `/api/v1/clientes/{id}` | Edição de um cliente | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/clientes/{id}/agendamentos` | Lista de agendamentos do cliente | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/agendamentos/disponibilidade` | Cálculo de horários livres para agendamento | Sim | [Nome do Aluno] |
+| `POST` | `/api/v1/agendamentos` | Criação de um novo agendamento | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/agendamentos` | Listagem paginada de agendamentos com filtros | Sim | [Nome do Aluno] |
+| `GET` | `/api/v1/agendamentos/{id}` | Detalhes de um agendamento | Sim | [Nome do Aluno] |
+| `PATCH` | `/api/v1/agendamentos/{id}` | Alteração de status de um agendamento | Sim | [Nome do Aluno] |
+| `DELETE` | `/api/v1/agendamentos/{id}` | Cancelamento definitivo de um agendamento | Sim | [Nome do Aluno] |
 
 ---
 
 ### 3.2. Detalhamento dos Payloads de Requisição e Resposta (Exemplos)
 
-#### Endpoint: `/api/v1/orders` (Criação de Pedidos)
-- **Verbo**: `POST`
-- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
-- **Payload de Entrada (JSON)**:
+Cada tópico abaixo pode ser expandido individualmente.
+
+<details>
+
+<summary><b>3.2.1. Autenticação</b></summary>
+
+### 3.2.1. Autenticação
+
+#### Endpoint: `/api/v1/auth/register` (Criação de conta)
+- **Método**: `POST`
+- **Autenticação**: Não
+- **Payload de Requisição**:
   ```json
   {
-    "userId": 45,
-    "itens": [
-      { "produtoId": 302, "quantidade": 2 }
+    "nome": "Usuário Um",
+    "email": "usuario.um@pucminas.br",
+    "password": "hashed_password",
+    "perfil": "cliente",
+    "telefone": "(31) 99888-7766"
+  }
+  ```
+- **Resposta Sucesso (`201 Created`)**:
+  ```json
+  {
+    "id": 123,
+    "nome": "Usuário Um",
+    "email": "usuario.um@pucminas.br",
+    "perfil": "cliente"
+  }
+  ```
+- **Erro (`409 Conflict`)**:
+  ```json
+  {
+    "status": 409,
+    "error": "Este e-mail já está em uso.",
+    "message": "Conflict"
+  }
+  ```
+
+#### Endpoint: `/api/v1/auth/login` (Login)
+- **Método**: `POST`
+- **Autenticação**: Não
+- **Payload de Requisição**:
+  ```json
+  {
+    "email": "usuario.um@pucminas.br",
+    "password": "hashed_password"
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expiresIn": 3600,
+    "user": { "id": 123, "nome": "Usuário Um", "perfil": "cliente" }
+  }
+  ```
+- **Erro (`401 Unauthorized`)**:
+  ```json
+  {
+    "status": 401,
+    "error": "E-mail ou senha inválidos.",
+    "message": "Unauthorized"
+  }
+  ```
+
+</details>
+
+---
+
+<details>
+
+<summary><b>3.2.2. Estabelecimentos (barbearias/salões)</b></summary>
+
+### 3.2.2. Estabelecimentos (barbearias/salões)
+
+#### Endpoint: `/api/v1/estabelecimentos` (Lista de estabelecimentos)
+- **Método**: `GET`
+- **Autenticação**: Não
+- **Parâmetros de Consulta**:
+  - `nome` (string, opcional)
+  - `distancia` (km, opcional)
+  - `servico` (string, opcional)
+  - `pagina` (int, opcional, padrão `1`)
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "total": 3,
+    "estabelecimentos": [
+      {
+        "id": 1,
+        "nome": "Barbearia Clássica",
+        "foto_perfil": "https://cdn.agiliza.com.br/estabelecimentos/1/perfil.jpg",
+        "endereco": {
+          "rua": "Av. do Contorno",
+          "numero": 500,
+          "cidade": "Belo Horizonte",
+          "uf": "MG",
+          "cep": "30110-100",
+          "latitude": -19.920382,
+          "longitude": -43.938004
+        },
+        "distancia_km": 1.2,
+        "avaliacao_media": 4.8
+      }
+    ]
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos` (Criação de estabelecimento)
+- **Método**: `POST`
+- **Autenticação**: Sim
+- **Payload de Requisição**:
+  ```json
+  {
+    "nome": "Barbearia Clássica",
+    "razao_social": "Barbearia Clássica LTDA",
+    "cnpj": "12.345.678/0001-90",
+    "email": "contato@clasica.com.br",
+    "telefone": "(31) 3222-4455",
+    "rede_social": "https://instagram.com/barbeariaclassica",
+    "descricao": "Barbearia tradicional com foco em cortes clássicos.",
+    "foto_perfil": "https://cdn.agiliza.com.br/estabelecimentos/1/perfil.jpg",
+    "fotos": [
+      "https://cdn.agiliza.com.br/estabelecimentos/1/interior.jpg"
     ],
-    "enderecoEntrega": {
-      "rua": "Av. Dom José Gaspar",
-      "numero": "500",
-      "cidade": "Belo Horizonte"
-    }
+    "fidelidade": true,
+    "endereco": {
+      "rua": "Av. do Contorno",
+      "numero": 500,
+      "cidade": "Belo Horizonte",
+      "uf": "MG",
+      "cep": "30110-100",
+      "latitude": -19.920382,
+      "longitude": -43.938004
+    },
+    "horario_abertura": "09:00",
+    "horario_fechamento": "20:00"
   }
   ```
-- **Payload de Resposta de Sucesso (`201 Created`)**:
+- **Resposta Sucesso (`201 Created`)**:
   ```json
   {
-    "orderId": 8092,
-    "status": "pending",
-    "createdAt": "2026-07-28T14:32:00Z",
-    "previsaoEntrega": "2026-07-28T16:00:00Z"
+    "id": 1,
+    "nome": "Barbearia Clássica"
   }
   ```
-- **Comportamento em caso de Erro (`400 Bad Request` - Parâmetro Ausente)**:
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json
   {
-    "errorCode": "INVALID_PARAMETERS",
-    "message": "O campo 'enderecoEntrega.cidade' é obrigatório."
+    "status": 400,
+    "errors": [
+      "Nome não pode ficar em branco",
+      "..."
+    ],
+    "message": "Bad Request"
   }
   ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{id}` (Detalhes do estabelecimento)
+- **Método**: `GET`
+- **Autenticação**: Não
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "id": 1,
+    "nome": "Barbearia Clássica",
+    "razao_social": "Barbearia Clássica LTDA",
+    "cnpj": "12.345.678/0001-90",
+    "email": "contato@clasica.com.br",
+    "telefone": "(31) 3222-4455",
+    "rede_social": "https://instagram.com/barbeariaclassica",
+    "descricao": "Barbearia tradicional com foco em cortes clássicos.",
+    "foto_perfil": "https://cdn.agiliza.com.br/estabelecimentos/1/perfil.jpg",
+    "fotos": ["https://cdn.agiliza.com.br/estabelecimentos/1/interior.jpg"],
+    "fidelidade": true,
+    "endereco": {
+      "rua": "Av. do Contorno",
+      "numero": 500,
+      "cidade": "Belo Horizonte",
+      "uf": "MG",
+      "cep": "30110-100",
+      "latitude": -19.920382,
+      "longitude": -43.938004
+    },
+    "horario_abertura": "09:00",
+    "horario_fechamento": "20:00",
+    "servicos": [
+      {
+        "id": 1,
+        "nome": "Corte Clássico",
+        "preco": 45.0,
+        "duracao": 40,
+        "ponto_fidelidade": 1
+      }
+    ],
+    "profissionais": [
+      { "id": 1, "nome": "Kelven Rodrigues", "foto_perfil": "..." }
+    ]
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Estabelecimento não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{id}` (Edição de estabelecimento)
+- **Método**: `PUT`
+- **Autenticação**: `admin`
+- **Payload de Requisição**: mesmo formato do `POST` "Criação de estabelecimento", com campos atualizáveis.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "id": 1, "nome": "Barbearia Clássica", "status": "ativo" }
+  ```
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+  ```json
+  {
+    "status": 400,
+    "errors": [
+      "Nome não pode ficar em branco",
+      "..."
+    ],
+    "message": "Bad Request"
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Estabelecimento não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{id}` (Exclusão do estabelecimento)
+- **Método**: `DELETE`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Estabelecimento não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+</details>
+
+---
+
+<details>
+
+<summary><b>3.2.3. Profissionais</b></summary>
+
+### 3.2.3. Profissionais
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` (Lista de profissionais do estabelecimento)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Parâmetros de Consulta**:
+  - `servico` (string, opcional)
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "total": 2,
+    "profissionais": [
+      {
+        "id": 1,
+        "nome": "Kelven Rodrigues",
+        "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
+        "servicos": [{ "id": 1, "nome": "Corte Clássico" }]
+      }
+    ]
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
+- **Método**: `POST`
+- **Autenticação**: Sim
+- **Payload de Requisição**:
+  ```json
+  {
+    "cpf": "123.456.789-00",
+    "nome": "Kelven Rodrigues",
+    "email": "kelven@clasica.com.br",
+    "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
+    "telefone": "(31) 99888-1122",
+    "horarios": [
+      { "dia_semana": 2, "inicio": "09:00", "fim": "18:00" },
+      { "dia_semana": 3, "inicio": "09:00", "fim": "18:00" }
+    ],
+    "servicos": [1, 3]
+  }
+  ```
+- **Resposta Sucesso (`201 Created`)**:
+  ```json
+  {
+    "id": 1,
+    "nome": "Kelven Rodrigues",
+    "estabelecimento_id": 1
+  }
+  ```
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+  ```json
+  {
+    "status": 400,
+    "errors": [
+      "CPF não pode ficar em branco",
+      "..."
+    ],
+    "message": "Bad Request"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Detalhes do profissional)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "id": 1,
+    "cpf": "123.456.789-00",
+    "nome": "Kelven Rodrigues",
+    "email": "kelven@clasica.com.br",
+    "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
+    "telefone": "(31) 99888-1122",
+    "estabelecimento": { "id": 1, "nome": "Barbearia Clássica" },
+    "horarios": [
+      { "dia_semana": 2, "inicio": "09:00", "fim": "18:00" }
+    ],
+    "servicos": [
+      { "id": 1, "nome": "Corte Clássico", "preco": 45.0, "duracao": 40 }
+    ]
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Profissional não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Edição de profissional)
+- **Método**: `PUT`
+- **Autenticação**: Sim
+- **Payload de Requisição**: mesmo formato do `POST`, com campos atualizáveis.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "id": 1, "nome": "Kelven Rodrigues", "estabelecimento_id": 1 }
+  ```
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+  ```json
+  {
+    "status": 400,
+    "errors": [
+      "CPF não pode ficar em branco",
+      "..."
+    ],
+    "message": "Bad Request"
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Profissional não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Exclusão do profissional)
+- **Método**: `DELETE`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Profissional não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` (Lista de agendamentos do profissional)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Parâmetros de Consulta**:
+  - `data_inicio` (obrigatório)
+  - `data_fim` (obrigatório)
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "profissional_id": 1,
+    "agendamentos": [
+      { "id": 10, "cliente": "Usuário Um", "servico": "Corte Clássico", "dataHora": "2026-09-08T14:00:00-03:00", "status": "confirmado" }
+    ]
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Profissional não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+</details>
+
+---
+
+<details>
+
+<summary><b>3.2.4. Serviços</b></summary>
+
+### 3.2.4. Serviços
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` (Lista de serviços do estabelecimento)
+- **Método**: `GET`
+- **Autenticação**: Não
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "total": 2,
+    "servicos": [
+      {
+        "id": 1,
+        "nome": "Corte Clássico",
+        "preco": 45.0,
+        "duracao": 40,
+        "descricao": "Corte na tesoura ou máquina com acabamento.",
+        "ponto_fidelidade": 1
+      }
+    ]
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` (Criação de serviço)
+- **Método**: `POST`
+- **Autenticação**: Sim
+- **Payload de Requisição**:
+  ```json
+  {
+    "nome": "Corte Clássico",
+    "preco": 45.0,
+    "descricao": "Corte na tesoura ou máquina com acabamento.",
+    "duracao": 40,
+    "ponto_fidelidade": 1
+  }
+  ```
+- **Resposta Sucesso (`201 Created`)**:
+  ```json
+  {
+    "id": 1,
+    "nome": "Corte Clássico",
+    "estabelecimento_id": 1
+  }
+  ```
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+  ```json
+  {
+    "status": 400,
+    "errors": [
+      "Duração não pode ficar em branco",
+      "..."
+    ],
+    "message": "Bad Request"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Detalhes do serviço)
+- **Método**: `GET`
+- **Autenticação**: Não
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "id": 1,
+    "nome": "Corte Clássico",
+    "preco": 45.0,
+    "descricao": "Corte na tesoura ou máquina com acabamento.",
+    "duracao": 40,
+    "ponto_fidelidade": 1,
+    "estabelecimento": { "id": 1, "nome": "Barbearia Clássica" }
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Serviço não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Edição de serviço)
+- **Método**: `PUT`
+- **Autenticação**: Sim
+- **Payload de Requisição**: mesmo formato do `POST`, com campos atualizáveis.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "id": 1, "nome": "Corte Clássico Premium", "preco": 55.0 }
+  ```
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+  ```json
+  {
+    "status": 400,
+    "errors": [
+      "Duração não pode ficar em branco",
+      "..."
+    ],
+    "message": "Bad Request"
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Serviço não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Exclusão de serviço)
+- **Método**: `DELETE`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Serviço não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+</details>
+
+---
+
+<details>
+
+<summary><b>3.2.5. Clientes</b></summary>
+
+### 3.2.5. Clientes
+
+#### Endpoint: `/api/v1/clientes/{id}` (Perfil do cliente)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "id": 123,
+    "nome": "Usuário Um",
+    "email": "usuario.um@pucminas.br",
+    "telefone": "(31) 99888-7766",
+    "foto_perfil": "https://cdn.agiliza.com.br/clientes/123/perfil.jpg"
+  }
+  ```
+
+#### Endpoint: `/api/v1/clientes/{id}` (Edição de cliente)
+- **Método**: `PUT`
+- **Autenticação**: Sim
+- **Payload de Requisição**: campos atualizáveis (`nome`, `email`, `telefone`, `foto_perfil`).
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "id": 123, "nome": "Usuário Um", "email": "usuario.um@pucminas.br" }
+  ```
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+  ```json
+  {
+    "status": 400,
+    "errors": [
+      "Email não pode ficar em branco",
+      "..."
+    ],
+    "message": "Bad Request"
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Usuário não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/clientes/{id}/agendamentos` (Lista de agendamentos do cliente)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Parâmetros de Consulta**:
+  - `status` (opcional)
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "total": 2,
+    "agendamentos": [
+      {
+        "id": 10,
+        "estabelecimento": "Barbearia Clássica",
+        "profissional": "Kelven Rodrigues",
+        "servico": "Corte Clássico",
+        "dataHora": "2026-09-08T14:00:00-03:00",
+        "status": "confirmado"
+      }
+    ]
+  }
+  ```
+
+</details>
+
+---
+
+<details>
+
+<summary><b>3.2.6. Agendamentos</b></summary>
+
+### 3.2.6. Agendamentos
+
+#### Endpoint: `/api/v1/agendamentos/disponibilidade`
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Parâmetros de Consulta**:
+  - `estabelecimento_id` (obrigatório)
+  - `servico_id` (obrigatório)
+  - `data` (obrigatório)
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "estabelecimento_id": 1,
+    "servico_id": 1,
+    "data": "2026-09-08",
+    "slots": [
+      { "profissional_id": 1, "profissional": "Kelven Rodrigues", "horario": "2026-09-08T09:00:00-03:00" },
+      { "profissional_id": 1, "profissional": "Kelven Rodrigues", "horario": "2026-09-08T09:40:00-03:00" },
+      { "profissional_id": 2, "profissional": "Sônia Ferreira", "horario": "2026-09-08T10:20:00-03:00" }
+    ]
+  }
+  ```
+
+#### Endpoint: `/api/v1/agendamentos` (Criação de agendamento)
+- **Método**: `POST`
+- **Autenticação**: Sim
+- **Payload de Requisição**:
+  ```json
+  {
+    "id_cliente": 123,
+    "id_profissional": 1,
+    "id_servico": 1,
+    "status": "pendente",
+    "dataHora": "2026-09-08T14:00:00-03:00"
+  }
+  ```
+- **Resposta Sucesso (`201 Created`)**:
+  ```json
+  {
+    "id": 10,
+    "id_cliente": 123,
+    "id_profissional": 1,
+    "id_servico": 1,
+    "status": "pendente",
+    "dataHora": "2026-09-08T14:00:00-03:00"
+  }
+  ```
+- **Erro (`409 Conflict`)**:
+  ```json
+  {
+    "status": 409,
+    "error": "O horário selecionado não está mais disponível.",
+    "message": "Conflict"
+  }
+  ```
+
+#### Endpoint: `/api/v1/agendamentos`
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Parâmetros de Consulta**: `estabelecimento_id`, `profissional_id`, `cliente_id`, `status` (todos opcionais)
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "total": 3,
+    "agendamentos": [
+      {
+        "id": 10,
+        "cliente": "Usuário Um",
+        "profissional": "Kelven Rodrigues",
+        "servico": "Corte Clássico",
+        "dataHora": "2026-09-08T14:00:00-03:00",
+        "status": "pendente"
+      }
+    ]
+  }
+  ```
+
+#### Endpoint: `/api/v1/agendamentos/{id}` (Detalhes do agendamento)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "id": 10,
+    "id_cliente": 123,
+    "id_profissional": 1,
+    "id_servico": 1,
+    "status": "pendente",
+    "dataHora": "2026-09-08T14:00:00-03:00"
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Agendamento não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/agendamentos/{id}` (Alteração de status do agendamento)
+- **Método**: `PATCH`
+- **Autenticação**: Sim
+- **Payload de Requisição**:
+  ```json
+  { "status": "confirmado" }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "id": 10,
+    "status": "confirmado",
+    "dataHora": "2026-09-08T14:00:00-03:00"
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Agendamento não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+#### Endpoint: `/api/v1/agendamentos/{id}` (Cancelamento definitivo do agendamento)
+- **Método**: `DELETE`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "status": 404,
+    "error": "Agendamento não encontrado.",
+    "message": "Not Found"
+  }
+  ```
+
+</details>
 
 ---
 
 ### 3.3. Segurança e Autorização
 
-[Descreva como a segurança do canal é implementada estruturalmente. Como é feita a geração de token, qual algoritmo criptográfico de assinatura é empregado (ex: RS256, HS256), tempo de expiração do JWT e se há distinção baseada em perfis de acesso (RBAC - Role Based Access Control) entre usuários (por exemplo, Administrador, Entregador, Cliente).]
+#### Autenticação (JWT)
+
+A autenticação é gerenciada pelo módulo `auth` da API (NestJS com `@nestjs/jwt` e `bcrypt`). Todas as rotas exigem um token JWT válido por padrão, exceto as que estiverem marcadas com o decorator `@Public()` (ex.: `POST /api/v1/auth/login`).
+
+- **Fluxo de Login**: `POST /api/v1/auth/login` recebe `email` e `senha`; a senha é conferida com `bcrypt` e, em caso de sucesso, é retornado um JWT no formato `{ "access_token": "<jwt>" }`.
+- **Geração do token**: A assinatura usa o algoritmo **HS256** (simétrico), com chave secreta `JWT_SECRET` definida em variável de ambiente.
+- **Expiração**: o token expira em **600 segundos (10 minutos)**.
+- **Envio**: o cliente autentica enviando o header `Authorization: Bearer <access_token>`.
+
+#### Autorização (RBAC)
+
+O controle de acesso será baseado em papéis (RBAC), com os perfis definidos na coluna `perfil` da tabela `usuarios`:
+
+| Perfil | Descrição |
+| --- | --- |
+| `dono` | Administrador/gerente do estabelecimento (acesso ao painel de gestão) |
+| `profissional` | Profissional vinculado ao estabelecimento (consulta da própria agenda) |
+| `cliente` | Cliente final (busca, agendamento e histórico) |
+
+A verificação de papéis será implementada com **decorators e guards** do NestJS:
+
+- Decorator `@Roles('dono')` aplicado a controllers/rotas, gravando os papéis permitidos como metadados via `Reflector`;
+- Um `RolesGuard` que lê esses metadados e compara com `request.user.perfil` (extraído do JWT), devolvendo `403 Forbidden` em caso de perfil não autorizado;
 
 ---
 
