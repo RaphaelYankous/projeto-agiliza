@@ -18,7 +18,6 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 8. **H25b-ADS-CST - Implementar corretamente as funcionalidades que envolvem o banco de dados NoSQL para armazenamento e recuperação de dados.**: Planejar e documentar Banco de dados No-SQL, de forma clara e objetiva (Medido em [src/backend/](src/backend/) e na construção real dos endpoints).
 9. **H27a-ADS-CST - Desenvolver testes de unidade.**: Gerenciar APIs e Web Services, testando, implantando e avaliando a solução (Medido na seção [Estratégia e Relatório de Testes Automatizados](#4-estrategia-e-relatorio-de-testes-automatizados)).
 
-
 ---
 
 ## 📅 QUADRO DE CONTRIBUIÇÃO REAL (ETAPA 2)
@@ -47,7 +46,22 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 # 1. Escopo e Objetivos do Backend
 
-[Insira aqui uma breve introdução descrevendo o papel e os objetivos técnicos do seu ecossistema de APIs de backend. Esclareça quais microserviços ou módulos compõem a solução, a escolha de tecnologias de desenvolvimento (SGBDs, frameworks) e o que se espera em termos de volumetria e capacidade transacional.]
+O backend do sistema **Agiliza** é responsável por centralizar a lógica de negócios da plataforma, expondo uma API REST desenvolvida em **NestJS** (Node.js e TypeScript). Ele atende tanto ao aplicativo móvel em React Native quanto ao painel web em React.js, focando no gerenciamento de horários, regras operacionais e controle de concorrência para evitar agendamentos simultâneos (*double booking*).
+
+### Módulos do Sistema
+* **Autenticação e Perfis (Identity)**: Gerencia o cadastro e acesso dos perfis de Cliente, Profissional e Administrador/Lojista (RF-001) usando autenticação via JWT e controle de permissões por perfil (RBAC).
+* **Core de Agendamentos**: Processa a criação de reservas (RF-006), calcula os intervalos livres com base na duração dos serviços (RF-005) e valida a concorrência de horários para evitar choques na grade (RNF-005).
+* **Catálogo e Gestão**: Permite cadastrar e alterar dados do estabelecimento (RF-002), catálogo de serviços e combos (RF-004), além dos horários de trabalho, folgas e bloqueios dos profissionais (RF-008).
+* **Fidelidade e Avaliações**: Trata as regras de pontuação pós-serviço (RF-014) e registra o histórico de notas e avaliações recebidas (RF-013).
+* **Integrações Externas**: Envia e-mails transacionais (confirmação, lembretes e cancelamentos) consumindo serviços externos de forma assíncrona com Axios (RF-010).
+
+### Tecnologias Utilizadas
+* **Backend**: Node.js com **NestJS**, mantendo a estrutura organizada em módulos desacoplados.
+* **Banco de Dados**: **MySQL 8.0**, utilizando pool de conexões gerenciado pelo ORM para garantir consistência e integridade referencial nas transações.
+* **Segurança**: Criptografia de senhas com `bcrypt` no banco e proteção de endpoints privados via JWT (HS256) validado por Guards.
+
+### Volumetria e Desempenho
+A API opera no modelo *stateless*, autenticando requisições diretamente via JWT sem persistir dados de sessão na memória do servidor. As rotas e consultas foram estruturadas para processar a busca e o cálculo de horários livres dentro do limite aceitável de resposta estabelecido no projeto (tempo inferior a 3 segundos, conforme o RNF-002), assegurando uma boa usabilidade no aplicativo móvel e mantendo a base de código modular para facilitar futuras divisões da arquitetura.
 
 ---
 
