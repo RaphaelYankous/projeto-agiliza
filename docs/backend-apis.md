@@ -1001,5 +1001,8 @@ Diferente de um ambiente conteinerizado onde a comunicação ocorre via nomes de
 
 1. **DATE, C. J**. *Introdução a Sistemas de Bancos de Dados*. Rio de Janeiro: Elsevier, 2004.
 2. **RICHARDSON, Leonard; RUBY, Sam**. *RESTful Web Services*. O'Reilly Media, 2007.
-3. [Adicione referências de documentação oficial, SGBDs ou bibliotecas utilizadas].
+3. **JSON WEB TOKENS.** *JWT.IO - Introduction to JSON Web Tokens*. Auth0 by Okta, 2026. Disponível em: <https://jwt.io/introduction/>. Acesso em: 16 set. 2026.
+4. **MYSQL.** *MySQL 8.0 Reference Manual*. Oracle Corporation, 2026. Disponível em: <https://dev.mysql.com/doc/>. Acesso em: 16 set. 2026.
+5. **NESTJS.** *NestJS: A progressive Node.js framework*. NestJS, 2026. Disponível em: <https://docs.nestjs.com/>. Acesso em: 16 set. 2026.
+6. **NODE.JS.** *Node.js v20 LTS Documentation*. OpenJS Foundation, 2026. Disponível em: <https://nodejs.org/docs/>. Acesso em: 16 set. 2026
 
