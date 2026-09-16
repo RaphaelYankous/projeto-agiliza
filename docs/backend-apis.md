@@ -65,7 +65,25 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 ## 2.2. Integração e Infraestrutura Distribuída
 
-[Descreva como a sua arquitetura backend gerencia concorrência e escalabilidade física. Por exemplo: pool de conexões com banco de dados, divisão em microsserviços, tratamento de chamadas síncronas/assíncronas ou persistências distribuídas (como cache Redis, clusterização, mensageria via RabbitMQ).]
+Como o nosso sistema lida diretamente com agendamentos de barbearias e salões (onde múltiplos clientes podem tentar marcar horários no mesmo segundo), a arquitetura do backend em **NestJS** foi pensada para garantir consistência nos dados e uma boa experiência no app mobile (**React Native**). 
+
+Abaixo detalhamos como tratamos a concorrência, o banco e a comunicação entre os serviços:
+
+### 1. Tratamento de Concorrência e Consistência (Agendamentos)
+O maior desafio em um sistema de agendamentos é evitar o duplo agendamento (*race condition*). Para resolver isso:
+* Antes de gravar um novo horário na tabela de agendamentos do **MySQL**, a API roda uma validação lógica para checar se o profissional já possui compromisso naquele exato minuto.
+* Caso outro usuário seja mais rápido e reserve a vaga primeiro, a API barra a operação e retorna um erro HTTP `409 (Conflict)`, avisando o app que o horário não está mais disponível.
+
+### 2. Gerenciamento de Conexões com o Banco de Dados
+* Para evitar gargalos de performance e lentidão nas consultas vindas do aplicativo React Native, utilizamos o pool de conexões gerenciado pelo ORM da aplicação.
+* Em vez de abrir uma nova conexão com o MySQL a cada requisição HTTP (o que consumiria muita memória e tempo de processamento), a aplicação reutiliza conexões abertas de um pool configurado, agilizando o retorno das listagens de estabelecimentos, serviços e profissionais.
+
+### 3. Comunicação entre Cliente e Servidor
+* **Requisições Síncronas (REST):** A comunicação entre o app móvel e o backend ocorre de forma síncrona via HTTP/REST. Todas as rotas sensíveis (como criar agendamentos ou editar perfis) exigem o envio de um token **JWT** no header da requisição para garantir segurança e validação de permissões (RBAC).
+* **Operações Assíncronas:** Tarefas que podem demorar um pouco mais — como o upload de fotos de perfil ou imagens dos estabelecimentos para o CDN/servidor — são tratadas de forma assíncrona utilizando recursos assíncronos do Node.js (Async/Await e Promises), garantindo que a thread principal da API não fique travada e o app não sofra com *timeouts*.
+
+### 4. Visão de Escalabilidade
+Embora o projeto esteja rodando de forma monolítica e local nesta fase da disciplina, a divisão clara de módulos no NestJS (separando Auth, Estabelecimentos, Profissionais, Serviços e Agendamentos) facilita muito uma futura evolução para microsserviços ou a adição de cache (como Redis) caso o sistema precise escalar para muitos clientes simultâneos em produção.
 
 ---
 
