@@ -932,10 +932,27 @@ Abaixo detalhe como a aplicação backend é empacotada de forma portável e com
 
 ## 5.1. Conteinerização de Serviços
 
-[Insira aqui a justificativa e os caminhos de arquivos das imagens Docker criadas. Demonstre como múltiplos contêineres se comunicam na mesma rede por meio de um arquivo `docker-compose.yml` que sobe a API de backend juntamente com quaisquer instâncias de banco de dados ou mensageria de forma auto-contida para execução e testes locais.]
+## 5.1. Conteinerização de Serviços (Ambiente de Execução Local)
 
-- **Caminho do Dockerfile do Backend**: `[src/backend/Dockerfile](src/backend/Dockerfile)` *(adicione o link do arquivo se ele já existir)*
-- **Caminho do Docker Compose**: `[docker-compose.yml](docker-compose.yml)` *(opcional se na raiz)*
+Nesta etapa do projeto, optou-se pela **execução local direta** dos serviços sem a utilização de conteinerização via Docker, priorizando a agilidade no fluxo de desenvolvimento, debugging e a validação integrada dos módulos desenvolvidos em **NestJS** e **MySQL** utilizando *NodeJS*. 
+
+Abaixo estão detalhados os caminhos dos diretórios do projeto e a forma como a aplicação se conecta e se comunica localmente:
+
+### 1. Caminho e Estrutura do Backend
+O código-fonte da API, contendo os módulos de autenticação, regras de negócios e controladores, está centralizado na estrutura padrão do NestJS:
+* **Caminho do Backend:** [`src/backend/`](src/backend/agiliza-api)
+* **Instruções de Inicialização Local:** O projeto gerencia suas dependências via `npm`. O ambiente é configurado localmente através dos comandos descritos no [README do Backend](../src/backend/README.md), utilizando variáveis de ambiente mapeadas via arquivo `.env` para apontar para a instância do banco de dados relacional.
+
+### 2. Comunicação Local entre a API (NestJS) e o Banco de Dados (MySQL)
+Diferente de um ambiente conteinerizado onde a comunicação ocorre via nomes de serviços em uma rede virtual Docker (`bridge`), nesta fase o ecossistema opera da seguinte forma:
+* **Servidor MySQL:** Executado localmente na máquina do desenvolvedor (ou via instância isolada de SGBD na porta padrão `3306`).
+* **String de Conexão:** O módulo de persistência do NestJS estabelece a conexão com o banco de dados relacional utilizando parâmetros locais configurados nas variáveis de ambiente:
+  ```env
+  DB_HOST=localhost
+  DB_PORT=3306
+  DB_USER=root
+  DB_PASSWORD=sua_senha
+  DB_NAME=agiliza_db
 
 ---
 
