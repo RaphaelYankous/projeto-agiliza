@@ -974,9 +974,72 @@ Diferente de um ambiente conteinerizado onde a comunicação ocorre via nomes de
 
 ## 5.2. Proposta de Infraestrutura de Deploy e Ambiente em Produção
 
-[Descreva de forma conceitual como seria estruturado o deploy contínuo (CI/CD) para o ambiente de produção. Por exemplo, indique como seria configurado o GitHub Actions para rodar testes locais e como seria a topologia de implantação na nuvem (ex: Render, AWS, Fly.io, Azure).]
+A infraestrutura de produção proposta para o AGILIZA será baseada em serviços de nuvem, mantendo a separação entre as diferentes camadas definidas na arquitetura do sistema.
 
-- **Modelo de CI/CD Planejado**: [Indique que ações seriam realizadas a cada push/pull request para validar o código, como testes rodando automaticamente.]
+A aplicação Web, desenvolvida em React, será hospedada em um serviço de hospedagem para aplicações Web, como a Vercel. A aplicação móvel, desenvolvida em React Native, realizará a comunicação com os serviços de back-end por meio de requisições HTTPS e, quando necessário, conexões WebSocket.
+
+A API principal, desenvolvida utilizando Node.js e NestJS, será hospedada em um serviço de nuvem, como o Render, ficando responsável pela execução das regras de negócio, comunicação com os bancos de dados e integração com serviços externos.
+
+O processo de integração e entrega contínua será realizado utilizando GitHub Actions, permitindo validar automaticamente as alterações realizadas no código-fonte e automatizar o processo de implantação das novas versões do sistema.
+
+### Modelo de CI/CD Planejado
+
+O processo de CI/CD será integrado ao repositório do projeto por meio do GitHub Actions.
+
+A cada `push` ou abertura de `pull request`, será iniciado automaticamente um pipeline de validação do código.
+
+Esse pipeline deverá executar as seguintes etapas:
+
+1. Obter a versão mais recente do código-fonte;
+2. Configurar a versão do Node.js utilizada pelo projeto;
+3. Instalar as dependências da aplicação;
+4. Executar verificações de padronização e qualidade do código;
+5. Executar os testes automatizados;
+6. Realizar o build das aplicações;
+7. Verificar se existem erros que impeçam a aplicação de ser executada em produção.
+
+Caso alguma dessas etapas apresente erro, o pipeline será interrompido e a alteração deverá ser corrigida antes de ser incorporada à versão principal do sistema.
+
+Para alterações aprovadas e integradas à branch `main`, será executada a etapa de entrega contínua.
+
+No caso da aplicação Web, uma nova versão poderá ser automaticamente publicada no ambiente de produção hospedado na Vercel.
+
+Para a API NestJS, a atualização da branch principal iniciará a implantação da nova versão no serviço responsável pela hospedagem da API, como o Render.
+
+A aplicação React Native também passará pelas etapas de validação, testes e build. Entretanto, sua distribuição em produção dependerá da geração das versões destinadas às plataformas móveis e de sua disponibilização por meio das respectivas lojas de aplicativos.
+
+Dessa forma, o fluxo de desenvolvimento planejado pode ser representado da seguinte maneira:
+
+    Desenvolvedor
+         |
+         | Push / Pull Request
+         v
+       GitHub
+         |
+         v
+    GitHub Actions
+         |
+         +-- Instalação de dependências
+         |
+         +-- Verificação de código
+         |
+         +-- Testes automatizados
+         |
+         +-- Build
+         |
+         v
+     Validação concluída
+         |
+         v
+      Branch main
+         |
+         +---------------------+
+         |                     |
+         v                     v
+    Deploy Web              Deploy API
+      Vercel                  Render
+
+
 - **Arquitetura Física Proposta**: [Apresente as premissas de arquitetura de hospedagem planejadas: onde a API responderia, como seriam geridos os bancos de dados em nuvem e variáveis de ambiente secretas.]
 
 ---
