@@ -1039,8 +1039,88 @@ Dessa forma, o fluxo de desenvolvimento planejado pode ser representado da segui
     Deploy Web              Deploy API
       Vercel                  Render
 
+### Arquitetura Física Proposta
 
-- **Arquitetura Física Proposta**: [Apresente as premissas de arquitetura de hospedagem planejadas: onde a API responderia, como seriam geridos os bancos de dados em nuvem e variáveis de ambiente secretas.]
+A infraestrutura de produção seguirá a arquitetura distribuída definida para o AGILIZA.
+
+A camada de interface será composta pela aplicação Web desenvolvida em React e pela aplicação móvel desenvolvida utilizando React Native.
+
+A aplicação Web poderá ser hospedada na Vercel, permitindo o acesso ao sistema por meio de navegadores utilizando conexão HTTPS.
+
+A aplicação React Native será instalada nos dispositivos móveis dos usuários e realizará a comunicação com o back-end através da Internet utilizando HTTPS e, quando necessário, WebSocket.
+
+As aplicações clientes não possuirão acesso direto aos bancos de dados.
+
+Toda comunicação será realizada através dos serviços de back-end, garantindo que autenticação, autorização, validações e regras de negócio sejam processadas antes do acesso aos dados.
+
+A autenticação será realizada utilizando o mecanismo definido na arquitetura do sistema, combinando autorização OAuth com tokens JWT. Após a autenticação do usuário, o token será validado antes do acesso às funcionalidades protegidas disponibilizadas pela API.
+
+A API principal será desenvolvida utilizando Node.js e NestJS e hospedada em um serviço de nuvem, como o Render.
+
+A API será responsável por acessar os dois modelos de persistência definidos para a aplicação.
+
+O banco de dados MySQL será utilizado para o armazenamento das informações relacionais do sistema, como usuários, estabelecimentos, profissionais, serviços e agendamentos.
+
+O MongoDB será utilizado para informações que não necessitam seguir o mesmo modelo relacional, como logs, artefatos e documentos gerados pelo sistema.
+
+O serviço MongoDB poderá ser disponibilizado por meio do MongoDB Atlas, enquanto o banco MySQL será hospedado utilizando um serviço de banco de dados gerenciado em nuvem.
+
+Além dos bancos de dados, a API também realizará integração com serviços externos. Para o envio de mensagens de e-mail, será utilizado o SendGrid, conforme previsto na arquitetura do sistema.
+
+A arquitetura física de produção pode ser representada de forma simplificada da seguinte maneira:
+
+                         Internet
+                            |
+              +-------------+-------------+
+              |                           |
+              v                           v
+         Aplicação Web              Aplicação Mobile
+            React                    React Native
+           Vercel
+              |                           |
+              +-------------+-------------+
+                            |
+                     HTTPS / WSS
+                            |
+                            v
+                 Autenticação / OAuth
+                            |
+                    Validação JWT
+                            |
+                            v
+                     API Principal
+                  Node.js / NestJS
+                        Render
+                            |
+              +-------------+-------------+
+              |             |             |
+              v             v             v
+            MySQL        MongoDB        SendGrid
+         Banco relacional  Atlas       Serviço de
+                                      envio de e-mail
+
+### Gerenciamento de Variáveis de Ambiente e Secrets
+
+Informações sensíveis da aplicação não serão armazenadas diretamente no código-fonte ou enviadas para o repositório GitHub.
+
+Essas informações serão configuradas por meio de variáveis de ambiente e mecanismos de gerenciamento de secrets disponibilizados pelas plataformas utilizadas na infraestrutura.
+
+Entre as principais configurações previstas estão:
+
+- `DATABASE_URL` ou credenciais equivalentes para conexão com o MySQL;
+- `MONGODB_URI` para conexão com o MongoDB;
+- `JWT_SECRET` para assinatura e validação dos tokens JWT;
+- credenciais utilizadas pelo provedor OAuth;
+- `SENDGRID_API_KEY` para integração com o serviço de envio de e-mails;
+- URLs utilizadas pelas aplicações Web e Mobile para comunicação com a API;
+- configurações específicas dos ambientes de desenvolvimento e produção.
+
+No GitHub Actions, credenciais necessárias durante os processos de build e deploy serão armazenadas utilizando o GitHub Secrets.
+
+Nos serviços de hospedagem, as credenciais serão configuradas diretamente como variáveis de ambiente do ambiente de produção.
+
+Essa estratégia evita a exposição de informações sensíveis no repositório e permite manter configurações diferentes para desenvolvimento, testes e produção.
+
 
 ---
 
