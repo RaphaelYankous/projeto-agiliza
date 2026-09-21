@@ -15,6 +15,7 @@ import { I18nModule } from 'nestjs-i18n';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
 import { IsUnique } from './common/validators/isUnique.validator.js';
 import { EntityManager } from 'typeorm';
+import { ServicosModule } from './servicos/servicos.module.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -46,6 +47,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     }),
     UsuariosModule,
     AuthModule,
+    ServicosModule,
   ],
   providers: [IsUnique],
 })
