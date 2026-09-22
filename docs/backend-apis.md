@@ -987,10 +987,153 @@ Diferente de um ambiente conteinerizado onde a comunicação ocorre via nomes de
 
 ## 5.2. Proposta de Infraestrutura de Deploy e Ambiente em Produção
 
-[Descreva de forma conceitual como seria estruturado o deploy contínuo (CI/CD) para o ambiente de produção. Por exemplo, indique como seria configurado o GitHub Actions para rodar testes locais e como seria a topologia de implantação na nuvem (ex: Render, AWS, Fly.io, Azure).]
+A infraestrutura de produção proposta para o AGILIZA será baseada em serviços de nuvem, mantendo a separação entre as diferentes camadas definidas na arquitetura do sistema.
 
-- **Modelo de CI/CD Planejado**: [Indique que ações seriam realizadas a cada push/pull request para validar o código, como testes rodando automaticamente.]
-- **Arquitetura Física Proposta**: [Apresente as premissas de arquitetura de hospedagem planejadas: onde a API responderia, como seriam geridos os bancos de dados em nuvem e variáveis de ambiente secretas.]
+A aplicação Web, desenvolvida em React, será hospedada em um serviço de hospedagem para aplicações Web, como a Vercel. A aplicação móvel, desenvolvida em React Native, realizará a comunicação com os serviços de back-end por meio de requisições HTTPS e, quando necessário, conexões WebSocket.
+
+A API principal, desenvolvida utilizando Node.js e NestJS, será hospedada em um serviço de nuvem, como o Render, ficando responsável pela execução das regras de negócio, comunicação com os bancos de dados e integração com serviços externos.
+
+O processo de integração e entrega contínua será realizado utilizando GitHub Actions, permitindo validar automaticamente as alterações realizadas no código-fonte e automatizar o processo de implantação das novas versões do sistema.
+
+### Modelo de CI/CD Planejado
+
+O processo de CI/CD será integrado ao repositório do projeto por meio do GitHub Actions.
+
+A cada `push` ou abertura de `pull request`, será iniciado automaticamente um pipeline de validação do código.
+
+Esse pipeline deverá executar as seguintes etapas:
+
+1. Obter a versão mais recente do código-fonte;
+2. Configurar a versão do Node.js utilizada pelo projeto;
+3. Instalar as dependências da aplicação;
+4. Executar verificações de padronização e qualidade do código;
+5. Executar os testes automatizados;
+6. Realizar o build das aplicações;
+7. Verificar se existem erros que impeçam a aplicação de ser executada em produção.
+
+Caso alguma dessas etapas apresente erro, o pipeline será interrompido e a alteração deverá ser corrigida antes de ser incorporada à versão principal do sistema.
+
+Para alterações aprovadas e integradas à branch `main`, será executada a etapa de entrega contínua.
+
+No caso da aplicação Web, uma nova versão poderá ser automaticamente publicada no ambiente de produção hospedado na Vercel.
+
+Para a API NestJS, a atualização da branch principal iniciará a implantação da nova versão no serviço responsável pela hospedagem da API, como o Render.
+
+A aplicação React Native também passará pelas etapas de validação, testes e build. Entretanto, sua distribuição em produção dependerá da geração das versões destinadas às plataformas móveis e de sua disponibilização por meio das respectivas lojas de aplicativos.
+
+Dessa forma, o fluxo de desenvolvimento planejado pode ser representado da seguinte maneira:
+
+    Desenvolvedor
+         |
+         | Push / Pull Request
+         v
+       GitHub
+         |
+         v
+    GitHub Actions
+         |
+         +-- Instalação de dependências
+         |
+         +-- Verificação de código
+         |
+         +-- Testes automatizados
+         |
+         +-- Build
+         |
+         v
+     Validação concluída
+         |
+         v
+      Branch main
+         |
+         +---------------------+
+         |                     |
+         v                     v
+    Deploy Web              Deploy API
+      Vercel                  Render
+
+### Arquitetura Física Proposta
+
+A infraestrutura de produção seguirá a arquitetura distribuída definida para o AGILIZA.
+
+A camada de interface será composta pela aplicação Web desenvolvida em React e pela aplicação móvel desenvolvida utilizando React Native.
+
+A aplicação Web poderá ser hospedada na Vercel, permitindo o acesso ao sistema por meio de navegadores utilizando conexão HTTPS.
+
+A aplicação React Native será instalada nos dispositivos móveis dos usuários e realizará a comunicação com o back-end através da Internet utilizando HTTPS e, quando necessário, WebSocket.
+
+As aplicações clientes não possuirão acesso direto aos bancos de dados.
+
+Toda comunicação será realizada através dos serviços de back-end, garantindo que autenticação, autorização, validações e regras de negócio sejam processadas antes do acesso aos dados.
+
+A autenticação será realizada utilizando o mecanismo definido na arquitetura do sistema, combinando autorização OAuth com tokens JWT. Após a autenticação do usuário, o token será validado antes do acesso às funcionalidades protegidas disponibilizadas pela API.
+
+A API principal será desenvolvida utilizando Node.js e NestJS e hospedada em um serviço de nuvem, como o Render.
+
+A API será responsável por acessar os dois modelos de persistência definidos para a aplicação.
+
+O banco de dados MySQL será utilizado para o armazenamento das informações relacionais do sistema, como usuários, estabelecimentos, profissionais, serviços e agendamentos.
+
+O MongoDB será utilizado para informações que não necessitam seguir o mesmo modelo relacional, como logs, artefatos e documentos gerados pelo sistema.
+
+O serviço MongoDB poderá ser disponibilizado por meio do MongoDB Atlas, enquanto o banco MySQL será hospedado utilizando um serviço de banco de dados gerenciado em nuvem.
+
+Além dos bancos de dados, a API também realizará integração com serviços externos. Para o envio de mensagens de e-mail, será utilizado o SendGrid, conforme previsto na arquitetura do sistema.
+
+A arquitetura física de produção pode ser representada de forma simplificada da seguinte maneira:
+
+                         Internet
+                            |
+              +-------------+-------------+
+              |                           |
+              v                           v
+         Aplicação Web              Aplicação Mobile
+            React                    React Native
+           Vercel
+              |                           |
+              +-------------+-------------+
+                            |
+                     HTTPS / WSS
+                            |
+                            v
+                 Autenticação / OAuth
+                            |
+                    Validação JWT
+                            |
+                            v
+                     API Principal
+                  Node.js / NestJS
+                        Render
+                            |
+              +-------------+-------------+
+              |             |             |
+              v             v             v
+            MySQL        MongoDB        SendGrid
+         Banco relacional  Atlas       Serviço de
+                                      envio de e-mail
+
+### Gerenciamento de Variáveis de Ambiente e Secrets
+
+Informações sensíveis da aplicação não serão armazenadas diretamente no código-fonte ou enviadas para o repositório GitHub.
+
+Essas informações serão configuradas por meio de variáveis de ambiente e mecanismos de gerenciamento de secrets disponibilizados pelas plataformas utilizadas na infraestrutura.
+
+Entre as principais configurações previstas estão:
+
+- `DATABASE_URL` ou credenciais equivalentes para conexão com o MySQL;
+- `MONGODB_URI` para conexão com o MongoDB;
+- `JWT_SECRET` para assinatura e validação dos tokens JWT;
+- credenciais utilizadas pelo provedor OAuth;
+- `SENDGRID_API_KEY` para integração com o serviço de envio de e-mails;
+- URLs utilizadas pelas aplicações Web e Mobile para comunicação com a API;
+- configurações específicas dos ambientes de desenvolvimento e produção.
+
+No GitHub Actions, credenciais necessárias durante os processos de build e deploy serão armazenadas utilizando o GitHub Secrets.
+
+Nos serviços de hospedagem, as credenciais serão configuradas diretamente como variáveis de ambiente do ambiente de produção.
+
+Essa estratégia evita a exposição de informações sensíveis no repositório e permite manter configurações diferentes para desenvolvimento, testes e produção.
+
 
 ---
 
