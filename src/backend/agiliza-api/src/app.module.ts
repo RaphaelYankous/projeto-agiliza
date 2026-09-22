@@ -6,6 +6,7 @@ import {
   RequestMethod,
 } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ProfissionaisModule } from './profissionais/profissionais.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -48,6 +49,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     UsuariosModule,
     AuthModule,
     ServicosModule,
+    ProfissionaisModule,
   ],
   providers: [IsUnique],
 })
