@@ -38,7 +38,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificação-avançada-de-endpoints) | [ ] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
-| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
+| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `📝 Em Progresso` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.1](#51-conteinerização-de-serviços) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
 
@@ -937,22 +937,61 @@ A verificação de papéis será implementada com **decorators e guards** do Nes
 
 # 4. Estratégia e Relatório de Testes Automatizados
 
-*(Esta seção atende diretamente à rubrica **H36c**)*
+*(Esta seção atende diretamente à rubrica H36c)*
 
-[Explique a estratégia adotada pela equipe para testar as rotas de backend. Detalhe como rodar os testes localmente no repositório. O processo de avaliação pedagógica identificará a implementação física destes testes no diretório de código para validar as metas da rubrica.]
+### Estratégia de Testes
 
-1. **Ferramenta de Asserção Utilizada**: (Ex: `Jest` em Node, `pytest` em Python, `xUnit/NUnit` em .NET).
-2. **Método de Execução do Comando de Teste**:
-   *(Exemplo)*: `npm run test:cov` ou `dotnet test`.
-3. **Cobertura Esperada/Alcançada**: (Porcentagem geral de caminhos de controle avaliados).
+A equipe adota a abordagem da pirâmide de testes, com três níveis complementares:
+
+1. **Testes unitários:** validam services, guards e utilitários de forma isolada. As dependências externas (repositórios/ORM, `JwtService`, `bcrypt`) são substituídas por mocks (`jest.fn()`), de modo que o teste falha somente por erro na regra de negócio testada.
+2. **Testes de integração/E2E das rotas:** sobem a aplicação NestJS em memória com `Test.createTestingModule` e disparam requisições HTTP contra os controllers usando Supertest. Verificam o contrato descrito na seção 3: status HTTP, formato do payload, validação de entrada, autenticação (JWT) e autorização (RBAC). O banco de dados é [mockado / um banco de teste isolado].
+3. **Testes de regras críticas:** cenários de maior risco, como o cálculo de disponibilidade e a prevenção de conflito de horários, recebem cobertura reforçada.
+
+**Critérios de priorização:** foram priorizados os módulos que concentram regra de negócio ou segurança (Autenticação/RBAC e Agendamentos), seguidos dos CRUDs de Estabelecimentos, Profissionais, Serviços e Clientes.
+
+**Padrões adotados:**
+
+- Cada rota é testada com pelo menos um cenário de sucesso e os cenários de erro documentados na seção 3.2 (400, 401, 403, 404, 409).
+- Rotas protegidas são testadas com token válido, sem token e com token de perfil não autorizado.
+- Os testes são independentes entre si (dados criados no `beforeEach` e limpos no `afterEach`).
+- Testes unitários ficam ao lado do código, em arquivos `*.spec.ts`. Testes E2E ficam na pasta `test/`, em arquivos `*.e2e-spec.ts`.
+
+### Como executar os testes localmente
+
 
 ### Exemplo de Quadro de Cobertura de Testes:
 
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
-| :--- | :--- | :--- | :---: |
-| **Módulo de Autenticação** | Unitário | Geração do JWT, senhas incorretas, usuários inexistentes | ✔️ Passou |
-| **Serviço de Pedidos** | Integração (com DB mockado) | Criação de orders, validação de itens esgotados, cálculo de frete | ✔️ Passou |
+```bash
+# Instalar dependências
+npm install
 
+# Testes unitários
+npm run test
+
+# Testes unitários com relatório de cobertura
+npm run test:cov
+
+# Testes de integração/E2E
+npm run test:e2e
+```
+
+Pré-requisitos: [Node.js 24.0.0], arquivo `.env.test` com `JWT_SECRET` e [variáveis do banco quando definidas]. O relatório HTML de cobertura é gerado em `coverage/lcov-report/index.html`.
+
+- **Ferramenta de Asserção Utilizada:** Jest (com `@nestjs/testing` e Supertest para as rotas HTTP)
+- **Método de Execução do Comando de Teste:** `npm run test:cov`
+- **Cobertura Esperada/Alcançada:** esperada de no mínimo [80]% de linhas e branches em services e guards, imposta por `coverageThreshold` no `package.json`. Alcançada: [a preencher após a implementação].
+
+### Quadro de Cobertura de Testes
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+|---|---|---|---|
+| Autenticação (`/auth`) | Unitário + Integração | Registro com sucesso (201), e-mail duplicado (409), login válido com emissão de JWT, senha incorreta e usuário inexistente (401), expiração do token | ⏳ Pendente |
+| Autorização (RBAC) | Unitário (guards) + Integração | Rota protegida sem token (401), perfil não autorizado (403), rotas `@Public()` acessíveis sem token, `RolesGuard` lendo metadados de `@Roles()` | ⏳ Pendente |
+| Estabelecimentos | Integração (com DB mockado) | Listagem paginada com filtros (`nome`, `distancia`, `servico`), criação com payload válido e inválido (400), detalhes e 404, edição restrita ao dono, exclusão (204) | ⏳ Pendente |
+| Profissionais | Integração (com DB mockado) | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente | ⏳ Pendente |
+| Serviços | Integração (com DB mockado) | Listagem pública, criação e edição autenticadas, validação de duração e preço, 404 | ⏳ Pendente |
+| Clientes | Integração (com DB mockado) | Perfil e edição do próprio cliente, listagem de agendamentos filtrada por `status`, 404 | ⏳ Pendente |
+| Agendamentos | Unitário + Integração | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente |
 ---
 
 # 5. Instruções de Implantação e DevOps
