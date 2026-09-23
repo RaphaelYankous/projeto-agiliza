@@ -38,6 +38,12 @@ export class Estabelecimento {
   @IsNotEmpty()
   endereco: string;
 
+  @Column({ type: 'decimal', precision: 10, scale: 8 })
+  latitude: number;
+
+  @Column({ type: 'decimal', precision: 11, scale: 8 })
+  longitude: number;
+
   @Column({ type: 'varchar', length: 20 })
   @IsString()
   @IsNotEmpty()

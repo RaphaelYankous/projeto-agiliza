@@ -3,71 +3,88 @@ import {
   IsBoolean,
   IsEmail,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   IsArray,
   ArrayMaxSize,
+  Max,
+  Min,
 } from 'class-validator';
 
 export class CreateEstabelecimentoDto {
-  @ApiProperty({ example: 'Barber Shop Premium' })
+  @ApiProperty({ })
   @IsString()
   @IsNotEmpty()
   nome: string;
 
-  @ApiProperty({ example: 'Barber Shop Premium LTDA' })
+  @ApiProperty({ })
   @IsString()
   @IsNotEmpty()
   razaoSocial: string;
 
-  @ApiProperty({ example: '12345678000199' })
+  @ApiProperty({ })
   @IsString()
   @IsNotEmpty()
   cnpj: string;
 
-  @ApiProperty({ example: 'contato@barbershop.com' })
+  @ApiProperty({ })
   @IsEmail()
   @IsNotEmpty()
   email: string;
 
-  @ApiProperty({ example: 'Rua Example, 123 - Belo Horizonte/MG' })
+  @ApiProperty({ })
   @IsString()
   @IsNotEmpty()
   endereco: string;
 
-  @ApiProperty({ example: '(31) 99999-0000' })
+  @ApiProperty({ })
+  @IsNumber()
+  @IsNotEmpty()
+  @Min(-90)
+  @Max(90)
+  latitude: number;
+
+  @ApiProperty({ })
+  @IsNumber()
+  @IsNotEmpty()
+  @Min(-180)
+  @Max(180)
+  longitude: number;
+
+  @ApiProperty({ })
   @IsString()
   @IsNotEmpty()
   telefone: string;
 
-  @ApiPropertyOptional({ example: 'Barbearia premium com serviços de alta qualidade.' })
+  @ApiPropertyOptional({ })
   @IsString()
   @IsOptional()
   descricao?: string;
 
-  @ApiPropertyOptional({ example: false })
+  @ApiPropertyOptional({ })
   @IsBoolean()
   @IsOptional()
   fidelidade?: boolean;
 
-  @ApiPropertyOptional({ example: ['https://instagram.com/barbershop'] })
+  @ApiPropertyOptional({ })
   @IsArray()
   @IsString({ each: true })
   @ArrayMaxSize(5)
   @IsOptional()
   redeSocial?: string[];
 
-  @ApiProperty({ example: '09:00' })
+  @ApiProperty({ })
   @IsString()
   @IsNotEmpty()
   horarioAbertura: string;
 
-  @ApiProperty({ example: '19:00' })
+  @ApiProperty({ })
   @IsString()
   @IsNotEmpty()
   horarioFechamento: string;
 
-  @ApiProperty({ example: 'a1b2c3d4-0000-0000-0000-000000000000' })
+  @ApiProperty({ })
   @IsString()
   @IsNotEmpty()
   adminId: string;
