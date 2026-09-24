@@ -55,10 +55,7 @@ export class ServicosController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove um serviço' })
-  remove(
-    @Param('estabelecimentoId') estabelecimentoId: string,
-    @Param('id') id: string,
-  ) {
+  remove(@Param('estabelecimentoId') estabelecimentoId: string, @Param('id') id: string) {
     return this.servicosService.remove(id);
   }
 }
