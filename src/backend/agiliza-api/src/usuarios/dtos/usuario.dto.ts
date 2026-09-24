@@ -1,7 +1,23 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, Length, MinLength, ValidationError } from 'class-validator';
+import { IsEmail, IsEnum, IsNotEmpty, IsString, Length, MinLength, ValidationError } from 'class-validator';
+import { Role } from '../entities/usuario.entity.js';
 
 export class UsuarioDto {
+
+  @ApiProperty({ example: 'joao.silva@exemplo.com' })
+  @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY'})
+  @IsEmail({}, { message: 'validation.IS_EMAIL' })
+  email: string;
+
+  @ApiProperty({ example: 'SenhaForte123@' })
+  @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY'})
+  @IsString({ message: 'validation.IS_STRING' })
+  senha: string;
+
+  @ApiProperty({ example: 'cliente' })
+  @IsEnum(Role)
+  perfil: Role;
+
   @ApiProperty({ example: 'João' })
   @IsString({ message: 'validation.IS_STRING' })
   @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY'})
@@ -23,14 +39,4 @@ export class UsuarioDto {
   @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY'})
   @Length(8, 14)
   telefone: string;
-
-  @ApiProperty({ example: 'joao.silva@exemplo.com' })
-  @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY'})
-  @IsEmail({}, { message: 'validation.IS_EMAIL' })
-  email: string;
-
-  @ApiProperty({ example: 'SenhaForte123@' })
-  @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY'})
-  @IsString({ message: 'validation.IS_STRING' })
-  senha: string;
 }
