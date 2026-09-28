@@ -10,7 +10,7 @@ import * as bcrypt from 'bcrypt';
 import { CreateClienteDto } from './dto/create-cliente.dto.js';
 import { UpdateClienteDto } from './dto/update-cliente.dto.js';
 import { Cliente } from './entities/cliente.entity.js';
-import { Usuario } from '../usuarios/entities/usuario.entity.js';
+import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 
 @Injectable()
 export class ClientesService {
@@ -30,7 +30,7 @@ export class ClientesService {
       throw new ConflictException('Email já cadastrado.');
     }
 
-    const cpfExistente = await this.clienteRepository.findOne({ where: { cpf } });
+    const cpfExistente = await this.usuarioRepository.findOne({ where: { cpf } });
     if (cpfExistente) {
       throw new ConflictException('CPF já cadastrado.');
     }
@@ -48,6 +48,9 @@ export class ClientesService {
         sobrenome,
         email,
         senha: senhaHash,
+        cpf,
+        telefone,
+        perfil: Role.CLIENTE,
       });
       const usuarioSalvo = await queryRunner.manager.save(novoUsuario);
 
@@ -57,8 +60,6 @@ export class ClientesService {
       }
 
       const novoCliente = queryRunner.manager.create(Cliente, {
-        cpf,
-        telefone,
         fotoPerfil: bufferFoto,
         usuarioId: usuarioSalvo.id,
       });
@@ -110,7 +111,7 @@ export class ClientesService {
     await queryRunner.startTransaction();
 
     try {
-      if (nome || sobrenome || email || senha) {
+      if (nome || sobrenome || email || senha || cpf || telefone) {
         const usuario = await queryRunner.manager.findOne(Usuario, {
           where: { id: cliente.usuarioId },
         });
@@ -121,6 +122,8 @@ export class ClientesService {
 
         if (nome) usuario.nome = nome;
         if (sobrenome) usuario.sobrenome = sobrenome;
+        if (telefone) usuario.telefone = telefone;
+
         if (email) {
           const emailJaExiste = await this.usuarioRepository.findOne({ where: { email } });
           if (emailJaExiste && emailJaExiste.id !== usuario.id) {
@@ -128,6 +131,15 @@ export class ClientesService {
           }
           usuario.email = email;
         }
+
+        if (cpf) {
+          const cpfJaExiste = await this.usuarioRepository.findOne({ where: { cpf } });
+          if (cpfJaExiste && cpfJaExiste.id !== usuario.id) {
+            throw new ConflictException('CPF já em uso por outro usuário.');
+          }
+          usuario.cpf = cpf;
+        }
+
         if (senha) {
           const salt = await bcrypt.genSalt(10);
           usuario.senha = await bcrypt.hash(senha, salt);
@@ -136,19 +148,10 @@ export class ClientesService {
         await queryRunner.manager.save(usuario);
       }
 
-      if (cpf) {
-        const cpfJaExiste = await this.clienteRepository.findOne({ where: { cpf } });
-        if (cpfJaExiste && cpfJaExiste.id !== cliente.id) {
-          throw new ConflictException('CPF já em uso por outro cliente.');
-        }
-        cliente.cpf = cpf;
-      }
-      if (telefone) cliente.telefone = telefone;
       if (fotoPerfil !== undefined) {
         cliente.fotoPerfil = fotoPerfil ? Buffer.from(fotoPerfil, 'base64') : undefined;
+        await queryRunner.manager.save(cliente);
       }
-
-      await queryRunner.manager.save(cliente);
 
       await queryRunner.commitTransaction();
 

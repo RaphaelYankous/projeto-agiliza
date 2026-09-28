@@ -2,8 +2,10 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
-import { IS_PUBLIC_KEY } from '../common/decorators/public.decorator.js';
-import { UnauthorizedException } from '../common/exceptions/unauthorized.exception.js';
+import { UnauthorizedException } from '../../common/exceptions/unauthorized.exception.js';
+import { JwtPayload } from '../types/jwt-payload.js';
+import type { AuthRequest } from '../types/jwt-payload.js';
+import { resolveAccessPolicy } from '../policies/access-policy.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -13,12 +15,9 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const rotaPublica = this.reflector.getAllAndOverride(IS_PUBLIC_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const policy = resolveAccessPolicy(this.reflector, context);
 
-    if (rotaPublica) {
+    if (policy.kind === 'public') {
       return true;
     }
 
@@ -30,8 +29,8 @@ export class AuthGuard implements CanActivate {
     }
 
     try {
-      const payload = await this.jwtService.verifyAsync(token);
-      request['user'] = payload;
+      const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+      request.user = payload;
     } catch {
       throw new UnauthorizedException();
     }
@@ -39,7 +38,7 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 
-  private resgatarToken(request: Request): string | undefined {
+  private resgatarToken(request: Request | AuthRequest): string | undefined {
     const [type, token] = request.headers.authorization?.split(' ') ?? [];
     return type === 'Bearer' ? token : undefined;
   }

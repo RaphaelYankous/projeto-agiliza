@@ -14,25 +14,19 @@ export class Cliente {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 14 })
-  cpf: string;
-
-  @Column({ length: 20 })
-  telefone: string;
-
-  @Column({ type: 'longblob', nullable: true })
+  @Column({ type: 'longblob', nullable: true, name: 'foto_perfil' })
   fotoPerfil?: Buffer;
 
-  @Column()
-  usuarioId: number;
+  @Column({ type: 'varchar', length: 36, name: 'usuario_id' })
+  usuarioId: string;
 
   @OneToOne(() => Usuario, { eager: true, onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'usuarioId' })
+  @JoinColumn({ name: 'usuario_id' })
   usuario: Usuario;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }
