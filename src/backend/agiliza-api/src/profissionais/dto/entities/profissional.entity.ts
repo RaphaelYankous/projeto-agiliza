@@ -1,28 +1,67 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
+  Entity,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  Relation,
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('profissionais')
-export class Profissional {
+import { Exclude } from 'class-transformer';
+
+import { Profissional } from '../../profissionais/entities/profissional.entity.js';
+
+export enum Role {
+  ADMIN = 'admin',
+  PROFISSIONAL = 'profissional',
+  CLIENTE = 'cliente',
+}
+
+@Entity('usuarios')
+export class Usuario {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({
-    name: 'usuario_id',
-    type: 'int',
+    type: 'enum',
+    enum: Role,
   })
-  usuarioId: number;
+  perfil: Role;
 
   @Column({
-    name: 'estabelecimento_id',
     type: 'varchar',
-    length: 36,
+    unique: true,
   })
-  estabelecimentoId: string;
+  email: string;
+
+  @Column({
+    type: 'varchar',
+  })
+  nome: string;
+
+  @Column({
+    type: 'varchar',
+  })
+  sobrenome: string;
+
+  @Column({
+    type: 'varchar',
+    unique: true,
+  })
+  cpf: string;
+
+  @Column({
+    type: 'varchar',
+    length: 20,
+  })
+  telefone: string;
+
+  @Column({
+    type: 'varchar',
+  })
+  @Exclude()
+  senha: string;
 
   @CreateDateColumn({
     name: 'created_at',
@@ -33,4 +72,10 @@ export class Profissional {
     name: 'updated_at',
   })
   updatedAt: Date;
+
+  @OneToOne(
+    () => Profissional,
+    (profissional) => profissional.usuario,
+  )
+  profissional?: Relation<Profissional>;
 }
