@@ -19,6 +19,7 @@ import { EntityManager } from 'typeorm';
 import { ClientesModule } from './clientes/clientes.module.js';
 import { ServicosModule } from './servicos/servicos.module.js';
 import { AdminsModule } from './admins/admins.module.js';
+import { MongooseModule } from '@nestjs/mongoose'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -33,13 +34,21 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: 'mysql',
-        host: configService.get('DB_HOST'),
-        port: +configService.get('DB_PORT'),
-        username: configService.get('DB_USERNAME'),
-        password: configService.get('DB_PASSWORD'),
-        database: configService.get('DB_DATABASE'),
+        host: configService.getOrThrow('DB_HOST'),
+        port: +configService.getOrThrow('DB_PORT'),
+        username: configService.getOrThrow('DB_USERNAME'),
+        password: configService.getOrThrow('DB_PASSWORD'),
+        database: configService.getOrThrow('DB_DATABASE'),
         autoLoadEntities: true,
       }),
+    }),
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.getOrThrow('MONGODB_URI'),
+        serverSelectionTimeoutMS: 5000,
+      })
     }),
     I18nModule.forRoot({
       fallbackLanguage: 'pt-BR',
