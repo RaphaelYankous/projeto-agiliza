@@ -16,6 +16,7 @@ import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
 import { IsUnique } from './common/validators/isUnique.validator.js';
 import { EntityManager } from 'typeorm';
 import { ServicosModule } from './servicos/servicos.module.js';
+import { AdminsModule } from './admins/admins.module.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -48,6 +49,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     UsuariosModule,
     AuthModule,
     ServicosModule,
+    AdminsModule,
   ],
   providers: [IsUnique],
 })
