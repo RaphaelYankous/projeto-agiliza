@@ -19,7 +19,8 @@ import { EntityManager } from 'typeorm';
 import { ClientesModule } from './clientes/clientes.module.js';
 import { ServicosModule } from './servicos/servicos.module.js';
 import { AdminsModule } from './admins/admins.module.js';
-import { MongooseModule } from '@nestjs/mongoose'
+import { MongooseModule } from '@nestjs/mongoose';
+import { EventosModule } from './eventos/eventos.module.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -48,7 +49,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
       useFactory: (configService: ConfigService) => ({
         uri: configService.getOrThrow('MONGODB_URI'),
         serverSelectionTimeoutMS: 5000,
-      })
+      }),
     }),
     I18nModule.forRoot({
       fallbackLanguage: 'pt-BR',
@@ -63,6 +64,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     ServicosModule,
     AdminsModule,
     ProfissionaisModule,
+    EventosModule,
   ],
   providers: [IsUnique],
 })
