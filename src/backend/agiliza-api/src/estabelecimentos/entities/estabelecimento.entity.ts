@@ -4,9 +4,14 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  ValueTransformer,
 } from 'typeorm';
-import { IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+// Transformer para garantir que latitude e longitude voltem como number
+const decimalTransformer: ValueTransformer = {
+  to: (value: number) => value,
+  from: (value: string) => (value !== null && value !== undefined ? parseFloat(value) : value),
+};
 
 @Entity('estabelecimentos')
 export class Estabelecimento {
@@ -14,75 +19,62 @@ export class Estabelecimento {
   id: string;
 
   @Column({ type: 'varchar', length: 150 })
-  @IsString()
-  @IsNotEmpty()
   nome: string;
 
   @Column({ type: 'varchar', length: 150 })
-  @IsString()
-  @IsNotEmpty()
   razaoSocial: string;
 
   @Column({ type: 'varchar', length: 14, unique: true })
-  @IsString()
-  @IsNotEmpty()
   cnpj: string;
 
   @Column({ type: 'varchar', length: 255, unique: true })
-  @IsEmail()
-  @IsNotEmpty()
   email: string;
 
   @Column({ type: 'text' })
-  @IsString()
-  @IsNotEmpty()
   endereco: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 8 })
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 8,
+    transformer: decimalTransformer,
+  })
   latitude: number;
 
-  @Column({ type: 'decimal', precision: 11, scale: 8 })
+  @Column({
+    type: 'decimal',
+    precision: 11,
+    scale: 8,
+    transformer: decimalTransformer,
+  })
   longitude: number;
 
   @Column({ type: 'varchar', length: 20 })
-  @IsString()
-  @IsNotEmpty()
   telefone: string;
 
   @Column({ type: 'text', nullable: true })
-  @IsString()
-  @IsOptional()
-  descricao: string;
+  descricao?: string;
 
-  @Column({ type: 'blob', nullable: true, name: 'foto_perfil' })
-  @IsOptional()
-  fotoPerfil: Buffer;
+  // mediumblob suporta até 16MB (blob comum estoura com mais de 64KB)
+  @Column({ type: 'mediumblob', nullable: true, name: 'foto_perfil' })
+  fotoPerfil?: Buffer;
 
   @Column({ type: 'json', nullable: true })
-  @IsOptional()
-  fotos: string[];
+  fotos?: string[];
 
   @Column({ type: 'boolean', default: false })
-  @IsBoolean()
   fidelidade: boolean;
 
   @Column({ type: 'json', nullable: true })
-  @IsOptional()
-  redeSocial: string[];
+  redeSocial?: string[];
 
   @Column({ type: 'time', name: 'horario_abertura' })
-  @IsString()
-  @IsNotEmpty()
   horarioAbertura: string;
 
   @Column({ type: 'time', name: 'horario_fechamento' })
-  @IsString()
-  @IsNotEmpty()
   horarioFechamento: string;
 
   @Column({ name: 'admin_id', type: 'varchar', length: 36 })
-  @IsString()
-  @IsNotEmpty()
   adminId: string;
 
   @CreateDateColumn({ name: 'created_at' })

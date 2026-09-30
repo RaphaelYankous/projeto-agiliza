@@ -2,32 +2,32 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsInt, IsNotEmpty, IsPositive, IsString, Min } from 'class-validator';
 
 export class CreateServicoDto {
-  @ApiProperty()
+  @ApiProperty({ example: 'Corte Degradê Navalhado' })
   @IsString()
   @IsNotEmpty()
   nome: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 4500, description: 'Preço em centavos (R$ 45,00)' })
   @IsInt()
   @IsPositive()
   preco: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'Corte moderno com acabamento navalhado e toalha quente.' })
   @IsString()
   @IsNotEmpty()
   descricao: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 40, description: 'Duração em minutos' })
   @IsInt()
   @IsPositive()
   duracao: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 10, description: 'Pontos de fidelidade concedidos', default: 0 })
   @IsInt()
   @Min(0)
   pontoFidelidade: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'a1b2c3d4-0000-0000-0000-000000000000' })
   @IsString()
   @IsNotEmpty()
   estabelecimentoId: string;
