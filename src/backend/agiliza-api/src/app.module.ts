@@ -6,6 +6,7 @@ import {
   RequestMethod,
 } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ProfissionaisModule } from './profissionais/profissionais.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -15,7 +16,9 @@ import { I18nModule } from 'nestjs-i18n';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
 import { IsUnique } from './common/validators/isUnique.validator.js';
 import { EntityManager } from 'typeorm';
+import { ClientesModule } from './clientes/clientes.module.js';
 import { ServicosModule } from './servicos/servicos.module.js';
+import { AdminsModule } from './admins/admins.module.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -47,7 +50,10 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     }),
     UsuariosModule,
     AuthModule,
+    ClientesModule,
     ServicosModule,
+    AdminsModule,
+    ProfissionaisModule,
   ],
   providers: [IsUnique],
 })

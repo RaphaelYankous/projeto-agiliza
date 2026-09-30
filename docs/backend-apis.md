@@ -38,7 +38,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificação-avançada-de-endpoints) | [ ] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
-| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
+| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `📝 Em Progresso` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.1](#51-conteinerização-de-serviços) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
 
@@ -937,22 +937,61 @@ A verificação de papéis será implementada com **decorators e guards** do Nes
 
 # 4. Estratégia e Relatório de Testes Automatizados
 
-*(Esta seção atende diretamente à rubrica **H36c**)*
+*(Esta seção atende diretamente à rubrica H36c)*
 
-[Explique a estratégia adotada pela equipe para testar as rotas de backend. Detalhe como rodar os testes localmente no repositório. O processo de avaliação pedagógica identificará a implementação física destes testes no diretório de código para validar as metas da rubrica.]
+### Estratégia de Testes
 
-1. **Ferramenta de Asserção Utilizada**: (Ex: `Jest` em Node, `pytest` em Python, `xUnit/NUnit` em .NET).
-2. **Método de Execução do Comando de Teste**:
-   *(Exemplo)*: `npm run test:cov` ou `dotnet test`.
-3. **Cobertura Esperada/Alcançada**: (Porcentagem geral de caminhos de controle avaliados).
+A equipe adota a abordagem da pirâmide de testes, com três níveis complementares:
+
+1. **Testes unitários:** validam services, guards e utilitários de forma isolada. As dependências externas (repositórios/ORM, `JwtService`, `bcrypt`) são substituídas por mocks (`jest.fn()`), de modo que o teste falha somente por erro na regra de negócio testada.
+2. **Testes de integração/E2E das rotas:** sobem a aplicação NestJS em memória com `Test.createTestingModule` e disparam requisições HTTP contra os controllers usando Supertest. Verificam o contrato descrito na seção 3: status HTTP, formato do payload, validação de entrada, autenticação (JWT) e autorização (RBAC). O banco de dados é [mockado / um banco de teste isolado].
+3. **Testes de regras críticas:** cenários de maior risco, como o cálculo de disponibilidade e a prevenção de conflito de horários, recebem cobertura reforçada.
+
+**Critérios de priorização:** foram priorizados os módulos que concentram regra de negócio ou segurança (Autenticação/RBAC e Agendamentos), seguidos dos CRUDs de Estabelecimentos, Profissionais, Serviços e Clientes.
+
+**Padrões adotados:**
+
+- Cada rota é testada com pelo menos um cenário de sucesso e os cenários de erro documentados na seção 3.2 (400, 401, 403, 404, 409).
+- Rotas protegidas são testadas com token válido, sem token e com token de perfil não autorizado.
+- Os testes são independentes entre si (dados criados no `beforeEach` e limpos no `afterEach`).
+- Testes unitários ficam ao lado do código, em arquivos `*.spec.ts`. Testes E2E ficam na pasta `test/`, em arquivos `*.e2e-spec.ts`.
+
+### Como executar os testes localmente
+
 
 ### Exemplo de Quadro de Cobertura de Testes:
 
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
-| :--- | :--- | :--- | :---: |
-| **Módulo de Autenticação** | Unitário | Geração do JWT, senhas incorretas, usuários inexistentes | ✔️ Passou |
-| **Serviço de Pedidos** | Integração (com DB mockado) | Criação de orders, validação de itens esgotados, cálculo de frete | ✔️ Passou |
+```bash
+# Instalar dependências
+npm install
 
+# Testes unitários
+npm run test
+
+# Testes unitários com relatório de cobertura
+npm run test:cov
+
+# Testes de integração/E2E
+npm run test:e2e
+```
+
+Pré-requisitos: [Node.js 24.0.0], arquivo `.env.test` com `JWT_SECRET` e [variáveis do banco quando definidas]. O relatório HTML de cobertura é gerado em `coverage/lcov-report/index.html`.
+
+- **Ferramenta de Asserção Utilizada:** Jest (com `@nestjs/testing` e Supertest para as rotas HTTP)
+- **Método de Execução do Comando de Teste:** `npm run test:cov`
+- **Cobertura Esperada/Alcançada:** esperada de no mínimo [80]% de linhas e branches em services e guards, imposta por `coverageThreshold` no `package.json`. Alcançada: [a preencher após a implementação].
+
+### Quadro de Cobertura de Testes
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+|---|---|---|---|
+| Autenticação (`/auth`) | Unitário + Integração | Registro com sucesso (201), e-mail duplicado (409), login válido com emissão de JWT, senha incorreta e usuário inexistente (401), expiração do token | ⏳ Pendente |
+| Autorização (RBAC) | Unitário (guards) + Integração | Rota protegida sem token (401), perfil não autorizado (403), rotas `@Public()` acessíveis sem token, `RolesGuard` lendo metadados de `@Roles()` | ⏳ Pendente |
+| Estabelecimentos | Integração (com DB mockado) | Listagem paginada com filtros (`nome`, `distancia`, `servico`), criação com payload válido e inválido (400), detalhes e 404, edição restrita ao dono, exclusão (204) | ⏳ Pendente |
+| Profissionais | Integração (com DB mockado) | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente | ⏳ Pendente |
+| Serviços | Integração (com DB mockado) | Listagem pública, criação e edição autenticadas, validação de duração e preço, 404 | ⏳ Pendente |
+| Clientes | Integração (com DB mockado) | Perfil e edição do próprio cliente, listagem de agendamentos filtrada por `status`, 404 | ⏳ Pendente |
+| Agendamentos | Unitário + Integração | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente |
 ---
 
 # 5. Instruções de Implantação e DevOps
@@ -987,10 +1026,153 @@ Diferente de um ambiente conteinerizado onde a comunicação ocorre via nomes de
 
 ## 5.2. Proposta de Infraestrutura de Deploy e Ambiente em Produção
 
-[Descreva de forma conceitual como seria estruturado o deploy contínuo (CI/CD) para o ambiente de produção. Por exemplo, indique como seria configurado o GitHub Actions para rodar testes locais e como seria a topologia de implantação na nuvem (ex: Render, AWS, Fly.io, Azure).]
+A infraestrutura de produção proposta para o AGILIZA será baseada em serviços de nuvem, mantendo a separação entre as diferentes camadas definidas na arquitetura do sistema.
 
-- **Modelo de CI/CD Planejado**: [Indique que ações seriam realizadas a cada push/pull request para validar o código, como testes rodando automaticamente.]
-- **Arquitetura Física Proposta**: [Apresente as premissas de arquitetura de hospedagem planejadas: onde a API responderia, como seriam geridos os bancos de dados em nuvem e variáveis de ambiente secretas.]
+A aplicação Web, desenvolvida em React, será hospedada em um serviço de hospedagem para aplicações Web, como a Vercel. A aplicação móvel, desenvolvida em React Native, realizará a comunicação com os serviços de back-end por meio de requisições HTTPS e, quando necessário, conexões WebSocket.
+
+A API principal, desenvolvida utilizando Node.js e NestJS, será hospedada em um serviço de nuvem, como o Render, ficando responsável pela execução das regras de negócio, comunicação com os bancos de dados e integração com serviços externos.
+
+O processo de integração e entrega contínua será realizado utilizando GitHub Actions, permitindo validar automaticamente as alterações realizadas no código-fonte e automatizar o processo de implantação das novas versões do sistema.
+
+### Modelo de CI/CD Planejado
+
+O processo de CI/CD será integrado ao repositório do projeto por meio do GitHub Actions.
+
+A cada `push` ou abertura de `pull request`, será iniciado automaticamente um pipeline de validação do código.
+
+Esse pipeline deverá executar as seguintes etapas:
+
+1. Obter a versão mais recente do código-fonte;
+2. Configurar a versão do Node.js utilizada pelo projeto;
+3. Instalar as dependências da aplicação;
+4. Executar verificações de padronização e qualidade do código;
+5. Executar os testes automatizados;
+6. Realizar o build das aplicações;
+7. Verificar se existem erros que impeçam a aplicação de ser executada em produção.
+
+Caso alguma dessas etapas apresente erro, o pipeline será interrompido e a alteração deverá ser corrigida antes de ser incorporada à versão principal do sistema.
+
+Para alterações aprovadas e integradas à branch `main`, será executada a etapa de entrega contínua.
+
+No caso da aplicação Web, uma nova versão poderá ser automaticamente publicada no ambiente de produção hospedado na Vercel.
+
+Para a API NestJS, a atualização da branch principal iniciará a implantação da nova versão no serviço responsável pela hospedagem da API, como o Render.
+
+A aplicação React Native também passará pelas etapas de validação, testes e build. Entretanto, sua distribuição em produção dependerá da geração das versões destinadas às plataformas móveis e de sua disponibilização por meio das respectivas lojas de aplicativos.
+
+Dessa forma, o fluxo de desenvolvimento planejado pode ser representado da seguinte maneira:
+
+    Desenvolvedor
+         |
+         | Push / Pull Request
+         v
+       GitHub
+         |
+         v
+    GitHub Actions
+         |
+         +-- Instalação de dependências
+         |
+         +-- Verificação de código
+         |
+         +-- Testes automatizados
+         |
+         +-- Build
+         |
+         v
+     Validação concluída
+         |
+         v
+      Branch main
+         |
+         +---------------------+
+         |                     |
+         v                     v
+    Deploy Web              Deploy API
+      Vercel                  Render
+
+### Arquitetura Física Proposta
+
+A infraestrutura de produção seguirá a arquitetura distribuída definida para o AGILIZA.
+
+A camada de interface será composta pela aplicação Web desenvolvida em React e pela aplicação móvel desenvolvida utilizando React Native.
+
+A aplicação Web poderá ser hospedada na Vercel, permitindo o acesso ao sistema por meio de navegadores utilizando conexão HTTPS.
+
+A aplicação React Native será instalada nos dispositivos móveis dos usuários e realizará a comunicação com o back-end através da Internet utilizando HTTPS e, quando necessário, WebSocket.
+
+As aplicações clientes não possuirão acesso direto aos bancos de dados.
+
+Toda comunicação será realizada através dos serviços de back-end, garantindo que autenticação, autorização, validações e regras de negócio sejam processadas antes do acesso aos dados.
+
+A autenticação será realizada utilizando o mecanismo definido na arquitetura do sistema, combinando autorização OAuth com tokens JWT. Após a autenticação do usuário, o token será validado antes do acesso às funcionalidades protegidas disponibilizadas pela API.
+
+A API principal será desenvolvida utilizando Node.js e NestJS e hospedada em um serviço de nuvem, como o Render.
+
+A API será responsável por acessar os dois modelos de persistência definidos para a aplicação.
+
+O banco de dados MySQL será utilizado para o armazenamento das informações relacionais do sistema, como usuários, estabelecimentos, profissionais, serviços e agendamentos.
+
+O MongoDB será utilizado para informações que não necessitam seguir o mesmo modelo relacional, como logs, artefatos e documentos gerados pelo sistema.
+
+O serviço MongoDB poderá ser disponibilizado por meio do MongoDB Atlas, enquanto o banco MySQL será hospedado utilizando um serviço de banco de dados gerenciado em nuvem.
+
+Além dos bancos de dados, a API também realizará integração com serviços externos. Para o envio de mensagens de e-mail, será utilizado o SendGrid, conforme previsto na arquitetura do sistema.
+
+A arquitetura física de produção pode ser representada de forma simplificada da seguinte maneira:
+
+                         Internet
+                            |
+              +-------------+-------------+
+              |                           |
+              v                           v
+         Aplicação Web              Aplicação Mobile
+            React                    React Native
+           Vercel
+              |                           |
+              +-------------+-------------+
+                            |
+                     HTTPS / WSS
+                            |
+                            v
+                 Autenticação / OAuth
+                            |
+                    Validação JWT
+                            |
+                            v
+                     API Principal
+                  Node.js / NestJS
+                        Render
+                            |
+              +-------------+-------------+
+              |             |             |
+              v             v             v
+            MySQL        MongoDB        SendGrid
+         Banco relacional  Atlas       Serviço de
+                                      envio de e-mail
+
+### Gerenciamento de Variáveis de Ambiente e Secrets
+
+Informações sensíveis da aplicação não serão armazenadas diretamente no código-fonte ou enviadas para o repositório GitHub.
+
+Essas informações serão configuradas por meio de variáveis de ambiente e mecanismos de gerenciamento de secrets disponibilizados pelas plataformas utilizadas na infraestrutura.
+
+Entre as principais configurações previstas estão:
+
+- `DATABASE_URL` ou credenciais equivalentes para conexão com o MySQL;
+- `MONGODB_URI` para conexão com o MongoDB;
+- `JWT_SECRET` para assinatura e validação dos tokens JWT;
+- credenciais utilizadas pelo provedor OAuth;
+- `SENDGRID_API_KEY` para integração com o serviço de envio de e-mails;
+- URLs utilizadas pelas aplicações Web e Mobile para comunicação com a API;
+- configurações específicas dos ambientes de desenvolvimento e produção.
+
+No GitHub Actions, credenciais necessárias durante os processos de build e deploy serão armazenadas utilizando o GitHub Secrets.
+
+Nos serviços de hospedagem, as credenciais serão configuradas diretamente como variáveis de ambiente do ambiente de produção.
+
+Essa estratégia evita a exposição de informações sensíveis no repositório e permite manter configurações diferentes para desenvolvimento, testes e produção.
+
 
 ---
 
