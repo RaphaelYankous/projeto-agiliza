@@ -7,6 +7,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
+import type { Relation } from 'typeorm';
+import { Admin } from '../../admins/entities/admin.entity.js';
 
 export enum Role {
   ADMIN = 'admin',
@@ -47,10 +49,8 @@ export class Usuario {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  // RELAÇÕES FUTURAS:
-
-  // @OneToOne(() => Admin, (admin) => admin.usuario )
-  // admin?: Relation<Admin>;
+  @OneToOne(() => Admin, (admin) => admin.usuario)
+  admin?: Relation<Admin>;
 
   // @OneToOne(() => Profissional, (profissional) => profissional.usuario )
   // profissional?: Relation<Profissional>;
