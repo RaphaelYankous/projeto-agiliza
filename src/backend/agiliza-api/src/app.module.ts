@@ -18,6 +18,7 @@ import { IsUnique } from './common/validators/isUnique.validator.js';
 import { EntityManager } from 'typeorm';
 import { ClientesModule } from './clientes/clientes.module.js';
 import { ServicosModule } from './servicos/servicos.module.js';
+import { AgendamentosModule } from './agendamentos/agendamentos.module.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -52,6 +53,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     ClientesModule,
     ServicosModule,
     ProfissionaisModule,
+    AgendamentosModule,
   ],
   providers: [IsUnique],
 })
