@@ -34,7 +34,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Instalação/README](../src/backend/README.md) | [ ] |
-| **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
+| **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificação-avançada-de-endpoints) | [ ] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
@@ -71,9 +71,9 @@ A API opera no modelo *stateless*, autenticando requisições diretamente via JW
 
 ## 2.1. Schema e Diagrama Entidade-Relacionamento
 
-O banco de dados é o MySQL, acessado pelo TypeORM. As tabelas são criadas por *migrations* (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
+O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o sistema com logs e artefatos (ver seção 5.2) e, por isso, não aparece neste diagrama. As tabelas do MySQL são criadas por *migrations* (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
 
-Cada tabela usa um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As tabelas se ligam umas às outras por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra.
+Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `admins`, que usa o próprio `usuario_id` como chave, e `profissional_servicos`, que usa uma chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra. Algumas dessas ligações ainda serão criadas no banco nas próximas entregas.
 
 Na tabela de descrição mais abaixo, a coluna "Situação" indica se a tabela já foi implementada (**Implementada**) ou se faz parte do modelo previsto para as próximas entregas (**Prevista**).
 
@@ -220,7 +220,7 @@ erDiagram
 | `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam. | PK composta (`profissional_id`, `servico_id`). | RF-003 | Prevista |
 | `horarios_trabalho` | Expediente semanal de cada profissional. | `profissional_id` FK. | RF-003, RF-005 | Prevista |
 | `bloqueios` | Folgas e bloqueios de agenda. | `profissional_id` FK. | RF-008 | Prevista |
-| `agendamentos` | Reservas de horário. | FKs para cliente, profissional e serviço; **índice único** (`profissional_id`, `data_hora_inicio`). | RF-006, RF-009 | Prevista |
+| `agendamentos` | Reservas de horário. | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
 | `avaliacoes` | Nota e comentário após o atendimento concluído. | `agendamento_id` FK única (uma avaliação por agendamento). | RF-013 | Prevista |
 | `movimentos_fidelidade` | Extrato de pontos acumulados e resgatados; o saldo é a soma dos movimentos. | FKs para cliente e estabelecimento; `agendamento_id` opcional. | RF-014 | Prevista |
 
@@ -230,7 +230,7 @@ erDiagram
 - **Perfil `admin`:** o valor do enum no banco é `admin`. Em trechos anteriores desta documentação, o mesmo perfil aparece como `dono`.
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
-- **Prevenção de *double booking* (RNF-005):** o índice único (`profissional_id`, `data_hora_inicio`) faz o próprio MySQL recusar duas reservas no mesmo início para o mesmo profissional. O `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`.
+- **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
 - **Fidelidade como extrato:** em vez de guardar um saldo que pode ficar inconsistente, cada acúmulo ou resgate é um registro; o saldo é calculado somando os `pontos`.
 - **MongoDB:** logs e artefatos ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
 
