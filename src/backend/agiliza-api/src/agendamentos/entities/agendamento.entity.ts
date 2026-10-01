@@ -15,7 +15,7 @@ export enum StatusAgendamento {
 }
 
 @Entity('agendamentos')
-@Index(['profissionalId', 'dataHora'])
+@Index(['profissionalId', 'dataHoraInicio'])
 export class Agendamento {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -32,8 +32,11 @@ export class Agendamento {
   @Column({ type: 'int', default: StatusAgendamento.PENDENTE })
   status: StatusAgendamento;
 
-  @Column({ name: 'data_hora', type: 'datetime' })
-  dataHora: Date;
+  @Column({ name: 'data_hora_inicio', type: 'datetime' })
+  dataHoraInicio: Date;
+
+  @Column({ name: 'data_hora_fim', type: 'datetime' })
+  dataHoraFim: Date;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

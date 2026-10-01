@@ -5,7 +5,7 @@ export class CreateAgendamentosTable1790400000000 implements MigrationInterface 
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `CREATE TABLE \`agendamentos\` (\`id\` varchar(36) NOT NULL, \`cliente_id\` varchar(36) NOT NULL, \`profissional_id\` varchar(36) NOT NULL, \`servico_id\` varchar(36) NOT NULL, \`status\` int NOT NULL DEFAULT '0' COMMENT '0=pendente, 1=confirmado, 2=concluido, 3=cancelado', \`data_hora\` datetime NOT NULL, \`created_at\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), \`updated_at\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6), INDEX \`IDX_agendamentos_profissional_data_hora\` (\`profissional_id\`, \`data_hora\`), PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
+      `CREATE TABLE \`agendamentos\` (\`id\` varchar(36) NOT NULL, \`cliente_id\` varchar(36) NOT NULL, \`profissional_id\` varchar(36) NOT NULL, \`servico_id\` varchar(36) NOT NULL, \`status\` int NOT NULL DEFAULT '0' COMMENT '0=pendente, 1=confirmado, 2=concluido, 3=cancelado', \`data_hora_inicio\` datetime NOT NULL, \`data_hora_fim\` datetime NOT NULL, \`created_at\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), \`updated_at\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6), INDEX \`IDX_agendamentos_profissional_data_hora\` (\`profissional_id\`, \`data_hora_inicio\`), PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
     );
     await queryRunner.query(
       `ALTER TABLE \`agendamentos\` ADD CONSTRAINT \`FK_agendamentos_cliente\` FOREIGN KEY (\`cliente_id\`) REFERENCES \`clientes\`(\`id\`) ON DELETE RESTRICT ON UPDATE NO ACTION`,
