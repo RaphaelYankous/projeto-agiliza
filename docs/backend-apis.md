@@ -34,7 +34,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Instalação/README](../src/backend/README.md) | [ ] |
-| **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
+| **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificação-avançada-de-endpoints) | [ ] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
@@ -71,11 +71,168 @@ A API opera no modelo *stateless*, autenticando requisições diretamente via JW
 
 ## 2.1. Schema e Diagrama Entidade-Relacionamento
 
-[Insira aqui o detalhamento lógico de banco de dados por meio de tabelas, relacionamentos, chaves primárias e estrangeiras. Também deve ser incluído o DER (Diagrama Entidade-Relacionamento) ou script de migração schema DDls.]
+O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o sistema com logs e artefatos (ver seção 5.2) e, por isso, não aparece neste diagrama. As tabelas do MySQL são criadas por *migrations* (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
 
+Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `admins`, que usa o próprio `usuario_id` como chave, e `profissional_servicos`, que usa uma chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra. Algumas dessas ligações ainda serão criadas no banco nas próximas entregas.
+
+Na tabela de descrição mais abaixo, a coluna "Situação" indica se a tabela já foi implementada (**Implementada**) ou se faz parte do modelo previsto para as próximas entregas (**Prevista**).
+
+### Diagrama Entidade-Relacionamento (DER)
+
+```mermaid
+erDiagram
+    USUARIOS ||--o| ADMINS : "e um"
+    USUARIOS ||--o| PROFISSIONAIS : "e um"
+    USUARIOS ||--o| CLIENTES : "e um"
+    ADMINS ||--o| ESTABELECIMENTOS : administra
+    ESTABELECIMENTOS ||--o{ PROFISSIONAIS : emprega
+    ESTABELECIMENTOS ||--o{ SERVICOS : oferece
+    PROFISSIONAIS ||--o{ PROFISSIONAL_SERVICOS : realiza
+    SERVICOS ||--o{ PROFISSIONAL_SERVICOS : "e realizado em"
+    PROFISSIONAIS ||--o{ HORARIOS_TRABALHO : define
+    PROFISSIONAIS ||--o{ BLOQUEIOS : registra
+    CLIENTES ||--o{ AGENDAMENTOS : faz
+    PROFISSIONAIS ||--o{ AGENDAMENTOS : atende
+    SERVICOS ||--o{ AGENDAMENTOS : "e agendado em"
+    AGENDAMENTOS ||--o| AVALIACOES : "recebe"
+    CLIENTES ||--o{ MOVIMENTOS_FIDELIDADE : acumula
+    ESTABELECIMENTOS ||--o{ MOVIMENTOS_FIDELIDADE : concede
+    AGENDAMENTOS |o--o{ MOVIMENTOS_FIDELIDADE : gera
+
+    USUARIOS {
+        varchar id PK
+        enum perfil "admin, profissional, cliente"
+        varchar email UK
+        varchar nome
+        varchar sobrenome
+        varchar cpf UK
+        varchar telefone
+        varchar senha "hash bcrypt"
+        datetime created_at
+        datetime updated_at
+    }
+    ADMINS {
+        varchar usuario_id PK,FK
+    }
+    CLIENTES {
+        varchar id PK
+        varchar usuario_id FK,UK
+        longblob foto_perfil
+        datetime created_at
+        datetime updated_at
+    }
+    PROFISSIONAIS {
+        varchar id PK
+        varchar usuario_id FK,UK
+        varchar estabelecimento_id FK
+        longblob foto_perfil
+        datetime created_at
+        datetime updated_at
+    }
+    ESTABELECIMENTOS {
+        varchar id PK
+        varchar admin_id FK
+        varchar nome
+        varchar razao_social
+        varchar cnpj UK
+        varchar email UK
+        varchar telefone
+        text endereco
+        decimal latitude
+        decimal longitude
+        text descricao
+        blob foto_perfil
+        json fotos
+        json rede_social
+        boolean fidelidade
+        time horario_abertura
+        time horario_fechamento
+        datetime created_at
+        datetime updated_at
+    }
+    SERVICOS {
+        varchar id PK
+        varchar estabelecimento_id FK
+        varchar nome
+        int preco "centavos"
+        text descricao
+        int duracao "minutos"
+        int ponto_fidelidade
+        datetime created_at
+        datetime updated_at
+    }
+    PROFISSIONAL_SERVICOS {
+        varchar profissional_id PK,FK
+        varchar servico_id PK,FK
+    }
+    HORARIOS_TRABALHO {
+        varchar id PK
+        varchar profissional_id FK
+        tinyint dia_semana "0=domingo a 6=sabado"
+        time inicio
+        time fim
+    }
+    BLOQUEIOS {
+        varchar id PK
+        varchar profissional_id FK
+        datetime inicio
+        datetime fim
+        boolean dia_inteiro
+        varchar motivo
+    }
+    AGENDAMENTOS {
+        varchar id PK
+        varchar cliente_id FK
+        varchar profissional_id FK
+        varchar servico_id FK
+        enum status "pendente, confirmado, concluido, cancelado"
+        datetime data_hora_inicio
+        datetime data_hora_fim
+    }
+    AVALIACOES {
+        varchar id PK
+        varchar agendamento_id FK,UK
+        tinyint nota "1 a 5"
+        text comentario
+        datetime created_at
+    }
+    MOVIMENTOS_FIDELIDADE {
+        varchar id PK
+        varchar cliente_id FK
+        varchar estabelecimento_id FK
+        varchar agendamento_id FK "opcional"
+        enum tipo "acumulo, resgate"
+        int pontos
+        datetime created_at
+    }
 ```
-[Insira o Diagrama de Classes, DER ou representação lógica das entidades aqui]
-```
+
+### Descrição das tabelas
+
+| Tabela | Finalidade | Chaves e restrições principais | Requisito | Situação |
+| :--- | :--- | :--- | :---: | :---: |
+| `usuarios` | Identidade e credenciais de todos os perfis (login e JWT). | PK `id`; `email` e `cpf` únicos. | RF-001 | Implementada |
+| `admins` | Marca que o usuário é dono/administrador. | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
+| `clientes` | Dados específicos do cliente (foto). | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
+| `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK. | RF-003 | Implementada |
+| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `admin_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
+| `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
+| `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam. | PK composta (`profissional_id`, `servico_id`). | RF-003 | Prevista |
+| `horarios_trabalho` | Expediente semanal de cada profissional. | `profissional_id` FK. | RF-003, RF-005 | Prevista |
+| `bloqueios` | Folgas e bloqueios de agenda. | `profissional_id` FK. | RF-008 | Prevista |
+| `agendamentos` | Reservas de horário. | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
+| `avaliacoes` | Nota e comentário após o atendimento concluído. | `agendamento_id` FK única (uma avaliação por agendamento). | RF-013 | Prevista |
+| `movimentos_fidelidade` | Extrato de pontos acumulados e resgatados; o saldo é a soma dos movimentos. | FKs para cliente e estabelecimento; `agendamento_id` opcional. | RF-014 | Prevista |
+
+### Decisões de modelagem
+
+- **Um único cadastro de credenciais:** `usuarios` guarda e-mail, CPF, nome e senha de qualquer perfil. `admins`, `clientes` e `profissionais` guardam só o que é específico de cada perfil, ligados 1:1 a `usuarios`. Isso evita repetir a senha em três tabelas e mantém o login atual (`/auth/login`) funcionando com uma tabela só.
+- **Perfil `admin`:** o valor do enum no banco é `admin`. Em trechos anteriores desta documentação, o mesmo perfil aparece como `dono`.
+- **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
+- **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
+- **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
+- **Fidelidade como extrato:** em vez de guardar um saldo que pode ficar inconsistente, cada acúmulo ou resgate é um registro; o saldo é calculado somando os `pontos`.
+- **MongoDB:** logs e artefatos ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
 
 ## 2.2. Integracao e Infraestrutura Distribuida
 Como o nosso sistema lida diretamente com agendamentos de barbearias e salões (onde múltiplos clientes podem tentar marcar horários no mesmo segundo), a arquitetura do backend em **NestJS** foi pensada para garantir consistência nos dados e uma boa experiência no app mobile (**React Native**). 
