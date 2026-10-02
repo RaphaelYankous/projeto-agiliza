@@ -8,6 +8,6 @@ export class Admin {
   usuarioId: string;
 
   @OneToOne(() => Usuario, (usuario) => usuario.admin, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'usuario_id' })
+  @JoinColumn({ name: 'usuario_id', foreignKeyConstraintName: 'FK_admins_usuario' })
   usuario: Relation<Usuario>;
 }
