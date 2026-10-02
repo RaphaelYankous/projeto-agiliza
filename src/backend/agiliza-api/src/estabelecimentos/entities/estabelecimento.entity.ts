@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ValueTransformer,
+  Index,
 } from 'typeorm';
 
 // Transformer para garantir que latitude e longitude voltem como number
@@ -21,13 +22,15 @@ export class Estabelecimento {
   @Column({ type: 'varchar', length: 150 })
   nome: string;
 
-  @Column({ type: 'varchar', length: 150 })
-  razaoSocial: string;
+  @Column({ type: 'varchar', length: 150, name: 'razao_social' })
+  razaoSocial: string; 
 
-  @Column({ type: 'varchar', length: 14, unique: true })
+  @Index('IDX_estabelecimentos_cnpj', { unique: true })
+  @Column({ type: 'varchar', length: 14 })
   cnpj: string;
 
-  @Column({ type: 'varchar', length: 255, unique: true })
+  @Index('IDX_estabelecimentos_email', { unique: true })
+  @Column({ type: 'varchar', length: 255 })
   email: string;
 
   @Column({ type: 'text' })
@@ -65,7 +68,7 @@ export class Estabelecimento {
   @Column({ type: 'boolean', default: false })
   fidelidade: boolean;
 
-  @Column({ type: 'json', nullable: true })
+  @Column({ type: 'json', nullable: true, name: 'rede_social' })
   redeSocial?: string[];
 
   @Column({ type: 'time', name: 'horario_abertura' })

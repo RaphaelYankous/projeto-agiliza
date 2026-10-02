@@ -6,7 +6,10 @@ import {
   JoinColumn,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { Agendamento } from '../../agendamentos/entities/agendamento.entity.js';
 
 import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 
@@ -23,7 +26,7 @@ export class Profissional {
 
   @OneToOne(() => Usuario, { eager: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'usuario_id' })
-  usuario: Usuario;
+  usuario: Relation<Usuario>;
 
   @Column({
     type: 'varchar',
@@ -31,6 +34,9 @@ export class Profissional {
     name: 'estabelecimento_id',
   })
   estabelecimentoId: string;
+
+  @OneToMany(() => Agendamento, (agendamento) => agendamento.profissional)
+  agendamentos: Relation<Agendamento[]>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
