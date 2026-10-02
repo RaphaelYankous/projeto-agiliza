@@ -9,6 +9,7 @@ import {
 import { Exclude } from 'class-transformer';
 import type { Relation } from 'typeorm';
 import { Admin } from '../../admins/entities/admin.entity.js';
+import { Cliente } from '../../clientes/entities/cliente.entity.js';
 
 export enum Role {
   ADMIN = 'admin',
@@ -55,6 +56,6 @@ export class Usuario {
   // @OneToOne(() => Profissional, (profissional) => profissional.usuario )
   // profissional?: Relation<Profissional>;
 
-  // @OneToOne(() => Cliente, (cliente) => cliente.usuario )
-  // cliente?: Relation<Cliente>;
+  @OneToOne(() => Cliente, (cliente) => cliente.usuario )
+  cliente?: Relation<Cliente>;
 }
