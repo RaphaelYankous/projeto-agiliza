@@ -57,5 +57,5 @@ export class Usuario {
   // profissional?: Relation<Profissional>;
 
   @OneToOne(() => Cliente, (cliente) => cliente.usuario )
-  cliente: Relation<Cliente>;
+  cliente?: Relation<Cliente>;
 }
