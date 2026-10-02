@@ -1,0 +1,85 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ValueTransformer,
+} from 'typeorm';
+
+// Transformer para garantir que latitude e longitude voltem como number
+const decimalTransformer: ValueTransformer = {
+  to: (value: number) => value,
+  from: (value: string) => (value !== null && value !== undefined ? parseFloat(value) : value),
+};
+
+@Entity('estabelecimentos')
+export class Estabelecimento {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'varchar', length: 150 })
+  nome: string;
+
+  @Column({ type: 'varchar', length: 150 })
+  razaoSocial: string;
+
+  @Column({ type: 'varchar', length: 14, unique: true })
+  cnpj: string;
+
+  @Column({ type: 'varchar', length: 255, unique: true })
+  email: string;
+
+  @Column({ type: 'text' })
+  endereco: string;
+
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 8,
+    transformer: decimalTransformer,
+  })
+  latitude: number;
+
+  @Column({
+    type: 'decimal',
+    precision: 11,
+    scale: 8,
+    transformer: decimalTransformer,
+  })
+  longitude: number;
+
+  @Column({ type: 'varchar', length: 20 })
+  telefone: string;
+
+  @Column({ type: 'text', nullable: true })
+  descricao?: string;
+
+  // mediumblob suporta até 16MB (blob comum estoura com mais de 64KB)
+  @Column({ type: 'mediumblob', nullable: true, name: 'foto_perfil' })
+  fotoPerfil?: Buffer;
+
+  @Column({ type: 'json', nullable: true })
+  fotos?: string[];
+
+  @Column({ type: 'boolean', default: false })
+  fidelidade: boolean;
+
+  @Column({ type: 'json', nullable: true })
+  redeSocial?: string[];
+
+  @Column({ type: 'time', name: 'horario_abertura' })
+  horarioAbertura: string;
+
+  @Column({ type: 'time', name: 'horario_fechamento' })
+  horarioFechamento: string;
+
+  @Column({ name: 'admin_id', type: 'varchar', length: 36 })
+  adminId: string;
+
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+}
