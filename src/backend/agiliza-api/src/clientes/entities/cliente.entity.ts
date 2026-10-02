@@ -8,6 +8,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Usuario } from '../../usuarios/entities/usuario.entity.js';
+import type { Relation } from 'typeorm';
+import  { Exclude } from 'class-transformer';
 
 @Entity('clientes')
 export class Cliente {
@@ -20,9 +22,12 @@ export class Cliente {
   @Column({ type: 'varchar', length: 36, name: 'usuario_id' })
   usuarioId: string;
 
-  @OneToOne(() => Usuario, { eager: true, onDelete: 'CASCADE' })
+  @OneToOne(() => Usuario, (usuario) => usuario.cliente, {
+    eager: true,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'usuario_id' })
-  usuario: Usuario;
+  usuario: Relation<Usuario>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
