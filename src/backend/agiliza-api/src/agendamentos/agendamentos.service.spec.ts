@@ -1,5 +1,10 @@
 import 'reflect-metadata';
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Not } from 'typeorm';
 import type { DataSource } from 'typeorm';
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
@@ -68,6 +73,122 @@ function montarServico(
 function dto(dataHoraInicio: string) {
   return { profissionalId: 'prof-1', servicoId: 'serv-1', dataHoraInicio };
 }
+
+describe('AgendamentosService.cancel', () => {
+  function montarCancelamento(
+    opcoes: { agendamento?: object | null; cliente?: object | null } = {},
+  ) {
+    const agendamento =
+      'agendamento' in opcoes
+        ? opcoes.agendamento
+        : { id: 'agend-1', clienteId: 'cliente-1', status: StatusAgendamento.PENDENTE };
+    const manager = {
+      findOne: vi.fn(async (entidade: unknown) => {
+        if (entidade === Agendamento) return agendamento;
+        if (entidade === Cliente) return 'cliente' in opcoes ? opcoes.cliente : cliente;
+        return null;
+      }),
+      save: vi.fn(async (dados: object) => dados),
+    };
+    const queryRunner = {
+      connect: vi.fn(),
+      startTransaction: vi.fn(),
+      commitTransaction: vi.fn(),
+      rollbackTransaction: vi.fn(),
+      release: vi.fn(),
+      manager,
+    };
+    const dataSource = { createQueryRunner: () => queryRunner } as unknown as DataSource;
+
+    return { service: new AgendamentosService(dataSource), manager, queryRunner };
+  }
+
+  function agendamentoCom(clienteId: string, status: StatusAgendamento) {
+    return { id: 'agend-1', clienteId, status };
+  }
+
+  it('marca o agendamento como cancelado sem apagá-lo', async () => {
+    const { service, manager, queryRunner } = montarCancelamento();
+
+    await service.cancel('usuario-1', 'agend-1');
+
+    expect(manager.save).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'agend-1', status: StatusAgendamento.CANCELADO }),
+    );
+    expect(queryRunner.commitTransaction).toHaveBeenCalled();
+    expect(queryRunner.release).toHaveBeenCalled();
+  });
+
+  it('cancela também um agendamento confirmado', async () => {
+    const { service, manager } = montarCancelamento({
+      agendamento: agendamentoCom('cliente-1', StatusAgendamento.CONFIRMADO),
+    });
+
+    await service.cancel('usuario-1', 'agend-1');
+
+    expect(manager.save).toHaveBeenCalledWith(
+      expect.objectContaining({ status: StatusAgendamento.CANCELADO }),
+    );
+  });
+
+  it('usa READ COMMITTED e trava o agendamento antes de qualquer outra leitura', async () => {
+    const { service, manager, queryRunner } = montarCancelamento();
+
+    await service.cancel('usuario-1', 'agend-1');
+
+    expect(queryRunner.startTransaction).toHaveBeenCalledWith('READ COMMITTED');
+    const [primeiraEntidade, primeiroFiltro] = manager.findOne.mock.calls[0] as unknown as [
+      unknown,
+      { lock: { mode: string } },
+    ];
+    expect(primeiraEntidade).toBe(Agendamento);
+    expect(primeiroFiltro.lock.mode).toBe('pessimistic_write');
+  });
+
+  it('retorna 404 quando o agendamento não existe', async () => {
+    const { service, queryRunner } = montarCancelamento({ agendamento: null });
+
+    await expect(service.cancel('usuario-1', 'nao-existe')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
+    expect(queryRunner.release).toHaveBeenCalled();
+  });
+
+  it('retorna 404 quando o usuário logado não tem cadastro de cliente', async () => {
+    const { service, manager } = montarCancelamento({ cliente: null });
+
+    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(NotFoundException);
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('retorna 403 quando o agendamento é de outro cliente', async () => {
+    const { service, manager } = montarCancelamento({
+      agendamento: agendamentoCom('outro-cliente', StatusAgendamento.PENDENTE),
+    });
+
+    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(ForbiddenException);
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('retorna 409 quando o agendamento já está cancelado', async () => {
+    const { service, manager } = montarCancelamento({
+      agendamento: agendamentoCom('cliente-1', StatusAgendamento.CANCELADO),
+    });
+
+    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(ConflictException);
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('retorna 409 quando o agendamento já foi concluído', async () => {
+    const { service, manager } = montarCancelamento({
+      agendamento: agendamentoCom('cliente-1', StatusAgendamento.CONCLUIDO),
+    });
+
+    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(ConflictException);
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+});
 
 describe('AgendamentosService.create', () => {
   beforeEach(() => {

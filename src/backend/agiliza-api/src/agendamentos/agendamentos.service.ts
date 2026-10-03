@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -36,6 +37,58 @@ function dataLocal(data: Date): string {
 @Injectable()
 export class AgendamentosService {
   constructor(private readonly dataSource: DataSource) {}
+
+  // Cancelar não apaga a linha: o histórico fica guardado e, como o create ignora agendamentos
+  // CANCELADOS ao procurar conflito, o horário volta a ficar livre para outros clientes.
+  async cancel(usuarioId: string, id: string): Promise<void> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction('READ COMMITTED');
+
+    try {
+      const manager = queryRunner.manager;
+
+      // Trava o agendamento: dois cancelamentos ao mesmo tempo não passam juntos pela
+      // checagem de status. Precisa ser a primeira consulta da transação.
+      const agendamento = await manager.findOne(Agendamento, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+        loadEagerRelations: false,
+      });
+      if (!agendamento) {
+        throw new NotFoundException(`Agendamento com ID ${id} não encontrado.`);
+      }
+
+      const cliente = await manager.findOne(Cliente, {
+        where: { usuarioId },
+        loadEagerRelations: false,
+      });
+      if (!cliente) {
+        throw new NotFoundException('Cliente não encontrado.');
+      }
+
+      if (agendamento.clienteId !== cliente.id) {
+        throw new ForbiddenException('Você só pode cancelar os seus próprios agendamentos.');
+      }
+
+      if (agendamento.status === StatusAgendamento.CANCELADO) {
+        throw new ConflictException('O agendamento já foi cancelado.');
+      }
+      if (agendamento.status === StatusAgendamento.CONCLUIDO) {
+        throw new ConflictException('Não é possível cancelar um agendamento concluído.');
+      }
+
+      agendamento.status = StatusAgendamento.CANCELADO;
+      await manager.save(agendamento);
+
+      await queryRunner.commitTransaction();
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
 
   async create(usuarioId: string, dto: CreateAgendamentoDto): Promise<Agendamento> {
     const inicio = new Date(dto.dataHoraInicio);
