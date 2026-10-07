@@ -14,7 +14,7 @@ Esses dados servem como chave primária para realizar o acompanhamento do reposi
 | :---: | :--- | :--- | :--- |
 | **Aluno 1** | João Pedro Lopes da Silva | `JoaoLopes994` | [ Estruturas de Dados / APIs Backend / DB / DevOps] |
 | **Aluno 2** | Raphael Yankous Machado Clemente | `RaphaelYankous` | Designer / Frontend Web / Testes |
-| **Aluno 3** | Kelven Rodrigues da Silva | `puckelvensilva` | APIs Backend |
+| **Aluno 3** | Kelven Rodrigues da Silva | `puckelvensilva` | APIs Backend (CRUD de Estabelecimentos e Avaliações) |
 | **Aluno 4** | Leticia Beatriz da Silva | `leticiabeatrizs` | Banco de dados / Frontend Web |
 | **Aluno 5** | Pedro Ivo Dias Ferreira da Silva | `PedroD98` | APIs Backend / Testes |
 | **Aluno 6** | Vinícius Claret Nunes | `viniciusclaretnuns` | Designer / Frontend Web|
