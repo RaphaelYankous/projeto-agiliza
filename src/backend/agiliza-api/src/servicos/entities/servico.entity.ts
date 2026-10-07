@@ -4,7 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { Agendamento } from '../../agendamentos/entities/agendamento.entity.js';
 
 @Entity('servicos')
 export class Servico {
@@ -28,6 +31,9 @@ export class Servico {
 
   @Column({ name: 'estabelecimento_id', type: 'varchar', length: 36 })
   estabelecimentoId: string;
+
+  @OneToMany(() => Agendamento, (agendamento) => agendamento.servico)
+  agendamentos: Relation<Agendamento[]>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

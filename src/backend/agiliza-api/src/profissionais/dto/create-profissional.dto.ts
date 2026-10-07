@@ -8,12 +8,11 @@ import {
 
 export class CreateProfissionalDto {
   @ApiProperty({
-    example: 1,
+    example: '1',
     description: 'ID do usuário associado ao profissional',
   })
-  @IsInt()
-  @IsPositive()
-  usuarioId: number;
+  @IsString()
+  usuarioId: string;
 
   @ApiProperty({
     example: 'a1b2c3d4-0000-0000-0000-000000000000',

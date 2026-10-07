@@ -6,7 +6,13 @@ import {
   JoinColumn,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { Agendamento } from '../../agendamentos/entities/agendamento.entity.js';
+import { DisponibilidadeProfissional } from '../../agenda/entities/disponibilidade-profissional.entity.js';
+import { BloqueioAgenda } from '../../agenda/entities/bloqueio-agenda.entity.js';
+
 
 import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 
@@ -23,7 +29,7 @@ export class Profissional {
 
   @OneToOne(() => Usuario, { eager: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'usuario_id' })
-  usuario: Usuario;
+  usuario: Relation<Usuario>;
 
   @Column({
     type: 'varchar',
@@ -31,6 +37,15 @@ export class Profissional {
     name: 'estabelecimento_id',
   })
   estabelecimentoId: string;
+
+  @OneToMany(() => Agendamento, (agendamento) => agendamento.profissional)
+  agendamentos: Relation<Agendamento[]>;
+
+  @OneToMany(() => DisponibilidadeProfissional, (d) => d.profissional)
+  disponibilidades: Relation<DisponibilidadeProfissional[]>;
+
+  @OneToMany(() => BloqueioAgenda, (b) => b.profissional)
+  bloqueios: Relation<BloqueioAgenda[]>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
