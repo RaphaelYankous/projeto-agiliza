@@ -6,7 +6,10 @@ import {
   UpdateDateColumn,
   ValueTransformer,
   Index,
+  OneToMany,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { ClienteEstabelecimento } from '../../fidelidade/entities/cliente-estabelecimento.entity.js';
 
 // Transformer para garantir que latitude e longitude voltem como number
 const decimalTransformer: ValueTransformer = {
@@ -79,6 +82,12 @@ export class Estabelecimento {
 
   @Column({ name: 'admin_id', type: 'varchar', length: 36 })
   adminId: string;
+
+  @OneToMany(
+    () => ClienteEstabelecimento,
+    (fidelidade) => fidelidade.estabelecimento,
+  )
+  fidelidades: Relation<ClienteEstabelecimento[]>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
