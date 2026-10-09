@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { AvaliacoesService } from './avaliacoes.service.js';
-import { CreateAvaliacoeDto } from './dto/create-avaliacoe.dto.js';
-import { UpdateAvaliacoeDto } from './dto/update-avaliacoe.dto.js';
+import { CreateAvaliacoeDto } from './dto/create-avaliacoes.dto.js';
+import { UpdateAvaliacoeDto } from './dto/update-avaliacoes.dto.js';
 
 @Controller('avaliacoes')
 export class AvaliacoesController {

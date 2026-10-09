@@ -28,50 +28,54 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 - **Autoria Git**: Indica se há commits desse estudante nos arquivos da tarefa.
 
 **Atividades Semanais desta Etapa** (ver [Cronograma do Semestre](contexto.md#-cronograma-do-semestre-semana--periodo)):
+
 - `ATV2.1` — Desenvolvimento de Funcionalidades - API (Semanas 5 a 8)
 - `ATV2.2` — Testes - API (Semana 9)
 
-| Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
-| :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Instalação/README](../src/backend/README.md) | [ ] |
-| **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
-| **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seções 3.2.2 e 3.2.7](#32-detalhamento-dos-payloads-de-requisição-e-resposta-exemplos) | [x] |
-| **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
-| **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
-| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `📝 Em Progresso` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
-| **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.1](#51-conteinerização-de-serviços) | [ ] |
-| **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
+| Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa                                  | Estudante Responsável            | GitHub Username  | Status de Entrega | Evidência/Seção Temática                                                                | Autoria Git |
+| :----------------: | :-------: | :---------------: | :------------------------------------------------------------- | :------------------------------- | :--------------: | :---------------: | :-------------------------------------------------------------------------------------- | :---------: |
+|      **H36b**      |  `T2.1`   |     `ATV2.1`      | Configuração do Boilerplate da API, Roteamento e Inicialização | Pedro Ivo                        |    `PedroD98`    |   `✔️ Entregue`   | [Instalação/README](../src/backend/README.md)                                           |     [ ]     |
+|      **H36b**      |  `T2.2`   |     `ATV2.1`      | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas)   | Raphael Yankous Machado Clemente | `RaphaelYankous` |   `✔️ Entregue`   | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento)                              |     [ ]     |
+|      **H36b**      |  `T2.3`   |     `ATV2.1`      | Implementação de Endpoints CRUD e Lógica de Negócios Principal | Kelven Rodrigues da Silva        | `puckelvensilva` |   `✔️ Entregue`   | [Seções 3.2.2 e 3.2.7](#32-detalhamento-dos-payloads-de-requisição-e-resposta-exemplos) |     [x]     |
+|      **H36b**      |  `T2.4`   |     `ATV2.1`      | Mecanismo de Segurança da API (Autenticação/Autorização JWT)   | Pedro Ivo                        |    `PedroD98`    |   `✔️ Entregue`   | [Seção 3.3](#33-segurança-e-autorização)                                                |     [ ]     |
+|      **H35b**      |  `T2.5`   |     `ATV2.1`      | Gateway, Integração de Serviços Web e Clientes HTTP Externos   | Kelven Rodrigues da Silva        | `puckelvensilva` |   `✔️ Entregue`   | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida)                                |     [ ]     |
+|      **H36c**      |  `T2.6`   |     `ATV2.2`      | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes                 |  `JoaoLopes994`  | `📝 Em Progresso` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados)                          |     [ ]     |
+|      **H35c**      |  `T2.7`   |     `ATV2.1`      | Construção de Dockerfile e Configuração de docker-compose      | Kelven Rodrigues da Silva        | `puckelvensilva` |   `✔️ Entregue`   | [Seção 5.1](#51-conteinerização-de-serviços)                                            |     [ ]     |
+|      **H36c**      |  `T2.8`   |     `ATV2.2`      | Proposta de Implantação e Pipeline de CI/CD Backend            | [Nome do Aluno 5]                |   `username5`    | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção)            |     [ ]     |
 
 ---
 
 # 1. Escopo e Objetivos do Backend
 
-O backend do sistema **Agiliza** é responsável por centralizar a lógica de negócios da plataforma, expondo uma API REST desenvolvida em **NestJS** (Node.js e TypeScript). Ele atende tanto ao aplicativo móvel em React Native quanto ao painel web em React.js, focando no gerenciamento de horários, regras operacionais e controle de concorrência para evitar agendamentos simultâneos (*double booking*).
+O backend do sistema **Agiliza** é responsável por centralizar a lógica de negócios da plataforma, expondo uma API REST desenvolvida em **NestJS** (Node.js e TypeScript). Ele atende tanto ao aplicativo móvel em React Native quanto ao painel web em React.js, focando no gerenciamento de horários, regras operacionais e controle de concorrência para evitar agendamentos simultâneos (_double booking_).
 
 ### Módulos do Sistema
-* **Autenticação e Perfis (Identity)**: Gerencia o cadastro e acesso dos perfis de Cliente, Profissional e Administrador/Lojista (RF-001) usando autenticação via JWT e controle de permissões por perfil (RBAC).
-* **Core de Agendamentos**: Processa a criação de reservas (RF-006), calcula os intervalos livres com base na duração dos serviços (RF-005) e valida a concorrência de horários para evitar choques na grade (RNF-005).
-* **Catálogo e Gestão**: Permite cadastrar e alterar dados do estabelecimento (RF-002), catálogo de serviços e combos (RF-004), além dos horários de trabalho, folgas e bloqueios dos profissionais (RF-008).
-* **Fidelidade e Avaliações**: Trata as regras de pontuação pós-serviço (RF-014) e registra o histórico de notas e avaliações recebidas (RF-013).
-* **Integrações Externas**: Envia e-mails transacionais (confirmação, lembretes e cancelamentos) consumindo serviços externos de forma assíncrona com Axios (RF-010).
+
+- **Autenticação e Perfis (Identity)**: Gerencia o cadastro e acesso dos perfis de Cliente, Profissional e Administrador/Lojista (RF-001) usando autenticação via JWT e controle de permissões por perfil (RBAC).
+- **Core de Agendamentos**: Processa a criação de reservas (RF-006), calcula os intervalos livres com base na duração dos serviços (RF-005) e valida a concorrência de horários para evitar choques na grade (RNF-005).
+- **Catálogo e Gestão**: Permite cadastrar e alterar dados do estabelecimento (RF-002), catálogo de serviços e combos (RF-004), além dos horários de trabalho, folgas e bloqueios dos profissionais (RF-008).
+- **Fidelidade e Avaliações**: Trata as regras de pontuação pós-serviço (RF-014) e registra o histórico de notas e avaliações recebidas (RF-013).
+- **Integrações Externas**: Envia e-mails transacionais (confirmação, lembretes e cancelamentos) consumindo serviços externos de forma assíncrona com Axios (RF-010).
 
 ### Tecnologias Utilizadas
-* **Backend**: Node.js com **NestJS**, mantendo a estrutura organizada em módulos desacoplados.
-* **Banco de Dados**: **MySQL 8.0**, utilizando pool de conexões gerenciado pelo ORM para garantir consistência e integridade referencial nas transações.
-* **Segurança**: Criptografia de senhas com `bcrypt` no banco e proteção de endpoints privados via JWT (HS256) validado por Guards.
+
+- **Backend**: Node.js com **NestJS**, mantendo a estrutura organizada em módulos desacoplados.
+- **Banco de Dados**: **MySQL 8.0**, utilizando pool de conexões gerenciado pelo ORM para garantir consistência e integridade referencial nas transações.
+- **Segurança**: Criptografia de senhas com `bcrypt` no banco e proteção de endpoints privados via JWT (HS256) validado por Guards.
 
 ### Volumetria e Desempenho
-A API opera no modelo *stateless*, autenticando requisições diretamente via JWT sem persistir dados de sessão na memória do servidor. As rotas e consultas foram estruturadas para processar a busca e o cálculo de horários livres dentro do limite aceitável de resposta estabelecido no projeto (tempo inferior a 3 segundos, conforme o RNF-002), assegurando uma boa usabilidade no aplicativo móvel e mantendo a base de código modular para facilitar futuras divisões da arquitetura.
+
+A API opera no modelo _stateless_, autenticando requisições diretamente via JWT sem persistir dados de sessão na memória do servidor. As rotas e consultas foram estruturadas para processar a busca e o cálculo de horários livres dentro do limite aceitável de resposta estabelecido no projeto (tempo inferior a 3 segundos, conforme o RNF-002), assegurando uma boa usabilidade no aplicativo móvel e mantendo a base de código modular para facilitar futuras divisões da arquitetura.
 
 ---
 
 # 2. Modelagem da Aplicação e Arquitetura de Dados
 
-*(Esta seção atende diretamente à rubrica **H35b**)*
+_(Esta seção atende diretamente à rubrica **H35b**)_
 
 ## 2.1. Schema e Diagrama Entidade-Relacionamento
 
-O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o sistema com logs, artefatos e as avaliações pós-atendimento (ver seção 5.2) e, por isso, não aparece neste diagrama. As tabelas do MySQL são criadas por *migrations* (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
+O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o sistema com logs, artefatos e as avaliações pós-atendimento (ver seção 5.2) e, por isso, não aparece neste diagrama. As tabelas do MySQL são criadas por _migrations_ (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
 
 Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `admins`, que usa o próprio `usuario_id` como chave, e `profissional_servicos`, que usa uma chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra. Algumas dessas ligações ainda serão criadas no banco nas próximas entregas.
 
@@ -201,20 +205,20 @@ erDiagram
 
 ### Descrição das tabelas
 
-| Tabela | Finalidade | Chaves e restrições principais | Requisito | Situação |
-| :--- | :--- | :--- | :---: | :---: |
-| `usuarios` | Identidade e credenciais de todos os perfis (login e JWT). | PK `id`; `email` e `cpf` únicos. | RF-001 | Implementada |
-| `admins` | Marca que o usuário é dono/administrador. | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
-| `clientes` | Dados específicos do cliente (foto). | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
-| `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK. | RF-003 | Implementada |
-| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `admin_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
-| `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
-| `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam. | PK composta (`profissional_id`, `servico_id`). | RF-003 | Prevista |
-| `horarios_trabalho` | Expediente semanal de cada profissional. | `profissional_id` FK. | RF-003, RF-005 | Prevista |
-| `bloqueios` | Folgas e bloqueios de agenda. | `profissional_id` FK. | RF-008 | Prevista |
-| `agendamentos` | Reservas de horário. | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
-| `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
-| `movimentos_fidelidade` | Extrato de pontos acumulados e resgatados; o saldo é a soma dos movimentos. | FKs para cliente e estabelecimento; `agendamento_id` opcional. | RF-014 | Prevista |
+| Tabela                  | Finalidade                                                                                       | Chaves e restrições principais                                                                                                                                                        |   Requisito    |        Situação        |
+| :---------------------- | :----------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------: | :--------------------: |
+| `usuarios`              | Identidade e credenciais de todos os perfis (login e JWT).                                       | PK `id`; `email` e `cpf` únicos.                                                                                                                                                      |     RF-001     |      Implementada      |
+| `admins`                | Marca que o usuário é dono/administrador.                                                        | PK é o próprio `usuario_id`, que é FK para `usuarios`.                                                                                                                                |     RF-001     |      Implementada      |
+| `clientes`              | Dados específicos do cliente (foto).                                                             | `usuario_id` FK única para `usuarios`.                                                                                                                                                |     RF-001     |      Implementada      |
+| `profissionais`         | Profissional vinculado a um estabelecimento.                                                     | `usuario_id` FK única; `estabelecimento_id` FK.                                                                                                                                       |     RF-003     |      Implementada      |
+| `estabelecimentos`      | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `admin_id` FK; `cnpj` e `email` únicos.                                                                                                                                               | RF-002, RF-011 |      Implementada      |
+| `servicos`              | Catálogo de serviços com preço, duração e pontos de fidelidade.                                  | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`).                                                                                      |     RF-004     |      Implementada      |
+| `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam.                                    | PK composta (`profissional_id`, `servico_id`).                                                                                                                                        |     RF-003     |        Prevista        |
+| `horarios_trabalho`     | Expediente semanal de cada profissional.                                                         | `profissional_id` FK.                                                                                                                                                                 | RF-003, RF-005 |        Prevista        |
+| `bloqueios`             | Folgas e bloqueios de agenda.                                                                    | `profissional_id` FK.                                                                                                                                                                 |     RF-008     |        Prevista        |
+| `agendamentos`          | Reservas de horário.                                                                             | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos.                                                          | RF-006, RF-009 |      Implementada      |
+| `avaliacoes`            | Nota e comentário após o atendimento concluído.                                                  | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há _migration_ correspondente. |     RF-013     | Implementada (MongoDB) |
+| `movimentos_fidelidade` | Extrato de pontos acumulados e resgatados; o saldo é a soma dos movimentos.                      | FKs para cliente e estabelecimento; `agendamento_id` opcional.                                                                                                                        |     RF-014     |        Prevista        |
 
 ### Decisões de modelagem
 
@@ -222,76 +226,82 @@ erDiagram
 - **Perfil `admin`:** o valor do enum no banco é `admin`. Em trechos anteriores desta documentação, o mesmo perfil aparece como `dono`.
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
-- **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
+- **Prevenção de _double booking_ (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
 - **Fidelidade como extrato:** em vez de guardar um saldo que pode ficar inconsistente, cada acúmulo ou resgate é um registro; o saldo é calculado somando os `pontos`.
 - **MongoDB:** logs, artefatos e as avaliações da coleção `avaliacoes` (RF-013) ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
 
 ## 2.2. Integracao e Infraestrutura Distribuida
-Como o nosso sistema lida diretamente com agendamentos de barbearias e salões (onde múltiplos clientes podem tentar marcar horários no mesmo segundo), a arquitetura do backend em **NestJS** foi pensada para garantir consistência nos dados e uma boa experiência no app mobile (**React Native**). 
+
+Como o nosso sistema lida diretamente com agendamentos de barbearias e salões (onde múltiplos clientes podem tentar marcar horários no mesmo segundo), a arquitetura do backend em **NestJS** foi pensada para garantir consistência nos dados e uma boa experiência no app mobile (**React Native**).
 
 Abaixo detalhamos como tratamos a concorrência, o banco e a comunicação entre os serviços:
 
 ### 1. Tratamento de Concorrência e Consistência (Agendamentos)
-O maior desafio em um sistema de agendamentos é evitar o duplo agendamento (*race condition*). Para resolver isso:
-* Antes de gravar um novo horário na tabela de agendamentos do **MySQL**, a API roda uma validação lógica para checar se o profissional já possui compromisso naquele exato minuto.
-* Caso outro usuário seja mais rápido e reserve a vaga primeiro, a API barra a operação e retorna um erro HTTP `409 (Conflict)`, avisando o app que o horário não está mais disponível.
+
+O maior desafio em um sistema de agendamentos é evitar o duplo agendamento (_race condition_). Para resolver isso:
+
+- Antes de gravar um novo horário na tabela de agendamentos do **MySQL**, a API roda uma validação lógica para checar se o profissional já possui compromisso naquele exato minuto.
+- Caso outro usuário seja mais rápido e reserve a vaga primeiro, a API barra a operação e retorna um erro HTTP `409 (Conflict)`, avisando o app que o horário não está mais disponível.
 
 ### 2. Gerenciamento de Conexões com o Banco de Dados
-* Para evitar gargalos de performance e lentidão nas consultas vindas do aplicativo React Native, utilizamos o pool de conexões gerenciado pelo ORM da aplicação.
-* Em vez de abrir uma nova conexão com o MySQL a cada requisição HTTP (o que consumiria muita memória e tempo de processamento), a aplicação reutiliza conexões abertas de um pool configurado, agilizando o retorno das listagens de estabelecimentos, serviços e profissionais.
+
+- Para evitar gargalos de performance e lentidão nas consultas vindas do aplicativo React Native, utilizamos o pool de conexões gerenciado pelo ORM da aplicação.
+- Em vez de abrir uma nova conexão com o MySQL a cada requisição HTTP (o que consumiria muita memória e tempo de processamento), a aplicação reutiliza conexões abertas de um pool configurado, agilizando o retorno das listagens de estabelecimentos, serviços e profissionais.
 
 ### 3. Comunicação entre Cliente e Servidor
-* **Requisições Síncronas (REST):** A comunicação entre o app móvel e o backend ocorre de forma síncrona via HTTP/REST. Todas as rotas sensíveis (como criar agendamentos ou editar perfis) exigem o envio de um token **JWT** no header da requisição para garantir segurança e validação de permissões (RBAC).
-* **Operações Assíncronas:** Tarefas que podem demorar um pouco mais — como o upload de fotos de perfil ou imagens dos estabelecimentos para o CDN/servidor — são tratadas de forma assíncrona utilizando recursos assíncronos do Node.js (Async/Await e Promises), garantindo que a thread principal da API não fique travada e o app não sofra com *timeouts*.
+
+- **Requisições Síncronas (REST):** A comunicação entre o app móvel e o backend ocorre de forma síncrona via HTTP/REST. Todas as rotas sensíveis (como criar agendamentos ou editar perfis) exigem o envio de um token **JWT** no header da requisição para garantir segurança e validação de permissões (RBAC).
+- **Operações Assíncronas:** Tarefas que podem demorar um pouco mais — como o upload de fotos de perfil ou imagens dos estabelecimentos para o CDN/servidor — são tratadas de forma assíncrona utilizando recursos assíncronos do Node.js (Async/Await e Promises), garantindo que a thread principal da API não fique travada e o app não sofra com _timeouts_.
 
 ### 4. Visão de Escalabilidade
+
 Embora o projeto esteja rodando de forma monolítica e local nesta fase da disciplina, a divisão clara de módulos no NestJS (separando Auth, Estabelecimentos, Profissionais, Serviços e Agendamentos) facilita muito uma futura evolução para microsserviços ou a adição de cache (como Redis) caso o sistema precise escalar para muitos clientes simultâneos em produção.
 
 ---
 
 # 3. Especificação Avançada de Endpoints
 
-*(Esta seção atende diretamente à rubrica **H36b**)*
+_(Esta seção atende diretamente à rubrica **H36b**)_
 
 Abaixo devem estar listados os contratos reais que foram ou serão implementados no diretório [src/backend/](../src/backend/). Cada endpoint deve ser detalhado descrevendo métodos HTTP, URLs, payloads aceitos e possíveis status codes.
 
 ### 3.1. Relação Geral de Endpoints
 
-| Método / Verbo | Caminho da Rota (URI) | Descrição do Recurso / Ação | Reclama Autenticação? | Responsável Técnico |
-| :---: | :--- | :--- | :---: | :---: |
-| `POST` | `/api/v1/auth/register` | Criação de conta (cliente, admin ou profissional) | Não | [Nome do Aluno] |
-| `POST` | `/api/v1/auth/login` | Autenticação e geração de JWT | Não | [Nome do Aluno] |
-| `GET` | `/api/estabelecimentos` | Listagem de estabelecimentos (sem filtros/paginação nesta versão) | Não | Kelven Rodrigues da Silva |
-| `POST` | `/api/estabelecimentos` | Criação de um novo estabelecimento | Sim | Kelven Rodrigues da Silva |
-| `GET` | `/api/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | Kelven Rodrigues da Silva |
-| `GET` | `/api/estabelecimentos/admin/{adminId}` | Lista de estabelecimentos de um administrador | Sim | Kelven Rodrigues da Silva |
-| `PATCH` | `/api/estabelecimentos/{id}` | Edição parcial de um estabelecimento | Sim | Kelven Rodrigues da Silva |
-| `DELETE` | `/api/estabelecimentos/{id}` | Exclusão de um estabelecimento | Sim | Kelven Rodrigues da Silva |
-| `POST` | `/api/avaliacoes` | Criação de uma avaliação pós-atendimento (RF-013) | Sim | Kelven Rodrigues da Silva |
-| `GET` | `/api/avaliacoes` | Listagem de avaliações (mais recentes primeiro) | Sim | Kelven Rodrigues da Silva |
-| `GET` | `/api/avaliacoes/{id}` | Detalhes de uma avaliação | Sim | Kelven Rodrigues da Silva |
-| `PATCH` | `/api/avaliacoes/{id}` | Edição da nota/comentário de uma avaliação | Sim | Kelven Rodrigues da Silva |
-| `DELETE` | `/api/avaliacoes/{id}` | Exclusão de uma avaliação | Sim | Kelven Rodrigues da Silva |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento | Sim | [Nome do Aluno] |
-| `POST` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional | Sim | [Nome do Aluno] |
-| `PUT` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão de um profissional | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Não | [Nome do Aluno] |
-| `POST` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` | Criação de serviço no estabelecimento | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Detalhes de um serviço | Não | [Nome do Aluno] |
-| `PUT` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Edição de um serviço | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Exclusão de um serviço | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/clientes/{id}` | Perfil de um cliente | Sim | [Nome do Aluno] |
-| `PUT` | `/api/v1/clientes/{id}` | Edição de um cliente | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/clientes/{id}/agendamentos` | Lista de agendamentos do cliente | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/agendamentos/disponibilidade` | Cálculo de horários livres para agendamento | Sim | [Nome do Aluno] |
-| `POST` | `/api/v1/agendamentos` | Criação de um novo agendamento | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/agendamentos` | Listagem paginada de agendamentos com filtros | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/agendamentos/{id}` | Detalhes de um agendamento | Sim | [Nome do Aluno] |
-| `PATCH` | `/api/v1/agendamentos/{id}` | Alteração de status de um agendamento | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/v1/agendamentos/{id}` | Cancelamento definitivo de um agendamento | Sim | [Nome do Aluno] |
+| Método / Verbo | Caminho da Rota (URI)                                                          | Descrição do Recurso / Ação                                       | Reclama Autenticação? |    Responsável Técnico    |
+| :------------: | :----------------------------------------------------------------------------- | :---------------------------------------------------------------- | :-------------------: | :-----------------------: |
+|     `POST`     | `/api/v1/auth/register`                                                        | Criação de conta (cliente, admin ou profissional)                 |          Não          |      [Nome do Aluno]      |
+|     `POST`     | `/api/v1/auth/login`                                                           | Autenticação e geração de JWT                                     |          Não          |      [Nome do Aluno]      |
+|     `GET`      | `/api/estabelecimentos`                                                        | Listagem de estabelecimentos (sem filtros/paginação nesta versão) |          Não          | Kelven Rodrigues da Silva |
+|     `POST`     | `/api/estabelecimentos`                                                        | Criação de um novo estabelecimento                                |          Sim          | Kelven Rodrigues da Silva |
+|     `GET`      | `/api/estabelecimentos/{id}`                                                   | Detalhes de um estabelecimento                                    |          Não          | Kelven Rodrigues da Silva |
+|     `GET`      | `/api/estabelecimentos/admin/{adminId}`                                        | Lista de estabelecimentos de um administrador                     |          Sim          | Kelven Rodrigues da Silva |
+|    `PATCH`     | `/api/estabelecimentos/{id}`                                                   | Edição parcial de um estabelecimento                              |          Sim          | Kelven Rodrigues da Silva |
+|    `DELETE`    | `/api/estabelecimentos/{id}`                                                   | Exclusão de um estabelecimento                                    |          Sim          | Kelven Rodrigues da Silva |
+|     `POST`     | `/api/avaliacoes`                                                              | Criação de uma avaliação pós-atendimento (RF-013)                 |          Sim          | Kelven Rodrigues da Silva |
+|     `GET`      | `/api/avaliacoes`                                                              | Listagem de avaliações (mais recentes primeiro)                   |          Sim          | Kelven Rodrigues da Silva |
+|     `GET`      | `/api/avaliacoes/{id}`                                                         | Detalhes de uma avaliação                                         |          Sim          | Kelven Rodrigues da Silva |
+|    `PATCH`     | `/api/avaliacoes/{id}`                                                         | Edição da nota/comentário de uma avaliação                        |          Sim          | Kelven Rodrigues da Silva |
+|    `DELETE`    | `/api/avaliacoes/{id}`                                                         | Exclusão de uma avaliação                                         |          Sim          | Kelven Rodrigues da Silva |
+|     `GET`      | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais`                   | Lista de profissionais do estabelecimento                         |          Sim          |      [Nome do Aluno]      |
+|     `POST`     | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais`                   | Criação de profissional no estabelecimento                        |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}`              | Detalhes de um profissional                                       |          Sim          |      [Nome do Aluno]      |
+|     `PUT`      | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}`              | Edição de um profissional                                         |          Sim          |      [Nome do Aluno]      |
+|    `DELETE`    | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}`              | Exclusão de um profissional                                       |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional                            |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos`                        | Lista de serviços do estabelecimento                              |          Não          |      [Nome do Aluno]      |
+|     `POST`     | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos`                        | Criação de serviço no estabelecimento                             |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}`                   | Detalhes de um serviço                                            |          Não          |      [Nome do Aluno]      |
+|     `PUT`      | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}`                   | Edição de um serviço                                              |          Sim          |      [Nome do Aluno]      |
+|    `DELETE`    | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}`                   | Exclusão de um serviço                                            |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/clientes/{id}`                                                        | Perfil de um cliente                                              |          Sim          |      [Nome do Aluno]      |
+|     `PUT`      | `/api/v1/clientes/{id}`                                                        | Edição de um cliente                                              |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/clientes/{id}/agendamentos`                                           | Lista de agendamentos do cliente                                  |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/agendamentos/disponibilidade`                                         | Cálculo de horários livres para agendamento                       |          Sim          |      [Nome do Aluno]      |
+|     `POST`     | `/api/v1/agendamentos`                                                         | Criação de um novo agendamento                                    |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/agendamentos`                                                         | Listagem paginada de agendamentos com filtros                     |          Sim          |      [Nome do Aluno]      |
+|     `GET`      | `/api/v1/agendamentos/{id}`                                                    | Detalhes de um agendamento                                        |          Sim          |      [Nome do Aluno]      |
+|    `PATCH`     | `/api/v1/agendamentos/{id}`                                                    | Alteração de status de um agendamento                             |          Sim          |      [Nome do Aluno]      |
+|    `DELETE`    | `/api/v1/agendamentos/{id}`                                                    | Cancelamento definitivo de um agendamento                         |          Sim          |      [Nome do Aluno]      |
 
 ---
 
@@ -306,6 +316,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 ### 3.2.1. Autenticação
 
 #### Endpoint: `/api/v1/auth/register` (Criação de conta)
+
 - **Método**: `POST`
 - **Autenticação**: Não
 - **Payload de Requisição**:
@@ -337,6 +348,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/auth/login` (Login)
+
 - **Método**: `POST`
 - **Autenticação**: Não
 - **Payload de Requisição**:
@@ -376,6 +388,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 > **Implementação real:** módulo em [`src/backend/agiliza-api/src/estabelecimentos/`](../src/backend/agiliza-api/src/estabelecimentos/), persistido no **MySQL** via TypeORM (tabela `estabelecimentos`). O prefixo global da API é `api` (ver `main.ts`), então as rotas começam em `/api/...`. Os campos do payload seguem **camelCase**, conforme o `CreateEstabelecimentoDto`.
 
 #### Endpoint: `/api/estabelecimentos` (Lista de estabelecimentos)
+
 - **Método**: `GET`
 - **Autenticação**: Não
 - **Parâmetros de Consulta**: nenhum nesta versão. A listagem devolve a base completa; os filtros de busca (`nome`, `distancia`, `servico`) e a paginação (`pagina`) estão previstos, mas ainda não foram implementados.
@@ -405,6 +418,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/estabelecimentos` (Criação de estabelecimento)
+
 - **Método**: `POST`
 - **Autenticação**: Sim
 - **Payload de Requisição** (obrigatórios: `nome`, `razaoSocial`, `cnpj`, `email`, `endereco`, `latitude`, `longitude`, `telefone`, `horarioAbertura`, `horarioFechamento` e `adminId`):
@@ -426,6 +440,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "adminId": "b2c3d4e5-0000-0000-0000-000000000000"
   }
   ```
+
   - `endereco` é um **texto único** (a rua/número/cidade num campo só) e `latitude`/`longitude` são campos separados — é o que permite a busca por proximidade (RF-011).
   - `redeSocial` é uma **lista** de URLs (máximo 5).
   - `fotoPerfil` (blob) e `fotos` (JSON) existem na tabela, mas ainda **não fazem parte do DTO**: hoje não é possível enviá-los pela API.
@@ -447,6 +462,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/estabelecimentos/{id}` (Detalhes do estabelecimento)
+
 - **Método**: `GET`
 - **Autenticação**: Não
 - **Resposta Sucesso (`200 OK`)**:
@@ -481,11 +497,13 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/estabelecimentos/admin/{adminId}` (Lista de estabelecimentos do administrador)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`200 OK`)**: array com os estabelecimentos daquele `adminId`, no mesmo formato da listagem acima. Se o administrador não tiver estabelecimentos, a resposta é `[]` (não há `404`).
 
 #### Endpoint: `/api/estabelecimentos/{id}` (Edição de estabelecimento)
+
 - **Método**: `PATCH` (atualização parcial — a rota `PUT` prevista inicialmente não foi implementada)
 - **Autenticação**: Sim
 - **Payload de Requisição**: subconjunto dos campos do `POST` "Criação de estabelecimento"; todos são opcionais e apenas os enviados são alterados.
@@ -514,6 +532,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/estabelecimentos/{id}` (Exclusão do estabelecimento)
+
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
@@ -536,6 +555,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 ### 3.2.3. Profissionais
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` (Lista de profissionais do estabelecimento)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**:
@@ -556,6 +576,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
+
 - **Método**: `POST`
 - **Autenticação**: Sim
 - **Payload de Requisição**:
@@ -585,15 +606,13 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```json
   {
     "status": 400,
-    "errors": [
-      "CPF não pode ficar em branco",
-      "..."
-    ],
+    "errors": ["CPF não pode ficar em branco", "..."],
     "message": "Bad Request"
   }
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Detalhes do profissional)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`200 OK`)**:
@@ -606,9 +625,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
     "telefone": "(31) 99888-1122",
     "estabelecimento": { "id": 1, "nome": "Barbearia Clássica" },
-    "horarios": [
-      { "dia_semana": 2, "inicio": "09:00", "fim": "18:00" }
-    ],
+    "horarios": [{ "dia_semana": 2, "inicio": "09:00", "fim": "18:00" }],
     "servicos": [
       { "id": 1, "nome": "Corte Clássico", "preco": 45.0, "duracao": 40 }
     ]
@@ -624,6 +641,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Edição de profissional)
+
 - **Método**: `PUT`
 - **Autenticação**: Sim
 - **Payload de Requisição**: mesmo formato do `POST`, com campos atualizáveis.
@@ -635,10 +653,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```json
   {
     "status": 400,
-    "errors": [
-      "CPF não pode ficar em branco",
-      "..."
-    ],
+    "errors": ["CPF não pode ficar em branco", "..."],
     "message": "Bad Request"
   }
   ```
@@ -652,6 +667,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Exclusão do profissional)
+
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
@@ -665,6 +681,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` (Lista de agendamentos do profissional)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**:
@@ -675,7 +692,13 @@ Cada tópico abaixo pode ser expandido individualmente.
   {
     "profissional_id": 1,
     "agendamentos": [
-      { "id": 10, "cliente": "Usuário Um", "servico": "Corte Clássico", "dataHora": "2026-09-08T14:00:00-03:00", "status": "confirmado" }
+      {
+        "id": 10,
+        "cliente": "Usuário Um",
+        "servico": "Corte Clássico",
+        "dataHora": "2026-09-08T14:00:00-03:00",
+        "status": "confirmado"
+      }
     ]
   }
   ```
@@ -699,6 +722,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 ### 3.2.4. Serviços
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` (Lista de serviços do estabelecimento)
+
 - **Método**: `GET`
 - **Autenticação**: Não
 - **Resposta Sucesso (`200 OK`)**:
@@ -719,6 +743,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` (Criação de serviço)
+
 - **Método**: `POST`
 - **Autenticação**: Sim
 - **Payload de Requisição**:
@@ -743,15 +768,13 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```json
   {
     "status": 400,
-    "errors": [
-      "Duração não pode ficar em branco",
-      "..."
-    ],
+    "errors": ["Duração não pode ficar em branco", "..."],
     "message": "Bad Request"
   }
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Detalhes do serviço)
+
 - **Método**: `GET`
 - **Autenticação**: Não
 - **Resposta Sucesso (`200 OK`)**:
@@ -776,6 +799,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Edição de serviço)
+
 - **Método**: `PUT`
 - **Autenticação**: Sim
 - **Payload de Requisição**: mesmo formato do `POST`, com campos atualizáveis.
@@ -787,10 +811,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```json
   {
     "status": 400,
-    "errors": [
-      "Duração não pode ficar em branco",
-      "..."
-    ],
+    "errors": ["Duração não pode ficar em branco", "..."],
     "message": "Bad Request"
   }
   ```
@@ -804,6 +825,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Exclusão de serviço)
+
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
@@ -827,6 +849,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 ### 3.2.5. Clientes
 
 #### Endpoint: `/api/v1/clientes/{id}` (Perfil do cliente)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`200 OK`)**:
@@ -841,6 +864,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/clientes/{id}` (Edição de cliente)
+
 - **Método**: `PUT`
 - **Autenticação**: Sim
 - **Payload de Requisição**: campos atualizáveis (`nome`, `email`, `telefone`, `foto_perfil`).
@@ -852,10 +876,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```json
   {
     "status": 400,
-    "errors": [
-      "Email não pode ficar em branco",
-      "..."
-    ],
+    "errors": ["Email não pode ficar em branco", "..."],
     "message": "Bad Request"
   }
   ```
@@ -869,6 +890,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/clientes/{id}/agendamentos` (Lista de agendamentos do cliente)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**:
@@ -901,6 +923,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 ### 3.2.6. Agendamentos
 
 #### Endpoint: `/api/v1/agendamentos/disponibilidade`
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**:
@@ -914,14 +937,27 @@ Cada tópico abaixo pode ser expandido individualmente.
     "servico_id": 1,
     "data": "2026-09-08",
     "slots": [
-      { "profissional_id": 1, "profissional": "Kelven Rodrigues", "horario": "2026-09-08T09:00:00-03:00" },
-      { "profissional_id": 1, "profissional": "Kelven Rodrigues", "horario": "2026-09-08T09:40:00-03:00" },
-      { "profissional_id": 2, "profissional": "Sônia Ferreira", "horario": "2026-09-08T10:20:00-03:00" }
+      {
+        "profissional_id": 1,
+        "profissional": "Kelven Rodrigues",
+        "horario": "2026-09-08T09:00:00-03:00"
+      },
+      {
+        "profissional_id": 1,
+        "profissional": "Kelven Rodrigues",
+        "horario": "2026-09-08T09:40:00-03:00"
+      },
+      {
+        "profissional_id": 2,
+        "profissional": "Sônia Ferreira",
+        "horario": "2026-09-08T10:20:00-03:00"
+      }
     ]
   }
   ```
 
 #### Endpoint: `/api/v1/agendamentos` (Criação de agendamento)
+
 - **Método**: `POST`
 - **Autenticação**: Sim
 - **Payload de Requisição**:
@@ -955,6 +991,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/agendamentos`
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**: `estabelecimento_id`, `profissional_id`, `cliente_id`, `status` (todos opcionais)
@@ -976,6 +1013,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/agendamentos/{id}` (Detalhes do agendamento)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`200 OK`)**:
@@ -999,6 +1037,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/agendamentos/{id}` (Alteração de status do agendamento)
+
 - **Método**: `PATCH`
 - **Autenticação**: Sim
 - **Payload de Requisição**:
@@ -1023,6 +1062,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/v1/agendamentos/{id}` (Cancelamento definitivo do agendamento)
+
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
@@ -1048,6 +1088,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 > **Implementação real:** módulo em [`src/backend/agiliza-api/src/avaliacoes/`](../src/backend/agiliza-api/src/avaliacoes/), persistido no **MongoDB** (Mongoose, coleção `avaliacoes` com `timestamps` habilitados) — atende ao **RF-013**. Cada documento guarda `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1 a 5) e `comentario`. Todas as rotas exigem token JWT (nenhuma é `@Public()`).
 
 #### Endpoint: `/api/avaliacoes` (Criação de avaliação)
+
 - **Método**: `POST`
 - **Autenticação**: Sim
 - **Payload de Requisição** (`nota` obrigatória entre 1 e 5; `comentario` opcional):
@@ -1092,12 +1133,14 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/avaliacoes` (Lista de avaliações)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**: nenhum nesta versão (sem filtros nem paginação).
 - **Resposta Sucesso (`200 OK`)**: array com todas as avaliações, ordenado da mais recente para a mais antiga (`createdAt` decrescente), no mesmo formato do `201` acima.
 
 #### Endpoint: `/api/avaliacoes/{id}` (Detalhes da avaliação)
+
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`200 OK`)**: objeto da avaliação (formato do `201` acima).
@@ -1110,6 +1153,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/avaliacoes/{id}` (Edição da avaliação)
+
 - **Método**: `PATCH`
 - **Autenticação**: Sim
 - **Payload de Requisição**: subconjunto dos campos do `POST` (todos opcionais).
@@ -1129,6 +1173,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 #### Endpoint: `/api/avaliacoes/{id}` (Exclusão da avaliação)
+
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`200 OK`)**:
@@ -1164,11 +1209,11 @@ A autenticação é gerenciada pelo módulo `auth` da API (NestJS com `@nestjs/j
 
 O controle de acesso será baseado em papéis (RBAC), com os perfis definidos na coluna `perfil` da tabela `usuarios`:
 
-| Perfil | Descrição |
-| --- | --- |
-| `dono` | Administrador/gerente do estabelecimento (acesso ao painel de gestão) |
+| Perfil         | Descrição                                                              |
+| -------------- | ---------------------------------------------------------------------- |
+| `dono`         | Administrador/gerente do estabelecimento (acesso ao painel de gestão)  |
 | `profissional` | Profissional vinculado ao estabelecimento (consulta da própria agenda) |
-| `cliente` | Cliente final (busca, agendamento e histórico) |
+| `cliente`      | Cliente final (busca, agendamento e histórico)                         |
 
 A verificação de papéis será implementada com **decorators e guards** do NestJS:
 
@@ -1179,7 +1224,7 @@ A verificação de papéis será implementada com **decorators e guards** do Nes
 
 # 4. Estratégia e Relatório de Testes Automatizados
 
-*(Esta seção atende diretamente à rubrica H36c)*
+_(Esta seção atende diretamente à rubrica H36c)_
 
 ### Estratégia de Testes
 
@@ -1199,7 +1244,6 @@ A equipe adota a abordagem da pirâmide de testes, com três níveis complementa
 - Testes unitários ficam ao lado do código, em arquivos `*.spec.ts`. Testes E2E ficam na pasta `test/`, em arquivos `*.e2e-spec.ts`.
 
 ### Como executar os testes localmente
-
 
 ### Exemplo de Quadro de Cobertura de Testes:
 
@@ -1225,45 +1269,64 @@ Pré-requisitos: [Node.js 24.0.0], arquivo `.env.test` com `JWT_SECRET` e [vari�
 
 ### Quadro de Cobertura de Testes
 
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
-|---|---|---|---|
-| Autenticação (`/auth`) | Unitário + Integração | Registro com sucesso (201), e-mail duplicado (409), login válido com emissão de JWT, senha incorreta e usuário inexistente (401), expiração do token | ⏳ Pendente |
-| Autorização (RBAC) | Unitário (guards) + Integração | Rota protegida sem token (401), perfil não autorizado (403), rotas `@Public()` acessíveis sem token, `RolesGuard` lendo metadados de `@Roles()` | ⏳ Pendente |
-| Estabelecimentos | Integração (com DB mockado) | Listagem completa (filtros e paginação ainda não implementados), criação com payload válido e inválido (400), detalhes e 404, edição parcial via `PATCH`, rota `admin/{adminId}`, exclusão (204) | ⏳ Pendente |
-| Avaliações (MongoDB) | Unitário (esqueleto `*.spec.ts` criado) | Criação (201), `nota` fora da faixa 1–5 e campos obrigatórios ausentes (400), sem token (401), 404 em detalhe/edição/exclusão, ordenação da listagem, exclusão (`deleted: true`) | ⏳ Pendente |
-| Profissionais | Integração (com DB mockado) | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente | ⏳ Pendente |
-| Serviços | Integração (com DB mockado) | Listagem pública, criação e edição autenticadas, validação de duração e preço, 404 | ⏳ Pendente |
-| Clientes | Integração (com DB mockado) | Perfil e edição do próprio cliente, listagem de agendamentos filtrada por `status`, 404 | ⏳ Pendente |
-| Agendamentos | Unitário + Integração | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente |
+| Módulo do Sistema      | Tipo de Teste (Unitário/Integração)     | Cenários Avaliados                                                                                                                                                                                       | Status da Suíte |
+| ---------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Autenticação (`/auth`) | Unitário + Integração                   | Registro com sucesso (201), e-mail duplicado (409), login válido com emissão de JWT, senha incorreta e usuário inexistente (401), expiração do token                                                     | ⏳ Pendente     |
+| Autorização (RBAC)     | Unitário (guards) + Integração          | Rota protegida sem token (401), perfil não autorizado (403), rotas `@Public()` acessíveis sem token, `RolesGuard` lendo metadados de `@Roles()`                                                          | ⏳ Pendente     |
+| Estabelecimentos       | Integração (com DB mockado)             | Listagem completa (filtros e paginação ainda não implementados), criação com payload válido e inválido (400), detalhes e 404, edição parcial via `PATCH`, rota `admin/{adminId}`, exclusão (204)         | ⏳ Pendente     |
+| Avaliações (MongoDB)   | Unitário (esqueleto `*.spec.ts` criado) | Criação (201), `nota` fora da faixa 1–5 e campos obrigatórios ausentes (400), sem token (401), 404 em detalhe/edição/exclusão, ordenação da listagem, exclusão (`deleted: true`)                         | ⏳ Pendente     |
+| Profissionais          | Integração (com DB mockado)             | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente                                                                   | ⏳ Pendente     |
+| Serviços               | Integração (com DB mockado)             | Listagem pública, criação e edição autenticadas, validação de duração e preço, 404                                                                                                                       | ⏳ Pendente     |
+| Clientes               | Integração (com DB mockado)             | Perfil e edição do próprio cliente, listagem de agendamentos filtrada por `status`, 404                                                                                                                  | ⏳ Pendente     |
+| Agendamentos           | Unitário + Integração                   | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente     |
+
 ---
 
 # 5. Instruções de Implantação e DevOps
 
-*(Esta seção atende diretamente à rubrica **H35c**)*
+_(Esta seção atende diretamente à rubrica **H35c**)_
 
 Abaixo detalhe como a aplicação backend é empacotada de forma portável e como seria o processo ideal de implantação/hospedagem em nuvem (proposta teórica). **Nota:** Não há cobrança de deploy prático em nuvem nesta disciplina; a avaliação consiste na demonstração teórica da arquitetura física proposta e nas automações de build/testes locais.
 
 ## 5.1. Conteinerização de Serviços
 
-Nesta etapa do projeto, optou-se pela **execução local direta** dos serviços sem a utilização de conteinerização via Docker, priorizando a agilidade no fluxo de desenvolvimento, debugging e a validação integrada dos módulos desenvolvidos em **NestJS** e **MySQL** utilizando *NodeJS*. 
+Nesta etapa do projeto, optou-se pela **execução local direta** dos serviços sem a utilização de conteinerização via Docker, priorizando a agilidade no fluxo de desenvolvimento, debugging e a validação integrada dos módulos desenvolvidos em **NestJS** e **MySQL** utilizando _NodeJS_.
 
 Abaixo estão detalhados os caminhos dos diretórios do projeto e a forma como a aplicação se conecta e se comunica localmente:
 
 ### 1. Caminho e Estrutura do Backend
+
 O código-fonte da API, contendo os módulos de autenticação, regras de negócios e controladores, está centralizado na estrutura padrão do NestJS:
-* **Caminho do Backend:** [`src/backend/`](src/backend/agiliza-api)
-* **Instruções de Inicialização Local:** O projeto gerencia suas dependências via `npm`. O ambiente é configurado localmente através dos comandos descritos no [README do Backend](../src/backend/README.md), utilizando variáveis de ambiente mapeadas via arquivo `.env` para apontar para a instância do banco de dados relacional.
+
+- **Caminho do Backend:** [`src/backend/`](src/backend/agiliza-api)
+- **Instruções de Inicialização Local:** O projeto gerencia suas dependências via `npm`. O ambiente é configurado localmente através dos comandos descritos no [README do Backend](../src/backend/README.md), utilizando variáveis de ambiente mapeadas via arquivo `.env` para apontar para a instância do banco de dados relacional.
 
 ### 2. Comunicação Local entre a API (NestJS) e o Banco de Dados (MySQL)
+
 Diferente de um ambiente conteinerizado onde a comunicação ocorre via nomes de serviços em uma rede virtual Docker (`bridge`), nesta fase o ecossistema opera da seguinte forma:
-* **Servidor MySQL:** Executado localmente na máquina do desenvolvedor (ou via instância isolada de SGBD na porta padrão `3306`).
-* **String de Conexão:** O módulo de persistência do NestJS estabelece a conexão com o banco de dados relacional utilizando parâmetros locais configurados nas variáveis de ambiente:
+
+- **Servidor MySQL:** Executado localmente na máquina do desenvolvedor (ou via instância isolada de SGBD na porta padrão `3306`).
+- **String de Conexão:** O módulo de persistência do NestJS estabelece a conexão com o banco de dados relacional utilizando parâmetros locais configurados nas variáveis de ambiente:
   ```env
-  DB_HOST=localhost
-  DB_PORT=3306
-  DB_USER=root
-  DB_PASSWORD=sua_senha
-  DB_NAME=agiliza_db
+
+  ```
+
+# CONFIGURAÇÕES DO MYSQL (TypeORM)
+
+DB_TYPE=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_USERNAME=root
+DB_PASSWORD=""
+DB_DATABASE=agiliza_db
+
+# CONFIGURAÇÕES DO MONGODB (Mongoose)
+
+MONGODB_URI=mongodb://localhost:27017/agiliza
+
+# JWT (AuthModule)
+
+JWT_SECRET=SEU_TOKEN
 
 ---
 
@@ -1416,17 +1479,15 @@ Nos serviços de hospedagem, as credenciais serão configuradas diretamente como
 
 Essa estratégia evita a exposição de informações sensíveis no repositório e permite manter configurações diferentes para desenvolvimento, testes e produção.
 
-
 ---
 
 # 6. Referências Acadêmicas e de Engenharia
 
 [Registre as referências que deram suporte técnico para a modelagem lógica, banco de dados ou metodologias de automação do backend das APIs.]
 
-1. **DATE, C. J**. *Introdução a Sistemas de Bancos de Dados*. Rio de Janeiro: Elsevier, 2004.
-2. **RICHARDSON, Leonard; RUBY, Sam**. *RESTful Web Services*. O'Reilly Media, 2007.
-3. **JSON WEB TOKENS.** *JWT.IO - Introduction to JSON Web Tokens*. Auth0 by Okta, 2026. Disponível em: <https://jwt.io/introduction/>. Acesso em: 16 set. 2026.
-4. **MYSQL.** *MySQL 8.0 Reference Manual*. Oracle Corporation, 2026. Disponível em: <https://dev.mysql.com/doc/>. Acesso em: 16 set. 2026.
-5. **NESTJS.** *NestJS: A progressive Node.js framework*. NestJS, 2026. Disponível em: <https://docs.nestjs.com/>. Acesso em: 16 set. 2026.
-6. **NODE.JS.** *Node.js v20 LTS Documentation*. OpenJS Foundation, 2026. Disponível em: <https://nodejs.org/docs/>. Acesso em: 16 set. 2026
-
+1. **DATE, C. J**. _Introdução a Sistemas de Bancos de Dados_. Rio de Janeiro: Elsevier, 2004.
+2. **RICHARDSON, Leonard; RUBY, Sam**. _RESTful Web Services_. O'Reilly Media, 2007.
+3. **JSON WEB TOKENS.** _JWT.IO - Introduction to JSON Web Tokens_. Auth0 by Okta, 2026. Disponível em: <https://jwt.io/introduction/>. Acesso em: 16 set. 2026.
+4. **MYSQL.** _MySQL 8.0 Reference Manual_. Oracle Corporation, 2026. Disponível em: <https://dev.mysql.com/doc/>. Acesso em: 16 set. 2026.
+5. **NESTJS.** _NestJS: A progressive Node.js framework_. NestJS, 2026. Disponível em: <https://docs.nestjs.com/>. Acesso em: 16 set. 2026.
+6. **NODE.JS.** _Node.js v20 LTS Documentation_. OpenJS Foundation, 2026. Disponível em: <https://nodejs.org/docs/>. Acesso em: 16 set. 2026

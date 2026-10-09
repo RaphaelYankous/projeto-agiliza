@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { CreateAvaliacoeDto } from './dto/create-avaliacoe.dto.js';
-import { UpdateAvaliacoeDto } from './dto/update-avaliacoe.dto.js';
+import { CreateAvaliacoeDto } from './dto/create-avaliacoes.dto.js';
+import { UpdateAvaliacoeDto } from './dto/update-avaliacoes.dto.js';
 import { Avaliacao, AvaliacaoDocument } from './schemas/avaliacao.schema.js';
 
 @Injectable()
