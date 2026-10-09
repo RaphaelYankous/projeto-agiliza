@@ -10,6 +10,8 @@ import type { DataSource } from 'typeorm';
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
+import { EmailService } from '../email/email.service.js';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { AgendamentosService } from './agendamentos.service.js';
@@ -27,6 +29,9 @@ const estabelecimento = {
   horarioAbertura: '09:00:00',
   horarioFechamento: '18:00:00',
 };
+
+const usuarioCliente = { email: 'ana@email.com', nome: 'Ana' };
+const usuarioProfissional = { nome: 'Carlos' };
 
 const disponibilidadePadrao = { horaInicio: '09:00:00', horaFim: '18:00:00' };
 
@@ -65,9 +70,34 @@ function montarServico(
     release: vi.fn(),
     manager,
   };
-  const dataSource = { createQueryRunner: () => queryRunner } as unknown as DataSource;
+  const managerEmail = montarManagerEmail();
+  const dataSource = {
+    createQueryRunner: () => queryRunner,
+    manager: managerEmail,
+  } as unknown as DataSource;
+  const enviarAgendamentoCriado = vi.fn(async () => true);
+  const emailService = { enviarAgendamentoCriado } as unknown as EmailService;
 
-  return { service: new AgendamentosService(dataSource), manager, queryRunner };
+  return {
+    service: new AgendamentosService(dataSource, emailService),
+    manager,
+    queryRunner,
+    managerEmail,
+    enviarAgendamentoCriado,
+  };
+}
+
+// Manager usado depois do commit para montar os dados do e-mail.
+function montarManagerEmail() {
+  return {
+    findOneOrFail: vi.fn(async (entidade: unknown) => {
+      if (entidade === Cliente) return { ...cliente, usuario: usuarioCliente };
+      if (entidade === Profissional) return { ...profissional, usuario: usuarioProfissional };
+      if (entidade === Servico) return { ...servico, nome: 'Corte masculino' };
+      if (entidade === Estabelecimento) return { ...estabelecimento, nome: 'Barbearia Central' };
+      throw new Error('entidade inesperada');
+    }),
+  };
 }
 
 function dto(dataHoraInicio: string) {
@@ -81,7 +111,14 @@ describe('AgendamentosService.cancel', () => {
     const agendamento =
       'agendamento' in opcoes
         ? opcoes.agendamento
-        : { id: 'agend-1', clienteId: 'cliente-1', status: StatusAgendamento.PENDENTE };
+        : {
+            id: 'agend-1',
+            clienteId: 'cliente-1',
+            profissionalId: 'prof-1',
+            servicoId: 'serv-1',
+            dataHoraInicio: new Date('2030-10-21T10:00:00'),
+            status: StatusAgendamento.PENDENTE,
+          };
     const manager = {
       findOne: vi.fn(async (entidade: unknown) => {
         if (entidade === Agendamento) return agendamento;
@@ -98,9 +135,21 @@ describe('AgendamentosService.cancel', () => {
       release: vi.fn(),
       manager,
     };
-    const dataSource = { createQueryRunner: () => queryRunner } as unknown as DataSource;
+    const managerEmail = montarManagerEmail();
+    const dataSource = {
+      createQueryRunner: () => queryRunner,
+      manager: managerEmail,
+    } as unknown as DataSource;
+    const enviarAgendamentoCancelado = vi.fn(async () => true);
+    const emailService = { enviarAgendamentoCancelado } as unknown as EmailService;
 
-    return { service: new AgendamentosService(dataSource), manager, queryRunner };
+    return {
+      service: new AgendamentosService(dataSource, emailService),
+      manager,
+      queryRunner,
+      managerEmail,
+      enviarAgendamentoCancelado,
+    };
   }
 
   function agendamentoCom(clienteId: string, status: StatusAgendamento) {
@@ -143,6 +192,44 @@ describe('AgendamentosService.cancel', () => {
     ];
     expect(primeiraEntidade).toBe(Agendamento);
     expect(primeiroFiltro.lock.mode).toBe('pessimistic_write');
+  });
+
+  it('envia o e-mail de cancelamento ao cliente depois do commit', async () => {
+    const { service, queryRunner, enviarAgendamentoCancelado } = montarCancelamento();
+
+    await service.cancel('usuario-1', 'agend-1');
+
+    expect(enviarAgendamentoCancelado).toHaveBeenCalledWith({
+      destinatarioEmail: 'ana@email.com',
+      destinatarioNome: 'Ana',
+      servicoNome: 'Corte masculino',
+      profissionalNome: 'Carlos',
+      estabelecimentoNome: 'Barbearia Central',
+      dataHoraInicio: new Date('2030-10-21T10:00:00'),
+    });
+    expect(queryRunner.commitTransaction.mock.invocationCallOrder[0]).toBeLessThan(
+      enviarAgendamentoCancelado.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('conclui o cancelamento mesmo se montar o e-mail falhar', async () => {
+    const { service, managerEmail, queryRunner, enviarAgendamentoCancelado } =
+      montarCancelamento();
+    managerEmail.findOneOrFail.mockRejectedValue(new Error('banco fora do ar'));
+
+    await expect(service.cancel('usuario-1', 'agend-1')).resolves.toBeUndefined();
+
+    expect(queryRunner.commitTransaction).toHaveBeenCalled();
+    expect(enviarAgendamentoCancelado).not.toHaveBeenCalled();
+  });
+
+  it('não envia e-mail quando o cancelamento é recusado', async () => {
+    const { service, enviarAgendamentoCancelado } = montarCancelamento({
+      agendamento: agendamentoCom('cliente-1', StatusAgendamento.CANCELADO),
+    });
+
+    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(ConflictException);
+    expect(enviarAgendamentoCancelado).not.toHaveBeenCalled();
   });
 
   it('retorna 404 quando o agendamento não existe', async () => {
@@ -216,6 +303,43 @@ describe('AgendamentosService.create', () => {
     expect(resultado.id).toBe('agend-1');
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
     expect(queryRunner.release).toHaveBeenCalled();
+  });
+
+  it('envia o e-mail de agendamento criado ao cliente depois do commit', async () => {
+    const { service, queryRunner, enviarAgendamentoCriado } = montarServico();
+
+    await service.create('usuario-1', dto('2030-10-21T10:00:00'));
+
+    expect(enviarAgendamentoCriado).toHaveBeenCalledWith({
+      destinatarioEmail: 'ana@email.com',
+      destinatarioNome: 'Ana',
+      servicoNome: 'Corte masculino',
+      profissionalNome: 'Carlos',
+      estabelecimentoNome: 'Barbearia Central',
+      dataHoraInicio: new Date('2030-10-21T10:00:00'),
+    });
+    expect(queryRunner.commitTransaction.mock.invocationCallOrder[0]).toBeLessThan(
+      enviarAgendamentoCriado.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('devolve o agendamento mesmo se montar o e-mail falhar', async () => {
+    const { service, managerEmail, enviarAgendamentoCriado } = montarServico();
+    managerEmail.findOneOrFail.mockRejectedValue(new Error('banco fora do ar'));
+
+    const resultado = await service.create('usuario-1', dto('2030-10-21T10:00:00'));
+
+    expect(resultado.id).toBe('agend-1');
+    expect(enviarAgendamentoCriado).not.toHaveBeenCalled();
+  });
+
+  it('não envia e-mail quando o horário está ocupado', async () => {
+    const { service, enviarAgendamentoCriado } = montarServico({ horarioOcupado: true });
+
+    await expect(service.create('usuario-1', dto('2030-10-21T10:00:00'))).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(enviarAgendamentoCriado).not.toHaveBeenCalled();
   });
 
   it('usa READ COMMITTED e trava o profissional antes de qualquer outra leitura', async () => {

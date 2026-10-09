@@ -3,12 +3,14 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource, LessThan, MoreThan, Not } from 'typeorm';
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
+import { EmailService } from '../email/email.service.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
@@ -36,20 +38,24 @@ function dataLocal(data: Date): string {
 
 @Injectable()
 export class AgendamentosService {
-  constructor(private readonly dataSource: DataSource) {}
+  private readonly logger = new Logger(AgendamentosService.name);
 
-  // Cancelar não apaga a linha: o histórico fica guardado e, como o create ignora agendamentos
-  // CANCELADOS ao procurar conflito, o horário volta a ficar livre para outros clientes.
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly emailService: EmailService,
+  ) {}
+
+  // Só muda o status para cancelado; o horário volta a ficar livre.
   async cancel(usuarioId: string, id: string): Promise<void> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction('READ COMMITTED');
+    let emailAgendamento: { agendamento: Agendamento; cliente: Cliente };
 
     try {
       const manager = queryRunner.manager;
 
-      // Trava o agendamento: dois cancelamentos ao mesmo tempo não passam juntos pela
-      // checagem de status. Precisa ser a primeira consulta da transação.
+      // Trava o agendamento para evitar cancelamento duplo.
       const agendamento = await manager.findOne(Agendamento, {
         where: { id },
         lock: { mode: 'pessimistic_write' },
@@ -82,11 +88,52 @@ export class AgendamentosService {
       await manager.save(agendamento);
 
       await queryRunner.commitTransaction();
+      emailAgendamento = { agendamento, cliente };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
+    }
+
+    // E-mail só depois do commit.
+    await this.notificar('cancelado', emailAgendamento.agendamento, emailAgendamento.cliente);
+  }
+
+  // Erro no e-mail só vai para o log, não afeta o agendamento.
+  private async notificar(
+    tipo: 'criado' | 'cancelado',
+    agendamento: Agendamento,
+    cliente: Cliente,
+  ): Promise<void> {
+    try {
+      const manager = this.dataSource.manager;
+      const [clienteComUsuario, profissional, servico] = await Promise.all([
+        manager.findOneOrFail(Cliente, { where: { id: cliente.id } }),
+        manager.findOneOrFail(Profissional, { where: { id: agendamento.profissionalId } }),
+        manager.findOneOrFail(Servico, { where: { id: agendamento.servicoId } }),
+      ]);
+      const estabelecimento = await manager.findOneOrFail(Estabelecimento, {
+        where: { id: profissional.estabelecimentoId },
+      });
+
+      const { usuario } = clienteComUsuario;
+      const dados = {
+        destinatarioEmail: usuario.email,
+        destinatarioNome: usuario.nome,
+        servicoNome: servico.nome,
+        profissionalNome: profissional.usuario.nome,
+        estabelecimentoNome: estabelecimento.nome,
+        dataHoraInicio: agendamento.dataHoraInicio,
+      };
+      if (tipo === 'criado') {
+        await this.emailService.enviarAgendamentoCriado(dados);
+      } else {
+        await this.emailService.enviarAgendamentoCancelado(dados);
+      }
+    } catch (erro) {
+      const motivo = erro instanceof Error ? erro.message : String(erro);
+      this.logger.error(`Não foi possível enviar o e-mail de agendamento ${tipo}: ${motivo}`);
     }
   }
 
@@ -99,16 +146,15 @@ export class AgendamentosService {
 
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
-    // READ COMMITTED: cada consulta enxerga o que outras transações já confirmaram. No padrão
-    // do MySQL (REPEATABLE READ) o segundo cliente não veria o agendamento recém-criado.
+    // READ COMMITTED para enxergar agendamentos já confirmados por outros clientes.
     await queryRunner.startTransaction('READ COMMITTED');
+    let salvo: Agendamento;
+    let clienteDoAgendamento: Cliente;
 
     try {
       const manager = queryRunner.manager;
 
-      // Trava a linha do profissional: dois clientes não conseguem reservar o mesmo horário
-      // ao mesmo tempo. O segundo espera o primeiro terminar e então enxerga o conflito.
-      // Precisa ser a primeira consulta da transação, antes de qualquer leitura comum.
+      // Trava o profissional para dois clientes não reservarem o mesmo horário.
       const profissional = await manager.findOne(Profissional, {
         where: { id: dto.profissionalId },
         lock: { mode: 'pessimistic_write' },
@@ -154,8 +200,7 @@ export class AgendamentosService {
         );
       }
 
-      // Agenda do profissional: precisa haver uma disponibilidade ativa do dia da semana que
-      // cubra o atendimento inteiro, e nenhum bloqueio pode atravessar o horário.
+      // Confere disponibilidade e bloqueios do profissional.
       const inicioMin = minutosDoDia(inicio);
       const fimMin = minutosDoDia(fim);
 
@@ -175,7 +220,7 @@ export class AgendamentosService {
       const bloqueios = await manager.find(BloqueioAgenda, {
         where: { profissionalId: profissional.id, data: dataLocal(inicio) },
       });
-      // Bloqueio sem horário vale para o dia inteiro.
+      // Bloqueio sem horário vale o dia todo.
       const bloqueado = bloqueios.some(
         (b) =>
           !b.horaInicio ||
@@ -207,15 +252,19 @@ export class AgendamentosService {
         dataHoraInicio: inicio,
         dataHoraFim: fim,
       });
-      const salvo = await manager.save(agendamento);
+      salvo = await manager.save(agendamento);
+      clienteDoAgendamento = cliente;
 
       await queryRunner.commitTransaction();
-      return salvo;
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    // E-mail só depois do commit.
+    await this.notificar('criado', salvo, clienteDoAgendamento);
+    return salvo;
   }
 }
