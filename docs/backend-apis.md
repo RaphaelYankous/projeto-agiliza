@@ -1155,7 +1155,13 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 </details>
 
-## 3.2.7. Agenda de Profissionais
+---
+
+<details>
+
+<summary><b>3.2.8. Agenda de Profissionais</b></summary>
+
+## 3.2.8. Agenda de Profissionais
  
 ### Observações gerais
  
@@ -1407,7 +1413,11 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 }
 ```
 
+</details>
+
+
 ---
+
 
 ### 3.3. Segurança e Autorização
 
