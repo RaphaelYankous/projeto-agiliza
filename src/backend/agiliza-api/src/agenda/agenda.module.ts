@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
+import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
+import { Agendamento } from '../agendamentos/entities/agendamento.entity.js';
+import { Servico } from '../servicos/entities/servico.entity.js';
+import { AgendasService } from './agenda.service.js';
+import { AgendasController } from './agenda.controller.js';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      DisponibilidadeProfissional,
+      BloqueioAgenda,
+      Agendamento,
+      Servico,
+    ]),
+  ],
+  controllers: [AgendasController],
+  providers: [AgendasService],
+  exports: [AgendasService],
+})
+export class AgendasModule {}
