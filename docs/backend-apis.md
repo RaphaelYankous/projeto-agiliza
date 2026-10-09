@@ -292,6 +292,14 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/v1/agendamentos/{id}` | Detalhes de um agendamento | Sim | [Nome do Aluno] |
 | `PATCH` | `/api/v1/agendamentos/{id}` | Alteração de status de um agendamento | Sim | [Nome do Aluno] |
 | `DELETE` | `/api/v1/agendamentos/{id}` | Cancelamento definitivo de um agendamento | Sim | [Nome do Aluno] |
+| `POST` | `/api/profissionais/{profissionalId}/disponibilidades` | Cadastro de disponibilidade semanal recorrente do profissional | Sim | João Pedro Lopes |
+| `GET` | `/api/profissionais/{profissionalId}/disponibilidades` | Lista de disponibilidades do profissional | Sim | João Pedro Lopes |
+| `PATCH` | `/api/disponibilidades/{id}` | 	Alteração de uma disponibilidade | Sim | João Pedro Lopes |
+| `DELETE` | `/api/disponibilidades/{id}` | Remoção de uma disponibilidade | Sim | João Pedro Lopes |
+| `POST` | `/api/profissionais/{profissionalId}/bloqueios` | Cadastro de bloqueio de agenda (folga, férias, imprevisto) | Sim | João Pedro Lopes |
+| `GET` | `	/api/profissionais/{profissionalId}/bloqueios` | 	Lista de bloqueios do profissional | Sim | João Pedro Lopes |
+| `DELETE` | `/api/bloqueios/{id}` | 	Remoção de um bloqueio | Sim | João Pedro Lopes |
+| `GET` | `/api/profissionais/{profissionalId}/horarios-disponiveis` | Cálculo de horários livres de um profissional em uma data | Sim | João Pedro Lopes |
 
 ---
 
@@ -1146,6 +1154,258 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 
 </details>
+
+## 3.2.7. Agenda de Profissionais
+ 
+### Observações gerais
+ 
+* Todos os endpoints exigem autenticação via header `Authorization: Bearer <token>`.
+* Sem token válido, qualquer endpoint responde `401 Unauthorized`:
+```
+{
+  "statusCode": 401,
+  "message": "Usuário não autenticado"
+}
+```
+ 
+* Os IDs são UUIDs (texto), e não números inteiros.
+* Os erros seguem o formato padrão do NestJS: `statusCode`, `message` e `error`.
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Cadastro de disponibilidade)
+ 
+* Método: `POST`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Payload de Requisição:
+```
+{
+  "diaSemana": 1,
+  "horaInicio": "09:00",
+  "horaFim": "18:00",
+  "ativo": true
+}
+```
+ 
+* Campos:
+   * `diaSemana` (obrigatório): de `0` (domingo) a `6` (sábado). A regra é recorrente e vale para todo dia da semana correspondente.
+   * `horaInicio` e `horaFim` (obrigatórios): formato `HH:mm`.
+   * `ativo` (opcional, padrão `true`): permite desativar a regra sem apagá-la.
+* Resposta Sucesso (`201 Created`):
+```
+{
+  "id": "2a3af7f0-3d75-45a0-9e3b-926aee9157b3",
+  "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+  "diaSemana": 1,
+  "horaInicio": "09:00",
+  "horaFim": "18:00",
+  "ativo": true,
+  "createdAt": "2026-10-03T22:44:48.125Z",
+  "updatedAt": "2026-10-03T22:44:48.125Z"
+}
+```
+ 
+* Erro (`400 Bad Request`):
+```
+{
+  "statusCode": 400,
+  "message": [
+    "diaSemana must not be greater than 6"
+  ],
+  "error": "Bad Request"
+}
+```
+ 
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Lista de disponibilidades)
+ 
+* Método: `GET`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Resposta Sucesso (`200 OK`), ordenada por dia da semana e horário de início:
+```
+[
+  {
+    "id": "2a3af7f0-3d75-45a0-9e3b-926aee9157b3",
+    "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+    "diaSemana": 1,
+    "horaInicio": "09:00:00",
+    "horaFim": "18:00:00",
+    "ativo": true,
+    "createdAt": "2026-10-03T22:44:48.125Z",
+    "updatedAt": "2026-10-03T22:44:48.125Z"
+  }
+]
+```
+ 
+* Profissional sem disponibilidades cadastradas (`200 OK`): lista vazia `[]`.
+---
+ 
+Endpoint: `/api/disponibilidades/{id}` (Alteração de disponibilidade)
+ 
+* Método: `PATCH`
+* Autenticação: Sim
+* Parâmetros de Caminho: `id` (obrigatório)
+* Payload de Requisição (todos os campos são opcionais; envie apenas o que muda):
+```
+{ "horaFim": "19:00" }
+```
+ 
+* Resposta Sucesso (`200 OK`):
+```
+{
+  "id": "2a3af7f0-3d75-45a0-9e3b-926aee9157b3",
+  "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+  "diaSemana": 1,
+  "horaInicio": "09:00:00",
+  "horaFim": "19:00",
+  "ativo": true,
+  "createdAt": "2026-10-03T22:44:48.125Z",
+  "updatedAt": "2026-10-03T23:10:12.402Z"
+}
+```
+ 
+* Erro (`404 Not Found`):
+```
+{
+  "message": "Disponibilidade não encontrada",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+ 
+---
+ 
+Endpoint: `/api/disponibilidades/{id}` (Remoção de disponibilidade)
+ 
+* Método: `DELETE`
+* Autenticação: Sim
+* Parâmetros de Caminho: `id` (obrigatório)
+* Resposta Sucesso (`204 No Content`): corpo vazio.
+* Erro (`404 Not Found`):
+```
+{
+  "message": "Disponibilidade não encontrada",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+ 
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/bloqueios` (Cadastro de bloqueio)
+ 
+* Método: `POST`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Payload de Requisição:
+```
+{
+  "data": "2026-10-20",
+  "horaInicio": "13:00",
+  "horaFim": "14:00",
+  "motivo": "Consulta médica"
+}
+```
+ 
+* Campos:
+   * `data` (obrigatório): data específica do bloqueio, formato `AAAA-MM-DD`. Diferente da disponibilidade, o bloqueio não se repete.
+   * `horaInicio` e `horaFim` (opcionais): formato `HH:mm`. Se omitidos, o dia inteiro fica bloqueado.
+   * `motivo` (opcional): texto livre, apenas informativo.
+* Resposta Sucesso (`201 Created`):
+```
+{
+  "id": "7c1d5e2a-9b34-4f6e-8a21-3d0f4b9c6e15",
+  "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+  "data": "2026-10-20",
+  "horaInicio": "13:00",
+  "horaFim": "14:00",
+  "motivo": "Consulta médica",
+  "createdAt": "2026-10-03T23:20:41.310Z"
+}
+```
+ 
+* Erro (`400 Bad Request`):
+```
+{
+  "statusCode": 400,
+  "message": [
+    "data must be a valid ISO 8601 date string"
+  ],
+  "error": "Bad Request"
+}
+```
+ 
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/bloqueios` (Lista de bloqueios)
+ 
+* Método: `GET`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Resposta Sucesso (`200 OK`), ordenada por data:
+```
+[
+  {
+    "id": "7c1d5e2a-9b34-4f6e-8a21-3d0f4b9c6e15",
+    "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+    "data": "2026-10-20",
+    "horaInicio": "13:00:00",
+    "horaFim": "14:00:00",
+    "motivo": "Consulta médica",
+    "createdAt": "2026-10-03T23:20:41.310Z"
+  }
+]
+```
+ 
+* Profissional sem bloqueios cadastrados (`200 OK`): lista vazia `[]`.
+---
+ 
+Endpoint: `/api/bloqueios/{id}` (Remoção de bloqueio)
+ 
+* Método: `DELETE`
+* Autenticação: Sim
+* Parâmetros de Caminho: `id` (obrigatório)
+* Resposta Sucesso (`204 No Content`): corpo vazio.
+* Erro (`404 Not Found`):
+```
+{
+  "message": "Bloqueio não encontrado",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+ 
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo de horários livres)
+ 
+* Método: `GET`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Parâmetros de Consulta:
+   * `data` (obrigatório): data desejada, formato `AAAA-MM-DD`.
+   * `servicoId` (obrigatório): serviço que será agendado. Sua duração define o tamanho de cada horário oferecido.
+* Exemplo de chamada: `/api/profissionais/9eefa7e7-e085-4c64-90e0-6feb8895bdac/horarios-disponiveis?data=2026-10-12&servicoId=ID-DO-SERVICO`
+* Regra de cálculo: parte da disponibilidade do profissional naquele dia da semana, divide em intervalos do tamanho da duração do serviço e remove os que colidem com bloqueios ou com agendamentos não cancelados.
+* Resposta Sucesso (`200 OK`), exemplo para um serviço de 30 minutos, profissional com disponibilidade das 09:00 às 18:00 e bloqueio das 13:00 às 14:00:
+```
+[
+  "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30",
+  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"
+]
+```
+ 
+* Dia em que o profissional não atende (`200 OK`): lista vazia `[]`.
+* Erro (`404 Not Found`):
+```
+{
+  "message": "Serviço não encontrado",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
 
 ---
 
