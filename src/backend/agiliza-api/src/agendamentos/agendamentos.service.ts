@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource, LessThan, MoreThan, Not } from 'typeorm';
+import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
+import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
@@ -22,6 +24,13 @@ function horarioParaMinutos(horario: string): number {
 
 function minutosDoDia(data: Date): number {
   return data.getHours() * 60 + data.getMinutes();
+}
+
+// Date -> "2030-10-21" (dia no horário local, o mesmo formato da coluna date dos bloqueios)
+function dataLocal(data: Date): string {
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  const dia = String(data.getDate()).padStart(2, '0');
+  return `${data.getFullYear()}-${mes}-${dia}`;
 }
 
 @Injectable()
@@ -90,6 +99,38 @@ export class AgendamentosService {
         throw new BadRequestException(
           'O atendimento precisa caber no horário de funcionamento do estabelecimento.',
         );
+      }
+
+      // Agenda do profissional: precisa haver uma disponibilidade ativa do dia da semana que
+      // cubra o atendimento inteiro, e nenhum bloqueio pode atravessar o horário.
+      const inicioMin = minutosDoDia(inicio);
+      const fimMin = minutosDoDia(fim);
+
+      const disponibilidades = await manager.find(DisponibilidadeProfissional, {
+        where: { profissionalId: profissional.id, diaSemana: inicio.getDay(), ativo: true },
+      });
+      const dentroDaDisponibilidade = disponibilidades.some(
+        (d) =>
+          inicioMin >= horarioParaMinutos(d.horaInicio) && fimMin <= horarioParaMinutos(d.horaFim),
+      );
+      if (!dentroDaDisponibilidade) {
+        throw new BadRequestException(
+          'O profissional não atende neste horário. Escolha um horário dentro da agenda dele.',
+        );
+      }
+
+      const bloqueios = await manager.find(BloqueioAgenda, {
+        where: { profissionalId: profissional.id, data: dataLocal(inicio) },
+      });
+      // Bloqueio sem horário vale para o dia inteiro.
+      const bloqueado = bloqueios.some(
+        (b) =>
+          !b.horaInicio ||
+          !b.horaFim ||
+          (inicioMin < horarioParaMinutos(b.horaFim) && fimMin > horarioParaMinutos(b.horaInicio)),
+      );
+      if (bloqueado) {
+        throw new BadRequestException('O profissional está com a agenda bloqueada neste horário.');
       }
 
       // Agendamento cancelado não bloqueia o horário.

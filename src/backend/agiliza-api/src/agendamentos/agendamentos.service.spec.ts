@@ -2,6 +2,8 @@ import 'reflect-metadata';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Not } from 'typeorm';
 import type { DataSource } from 'typeorm';
+import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
+import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
@@ -21,8 +23,24 @@ const estabelecimento = {
   horarioFechamento: '18:00:00',
 };
 
-function montarServico(opcoes: { servico?: unknown; horarioOcupado?: boolean } = {}) {
+const disponibilidadePadrao = { horaInicio: '09:00:00', horaFim: '18:00:00' };
+
+function montarServico(
+  opcoes: {
+    servico?: unknown;
+    horarioOcupado?: boolean;
+    disponibilidades?: { horaInicio: string; horaFim: string }[];
+    bloqueios?: { horaInicio: string | null; horaFim: string | null }[];
+  } = {},
+) {
   const manager = {
+    find: vi.fn(async (entidade: unknown) => {
+      if (entidade === DisponibilidadeProfissional) {
+        return opcoes.disponibilidades ?? [disponibilidadePadrao];
+      }
+      if (entidade === BloqueioAgenda) return opcoes.bloqueios ?? [];
+      return [];
+    }),
     findOne: vi.fn(async (entidade: unknown) => {
       if (entidade === Cliente) return cliente;
       if (entidade === Profissional) return profissional;
@@ -138,6 +156,77 @@ describe('AgendamentosService.create', () => {
     const { service } = montarServico();
 
     await expect(service.create('usuario-1', dto('2030-10-21T17:20:00'))).resolves.toBeDefined();
+  });
+
+  it('consulta a disponibilidade do dia da semana e os bloqueios do dia', async () => {
+    const { service, manager } = montarServico();
+
+    await service.create('usuario-1', dto('2030-10-21T10:00:00'));
+
+    const [, filtroDisp] = manager.find.mock.calls[0] as unknown as [unknown, { where: object }];
+    // 2030-10-21 cai numa segunda-feira (1)
+    expect(filtroDisp.where).toEqual({ profissionalId: 'prof-1', diaSemana: 1, ativo: true });
+    const [, filtroBloq] = manager.find.mock.calls[1] as unknown as [unknown, { where: object }];
+    expect(filtroBloq.where).toEqual({ profissionalId: 'prof-1', data: '2030-10-21' });
+  });
+
+  it('retorna 400 quando o profissional não tem disponibilidade no dia', async () => {
+    const { service, manager } = montarServico({ disponibilidades: [] });
+
+    await expect(service.create('usuario-1', dto('2030-10-21T10:00:00'))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('retorna 400 quando o atendimento sai da janela de disponibilidade', async () => {
+    const { service } = montarServico({
+      disponibilidades: [{ horaInicio: '09:00:00', horaFim: '12:00:00' }],
+    });
+
+    // 11:30 + 40 min = 12:10, depois do fim da janela às 12:00
+    await expect(service.create('usuario-1', dto('2030-10-21T11:30:00'))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
+  it('aceita quando cabe numa das janelas de disponibilidade do dia', async () => {
+    const { service } = montarServico({
+      disponibilidades: [
+        { horaInicio: '09:00:00', horaFim: '12:00:00' },
+        { horaInicio: '14:00:00', horaFim: '18:00:00' },
+      ],
+    });
+
+    await expect(service.create('usuario-1', dto('2030-10-21T14:00:00'))).resolves.toBeDefined();
+  });
+
+  it('retorna 400 quando o horário cai dentro de um bloqueio', async () => {
+    const { service, manager } = montarServico({
+      bloqueios: [{ horaInicio: '10:30:00', horaFim: '11:30:00' }],
+    });
+
+    // 10:00 + 40 min = 10:40, invade o bloqueio que começa às 10:30
+    await expect(service.create('usuario-1', dto('2030-10-21T10:00:00'))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('aceita terminar exatamente quando o bloqueio começa', async () => {
+    const { service } = montarServico({
+      bloqueios: [{ horaInicio: '10:40:00', horaFim: '11:30:00' }],
+    });
+
+    await expect(service.create('usuario-1', dto('2030-10-21T10:00:00'))).resolves.toBeDefined();
+  });
+
+  it('retorna 400 quando o bloqueio vale o dia inteiro (sem horário)', async () => {
+    const { service } = montarServico({ bloqueios: [{ horaInicio: null, horaFim: null }] });
+
+    await expect(service.create('usuario-1', dto('2030-10-21T10:00:00'))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
   });
 
   it('retorna 400 quando a data está no passado', async () => {
