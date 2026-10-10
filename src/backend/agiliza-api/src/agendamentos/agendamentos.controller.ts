@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AgendamentosService } from './agendamentos.service.js';
 import { CreateAgendamentoDto } from './dto/create-agendamento.dto.js';
@@ -22,5 +22,20 @@ export class AgendamentosController {
   @ApiResponse({ status: 409, description: 'O horário selecionado não está mais disponível.' })
   create(@CurrentUser() user: JwtPayload, @Body() createAgendamentoDto: CreateAgendamentoDto) {
     return this.agendamentosService.create(user.sub, createAgendamentoDto);
+  }
+
+  @Delete(':id')
+  @Roles(Role.CLIENTE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Cancela um agendamento do cliente logado' })
+  @ApiResponse({
+    status: 204,
+    description: 'Agendamento cancelado. O horário volta a ficar livre.',
+  })
+  @ApiResponse({ status: 403, description: 'O agendamento pertence a outro cliente.' })
+  @ApiResponse({ status: 404, description: 'Agendamento não encontrado.' })
+  @ApiResponse({ status: 409, description: 'O agendamento já está cancelado ou concluído.' })
+  cancel(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.agendamentosService.cancel(user.sub, id);
   }
 }

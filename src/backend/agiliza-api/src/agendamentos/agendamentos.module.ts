@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Agendamento } from './entities/agendamento.entity.js';
+import { EmailModule } from '../email/email.module.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
@@ -11,6 +12,7 @@ import { AgendamentosService } from './agendamentos.service.js';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Agendamento, Cliente, Profissional, Servico, Estabelecimento]),
+    EmailModule,
   ],
   controllers: [AgendamentosController],
   providers: [AgendamentosService],
