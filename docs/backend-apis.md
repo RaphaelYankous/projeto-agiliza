@@ -304,6 +304,11 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `DELETE` | `/api/bloqueios/{id}` | 	Remoção de um bloqueio | Sim | João Pedro Lopes |
 | `GET` | `/api/profissionais/{profissionalId}/horarios-disponiveis` | Cálculo de horários livres de um profissional em uma data | Sim | João Pedro Lopes |
 
+Ao alterar o status para `CONCLUIDO`, a API credita no saldo da relação
+`cliente_estabelecimento` os pontos definidos em `servico.ponto_fidelidade`.
+Essa operação ocorre na mesma transação do agendamento, e uma conclusão repetida
+não gera pontos novamente.
+
 ---
 
 ### 3.2. Detalhamento dos Payloads de Requisição e Resposta (Exemplos)

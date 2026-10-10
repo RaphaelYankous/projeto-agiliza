@@ -18,6 +18,7 @@ import { IsUnique } from './common/validators/isUnique.validator.js';
 import { EntityManager } from 'typeorm';
 import { ClientesModule } from './clientes/clientes.module.js';
 import { ServicosModule } from './servicos/servicos.module.js';
+import { FidelidadeModule } from './fidelidade/fidelidade.module.js';
 import { AgendamentosModule } from './agendamentos/agendamentos.module.js';
 import { AdminsModule } from './admins/admins.module.js';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -66,6 +67,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     AuthModule,
     ClientesModule,
     ServicosModule,
+    FidelidadeModule,
     AdminsModule,
     ProfissionaisModule,
     AgendamentosModule,
