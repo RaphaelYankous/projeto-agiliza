@@ -75,8 +75,6 @@ O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o si
 
 Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `admins`, que usa o próprio `usuario_id` como chave, e `profissional_servicos` e `cliente_estabelecimentos`, que usam chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra.
 
-Atenção: três ligações do diagrama **ainda não existem como FK no banco**; hoje são só colunas, sem a restrição: `estabelecimentos.admin_id`, `servicos.estabelecimento_id` e `profissionais.estabelecimento_id`. Todas as demais FKs do diagrama existem (verificado no MySQL após rodar as migrations em 10/10/2026).
-
 Na tabela de descrição mais abaixo, a coluna "Situação" indica se a tabela já foi implementada (**Implementada**) ou se faz parte do modelo previsto para as próximas entregas (**Prevista**).
 
 ### Diagrama Entidade-Relacionamento (DER)
