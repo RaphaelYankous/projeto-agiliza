@@ -29,6 +29,7 @@ export default defineConfig({
   ],
   test: {
     globals: true,
+    maxWorkers: 2,
     root: './',
     include: ['**/*.e2e-spec.ts'],
     setupFiles: ['./test/setup.ts'],

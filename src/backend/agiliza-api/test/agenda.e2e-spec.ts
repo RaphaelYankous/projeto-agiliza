@@ -1,0 +1,245 @@
+import { getRepositoryToken } from '@nestjs/typeorm';
+import request from 'supertest';
+import { AgendasController } from '../src/agenda/agenda.controller.js';
+import { AgendasService } from '../src/agenda/agenda.service.js';
+import { DisponibilidadeProfissional } from '../src/agenda/entities/disponibilidade-profissional.entity.js';
+import { BloqueioAgenda } from '../src/agenda/entities/bloqueio-agenda.entity.js';
+import { Agendamento } from '../src/agendamentos/entities/agendamento.entity.js';
+import { Servico } from '../src/servicos/entities/servico.entity.js';
+import { ID } from './helpers/fixtures.js';
+import { repositoryMock } from './helpers/mocks.js';
+import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
+
+describe('Agenda — HTTP', () => {
+  const disponibilidadeDto = { diaSemana: 1, horaInicio: '09:00', horaFim: '11:00' };
+  const bloqueioDto = { data: '2030-10-21' };
+  const disponibilidades = repositoryMock(
+    Object.assign(new DisponibilidadeProfissional(), {
+      ...disponibilidadeDto,
+      id: ID,
+      profissionalId: ID,
+      ativo: true,
+    }),
+  );
+  const bloqueios = repositoryMock(
+    Object.assign(new BloqueioAgenda(), { ...bloqueioDto, id: ID, profissionalId: ID }),
+  );
+  const servicos = repositoryMock(Object.assign(new Servico(), { id: ID, duracao: 40 }));
+  const query = {
+    where: vi.fn().mockReturnThis(),
+    andWhere: vi.fn().mockReturnThis(),
+    getMany: vi.fn(async () => []),
+  };
+  let contexto: AppTeste;
+  const rotaDisponibilidades = `/api/profissionais/${ID}/disponibilidades`;
+  const rotaBloqueios = `/api/profissionais/${ID}/bloqueios`;
+  const rotaHorarios = `/api/profissionais/${ID}/horarios-disponiveis`;
+
+  beforeAll(async () => {
+    contexto = await criarAppTeste({
+      controllers: [AgendasController],
+      providers: [
+        AgendasService,
+        { provide: getRepositoryToken(DisponibilidadeProfissional), useValue: disponibilidades },
+        { provide: getRepositoryToken(BloqueioAgenda), useValue: bloqueios },
+        { provide: getRepositoryToken(Servico), useValue: servicos },
+        { provide: getRepositoryToken(Agendamento), useValue: { createQueryBuilder: () => query } },
+      ],
+    });
+  });
+  beforeEach(() => {
+    Object.assign(
+      disponibilidades,
+      repositoryMock(
+        Object.assign(new DisponibilidadeProfissional(), {
+          ...disponibilidadeDto,
+          id: ID,
+          profissionalId: ID,
+          ativo: true,
+        }),
+      ),
+    );
+    Object.assign(
+      bloqueios,
+      repositoryMock(
+        Object.assign(new BloqueioAgenda(), { ...bloqueioDto, id: ID, profissionalId: ID }),
+      ),
+    );
+    Object.assign(servicos, repositoryMock(Object.assign(new Servico(), { id: ID, duracao: 40 })));
+    query.getMany.mockReset().mockResolvedValue([]);
+  });
+  afterAll(async () => contexto?.app.close());
+
+  testarRotasProtegidas(
+    () => contexto,
+    [
+      { metodo: 'post', caminho: rotaDisponibilidades },
+      { metodo: 'get', caminho: rotaDisponibilidades },
+      { metodo: 'patch', caminho: `/api/disponibilidades/${ID}` },
+      { metodo: 'delete', caminho: `/api/disponibilidades/${ID}` },
+      { metodo: 'post', caminho: rotaBloqueios },
+      { metodo: 'get', caminho: rotaBloqueios },
+      { metodo: 'delete', caminho: `/api/bloqueios/${ID}` },
+      { metodo: 'get', caminho: rotaHorarios },
+    ],
+  );
+
+  it('POST disponibilidade retorna 201 vinculando o profissional da URL', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rotaDisponibilidades)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(disponibilidadeDto)
+      .expect(201);
+    expect(resposta.body).toMatchObject({ ...disponibilidadeDto, profissionalId: ID });
+  });
+
+  it.each([
+    ['diaSemana', 7],
+    ['horaInicio', '24:00'],
+    ['horaFim', '12:60'],
+  ])('POST disponibilidade rejeita %s inválido', async (campo, valor) => {
+    await request(contexto.app.getHttpServer())
+      .post(rotaDisponibilidades)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ...disponibilidadeDto, [campo]: valor })
+      .expect(400);
+    expect(disponibilidades.save).not.toHaveBeenCalled();
+  });
+
+  it('GET disponibilidades retorna registros em consulta ordenada', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rotaDisponibilidades)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toHaveLength(1);
+    expect(disponibilidades.find).toHaveBeenCalledWith({
+      where: { profissionalId: ID },
+      order: { diaSemana: 'ASC', horaInicio: 'ASC' },
+    });
+  });
+
+  it('PATCH disponibilidade desativa sem alterar horários', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .patch(`/api/disponibilidades/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ativo: false })
+      .expect(200);
+    expect(resposta.body).toMatchObject({ ...disponibilidadeDto, ativo: false });
+  });
+
+  it('PATCH disponibilidade rejeita horário malformado', async () => {
+    await request(contexto.app.getHttpServer())
+      .patch(`/api/disponibilidades/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ horaFim: '24:00' })
+      .expect(400);
+    expect(disponibilidades.save).not.toHaveBeenCalled();
+  });
+
+  it('PATCH disponibilidade retorna 404 para recurso ausente', async () => {
+    disponibilidades.findOneBy.mockResolvedValueOnce(null);
+    await request(contexto.app.getHttpServer())
+      .patch(`/api/disponibilidades/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ativo: false })
+      .expect(404);
+  });
+
+  it('DELETE disponibilidade retorna 204 sem body', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .delete(`/api/disponibilidades/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(204);
+    expect(resposta.text).toBe('');
+  });
+
+  it('DELETE disponibilidade retorna 404 quando nada foi excluído', async () => {
+    disponibilidades.delete.mockResolvedValueOnce({ affected: 0 });
+    await request(contexto.app.getHttpServer())
+      .delete(`/api/disponibilidades/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(404);
+  });
+
+  it('POST bloqueio de dia inteiro retorna 201', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rotaBloqueios)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(bloqueioDto)
+      .expect(201);
+    expect(resposta.body).toMatchObject({ ...bloqueioDto, profissionalId: ID });
+  });
+
+  it('POST bloqueio parcial preserva os horários enviados', async () => {
+    const dto = { ...bloqueioDto, horaInicio: '13:00', horaFim: '14:00', motivo: 'Consulta' };
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rotaBloqueios)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(dto)
+      .expect(201);
+    expect(resposta.body).toMatchObject(dto);
+  });
+
+  it('POST bloqueio rejeita data inválida', async () => {
+    await request(contexto.app.getHttpServer())
+      .post(rotaBloqueios)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ data: 'invalida' })
+      .expect(400);
+    expect(bloqueios.save).not.toHaveBeenCalled();
+  });
+
+  it('GET bloqueios retorna lista', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rotaBloqueios)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toHaveLength(1);
+  });
+
+  it('DELETE bloqueio retorna 204 sem body', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .delete(`/api/bloqueios/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(204);
+    expect(resposta.text).toBe('');
+  });
+
+  it('DELETE bloqueio retorna 404 quando nada foi excluído', async () => {
+    bloqueios.delete.mockResolvedValueOnce({ affected: 0 });
+    await request(contexto.app.getHttpServer())
+      .delete(`/api/bloqueios/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(404);
+  });
+
+  it('GET horários usa a data e o serviço da query para calcular slots', async () => {
+    bloqueios.find.mockResolvedValueOnce([]);
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rotaHorarios)
+      .query({ data: '2030-10-21', servicoId: ID })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual(['09:00', '09:40', '10:20']);
+    expect(servicos.findOneBy).toHaveBeenCalledWith({ id: ID });
+  });
+
+  it('GET horários retorna [] sem disponibilidade', async () => {
+    disponibilidades.find.mockResolvedValueOnce([]);
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rotaHorarios)
+      .query({ data: '2030-10-21', servicoId: ID })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual([]);
+  });
+
+  it('GET horários retorna 404 para serviço ausente', async () => {
+    servicos.findOneBy.mockResolvedValueOnce(null);
+    await request(contexto.app.getHttpServer())
+      .get(rotaHorarios)
+      .query({ data: '2030-10-21', servicoId: ID })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(404);
+  });
+});

@@ -1607,18 +1607,43 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Método de Execução do Comando de Teste:** `npm run test:cov`
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
+Na verificação desta entrega, passaram **464 testes unitários e 306 testes HTTP**.
+A cobertura unitária medida sobre services, guards, política de acesso e validador
+de unicidade foi de **100% de linhas, statements e funções e 95,60% de branches**.
+Esses percentuais não representam a cobertura de todos os arquivos da aplicação
+nem comprovam integridade ou concorrência em bancos reais.
+
+O comando utilizado para essa medição foi:
+
+```bash
+npm run test:cov -- \
+  --coverage.include='src/**/*.service.ts' \
+  --coverage.include='src/auth/guards/*.ts' \
+  --coverage.include='src/auth/policies/access-policy.ts' \
+  --coverage.include='src/common/validators/*.validator.ts' \
+  --coverage.reporter=text
+```
+
 ### Quadro de Cobertura de Testes
 
 | Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
 |---|---|---|---|
-| Autenticação (`/auth`) | Unitário + Integração | Registro com sucesso (201), e-mail duplicado (409), login válido com emissão de JWT, senha incorreta e usuário inexistente (401), expiração do token | ⏳ Pendente |
-| Autorização (RBAC) | Unitário (guards) + Integração | Rota protegida sem token (401), perfil não autorizado (403), rotas `@Public()` acessíveis sem token, `RolesGuard` lendo metadados de `@Roles()` | ⏳ Pendente |
-| Estabelecimentos | Integração (com DB mockado) | Listagem completa (filtros e paginação ainda não implementados), criação com payload válido e inválido (400), detalhes e 404, edição parcial via `PATCH`, rota `admin/{adminId}`, exclusão (204) | ⏳ Pendente |
-| Avaliações (MongoDB) | Unitário (esqueleto `*.spec.ts` criado) | Criação (201), `nota` fora da faixa 1–5 e campos obrigatórios ausentes (400), sem token (401), 404 em detalhe/edição/exclusão, ordenação da listagem, exclusão (`deleted: true`) | ⏳ Pendente |
-| Profissionais | Integração (com DB mockado) | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente | ⏳ Pendente |
+| Autenticação (`/auth`) | Unitário + contrato HTTP | Login válido com JWT, senha incorreta e usuário inexistente (401), validação traduzida (400), conteúdo e expiração do token | ✔️ Unitários e HTTP entregues |
+| Usuários | Unitário + contrato HTTP | Cadastro público, hash e serialização, unicidade no DTO (400) e no banco simulado (409), validação do perfil, listagem autenticada | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Administradores | Unitário + contrato HTTP | Cadastro público transacional, CRUD restrito a admin, hash, atualização parcial, duplicidade (409), recurso ausente (404), exclusão (204) | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
+| Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por admin, listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408 e erro 500 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Clientes | Unitário (service, com DB mockado) + Integração (pendente) | Cadastro com sucesso (`201`), e-mail/CPF duplicados (`409`), hash da senha via `bcrypt`, conversão da foto de base64 para binário, rollback em falha do banco (`400`), listagem e perfil com `usuario` carregado (`200`/`404`), edição parcial via `PATCH` (campos do usuário, senha re-hasheadada, limpeza da foto, `409` de e-mail/CPF em uso, `404`), exclusão removendo o `usuario` vinculado (`204`/`404`) — **17 testes em [`clientes.service.spec.ts`](../src/backend/agiliza-api/src/clientes/clientes.service.spec.ts)** | 📝 Em Progresso |
-| Agendamentos | Unitário + Integração | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente |
+| Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), rollback, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, cálculo de slots pela duração, bloqueios integrais/parciais, 400/401/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), rollback, lock solicitado, cancelamento lógico, autoria (403), status permitido e email após commit | ✔️ Unitários e HTTP entregues; concorrência real e integração com banco pendentes |
+| E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |
+
+Os testes seguem o contrato atualmente implementado. As divergências em relação à
+especificação e as decisões pendentes estão concentradas em
+[levantamento-correcoes.md](levantamento-correcoes.md).
 ---
 
 # 5. Instruções de Implantação e DevOps

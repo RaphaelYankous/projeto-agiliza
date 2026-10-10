@@ -48,6 +48,10 @@ previamente iniciada.
 Para executar um subconjunto, acrescente um filtro ao comando: `npm test -- <filtro>`
 ou `npm run test:e2e -- <filtro>`, substituindo `<filtro>` pelo nome ou caminho desejado.
 
+Fixtures, mocks e a criação da aplicação HTTP de teste são compartilhados em
+`test/helpers/`. As configurações do Vitest limitam a execução a dois workers para
+controlar o consumo de memória à medida que a quantidade de suítes aumenta.
+
 `src/app.setup.ts` centraliza o prefixo, os pipes, o filtro e os interceptors globais,
 compartilhados pela aplicação e pelos testes. A configuração `vitest.config.e2e.ts`
 usa o compilador TypeScript para preservar os metadados dos decorators utilizados

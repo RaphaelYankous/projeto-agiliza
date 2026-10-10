@@ -1,0 +1,272 @@
+import { getRepositoryToken } from '@nestjs/typeorm';
+import request from 'supertest';
+import { EstabelecimentosController } from '../src/estabelecimentos/estabelecimentos.controller.js';
+import { EstabelecimentosService } from '../src/estabelecimentos/estabelecimentos.service.js';
+import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
+import { ProfissionaisController } from '../src/profissionais/profissionais.controller.js';
+import { ProfissionaisService } from '../src/profissionais/profissionais.service.js';
+import { Profissional } from '../src/profissionais/entities/profissional.entity.js';
+import {
+  dadosEstabelecimento,
+  estabelecimento,
+  profissional,
+  ID,
+  ESTABELECIMENTO_ID,
+} from './helpers/fixtures.js';
+import { repositoryMock } from './helpers/mocks.js';
+import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
+
+describe('Estabelecimentos — HTTP', () => {
+  let contexto: AppTeste;
+  const repository = repositoryMock(estabelecimento());
+  const rota = '/api/estabelecimentos';
+  beforeAll(async () => {
+    contexto = await criarAppTeste({
+      controllers: [EstabelecimentosController],
+      providers: [
+        EstabelecimentosService,
+        { provide: getRepositoryToken(Estabelecimento), useValue: repository },
+      ],
+    });
+  });
+  beforeEach(() => Object.assign(repository, repositoryMock(estabelecimento())));
+  afterAll(async () => contexto?.app.close());
+
+  testarRotasProtegidas(
+    () => contexto,
+    [
+      { metodo: 'post', caminho: rota },
+      { metodo: 'get', caminho: rota },
+      { metodo: 'get', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
+      { metodo: 'get', caminho: `${rota}/admin/${ID}` },
+      { metodo: 'patch', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
+      { metodo: 'delete', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
+    ],
+  );
+
+  it('POST retorna 201 com os dados enviados', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(dadosEstabelecimento)
+      .expect(201);
+    expect(resposta.body).toEqual({ ...dadosEstabelecimento, id: ESTABELECIMENTO_ID });
+    expect(repository.save).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['latitude', 91],
+    ['longitude', -181],
+    ['email', 'invalido'],
+    ['redeSocial', ['1', '2', '3', '4', '5', '6']],
+  ])('POST rejeita %s inválido', async (campo, valor) => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ...dadosEstabelecimento, [campo]: valor })
+      .expect(400);
+    expect(resposta.body.message).toEqual(expect.arrayContaining([expect.stringContaining(campo)]));
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('GET lista e retorna [] quando não há registros', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual([{ ...dadosEstabelecimento, id: ESTABELECIMENTO_ID }]);
+    repository.find.mockResolvedValueOnce([]);
+    const vazia = await request(contexto.app.getHttpServer())
+      .get(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(vazia.body).toEqual([]);
+  });
+
+  it('GET /admin/:id encaminha o filtro e aceita resultado vazio', async () => {
+    repository.find.mockResolvedValueOnce([]);
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/admin/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual([]);
+    expect(repository.find).toHaveBeenCalledWith({ where: { adminId: ID } });
+  });
+
+  it('GET /:id retorna detalhes', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/${ESTABELECIMENTO_ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body.id).toBe(ESTABELECIMENTO_ID);
+  });
+
+  it('PATCH preserva dados omitidos', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .patch(`${rota}/${ESTABELECIMENTO_ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ telefone: '3133334444' })
+      .expect(200);
+    expect(resposta.body).toMatchObject({ ...dadosEstabelecimento, telefone: '3133334444' });
+  });
+
+  it('PATCH rejeita coordenada inválida sem salvar', async () => {
+    await request(contexto.app.getHttpServer())
+      .patch(`${rota}/${ESTABELECIMENTO_ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ latitude: 91 })
+      .expect(400);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it.each(['get', 'patch', 'delete'] as const)(
+    '%s /:id retorna 404 para recurso ausente',
+    async (metodo) => {
+      repository.findOne.mockResolvedValueOnce(null);
+      const resposta = await request(contexto.app.getHttpServer())
+        [metodo](`${rota}/${ESTABELECIMENTO_ID}`)
+        .auth(contexto.token(), { type: 'bearer' })
+        .send({})
+        .expect(404);
+      expect(resposta.body.message).toContain(ESTABELECIMENTO_ID);
+    },
+  );
+
+  it('DELETE retorna 204 sem body', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .delete(`${rota}/${ESTABELECIMENTO_ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(204);
+    expect(resposta.text).toBe('');
+    expect(repository.remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('falha de banco sem tradução específica retorna 500', async () => {
+    repository.save.mockRejectedValueOnce(new Error('Banco indisponível'));
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(dadosEstabelecimento)
+      .expect(500);
+    expect(resposta.body).toEqual({ statusCode: 500, message: 'Internal server error' });
+  });
+});
+
+describe('Profissionais — HTTP', () => {
+  let contexto: AppTeste;
+  const repository = repositoryMock(profissional());
+  const rota = `/api/estabelecimentos/${ESTABELECIMENTO_ID}/profissionais`;
+  const dto = { usuarioId: ID, estabelecimentoId: ESTABELECIMENTO_ID };
+  beforeAll(async () => {
+    contexto = await criarAppTeste({
+      controllers: [ProfissionaisController],
+      providers: [
+        ProfissionaisService,
+        { provide: getRepositoryToken(Profissional), useValue: repository },
+      ],
+    });
+  });
+  beforeEach(() => Object.assign(repository, repositoryMock(profissional())));
+  afterAll(async () => contexto?.app.close());
+  testarRotasProtegidas(
+    () => contexto,
+    [
+      { metodo: 'post', caminho: rota },
+      { metodo: 'get', caminho: rota },
+      { metodo: 'get', caminho: `${rota}/${ID}` },
+      { metodo: 'patch', caminho: `${rota}/${ID}` },
+      { metodo: 'delete', caminho: `${rota}/${ID}` },
+    ],
+  );
+
+  it('POST vincula ao estabelecimento da URL', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ...dto, estabelecimentoId: 'outro' })
+      .expect(201);
+    expect(resposta.body).toMatchObject(dto);
+    expect(repository.create).toHaveBeenCalledWith(dto);
+  });
+
+  it('POST rejeita usuário não textual', async () => {
+    await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ...dto, usuarioId: 123 })
+      .expect(400);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('GET filtra pelo estabelecimento e não expõe senha do usuário', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toHaveLength(1);
+    expect(resposta.body[0].usuario).not.toHaveProperty('senha');
+    expect(repository.find).toHaveBeenCalledWith({
+      where: { estabelecimentoId: ESTABELECIMENTO_ID },
+    });
+  });
+
+  it('GET retorna lista vazia', async () => {
+    repository.find.mockResolvedValueOnce([]);
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual([]);
+  });
+
+  it('GET /:id retorna relação com usuário sem senha', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toMatchObject({ id: ID, usuarioId: ID });
+    expect(resposta.body.usuario).not.toHaveProperty('senha');
+  });
+
+  it('PATCH altera vínculo e preserva usuário', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .patch(`${rota}/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ estabelecimentoId: 'outro' })
+      .expect(200);
+    expect(resposta.body).toMatchObject({ usuarioId: ID, estabelecimentoId: 'outro' });
+    expect(resposta.body.usuario).not.toHaveProperty('senha');
+  });
+
+  it('PATCH rejeita identificador não textual', async () => {
+    await request(contexto.app.getHttpServer())
+      .patch(`${rota}/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ usuarioId: 123 })
+      .expect(400);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it.each(['get', 'patch', 'delete'] as const)(
+    '%s retorna 404 para profissional ausente',
+    async (metodo) => {
+      repository.findOne.mockResolvedValueOnce(null);
+      await request(contexto.app.getHttpServer())
+        [metodo](`${rota}/${ID}`)
+        .auth(contexto.token(), { type: 'bearer' })
+        .send({})
+        .expect(404);
+      expect(repository.save).not.toHaveBeenCalled();
+      expect(repository.remove).not.toHaveBeenCalled();
+    },
+  );
+
+  it('DELETE retorna 204 sem body', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .delete(`${rota}/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(204);
+    expect(resposta.text).toBe('');
+    expect(repository.remove).toHaveBeenCalledTimes(1);
+  });
+});

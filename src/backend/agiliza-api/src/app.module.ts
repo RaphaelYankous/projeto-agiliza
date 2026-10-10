@@ -21,7 +21,6 @@ import { ServicosModule } from './servicos/servicos.module.js';
 import { AgendamentosModule } from './agendamentos/agendamentos.module.js';
 import { AdminsModule } from './admins/admins.module.js';
 import { MongooseModule } from '@nestjs/mongoose';
-import { EventosModule } from './eventos/eventos.module.js';
 import { AvaliacoesModule } from './avaliacoes/avaliacoes.module.js';
 import { AgendasModule } from './agenda/agenda.module.js';
 import { EstabelecimentosModule } from './estabelecimentos/estabelecimentos.module.js';
@@ -69,7 +68,6 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     AdminsModule,
     ProfissionaisModule,
     AgendamentosModule,
-    EventosModule,
     AvaliacoesModule,
     AgendasModule,
      EstabelecimentosModule,
