@@ -1526,23 +1526,22 @@ A verificação de papéis será implementada com **decorators e guards** do Nes
 
 A equipe adota a abordagem da pirâmide de testes, com três níveis complementares:
 
-1. **Testes unitários:** validam services, guards e utilitários de forma isolada. As dependências externas (repositórios/ORM, `JwtService`, `bcrypt`) são substituídas por mocks (`jest.fn()`), de modo que o teste falha somente por erro na regra de negócio testada.
-2. **Testes de integração/E2E das rotas:** sobem a aplicação NestJS em memória com `Test.createTestingModule` e disparam requisições HTTP contra os controllers usando Supertest. Verificam o contrato descrito na seção 3: status HTTP, formato do payload, validação de entrada, autenticação (JWT) e autorização (RBAC). O banco de dados é [mockado / um banco de teste isolado].
-3. **Testes de regras críticas:** cenários de maior risco, como o cálculo de disponibilidade e a prevenção de conflito de horários, recebem cobertura reforçada.
+1. **Testes unitários:** validam services, DTOs, guards e utilitários isoladamente com Vitest. As dependências externas (repositórios/ORM, `JwtService`, `bcrypt`) são substituídas por mocks (`vi.fn()`). As validações dos DTOs usam instâncias reais e `class-validator`.
+2. **Testes de contrato HTTP:** sobem uma aplicação NestJS de teste com `Test.createTestingModule` e disparam requisições usando Supertest. Exercitam controllers, services, guards e JWT reais, com persistência simulada, verificando status, corpos das respostas, validação e regras de acesso. O prefixo, os pipes, o filtro e os interceptors de produção são compartilhados por `src/app.setup.ts`.
+3. **Testes de integração com persistência:** previstos para verificar constraints, relacionamentos, transações e concorrência em bancos isolados. Cenários críticos, como o cálculo de disponibilidade e a prevenção de conflito de horários, devem receber cobertura reforçada nos níveis aplicáveis.
 
 **Critérios de priorização:** foram priorizados os módulos que concentram regra de negócio ou segurança (Autenticação/RBAC e Agendamentos), seguidos dos CRUDs de Estabelecimentos, Profissionais, Serviços e Clientes.
 
 **Padrões adotados:**
 
-- Cada rota é testada com pelo menos um cenário de sucesso e os cenários de erro documentados na seção 3.2 (400, 401, 403, 404, 409).
-- Rotas protegidas são testadas com token válido, sem token e com token de perfil não autorizado.
+- Cada rota deve ser testada com pelo menos um cenário de sucesso e os cenários de erro aplicáveis ao seu contrato (validação, autenticação, autorização, recurso inexistente, conflitos, timeout e falhas inesperadas).
+- Rotas protegidas devem ser testadas com token válido, ausente, inválido e expirado. Restrições de perfil são verificadas quando declaradas no endpoint.
 - Os testes são independentes entre si (dados criados no `beforeEach` e limpos no `afterEach`).
 - Testes unitários ficam ao lado do código, em arquivos `*.spec.ts`. Testes E2E ficam na pasta `test/`, em arquivos `*.e2e-spec.ts`.
 
 ### Como executar os testes localmente
 
-
-### Exemplo de Quadro de Cobertura de Testes:
+Execute os comandos em `src/backend/agiliza-api`:
 
 ```bash
 # Instalar dependências
@@ -1554,15 +1553,17 @@ npm run test
 # Testes unitários com relatório de cobertura
 npm run test:cov
 
-# Testes de integração/E2E
+# Testes de contrato HTTP
 npm run test:e2e
 ```
 
-Pré-requisitos: [Node.js 24.0.0], arquivo `.env.test` com `JWT_SECRET` e [variáveis do banco quando definidas]. O relatório HTML de cobertura é gerado em `coverage/lcov-report/index.html`.
+Para executar um subconjunto, acrescente um filtro: `npm test -- <filtro>` ou `npm run test:e2e -- <filtro>`, substituindo `<filtro>` pelo nome ou caminho desejado. As suítes com persistência simulada não exigem bancos, `.env.test` ou servidor externo; os testes HTTP usam segredo JWT exclusivo de teste.
 
-- **Ferramenta de Asserção Utilizada:** Jest (com `@nestjs/testing` e Supertest para as rotas HTTP)
+A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com o compilador TypeScript e carrega `reflect-metadata` por meio de `test/setup.ts`. Isso permite exercitar a injeção de dependências e a identificação dos DTOs pelo Nest.
+
+- **Ferramentas Utilizadas:** Vitest, `@nestjs/testing`, `class-validator` e Supertest.
 - **Método de Execução do Comando de Teste:** `npm run test:cov`
-- **Cobertura Esperada/Alcançada:** esperada de no mínimo [80]% de linhas e branches em services e guards, imposta por `coverageThreshold` no `package.json`. Alcançada: [a preencher após a implementação].
+- **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Quadro de Cobertura de Testes
 
@@ -1573,7 +1574,7 @@ Pré-requisitos: [Node.js 24.0.0], arquivo `.env.test` com `JWT_SECRET` e [vari�
 | Estabelecimentos | Integração (com DB mockado) | Listagem completa (filtros e paginação ainda não implementados), criação com payload válido e inválido (400), detalhes e 404, edição parcial via `PATCH`, rota `admin/{adminId}`, exclusão (204) | ⏳ Pendente |
 | Avaliações (MongoDB) | Unitário (esqueleto `*.spec.ts` criado) | Criação (201), `nota` fora da faixa 1–5 e campos obrigatórios ausentes (400), sem token (401), 404 em detalhe/edição/exclusão, ordenação da listagem, exclusão (`deleted: true`) | ⏳ Pendente |
 | Profissionais | Integração (com DB mockado) | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente | ⏳ Pendente |
-| Serviços | Integração (com DB mockado) | Listagem pública, criação e edição autenticadas, validação de duração e preço, 404 | ⏳ Pendente |
+| Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408 e erro 500 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Clientes | Unitário (service, com DB mockado) + Integração (pendente) | Cadastro com sucesso (`201`), e-mail/CPF duplicados (`409`), hash da senha via `bcrypt`, conversão da foto de base64 para binário, rollback em falha do banco (`400`), listagem e perfil com `usuario` carregado (`200`/`404`), edição parcial via `PATCH` (campos do usuário, senha re-hasheadada, limpeza da foto, `409` de e-mail/CPF em uso, `404`), exclusão removendo o `usuario` vinculado (`204`/`404`) — **17 testes em [`clientes.service.spec.ts`](../src/backend/agiliza-api/src/clientes/clientes.service.spec.ts)** | 📝 Em Progresso |
 | Agendamentos | Unitário + Integração | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente |
 ---

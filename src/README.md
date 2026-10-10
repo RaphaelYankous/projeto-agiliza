@@ -29,3 +29,16 @@ Alunos, criem os documentos de instruções locais em formato README dentro de c
 2. Como configurar as variáveis de ambiente necessárias.
 3. Como rodar a aplicação em ambiente de desenvolvimento.
 4. Como executar a suíte de testes automatizados locais.
+
+### Testes do backend com Vitest
+
+Execute em `src/backend/agiliza-api`:
+
+```bash
+npm test
+npm run test:e2e
+```
+
+O backend utiliza Vitest para os testes unitários e Supertest para os contratos HTTP.
+Veja a organização das suítes e as opções de execução nas
+[instruções do backend](backend/README.md#testes-com-vitest).
