@@ -12,6 +12,7 @@ import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { EmailService } from '../email/email.service.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
+import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { AgendamentosService } from './agendamentos.service.js';
@@ -500,5 +501,90 @@ describe('AgendamentosService.create', () => {
     await expect(service.create('usuario-1', dto('2030-10-21T10:00:00'))).rejects.toBeInstanceOf(
       BadRequestException,
     );
+  });
+});
+
+describe('AgendamentosService.updateStatus', () => {
+  function montarConclusao(pontos = 10, status = StatusAgendamento.CONFIRMADO) {
+    const agendamento = {
+      id: 'agend-1',
+      clienteId: 'cliente-1',
+      status,
+      profissional: { estabelecimentoId: 'estab-1' },
+      servico: { pontoFidelidade: pontos },
+    } as Agendamento;
+    const manager = {
+      findOne: vi.fn().mockResolvedValue(agendamento),
+      save: vi.fn(async (_entidade: unknown, dados: object) => dados),
+    };
+    const queryRunner = {
+      connect: vi.fn(),
+      startTransaction: vi.fn(),
+      commitTransaction: vi.fn(),
+      rollbackTransaction: vi.fn(),
+      release: vi.fn(),
+      manager,
+    };
+    const fidelidadeService = {
+      creditarPontosNaTransacao: vi.fn(),
+    };
+    const dataSource = {
+      createQueryRunner: () => queryRunner,
+    } as unknown as DataSource;
+
+    return {
+      fidelidadeService,
+      manager,
+      queryRunner,
+      service: new AgendamentosService(
+        dataSource,
+        {} as EmailService,
+        fidelidadeService as unknown as FidelidadeService,
+      ),
+    };
+  }
+
+  it('credita os pontos ao concluir o agendamento', async () => {
+    const { service, fidelidadeService, queryRunner } = montarConclusao();
+
+    await service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO });
+
+    expect(fidelidadeService.creditarPontosNaTransacao).toHaveBeenCalledWith(
+      queryRunner.manager,
+      'cliente-1',
+      'estab-1',
+      10,
+    );
+  });
+
+  it('não credita novamente um agendamento já concluído', async () => {
+    const { service, fidelidadeService } = montarConclusao(
+      10,
+      StatusAgendamento.CONCLUIDO,
+    );
+
+    await service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO });
+
+    expect(fidelidadeService.creditarPontosNaTransacao).not.toHaveBeenCalled();
+  });
+
+  it('não credita quando o serviço não oferece pontos', async () => {
+    const { service, fidelidadeService } = montarConclusao(0);
+
+    await service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO });
+
+    expect(fidelidadeService.creditarPontosNaTransacao).not.toHaveBeenCalled();
+  });
+
+  it('retorna 404 quando o agendamento não existe', async () => {
+    const contexto = montarConclusao();
+    contexto.manager.findOne.mockResolvedValue(null);
+
+    await expect(
+      contexto.service.updateStatus('inexistente', {
+        status: StatusAgendamento.CONCLUIDO,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(contexto.queryRunner.rollbackTransaction).toHaveBeenCalled();
   });
 });
