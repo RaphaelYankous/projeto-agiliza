@@ -24,4 +24,4 @@ Siga os links abaixo para visualizar o relatório de progresso pedagógico de ca
 - [Portal do Aluno 4](aluno4.md)
 - [Portal do Aluno 5](aluno5.md)
 - [Portal do Aluno 6](aluno6.md)
-- [Portal do Aluno 6](aluno7.md)
+- [Portal do Aluno 7](aluno7.md)
