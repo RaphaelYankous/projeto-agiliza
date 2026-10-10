@@ -35,7 +35,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Instalação/README](../src/backend/README.md) | [ ] |
 | **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
-| **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificação-avançada-de-endpoints) | [ ] |
+| **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seções 3.2.2 e 3.2.7](#32-detalhamento-dos-payloads-de-requisição-e-resposta-exemplos) | [x] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `📝 Em Progresso` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
@@ -71,7 +71,7 @@ A API opera no modelo *stateless*, autenticando requisições diretamente via JW
 
 ## 2.1. Schema e Diagrama Entidade-Relacionamento
 
-O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o sistema com logs e artefatos (ver seção 5.2) e, por isso, não aparece neste diagrama. As tabelas do MySQL são criadas por *migrations* (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
+O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o sistema com logs, artefatos e as avaliações pós-atendimento (ver seção 5.2) e, por isso, não aparece neste diagrama. As tabelas do MySQL são criadas por *migrations* (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
 
 Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `admins`, que usa o próprio `usuario_id` como chave, e `profissional_servicos`, que usa uma chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra. Algumas dessas ligações ainda serão criadas no banco nas próximas entregas.
 
@@ -94,7 +94,6 @@ erDiagram
     CLIENTES ||--o{ AGENDAMENTOS : faz
     PROFISSIONAIS ||--o{ AGENDAMENTOS : atende
     SERVICOS ||--o{ AGENDAMENTOS : "e agendado em"
-    AGENDAMENTOS ||--o| AVALIACOES : "recebe"
     CLIENTES ||--o{ MOVIMENTOS_FIDELIDADE : acumula
     ESTABELECIMENTOS ||--o{ MOVIMENTOS_FIDELIDADE : concede
     AGENDAMENTOS |o--o{ MOVIMENTOS_FIDELIDADE : gera
@@ -189,13 +188,6 @@ erDiagram
         datetime data_hora_inicio
         datetime data_hora_fim
     }
-    AVALIACOES {
-        varchar id PK
-        varchar agendamento_id FK,UK
-        tinyint nota "1 a 5"
-        text comentario
-        datetime created_at
-    }
     MOVIMENTOS_FIDELIDADE {
         varchar id PK
         varchar cliente_id FK
@@ -221,7 +213,7 @@ erDiagram
 | `horarios_trabalho` | Expediente semanal de cada profissional. | `profissional_id` FK. | RF-003, RF-005 | Prevista |
 | `bloqueios` | Folgas e bloqueios de agenda. | `profissional_id` FK. | RF-008 | Prevista |
 | `agendamentos` | Reservas de horário. | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
-| `avaliacoes` | Nota e comentário após o atendimento concluído. | `agendamento_id` FK única (uma avaliação por agendamento). | RF-013 | Prevista |
+| `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
 | `movimentos_fidelidade` | Extrato de pontos acumulados e resgatados; o saldo é a soma dos movimentos. | FKs para cliente e estabelecimento; `agendamento_id` opcional. | RF-014 | Prevista |
 
 ### Decisões de modelagem
@@ -232,7 +224,7 @@ erDiagram
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
 - **Fidelidade como extrato:** em vez de guardar um saldo que pode ficar inconsistente, cada acúmulo ou resgate é um registro; o saldo é calculado somando os `pontos`.
-- **MongoDB:** logs e artefatos ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
+- **MongoDB:** logs, artefatos e as avaliações da coleção `avaliacoes` (RF-013) ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
 
 ## 2.2. Integracao e Infraestrutura Distribuida
 Como o nosso sistema lida diretamente com agendamentos de barbearias e salões (onde múltiplos clientes podem tentar marcar horários no mesmo segundo), a arquitetura do backend em **NestJS** foi pensada para garantir consistência nos dados e uma boa experiência no app mobile (**React Native**). 
@@ -267,33 +259,50 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 
 | Método / Verbo | Caminho da Rota (URI) | Descrição do Recurso / Ação | Reclama Autenticação? | Responsável Técnico |
 | :---: | :--- | :--- | :---: | :---: |
-| `POST` | `/api/v1/auth/register` | Criação de conta (cliente, admin ou profissional) | Não | [Nome do Aluno] |
-| `POST` | `/api/v1/auth/login` | Autenticação e geração de JWT | Não | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos` | Listagem paginada de estabelecimentos com filtros de busca | Não | [Nome do Aluno] |
-| `POST` | `/api/v1/estabelecimentos` | Criação de um novo estabelecimento | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | [Nome do Aluno] |
-| `PUT` | `/api/v1/estabelecimentos/{id}` | Edição de um estabelecimento | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/v1/estabelecimentos/{id}` | Exclusão de um estabelecimento | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento | Sim | [Nome do Aluno] |
-| `POST` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional | Sim | [Nome do Aluno] |
-| `PUT` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão de um profissional | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Não | [Nome do Aluno] |
-| `POST` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` | Criação de serviço no estabelecimento | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Detalhes de um serviço | Não | [Nome do Aluno] |
-| `PUT` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Edição de um serviço | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Exclusão de um serviço | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/clientes/{id}` | Perfil de um cliente | Sim | [Nome do Aluno] |
-| `PUT` | `/api/v1/clientes/{id}` | Edição de um cliente | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/clientes/{id}/agendamentos` | Lista de agendamentos do cliente | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/agendamentos/disponibilidade` | Cálculo de horários livres para agendamento | Sim | [Nome do Aluno] |
-| `POST` | `/api/v1/agendamentos` | Criação de um novo agendamento | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/agendamentos` | Listagem paginada de agendamentos com filtros | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/agendamentos/{id}` | Detalhes de um agendamento | Sim | [Nome do Aluno] |
-| `PATCH` | `/api/v1/agendamentos/{id}` | Alteração de status de um agendamento | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/v1/agendamentos/{id}` | Cancelamento definitivo de um agendamento | Sim | [Nome do Aluno] |
+| `POST` | `/api/auth/register` | Criação de conta (cliente, admin ou profissional) | Não | [Nome do Aluno] |
+| `POST` | `/api/auth/login` | Autenticação e geração de JWT | Não | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos` | Listagem de estabelecimentos (sem filtros/paginação nesta versão) | Não | Kelven Rodrigues da Silva |
+| `POST` | `/api/estabelecimentos` | Criação de um novo estabelecimento | Sim | Kelven Rodrigues da Silva |
+| `GET` | `/api/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | Kelven Rodrigues da Silva |
+| `GET` | `/api/estabelecimentos/admin/{adminId}` | Lista de estabelecimentos de um administrador | Sim | Kelven Rodrigues da Silva |
+| `PATCH` | `/api/estabelecimentos/{id}` | Edição parcial de um estabelecimento | Sim | Kelven Rodrigues da Silva |
+| `DELETE` | `/api/estabelecimentos/{id}` | Exclusão de um estabelecimento | Sim | Kelven Rodrigues da Silva |
+| `POST` | `/api/avaliacoes` | Criação de uma avaliação pós-atendimento (RF-013) | Sim | Kelven Rodrigues da Silva |
+| `GET` | `/api/avaliacoes` | Listagem de avaliações (mais recentes primeiro) | Sim | Kelven Rodrigues da Silva |
+| `GET` | `/api/avaliacoes/{id}` | Detalhes de uma avaliação | Sim | Kelven Rodrigues da Silva |
+| `PATCH` | `/api/avaliacoes/{id}` | Edição da nota/comentário de uma avaliação | Sim | Kelven Rodrigues da Silva |
+| `DELETE` | `/api/avaliacoes/{id}` | Exclusão de uma avaliação | Sim | Kelven Rodrigues da Silva |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento | Sim | [Nome do Aluno] |
+| `POST` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional | Sim | [Nome do Aluno] |
+| `PUT` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional | Sim | [Nome do Aluno] |
+| `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão de um profissional | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Sim | Julio de Oliveira Nascimento |
+| `POST` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Criação de serviço no estabelecimento | Sim | Julio de Oliveira Nascimento |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Detalhes de um serviço | Sim | Julio de Oliveira Nascimento |
+| `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Edição parcial de um serviço | Sim | Julio de Oliveira Nascimento |
+| `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Exclusão de um serviço | Sim | Julio de Oliveira Nascimento |
+| `POST` | `/api/clientes` | Criação de um cliente | Não | [Julio de Oliveira Nascimento] |
+| `GET` | `/api/clientes` | Listagem de todos os clientes | Sim | [Julio de Oliveira Nascimento] |
+| `GET` | `/api/clientes/{id}` | Perfil de um cliente | Sim | [Julio de Oliveira Nascimento] |
+| `PATCH` | `/api/clientes/{id}` | Edição de um cliente | Sim | [Julio de Oliveira Nascimento] |
+| `DELETE` | `/api/clientes/{id}` | Deleta um cliente | Sim | [Julio de Oliveira Nascimento] |
+| `GET` | `/api/clientes/{id}/agendamentos` | Lista de agendamentos do cliente *(pendente — rota ainda não implementada)* | Sim | [Nome do Aluno] |
+| `GET` | `/api/agendamentos/disponibilidade` | Cálculo de horários livres para agendamento | Sim | [Nome do Aluno] |
+| `POST` | `/api/agendamentos` | Criação de um novo agendamento | Sim | [Nome do Aluno] |
+| `GET` | `/api/agendamentos` | Listagem paginada de agendamentos com filtros | Sim | [Nome do Aluno] |
+| `GET` | `/api/agendamentos/{id}` | Detalhes de um agendamento | Sim | [Nome do Aluno] |
+| `PATCH` | `/api/agendamentos/{id}` | Alteração de status de um agendamento | Sim | [Nome do Aluno] |
+| `DELETE` | `/api/agendamentos/{id}` | Cancelamento definitivo de um agendamento | Sim | [Nome do Aluno] |
+| `POST` | `/api/profissionais/{profissionalId}/disponibilidades` | Cadastro de disponibilidade semanal recorrente do profissional | Sim | João Pedro Lopes |
+| `GET` | `/api/profissionais/{profissionalId}/disponibilidades` | Lista de disponibilidades do profissional | Sim | João Pedro Lopes |
+| `PATCH` | `/api/disponibilidades/{id}` | 	Alteração de uma disponibilidade | Sim | João Pedro Lopes |
+| `DELETE` | `/api/disponibilidades/{id}` | Remoção de uma disponibilidade | Sim | João Pedro Lopes |
+| `POST` | `/api/profissionais/{profissionalId}/bloqueios` | Cadastro de bloqueio de agenda (folga, férias, imprevisto) | Sim | João Pedro Lopes |
+| `GET` | `	/api/profissionais/{profissionalId}/bloqueios` | 	Lista de bloqueios do profissional | Sim | João Pedro Lopes |
+| `DELETE` | `/api/bloqueios/{id}` | 	Remoção de um bloqueio | Sim | João Pedro Lopes |
+| `GET` | `/api/profissionais/{profissionalId}/horarios-disponiveis` | Cálculo de horários livres de um profissional em uma data | Sim | João Pedro Lopes |
 
 ---
 
@@ -307,25 +316,25 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 ### 3.2.1. Autenticação
 
-#### Endpoint: `/api/v1/auth/register` (Criação de conta)
+#### Endpoint: `/api/auth/register` (Criação de conta)
 - **Método**: `POST`
 - **Autenticação**: Não
 - **Payload de Requisição**:
   ```json
   {
-    "nome": "Usuário Um",
-    "email": "usuario.um@pucminas.br",
-    "password": "hashed_password",
+    "nome": "kelven",
+    "email": "kelven@pucminas.br",
+    "password": "123@mudar",
     "perfil": "cliente",
-    "telefone": "(31) 99888-7766"
+    "telefone": "(31) 98897-2684"
   }
   ```
 - **Resposta Sucesso (`201 Created`)**:
   ```json
   {
     "id": 123,
-    "nome": "Usuário Um",
-    "email": "usuario.um@pucminas.br",
+    "nome": "kelven",
+    "email": "kelven@pucminas.br",
     "perfil": "cliente"
   }
   ```
@@ -338,14 +347,14 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/auth/login` (Login)
+#### Endpoint: `/api/auth/login` (Login)
 - **Método**: `POST`
 - **Autenticação**: Não
 - **Payload de Requisição**:
   ```json
   {
-    "email": "usuario.um@pucminas.br",
-    "password": "hashed_password"
+    "email": "kelven@pucminas.br",
+    "password": "123@mudar"
   }
   ```
 - **Resposta Sucesso (`200 OK`)**:
@@ -375,178 +384,155 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 ### 3.2.2. Estabelecimentos (barbearias/salões)
 
-#### Endpoint: `/api/v1/estabelecimentos` (Lista de estabelecimentos)
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/estabelecimentos/`](../src/backend/agiliza-api/src/estabelecimentos/), persistido no **MySQL** via TypeORM (tabela `estabelecimentos`). O prefixo global da API é `api` (ver `main.ts`), então as rotas começam em `/api/...`. Os campos do payload seguem **camelCase**, conforme o `CreateEstabelecimentoDto`.
+
+#### Endpoint: `/api/estabelecimentos` (Lista de estabelecimentos)
 - **Método**: `GET`
 - **Autenticação**: Não
-- **Parâmetros de Consulta**:
-  - `nome` (string, opcional)
-  - `distancia` (km, opcional)
-  - `servico` (string, opcional)
-  - `pagina` (int, opcional, padrão `1`)
+- **Parâmetros de Consulta**: nenhum nesta versão. A listagem devolve a base completa; os filtros de busca (`nome`, `distancia`, `servico`) e a paginação (`pagina`) estão previstos, mas ainda não foram implementados.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
-  {
-    "total": 3,
-    "estabelecimentos": [
-      {
-        "id": 1,
-        "nome": "Barbearia Clássica",
-        "foto_perfil": "https://cdn.agiliza.com.br/estabelecimentos/1/perfil.jpg",
-        "endereco": {
-          "rua": "Av. do Contorno",
-          "numero": 500,
-          "cidade": "Belo Horizonte",
-          "uf": "MG",
-          "cep": "30110-100",
-          "latitude": -19.920382,
-          "longitude": -43.938004
-        },
-        "distancia_km": 1.2,
-        "avaliacao_media": 4.8
-      }
-    ]
-  }
+  [
+    {
+      "id": "a1b2c3d4-0000-0000-0000-000000000000",
+      "nome": "Barbearia Clássica",
+      "razaoSocial": "Barbearia Clássica LTDA",
+      "cnpj": "12.345.678/0001-90",
+      "email": "contato@clasica.com.br",
+      "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
+      "latitude": -19.920382,
+      "longitude": -43.938004,
+      "telefone": "(31) 3222-4455",
+      "descricao": "Barbearia tradicional com foco em cortes clássicos.",
+      "fidelidade": true,
+      "redeSocial": ["https://instagram.com/barbeariaclassica"],
+      "horarioAbertura": "09:00:00",
+      "horarioFechamento": "20:00:00",
+      "adminId": "b2c3d4e5-0000-0000-0000-000000000000",
+      "createdAt": "2026-09-16T18:00:00.000Z",
+      "updatedAt": "2026-09-16T18:00:00.000Z"
+    }
+  ]
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos` (Criação de estabelecimento)
+#### Endpoint: `/api/estabelecimentos` (Criação de estabelecimento)
 - **Método**: `POST`
 - **Autenticação**: Sim
-- **Payload de Requisição**:
+- **Payload de Requisição** (obrigatórios: `nome`, `razaoSocial`, `cnpj`, `email`, `endereco`, `latitude`, `longitude`, `telefone`, `horarioAbertura`, `horarioFechamento` e `adminId`):
   ```json
   {
     "nome": "Barbearia Clássica",
-    "razao_social": "Barbearia Clássica LTDA",
+    "razaoSocial": "Barbearia Clássica LTDA",
     "cnpj": "12.345.678/0001-90",
     "email": "contato@clasica.com.br",
+    "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
+    "latitude": -19.920382,
+    "longitude": -43.938004,
     "telefone": "(31) 3222-4455",
-    "rede_social": "https://instagram.com/barbeariaclassica",
     "descricao": "Barbearia tradicional com foco em cortes clássicos.",
-    "foto_perfil": "https://cdn.agiliza.com.br/estabelecimentos/1/perfil.jpg",
-    "fotos": [
-      "https://cdn.agiliza.com.br/estabelecimentos/1/interior.jpg"
-    ],
     "fidelidade": true,
-    "endereco": {
-      "rua": "Av. do Contorno",
-      "numero": 500,
-      "cidade": "Belo Horizonte",
-      "uf": "MG",
-      "cep": "30110-100",
-      "latitude": -19.920382,
-      "longitude": -43.938004
-    },
-    "horario_abertura": "09:00",
-    "horario_fechamento": "20:00"
+    "redeSocial": ["https://instagram.com/barbeariaclassica"],
+    "horarioAbertura": "09:00",
+    "horarioFechamento": "20:00",
+    "adminId": "b2c3d4e5-0000-0000-0000-000000000000"
   }
   ```
-- **Resposta Sucesso (`201 Created`)**:
-  ```json
-  {
-    "id": 1,
-    "nome": "Barbearia Clássica"
-  }
-  ```
+  - `endereco` é um **texto único** (a rua/número/cidade num campo só) e `latitude`/`longitude` são campos separados — é o que permite a busca por proximidade (RF-011).
+  - `redeSocial` é uma **lista** de URLs (máximo 5).
+  - `fotoPerfil` (blob) e `fotos` (JSON) existem na tabela, mas ainda **não fazem parte do DTO**: hoje não é possível enviá-los pela API.
+- **Resposta Sucesso (`201 Created`)**: retorna o registro criado, no mesmo formato do `GET /api/estabelecimentos/{id}` abaixo.
 - **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json
   {
-    "status": 400,
-    "errors": [
-      "Nome não pode ficar em branco",
-      "..."
-    ],
-    "message": "Bad Request"
+    "statusCode": 400,
+    "message": ["nome não deve ser vazio", "razaoSocial não deve ser vazio"],
+    "error": "Bad Request"
+  }
+  ```
+- **Erro (`401 Unauthorized` - sem token)**:
+  ```json
+  {
+    "statusCode": 401,
+    "message": "Usuário não autenticado"
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{id}` (Detalhes do estabelecimento)
+#### Endpoint: `/api/estabelecimentos/{id}` (Detalhes do estabelecimento)
 - **Método**: `GET`
 - **Autenticação**: Não
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-    "id": 1,
+    "id": "a1b2c3d4-0000-0000-0000-000000000000",
     "nome": "Barbearia Clássica",
-    "razao_social": "Barbearia Clássica LTDA",
+    "razaoSocial": "Barbearia Clássica LTDA",
     "cnpj": "12.345.678/0001-90",
     "email": "contato@clasica.com.br",
+    "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
+    "latitude": -19.920382,
+    "longitude": -43.938004,
     "telefone": "(31) 3222-4455",
-    "rede_social": "https://instagram.com/barbeariaclassica",
     "descricao": "Barbearia tradicional com foco em cortes clássicos.",
-    "foto_perfil": "https://cdn.agiliza.com.br/estabelecimentos/1/perfil.jpg",
-    "fotos": ["https://cdn.agiliza.com.br/estabelecimentos/1/interior.jpg"],
     "fidelidade": true,
-    "endereco": {
-      "rua": "Av. do Contorno",
-      "numero": 500,
-      "cidade": "Belo Horizonte",
-      "uf": "MG",
-      "cep": "30110-100",
-      "latitude": -19.920382,
-      "longitude": -43.938004
-    },
-    "horario_abertura": "09:00",
-    "horario_fechamento": "20:00",
-    "servicos": [
-      {
-        "id": 1,
-        "nome": "Corte Clássico",
-        "preco": 45.0,
-        "duracao": 40,
-        "ponto_fidelidade": 1
-      }
-    ],
-    "profissionais": [
-      { "id": 1, "nome": "Kelven Rodrigues", "foto_perfil": "..." }
-    ]
+    "redeSocial": ["https://instagram.com/barbeariaclassica"],
+    "horarioAbertura": "09:00:00",
+    "horarioFechamento": "20:00:00",
+    "adminId": "b2c3d4e5-0000-0000-0000-000000000000",
+    "createdAt": "2026-09-16T18:00:00.000Z",
+    "updatedAt": "2026-09-16T18:00:00.000Z"
   }
   ```
+  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e `/api/estabelecimentos/{id}/profissionais`).
 - **Erro (`404 Not Found`)**:
   ```json
   {
-    "status": 404,
-    "error": "Estabelecimento não encontrado.",
-    "message": "Not Found"
+    "statusCode": 404,
+    "message": "Estabelecimento com ID a1b2c3d4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{id}` (Edição de estabelecimento)
-- **Método**: `PUT`
-- **Autenticação**: `admin`
-- **Payload de Requisição**: mesmo formato do `POST` "Criação de estabelecimento", com campos atualizáveis.
-- **Resposta Sucesso (`200 OK`)**:
+#### Endpoint: `/api/estabelecimentos/admin/{adminId}` (Lista de estabelecimentos do administrador)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**: array com os estabelecimentos daquele `adminId`, no mesmo formato da listagem acima. Se o administrador não tiver estabelecimentos, a resposta é `[]` (não há `404`).
+
+#### Endpoint: `/api/estabelecimentos/{id}` (Edição de estabelecimento)
+- **Método**: `PATCH` (atualização parcial — a rota `PUT` prevista inicialmente não foi implementada)
+- **Autenticação**: Sim
+- **Payload de Requisição**: subconjunto dos campos do `POST` "Criação de estabelecimento"; todos são opcionais e apenas os enviados são alterados.
   ```json
-  { "id": 1, "nome": "Barbearia Clássica", "status": "ativo" }
+  {
+    "telefone": "(31) 3222-9900",
+    "horarioAbertura": "08:30",
+    "horarioFechamento": "19:00"
+  }
   ```
+- **Resposta Sucesso (`200 OK`)**: retorna o registro completo atualizado, no mesmo formato do `GET /api/estabelecimentos/{id}`.
 - **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json
   {
-    "status": 400,
-    "errors": [
-      "Nome não pode ficar em branco",
-      "..."
-    ],
-    "message": "Bad Request"
+    "statusCode": 400,
+    "message": ["horarioAbertura não deve ser vazio"],
+    "error": "Bad Request"
   }
   ```
 - **Erro (`404 Not Found`)**:
   ```json
   {
-    "status": 404,
-    "error": "Estabelecimento não encontrado.",
-    "message": "Not Found"
+    "statusCode": 404,
+    "message": "Estabelecimento com ID a1b2c3d4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{id}` (Exclusão do estabelecimento)
+#### Endpoint: `/api/estabelecimentos/{id}` (Exclusão do estabelecimento)
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
 - **Erro (`404 Not Found`)**:
   ```json
   {
-    "status": 404,
-    "error": "Estabelecimento não encontrado.",
-    "message": "Not Found"
+    "statusCode": 404,
+    "message": "Estabelecimento com ID a1b2c3d4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
 
@@ -560,7 +546,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 ### 3.2.3. Profissionais
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` (Lista de profissionais do estabelecimento)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Lista de profissionais do estabelecimento)
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**:
@@ -580,7 +566,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
 - **Método**: `POST`
 - **Autenticação**: Sim
 - **Payload de Requisição**:
@@ -618,7 +604,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Detalhes do profissional)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Detalhes do profissional)
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`200 OK`)**:
@@ -648,7 +634,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Edição de profissional)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Edição de profissional)
 - **Método**: `PUT`
 - **Autenticação**: Sim
 - **Payload de Requisição**: mesmo formato do `POST`, com campos atualizáveis.
@@ -676,7 +662,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Exclusão do profissional)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Exclusão do profissional)
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
@@ -689,7 +675,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` (Lista de agendamentos do profissional)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` (Lista de agendamentos do profissional)
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**:
@@ -723,123 +709,165 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 ### 3.2.4. Serviços
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` (Lista de serviços do estabelecimento)
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/servicos/`](../src/backend/agiliza-api/src/servicos/), persistido no **MySQL** via TypeORM (tabela `servicos`, *migration* `1789923143690-CreateServicosTable`). O prefixo global da API é `api` (ver `main.ts`), então as rotas reais são `/api/estabelecimentos/{estabelecimentoId}/servicos` — **não existe o trecho `/v1/`** previsto no planejamento inicial. Os campos do payload seguem **camelCase**, conforme o `CreateServicoDto`.
+>
+> **Responsável técnico:** **Julio de Oliveira Nascimento** (CRUD de serviços e respectivos testes automatizados).
+>
+> **Modelagem:** `preco` é um inteiro em **centavos** (`4500` = R$ 45,00 — evita ponto flutuante), `duracao` é um inteiro em **minutos** e `pontoFidelidade` tem `DEFAULT 0` no banco. Existe relação `1:N` com `agendamentos` (`FK_agendamentos_servico ... ON DELETE RESTRICT`). O vínculo com `estabelecimentos` é apenas lógico (`estabelecimento_id varchar(36)` **sem chave estrangeira**).
+>
+> **Autorização:** o `AuthGuard` é global (`APP_GUARD` em [`auth.module.ts`](../src/backend/agiliza-api/src/auth/auth.module.ts)) e **nenhuma rota deste controller usa `@Public()` nem `@Roles()`**. Ou seja, **as cinco rotas exigem token JWT** e podem ser executadas por qualquer perfil autenticado (dono, profissional ou cliente). Sem token:
+> ```json
+> { "statusCode": 401, "message": "Usuário não autenticado" }
+> ```
+>
+> **Validação:** `I18nValidationPipe` + `I18nValidationExceptionFilter({ detailedErrors: false })` configurados globalmente em `main.ts`. ⚠️ O `I18nModule` está instalado **sem `resolvers`**, então hoje as mensagens saem no idioma padrão do `class-validator` (**inglês**); as traduções em português já existem em [`i18n/pt-BR/validation.json`](../src/backend/agiliza-api/src/i18n/pt-BR/validation.json) e passam a valer assim que um resolver (ex.: `AcceptLanguageResolver`) for adicionado.
+
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos` (Lista de serviços do estabelecimento)
 - **Método**: `GET`
-- **Autenticação**: Não
-- **Resposta Sucesso (`200 OK`)**:
+- **Autenticação**: Sim (qualquer perfil autenticado)
+- **Resposta Sucesso (`200 OK`)**: **array** com todos os serviços do estabelecimento — sem paginação e **sem** o envelope `{ total, servicos }` previsto no início do projeto. Sem serviços, a resposta é `[]` (não há `404`).
   ```json
-  {
-    "total": 2,
-    "servicos": [
-      {
-        "id": 1,
-        "nome": "Corte Clássico",
-        "preco": 45.0,
-        "duracao": 40,
-        "descricao": "Corte na tesoura ou máquina com acabamento.",
-        "ponto_fidelidade": 1
-      }
-    ]
-  }
+  [
+    {
+      "id": "c1d2e3f4-0000-0000-0000-000000000000",
+      "nome": "Corte Clássico",
+      "preco": 4500,
+      "descricao": "Corte na tesoura ou máquina com acabamento.",
+      "duracao": 40,
+      "pontoFidelidade": 1,
+      "estabelecimentoId": "a1b2c3d4-0000-0000-0000-000000000000",
+      "createdAt": "2026-09-16T18:00:00.000Z",
+      "updatedAt": "2026-09-16T18:00:00.000Z"
+    }
+  ]
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos` (Criação de serviço)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos` (Criação de serviço)
 - **Método**: `POST`
 - **Autenticação**: Sim
-- **Payload de Requisição**:
+- **Payload de Requisição** (todos os campos são obrigatórios no DTO):
   ```json
   {
     "nome": "Corte Clássico",
-    "preco": 45.0,
+    "preco": 4500,
     "descricao": "Corte na tesoura ou máquina com acabamento.",
     "duracao": 40,
-    "ponto_fidelidade": 1
+    "pontoFidelidade": 1
   }
   ```
-- **Resposta Sucesso (`201 Created`)**:
+  - ⚠️ **`estabelecimentoId` precisa vir também no corpo.** O controller sobrescreve o campo com o valor da rota ([`servicos.controller.ts:29`](../src/backend/agiliza-api/src/servicos/servicos.controller.ts)), porém a validação do DTO roda **antes** do handler e exige o campo (`@IsString() @IsNotEmpty()` sem `@IsOptional()`). Sem ele a API responde `400`. *Correção planejada: marcar `estabelecimentoId` como `@IsOptional()`.*
+  - `pontoFidelidade` também é obrigatório no DTO, apesar do banco ter `DEFAULT 0`.
+  - `preco` é **inteiro em centavos** (`4500` = R$ 45,00) e `duracao` é em **minutos**.
+- **Resposta Sucesso (`201 Created`)**: retorna a entidade gravada, com `id` UUID e timestamps:
   ```json
   {
-    "id": 1,
+    "id": "c1d2e3f4-0000-0000-0000-000000000000",
     "nome": "Corte Clássico",
-    "estabelecimento_id": 1
+    "preco": 4500,
+    "descricao": "Corte na tesoura ou máquina com acabamento.",
+    "duracao": 40,
+    "pontoFidelidade": 1,
+    "estabelecimentoId": "a1b2c3d4-0000-0000-0000-000000000000",
+    "createdAt": "2026-09-16T18:00:00.000Z",
+    "updatedAt": "2026-09-16T18:00:00.000Z"
   }
   ```
 - **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json
   {
-    "status": 400,
-    "errors": [
-      "Duração não pode ficar em branco",
-      "..."
+    "statusCode": 400,
+    "message": [
+      "nome should not be empty",
+      "preco must be a positive number",
+      "duracao must be an integer number",
+      "estabelecimentoId should not be empty"
     ],
-    "message": "Bad Request"
+    "error": "Bad Request"
   }
   ```
+- **Erro (`401 Unauthorized` - sem token ou token inválido)**:
+  ```json
+  { "statusCode": 401, "message": "Usuário não autenticado" }
+  ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Detalhes do serviço)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Detalhes do serviço)
 - **Método**: `GET`
-- **Autenticação**: Não
-- **Resposta Sucesso (`200 OK`)**:
-  ```json
-  {
-    "id": 1,
-    "nome": "Corte Clássico",
-    "preco": 45.0,
-    "descricao": "Corte na tesoura ou máquina com acabamento.",
-    "duracao": 40,
-    "ponto_fidelidade": 1,
-    "estabelecimento": { "id": 1, "nome": "Barbearia Clássica" }
-  }
-  ```
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**: mesmo formato de um item da listagem acima.
 - **Erro (`404 Not Found`)**:
   ```json
   {
-    "status": 404,
-    "error": "Serviço não encontrado.",
-    "message": "Not Found"
+    "statusCode": 404,
+    "message": "Serviço com ID c1d2e3f4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
+  > A consulta usa **apenas o `id`** (`ServicosService.findOne`): a rota **não confere** se o serviço pertence ao `{estabelecimentoId}` da URL. Como o `id` é UUID, isso não permite enumeração trivial, mas a checagem de pertencimento é uma *melhoria pendente*.
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Edição de serviço)
-- **Método**: `PUT`
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Edição de serviço)
+- **Método**: `PATCH` (atualização parcial — a rota `PUT` prevista inicialmente não foi implementada)
 - **Autenticação**: Sim
-- **Payload de Requisição**: mesmo formato do `POST`, com campos atualizáveis.
-- **Resposta Sucesso (`200 OK`)**:
+- **Payload de Requisição**: subconjunto dos campos do `POST` (`UpdateServicoDto` é `PartialType(CreateServicoDto)`, todos opcionais); somente os campos enviados são alterados (`Object.assign` no registro carregado).
   ```json
-  { "id": 1, "nome": "Corte Clássico Premium", "preco": 55.0 }
+  {
+    "nome": "Corte Clássico Premium",
+    "preco": 5500
+  }
   ```
+- **Resposta Sucesso (`200 OK`)**: retorna o registro completo atualizado, no mesmo formato do `GET .../{id}`.
 - **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json
   {
-    "status": 400,
-    "errors": [
-      "Duração não pode ficar em branco",
-      "..."
-    ],
-    "message": "Bad Request"
+    "statusCode": 400,
+    "message": ["preco must be a positive number"],
+    "error": "Bad Request"
   }
+  ```
+- **Erro (`401 Unauthorized`)**:
+  ```json
+  { "statusCode": 401, "message": "Usuário não autenticado" }
   ```
 - **Erro (`404 Not Found`)**:
   ```json
   {
-    "status": 404,
-    "error": "Serviço não encontrado.",
-    "message": "Not Found"
+    "statusCode": 404,
+    "message": "Serviço com ID c1d2e3f4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
 
-#### Endpoint: `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Exclusão de serviço)
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Exclusão de serviço)
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
 - **Erro (`404 Not Found`)**:
   ```json
   {
-    "status": 404,
-    "error": "Serviço não encontrado.",
-    "message": "Not Found"
+    "statusCode": 404,
+    "message": "Serviço com ID c1d2e3f4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
+- **Observação:** o `agendamentos.servico_id` tem `ON DELETE RESTRICT`, então um serviço já referenciado em agendamentos **não pode** ser excluído: o MySQL recusa e a API devolve `500`. *Melhoria pendente: bloquear antes com `409 Conflict` e mensagem clara.*
+
+#### Testes automatizados deste CRUD
+
+| Arquivo | Tipo | Cenários avaliados | Status |
+|---|---|---|---|
+| [`servicos.service.spec.ts`](../src/backend/agiliza-api/src/servicos/servicos.service.spec.ts) | Unitário (repositório mockado) | criação aplicando o DTO e persistindo, vínculo com o `estabelecimentoId`, propagação de falha do banco, listagem filtrada por estabelecimento e lista vazia, `findOne` (200/404 com mensagem), `update` alterando **só** os campos enviados (200/404 sem `save`), `remove` (sem retorno/404 sem `remove`) — **12 testes** | ✅ Verde |
+| [`servicos.controller.spec.ts`](../src/backend/agiliza-api/src/servicos/servicos.controller.spec.ts) | Unitário (controller) | injeção do `estabelecimentoId` da rota no DTO, sobrescrita de um `estabelecimentoId` enviado no corpo, repasse correto dos parâmetros em `findAll`, `findOne`, `update` e `remove` — **6 testes** | ✅ Verde |
+
+```bash
+# Rodar apenas os testes deste CRUD
+npx vitest run src/servicos
+```
+
+#### Pendências de ajuste (previstas para a próxima etapa)
+
+Nenhuma alteração de código foi feita nesta etapa — os itens abaixo estão **documentados como estão hoje** e serão corrigidos em seguida:
+
+| # | Pendência | Arquivo a ajustar |
+|---|---|---|
+| 1 | `estabelecimentoId` não deveria ser obrigatório no corpo do `POST` (é sobrescrito pela rota): marcar como `@IsOptional()` | [`create-servico.dto.ts`](../src/backend/agiliza-api/src/servicos/dto/create-servico.dto.ts) |
+| 2 | Mensagens de validação em inglês: adicionar `AcceptLanguageResolver`/`HeaderResolver` ao `I18nModule` para usar as traduções do `validation.json` | [`app.module.ts`](../src/backend/agiliza-api/src/app.module.ts) |
+| 3 | Excluir serviço com agendamentos vinculados retorna `500`: tratar antes e responder `409 Conflict` | [`servicos.service.ts`](../src/backend/agiliza-api/src/servicos/servicos.service.ts) |
 
 </details>
 
@@ -851,69 +879,137 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 ### 3.2.5. Clientes
 
-#### Endpoint: `/api/v1/clientes/{id}` (Perfil do cliente)
-- **Método**: `GET`
-- **Autenticação**: Sim
-- **Resposta Sucesso (`200 OK`)**:
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/clientes/`](../src/backend/agiliza-api/src/clientes/), persistido no **MySQL** via TypeORM (tabelas `clientes` + `usuarios`, *migration* `1790256300000-CreateClientesTable`) — atende ao **RF-001**. O prefixo global da API é `api` (ver `main.ts`), então as rotas reais começam em `/api/clientes`. Os campos do payload seguem **camelCase**, conforme o `CreateClienteDto`.
+>
+> **Modelagem:** `usuarios` guarda e-mail, CPF, nome, sobrenome, telefone e a senha (hash `bcrypt`) de qualquer perfil; `clientes` guarda apenas o que é específico do perfil (`foto_perfil` como `longblob`), ligado 1:1 a `usuarios` via `usuario_id`. O cadastro cria as duas entidades na mesma transação (QueryRunner) e o retorno aninha o objeto `usuario` dentro do `cliente`.
+>
+> **Autorização:** somente o `POST` é `@Public()` (cadastro de conta). As demais rotas exigem token JWT, mas **não possuem restrição de perfil** (`@Roles`), ou seja, qualquer usuário autenticado (cliente, profissional ou admin) pode executá-las.
+
+#### Endpoint: `/api/clientes` (Cadastro de cliente)
+- **Método**: `POST`
+- **Autenticação**: Não (`@Public()`)
+- **Payload de Requisição**:
   ```json
   {
-    "id": 123,
-    "nome": "Usuário Um",
-    "email": "usuario.um@pucminas.br",
-    "telefone": "(31) 99888-7766",
-    "foto_perfil": "https://cdn.agiliza.com.br/clientes/123/perfil.jpg"
+    "nome": "João",
+    "sobrenome": "Silva",
+    "email": "joao.silva@exemplo.com",
+    "senha": "SenhaForte123@",
+    "cpf": "123.456.789-00",
+    "telefone": "(31) 98765-4321",
+    "fotoPerfil": "aGVsbG8gd29ybGQ="
+  }
+  ```
+  - `nome`, `sobrenome`, `email`, `senha`, `cpf` e `telefone` são **obrigatórios**; `fotoPerfil` é **opcional** e recebe a imagem em **base64** (persistida como binário).
+  - `senha` deve ter no mínimo 6 caracteres; no banco fica apenas o hash `bcrypt`.
+- **Resposta Sucesso (`201 Created`)**:
+  ```json
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "fotoPerfil": { "type": "Buffer", "data": [104, 101, 108, 108, 111] },
+    "usuarioId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "usuario": {
+      "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "perfil": "cliente",
+      "email": "joao.silva@exemplo.com",
+      "nome": "João",
+      "sobrenome": "Silva",
+      "cpf": "123.456.789-00",
+      "telefone": "(31) 98765-4321",
+      "createdAt": "2026-10-05T18:00:00.000Z",
+      "updatedAt": "2026-10-05T18:00:00.000Z"
+    },
+    "createdAt": "2026-10-05T18:00:00.000Z",
+    "updatedAt": "2026-10-05T18:00:00.000Z"
+  }
+  ```
+  - O campo `senha` nunca aparece na resposta (`@Exclude()`).
+  - `fotoPerfil` é devolvida como binário (`Buffer`); quando não enviada, o campo vem `null`.
+- **Erro (`400 Bad Request` - dados inválidos)**:
+  ```json
+  {
+    "statusCode": 400,
+    "message": ["email must be an email", "senha must be longer than or equal to 6 characters"],
+    "error": "Bad Request"
+  }
+  ```
+- **Erro (`409 Conflict` - e-mail ou CPF já cadastrados)**:
+  ```json
+  {
+    "statusCode": 409,
+    "message": "Email já cadastrado.",
+    "error": "Conflict"
   }
   ```
 
-#### Endpoint: `/api/v1/clientes/{id}` (Edição de cliente)
-- **Método**: `PUT`
+#### Endpoint: `/api/clientes` (Lista de clientes)
+- **Método**: `GET`
 - **Autenticação**: Sim
-- **Payload de Requisição**: campos atualizáveis (`nome`, `email`, `telefone`, `foto_perfil`).
-- **Resposta Sucesso (`200 OK`)**:
+- **Resposta Sucesso (`200 OK`)**: array com todos os clientes e o `usuario` vinculado carregado (mesmo formato do retorno do `POST`).
   ```json
-  { "id": 123, "nome": "Usuário Um", "email": "usuario.um@pucminas.br" }
+  [
+    {
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "fotoPerfil": null,
+      "usuarioId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "usuario": {
+        "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+        "perfil": "cliente",
+        "email": "joao.silva@exemplo.com",
+        "nome": "João",
+        "sobrenome": "Silva",
+        "cpf": "123.456.789-00",
+        "telefone": "(31) 98765-4321"
+      },
+      "createdAt": "2026-10-05T18:00:00.000Z",
+      "updatedAt": "2026-10-05T18:00:00.000Z"
+    }
+  ]
   ```
-- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
-  ```json
-  {
-    "status": 400,
-    "errors": [
-      "Email não pode ficar em branco",
-      "..."
-    ],
-    "message": "Bad Request"
-  }
-  ```
+
+#### Endpoint: `/api/clientes/{id}` (Perfil do cliente)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**: mesmo formato do `POST` (UUID + `usuario` aninhado).
 - **Erro (`404 Not Found`)**:
   ```json
   {
-    "status": 404,
-    "error": "Usuário não encontrado.",
-    "message": "Not Found"
+    "statusCode": 404,
+    "message": "Cliente com ID a1b2c3d4-e5f6-7890-abcd-ef1234567890 não encontrado.",
+    "error": "Not Found"
   }
   ```
 
-#### Endpoint: `/api/v1/clientes/{id}/agendamentos` (Lista de agendamentos do cliente)
-- **Método**: `GET`
+#### Endpoint: `/api/clientes/{id}` (Edição de cliente)
+- **Método**: `PATCH`
 - **Autenticação**: Sim
-- **Parâmetros de Consulta**:
-  - `status` (opcional)
-- **Resposta Sucesso (`200 OK`)**:
+- **Payload de Requisição**: todos os campos são **opcionais** (`PartialType(CreateClienteDto)`): `nome`, `sobrenome`, `email`, `senha`, `cpf`, `telefone` e `fotoPerfil`. Enviando `fotoPerfil: null` a imagem é removida.
+- **Resposta Sucesso (`200 OK`)**: objeto cliente atualizado, com o `usuario` aninhado já refletindo as alterações.
+- **Erro (`400 Bad Request` - campos inválidos)**: mesmo formato do cadastro.
+- **Erro (`404 Not Found`)**:
   ```json
   {
-    "total": 2,
-    "agendamentos": [
-      {
-        "id": 10,
-        "estabelecimento": "Barbearia Clássica",
-        "profissional": "Kelven Rodrigues",
-        "servico": "Corte Clássico",
-        "dataHora": "2026-09-08T14:00:00-03:00",
-        "status": "confirmado"
-      }
-    ]
+    "statusCode": 404,
+    "message": "Cliente com ID a1b2c3d4-e5f6-7890-abcd-ef1234567890 não encontrado.",
+    "error": "Not Found"
   }
   ```
+- **Erro (`409 Conflict` - e-mail ou CPF pertencentes a outro usuário)**:
+  ```json
+  {
+    "statusCode": 409,
+    "message": "Email já em uso por outro usuário.",
+    "error": "Conflict"
+  }
+  ```
+
+#### Endpoint: `/api/clientes/{id}` (Exclusão de cliente)
+- **Método**: `DELETE`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`204 No Content`)**: resposta sem corpo. A exclusão remove o registro em `clientes` **e o `usuarios` vinculado** (FK `usuario_id` com `onDelete: 'CASCADE'`).
+- **Erro (`404 Not Found`)**: `Cliente com ID {id} não encontrado.`
+
+> **Pendência:** o endpoint `GET /api/clientes/{id}/agendamentos` listado na seção 3.1 **ainda não foi implementado** — o módulo de agendamentos expõe somente o `POST /api/agendamentos`. A listagem histórica de agendamentos do cliente será documentada aqui quando essa rota for construída.
 
 </details>
 
@@ -925,7 +1021,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 ### 3.2.6. Agendamentos
 
-#### Endpoint: `/api/v1/agendamentos/disponibilidade`
+#### Endpoint: `/api/agendamentos/disponibilidade`
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**:
@@ -946,7 +1042,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/agendamentos` (Criação de agendamento)
+#### Endpoint: `/api/agendamentos` (Criação de agendamento)
 - **Método**: `POST`
 - **Autenticação**: Sim
 - **Payload de Requisição**:
@@ -979,7 +1075,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/agendamentos`
+#### Endpoint: `/api/agendamentos`
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Parâmetros de Consulta**: `estabelecimento_id`, `profissional_id`, `cliente_id`, `status` (todos opcionais)
@@ -1000,7 +1096,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/agendamentos/{id}` (Detalhes do agendamento)
+#### Endpoint: `/api/agendamentos/{id}` (Detalhes do agendamento)
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`200 OK`)**:
@@ -1023,7 +1119,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/agendamentos/{id}` (Alteração de status do agendamento)
+#### Endpoint: `/api/agendamentos/{id}` (Alteração de status do agendamento)
 - **Método**: `PATCH`
 - **Autenticação**: Sim
 - **Payload de Requisição**:
@@ -1047,7 +1143,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/v1/agendamentos/{id}` (Cancelamento definitivo do agendamento)
+#### Endpoint: `/api/agendamentos/{id}` (Cancelamento definitivo do agendamento)
 - **Método**: `DELETE`
 - **Autenticação**: Sim
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
@@ -1064,13 +1160,385 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 ---
 
+<details>
+
+<summary><b>3.2.7. Avaliações (pós-atendimento)</b></summary>
+
+### 3.2.7. Avaliações (pós-atendimento)
+
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/avaliacoes/`](../src/backend/agiliza-api/src/avaliacoes/), persistido no **MongoDB** (Mongoose, coleção `avaliacoes` com `timestamps` habilitados) — atende ao **RF-013**. Cada documento guarda `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1 a 5) e `comentario`. Todas as rotas exigem token JWT (nenhuma é `@Public()`).
+
+#### Endpoint: `/api/avaliacoes` (Criação de avaliação)
+- **Método**: `POST`
+- **Autenticação**: Sim
+- **Payload de Requisição** (`nota` obrigatória entre 1 e 5; `comentario` opcional):
+  ```json
+  {
+    "clienteId": "c3d4e5f6-0000-0000-0000-000000000000",
+    "profissionalId": "d4e5f6a7-0000-0000-0000-000000000000",
+    "agendamentoId": "e5f6a7b8-0000-0000-0000-000000000000",
+    "nota": 5,
+    "comentario": "Excelente atendimento!"
+  }
+  ```
+- **Resposta Sucesso (`201 Created`)**:
+  ```json
+  {
+    "_id": "66b1c0a2f1a2b3c4d5e6f7a8",
+    "clienteId": "c3d4e5f6-0000-0000-0000-000000000000",
+    "profissionalId": "d4e5f6a7-0000-0000-0000-000000000000",
+    "agendamentoId": "e5f6a7b8-0000-0000-0000-000000000000",
+    "nota": 5,
+    "comentario": "Excelente atendimento!",
+    "createdAt": "2026-09-16T18:00:00.000Z",
+    "updatedAt": "2026-09-16T18:00:00.000Z",
+    "__v": 0
+  }
+  ```
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+  ```json
+  {
+    "statusCode": 400,
+    "message": ["clienteId não deve ser vazio"],
+    "error": "Bad Request"
+  }
+  ```
+  `nota` fora da faixa é barrada por `@Min(1)` / `@Max(5)`; `nota` não numérica é barrada por `@IsNumber()`.
+- **Erro (`401 Unauthorized` - sem token)**:
+  ```json
+  {
+    "statusCode": 401,
+    "message": "Usuário não autenticado"
+  }
+  ```
+
+#### Endpoint: `/api/avaliacoes` (Lista de avaliações)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Parâmetros de Consulta**: nenhum nesta versão (sem filtros nem paginação).
+- **Resposta Sucesso (`200 OK`)**: array com todas as avaliações, ordenado da mais recente para a mais antiga (`createdAt` decrescente), no mesmo formato do `201` acima.
+
+#### Endpoint: `/api/avaliacoes/{id}` (Detalhes da avaliação)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**: objeto da avaliação (formato do `201` acima).
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "statusCode": 404,
+    "message": "Avaliação com ID 66b1c0a2f1a2b3c4d5e6f7a8 não encontrada"
+  }
+  ```
+
+#### Endpoint: `/api/avaliacoes/{id}` (Edição da avaliação)
+- **Método**: `PATCH`
+- **Autenticação**: Sim
+- **Payload de Requisição**: subconjunto dos campos do `POST` (todos opcionais).
+  ```json
+  {
+    "nota": 4,
+    "comentario": "Bom atendimento, mas o atraso tirou uma estrela."
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**: objeto atualizado (`updatedAt` regravado).
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "statusCode": 404,
+    "message": "Avaliação com ID 66b1c0a2f1a2b3c4d5e6f7a8 não encontrada"
+  }
+  ```
+
+#### Endpoint: `/api/avaliacoes/{id}` (Exclusão da avaliação)
+- **Método**: `DELETE`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "deleted": true
+  }
+  ```
+- **Erro (`404 Not Found`)**:
+  ```json
+  {
+    "statusCode": 404,
+    "message": "Avaliação com ID 66b1c0a2f1a2b3c4d5e6f7a8 não encontrada"
+  }
+  ```
+
+</details>
+
+---
+
+<details>
+
+<summary><b>3.2.8. Agenda de Profissionais</b></summary>
+
+## 3.2.8. Agenda de Profissionais
+ 
+### Observações gerais
+ 
+* Todos os endpoints exigem autenticação via header `Authorization: Bearer <token>`.
+* Sem token válido, qualquer endpoint responde `401 Unauthorized`:
+```
+{
+  "statusCode": 401,
+  "message": "Usuário não autenticado"
+}
+```
+ 
+* Os IDs são UUIDs (texto), e não números inteiros.
+* Os erros seguem o formato padrão do NestJS: `statusCode`, `message` e `error`.
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Cadastro de disponibilidade)
+ 
+* Método: `POST`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Payload de Requisição:
+```
+{
+  "diaSemana": 1,
+  "horaInicio": "09:00",
+  "horaFim": "18:00",
+  "ativo": true
+}
+```
+ 
+* Campos:
+   * `diaSemana` (obrigatório): de `0` (domingo) a `6` (sábado). A regra é recorrente e vale para todo dia da semana correspondente.
+   * `horaInicio` e `horaFim` (obrigatórios): formato `HH:mm`.
+   * `ativo` (opcional, padrão `true`): permite desativar a regra sem apagá-la.
+* Resposta Sucesso (`201 Created`):
+```
+{
+  "id": "2a3af7f0-3d75-45a0-9e3b-926aee9157b3",
+  "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+  "diaSemana": 1,
+  "horaInicio": "09:00",
+  "horaFim": "18:00",
+  "ativo": true,
+  "createdAt": "2026-10-03T22:44:48.125Z",
+  "updatedAt": "2026-10-03T22:44:48.125Z"
+}
+```
+ 
+* Erro (`400 Bad Request`):
+```
+{
+  "statusCode": 400,
+  "message": [
+    "diaSemana must not be greater than 6"
+  ],
+  "error": "Bad Request"
+}
+```
+ 
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Lista de disponibilidades)
+ 
+* Método: `GET`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Resposta Sucesso (`200 OK`), ordenada por dia da semana e horário de início:
+```
+[
+  {
+    "id": "2a3af7f0-3d75-45a0-9e3b-926aee9157b3",
+    "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+    "diaSemana": 1,
+    "horaInicio": "09:00:00",
+    "horaFim": "18:00:00",
+    "ativo": true,
+    "createdAt": "2026-10-03T22:44:48.125Z",
+    "updatedAt": "2026-10-03T22:44:48.125Z"
+  }
+]
+```
+ 
+* Profissional sem disponibilidades cadastradas (`200 OK`): lista vazia `[]`.
+---
+ 
+Endpoint: `/api/disponibilidades/{id}` (Alteração de disponibilidade)
+ 
+* Método: `PATCH`
+* Autenticação: Sim
+* Parâmetros de Caminho: `id` (obrigatório)
+* Payload de Requisição (todos os campos são opcionais; envie apenas o que muda):
+```
+{ "horaFim": "19:00" }
+```
+ 
+* Resposta Sucesso (`200 OK`):
+```
+{
+  "id": "2a3af7f0-3d75-45a0-9e3b-926aee9157b3",
+  "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+  "diaSemana": 1,
+  "horaInicio": "09:00:00",
+  "horaFim": "19:00",
+  "ativo": true,
+  "createdAt": "2026-10-03T22:44:48.125Z",
+  "updatedAt": "2026-10-03T23:10:12.402Z"
+}
+```
+ 
+* Erro (`404 Not Found`):
+```
+{
+  "message": "Disponibilidade não encontrada",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+ 
+---
+ 
+Endpoint: `/api/disponibilidades/{id}` (Remoção de disponibilidade)
+ 
+* Método: `DELETE`
+* Autenticação: Sim
+* Parâmetros de Caminho: `id` (obrigatório)
+* Resposta Sucesso (`204 No Content`): corpo vazio.
+* Erro (`404 Not Found`):
+```
+{
+  "message": "Disponibilidade não encontrada",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+ 
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/bloqueios` (Cadastro de bloqueio)
+ 
+* Método: `POST`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Payload de Requisição:
+```
+{
+  "data": "2026-10-20",
+  "horaInicio": "13:00",
+  "horaFim": "14:00",
+  "motivo": "Consulta médica"
+}
+```
+ 
+* Campos:
+   * `data` (obrigatório): data específica do bloqueio, formato `AAAA-MM-DD`. Diferente da disponibilidade, o bloqueio não se repete.
+   * `horaInicio` e `horaFim` (opcionais): formato `HH:mm`. Se omitidos, o dia inteiro fica bloqueado.
+   * `motivo` (opcional): texto livre, apenas informativo.
+* Resposta Sucesso (`201 Created`):
+```
+{
+  "id": "7c1d5e2a-9b34-4f6e-8a21-3d0f4b9c6e15",
+  "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+  "data": "2026-10-20",
+  "horaInicio": "13:00",
+  "horaFim": "14:00",
+  "motivo": "Consulta médica",
+  "createdAt": "2026-10-03T23:20:41.310Z"
+}
+```
+ 
+* Erro (`400 Bad Request`):
+```
+{
+  "statusCode": 400,
+  "message": [
+    "data must be a valid ISO 8601 date string"
+  ],
+  "error": "Bad Request"
+}
+```
+ 
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/bloqueios` (Lista de bloqueios)
+ 
+* Método: `GET`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Resposta Sucesso (`200 OK`), ordenada por data:
+```
+[
+  {
+    "id": "7c1d5e2a-9b34-4f6e-8a21-3d0f4b9c6e15",
+    "profissionalId": "9eefa7e7-e085-4c64-90e0-6feb8895bdac",
+    "data": "2026-10-20",
+    "horaInicio": "13:00:00",
+    "horaFim": "14:00:00",
+    "motivo": "Consulta médica",
+    "createdAt": "2026-10-03T23:20:41.310Z"
+  }
+]
+```
+ 
+* Profissional sem bloqueios cadastrados (`200 OK`): lista vazia `[]`.
+---
+ 
+Endpoint: `/api/bloqueios/{id}` (Remoção de bloqueio)
+ 
+* Método: `DELETE`
+* Autenticação: Sim
+* Parâmetros de Caminho: `id` (obrigatório)
+* Resposta Sucesso (`204 No Content`): corpo vazio.
+* Erro (`404 Not Found`):
+```
+{
+  "message": "Bloqueio não encontrado",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+ 
+---
+ 
+Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo de horários livres)
+ 
+* Método: `GET`
+* Autenticação: Sim
+* Parâmetros de Caminho: `profissionalId` (obrigatório)
+* Parâmetros de Consulta:
+   * `data` (obrigatório): data desejada, formato `AAAA-MM-DD`.
+   * `servicoId` (obrigatório): serviço que será agendado. Sua duração define o tamanho de cada horário oferecido.
+* Exemplo de chamada: `/api/profissionais/9eefa7e7-e085-4c64-90e0-6feb8895bdac/horarios-disponiveis?data=2026-10-12&servicoId=ID-DO-SERVICO`
+* Regra de cálculo: parte da disponibilidade do profissional naquele dia da semana, divide em intervalos do tamanho da duração do serviço e remove os que colidem com bloqueios ou com agendamentos não cancelados.
+* Resposta Sucesso (`200 OK`), exemplo para um serviço de 30 minutos, profissional com disponibilidade das 09:00 às 18:00 e bloqueio das 13:00 às 14:00:
+```
+[
+  "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30",
+  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"
+]
+```
+ 
+* Dia em que o profissional não atende (`200 OK`): lista vazia `[]`.
+* Erro (`404 Not Found`):
+```
+{
+  "message": "Serviço não encontrado",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+
+</details>
+
+
+---
+
+
 ### 3.3. Segurança e Autorização
 
 #### Autenticação (JWT)
 
-A autenticação é gerenciada pelo módulo `auth` da API (NestJS com `@nestjs/jwt` e `bcrypt`). Todas as rotas exigem um token JWT válido por padrão, exceto as que estiverem marcadas com o decorator `@Public()` (ex.: `POST /api/v1/auth/login`).
+A autenticação é gerenciada pelo módulo `auth` da API (NestJS com `@nestjs/jwt` e `bcrypt`). Todas as rotas exigem um token JWT válido por padrão, exceto as que estiverem marcadas com o decorator `@Public()` (ex.: `POST /api/auth/login`).
 
-- **Fluxo de Login**: `POST /api/v1/auth/login` recebe `email` e `senha`; a senha é conferida com `bcrypt` e, em caso de sucesso, é retornado um JWT no formato `{ "access_token": "<jwt>" }`.
+- **Fluxo de Login**: `POST /api/auth/login` recebe `email` e `senha`; a senha é conferida com `bcrypt` e, em caso de sucesso, é retornado um JWT no formato `{ "access_token": "<jwt>" }`.
 - **Geração do token**: A assinatura usa o algoritmo **HS256** (simétrico), com chave secreta `JWT_SECRET` definida em variável de ambiente.
 - **Expiração**: o token expira em **600 segundos (10 minutos)**.
 - **Envio**: o cliente autentica enviando o header `Authorization: Bearer <access_token>`.
@@ -1144,10 +1612,11 @@ Pré-requisitos: [Node.js 24.0.0], arquivo `.env.test` com `JWT_SECRET` e [vari�
 |---|---|---|---|
 | Autenticação (`/auth`) | Unitário + Integração | Registro com sucesso (201), e-mail duplicado (409), login válido com emissão de JWT, senha incorreta e usuário inexistente (401), expiração do token | ⏳ Pendente |
 | Autorização (RBAC) | Unitário (guards) + Integração | Rota protegida sem token (401), perfil não autorizado (403), rotas `@Public()` acessíveis sem token, `RolesGuard` lendo metadados de `@Roles()` | ⏳ Pendente |
-| Estabelecimentos | Integração (com DB mockado) | Listagem paginada com filtros (`nome`, `distancia`, `servico`), criação com payload válido e inválido (400), detalhes e 404, edição restrita ao dono, exclusão (204) | ⏳ Pendente |
+| Estabelecimentos | Integração (com DB mockado) | Listagem completa (filtros e paginação ainda não implementados), criação com payload válido e inválido (400), detalhes e 404, edição parcial via `PATCH`, rota `admin/{adminId}`, exclusão (204) | ⏳ Pendente |
+| Avaliações (MongoDB) | Unitário (esqueleto `*.spec.ts` criado) | Criação (201), `nota` fora da faixa 1–5 e campos obrigatórios ausentes (400), sem token (401), 404 em detalhe/edição/exclusão, ordenação da listagem, exclusão (`deleted: true`) | ⏳ Pendente |
 | Profissionais | Integração (com DB mockado) | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente | ⏳ Pendente |
-| Serviços | Integração (com DB mockado) | Listagem pública, criação e edição autenticadas, validação de duração e preço, 404 | ⏳ Pendente |
-| Clientes | Integração (com DB mockado) | Perfil e edição do próprio cliente, listagem de agendamentos filtrada por `status`, 404 | ⏳ Pendente |
+| Serviços | Unitário (service e controller, com repositório mockado) + Integração (pendente) | Criação aplicando o DTO e vinculando o estabelecimento (`201`), falha de banco propagada, listagem filtrada por estabelecimento e lista vazia (`200`/`[]`), detalhe (`200`/`404` com mensagem), edição parcial alterando **só** os campos enviados (`200`/`404` sem `save`), exclusão (`204`/`404`), injeção do `estabelecimentoId` da rota no DTO e sobrescrita de valor enviado no corpo, validações do `CreateServicoDto` (`preco`/`duracao` inteiros e positivos, campos obrigatórios → `400`) — **18 testes em [`servicos.service.spec.ts`](../src/backend/agiliza-api/src/servicos/servicos.service.spec.ts) e [`servicos.controller.spec.ts`](../src/backend/agiliza-api/src/servicos/servicos.controller.spec.ts)** | 📝 Em Progresso |
+| Clientes | Unitário (service, com DB mockado) + Integração (pendente) | Cadastro com sucesso (`201`), e-mail/CPF duplicados (`409`), hash da senha via `bcrypt`, conversão da foto de base64 para binário, rollback em falha do banco (`400`), listagem e perfil com `usuario` carregado (`200`/`404`), edição parcial via `PATCH` (campos do usuário, senha re-hasheadada, limpeza da foto, `409` de e-mail/CPF em uso, `404`), exclusão removendo o `usuario` vinculado (`204`/`404`) — **17 testes em [`clientes.service.spec.ts`](../src/backend/agiliza-api/src/clientes/clientes.service.spec.ts)** | 📝 Em Progresso |
 | Agendamentos | Unitário + Integração | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente |
 ---
 
