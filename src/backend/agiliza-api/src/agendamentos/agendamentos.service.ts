@@ -16,6 +16,8 @@ import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { CreateAgendamentoDto } from './dto/create-agendamento.dto.js';
 import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js';
+import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
+import { UpdateAgendamentoStatusDto } from './dto/update-agendamento-status.dto.js';
 
 const MS_POR_MINUTO = 60_000;
 
@@ -43,6 +45,7 @@ export class AgendamentosService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly emailService: EmailService,
+    private readonly fidelidadeService: FidelidadeService,
   ) {}
 
   // Só muda o status para cancelado; o horário volta a ficar livre.
@@ -266,5 +269,50 @@ export class AgendamentosService {
     // E-mail só depois do commit.
     await this.notificar('criado', salvo, clienteDoAgendamento);
     return salvo;
+  }
+  async updateStatus(
+    id: string,
+    dto: UpdateAgendamentoStatusDto,
+  ): Promise<Agendamento> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction('READ COMMITTED');
+
+    try {
+      const manager = queryRunner.manager;
+      const agendamento = await manager.findOne(Agendamento, {
+        where: { id },
+        relations: { profissional: true, servico: true },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!agendamento) {
+        throw new NotFoundException(`Agendamento com ID ${id} não encontrado.`);
+      }
+
+      const concluindo =
+        dto.status === StatusAgendamento.CONCLUIDO &&
+        agendamento.status !== StatusAgendamento.CONCLUIDO;
+
+      agendamento.status = dto.status;
+      const atualizado = await manager.save(Agendamento, agendamento);
+
+      if (concluindo && agendamento.servico.pontoFidelidade > 0) {
+        await this.fidelidadeService.creditarPontosNaTransacao(
+          manager,
+          agendamento.clienteId,
+          agendamento.profissional.estabelecimentoId,
+          agendamento.servico.pontoFidelidade,
+        );
+      }
+
+      await queryRunner.commitTransaction();
+      return atualizado;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
   }
 }
