@@ -80,7 +80,7 @@ function montarServico(
   const emailService = { enviarAgendamentoCriado } as unknown as EmailService;
 
   return {
-    service: new AgendamentosService(dataSource, emailService),
+    service: new AgendamentosService(dataSource, emailService, {} as FidelidadeService),
     manager,
     queryRunner,
     managerEmail,
@@ -145,7 +145,7 @@ describe('AgendamentosService.cancel', () => {
     const emailService = { enviarAgendamentoCancelado } as unknown as EmailService;
 
     return {
-      service: new AgendamentosService(dataSource, emailService),
+      service: new AgendamentosService(dataSource, emailService, {} as FidelidadeService),
       manager,
       queryRunner,
       managerEmail,
@@ -214,8 +214,7 @@ describe('AgendamentosService.cancel', () => {
   });
 
   it('conclui o cancelamento mesmo se montar o e-mail falhar', async () => {
-    const { service, managerEmail, queryRunner, enviarAgendamentoCancelado } =
-      montarCancelamento();
+    const { service, managerEmail, queryRunner, enviarAgendamentoCancelado } = montarCancelamento();
     managerEmail.findOneOrFail.mockRejectedValue(new Error('banco fora do ar'));
 
     await expect(service.cancel('usuario-1', 'agend-1')).resolves.toBeUndefined();
@@ -505,7 +504,7 @@ describe('AgendamentosService.create', () => {
 });
 
 describe('AgendamentosService.updateStatus', () => {
-  function montarConclusao(pontos = 10, status = StatusAgendamento.CONFIRMADO) {
+  function montarConclusao(pontos = 10, status = StatusAgendamento.CONFIRMADO, ativo = true) {
     const agendamento = {
       id: 'agend-1',
       clienteId: 'cliente-1',
@@ -514,7 +513,9 @@ describe('AgendamentosService.updateStatus', () => {
       servico: { pontoFidelidade: pontos },
     } as Agendamento;
     const manager = {
-      findOne: vi.fn().mockResolvedValue(agendamento),
+      findOne: vi.fn(async (entidade: unknown): Promise<unknown> =>
+        entidade === Agendamento ? agendamento : { id: 'estab-1', fidelidade: ativo },
+      ),
       save: vi.fn(async (_entidade: unknown, dados: object) => dados),
     };
     const queryRunner = {
@@ -536,6 +537,7 @@ describe('AgendamentosService.updateStatus', () => {
       fidelidadeService,
       manager,
       queryRunner,
+      agendamento,
       service: new AgendamentosService(
         dataSource,
         {} as EmailService,
@@ -558,10 +560,7 @@ describe('AgendamentosService.updateStatus', () => {
   });
 
   it('não credita novamente um agendamento já concluído', async () => {
-    const { service, fidelidadeService } = montarConclusao(
-      10,
-      StatusAgendamento.CONCLUIDO,
-    );
+    const { service, fidelidadeService } = montarConclusao(10, StatusAgendamento.CONCLUIDO);
 
     await service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO });
 
@@ -586,5 +585,128 @@ describe('AgendamentosService.updateStatus', () => {
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(contexto.queryRunner.rollbackTransaction).toHaveBeenCalled();
+  });
+
+  it('conclui sem crédito quando o programa do estabelecimento está desativado', async () => {
+    const { service, fidelidadeService, queryRunner } = montarConclusao(
+      10,
+      StatusAgendamento.CONFIRMADO,
+      false,
+    );
+    await expect(
+      service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO }),
+    ).resolves.toMatchObject({ status: StatusAgendamento.CONCLUIDO });
+    expect(fidelidadeService.creditarPontosNaTransacao).not.toHaveBeenCalled();
+    expect(queryRunner.commitTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO])(
+    'credita ao concluir a partir do status %s',
+    async (status) => {
+      const { service, fidelidadeService } = montarConclusao(10, status);
+      await service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO });
+      expect(fidelidadeService.creditarPontosNaTransacao).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([StatusAgendamento.CONCLUIDO, StatusAgendamento.CANCELADO])(
+    'não permite sair do estado definitivo %s',
+    async (estado) => {
+      for (const destino of Object.values(StatusAgendamento).filter(
+        (valor): valor is StatusAgendamento => typeof valor === 'number' && valor !== estado,
+      )) {
+        const { service, manager, fidelidadeService, queryRunner, agendamento } = montarConclusao(
+          10,
+          estado,
+        );
+        await expect(service.updateStatus('agend-1', { status: destino })).rejects.toBeInstanceOf(
+          ConflictException,
+        );
+        expect(agendamento.status).toBe(estado);
+        expect(manager.save).not.toHaveBeenCalled();
+        expect(fidelidadeService.creditarPontosNaTransacao).not.toHaveBeenCalled();
+        expect(queryRunner.rollbackTransaction).toHaveBeenCalledTimes(1);
+        expect(queryRunner.release).toHaveBeenCalledTimes(1);
+      }
+    },
+  );
+
+  it('aceita repetir cancelamento por status sem creditar pontos', async () => {
+    const { service, fidelidadeService } = montarConclusao(10, StatusAgendamento.CANCELADO);
+    await expect(
+      service.updateStatus('agend-1', { status: StatusAgendamento.CANCELADO }),
+    ).resolves.toMatchObject({ status: StatusAgendamento.CANCELADO });
+    expect(fidelidadeService.creditarPontosNaTransacao).not.toHaveBeenCalled();
+  });
+
+  it.each([StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO, StatusAgendamento.CANCELADO])(
+    'não credita ao alterar para status %s',
+    async (status) => {
+      const { service, fidelidadeService } = montarConclusao(10, StatusAgendamento.PENDENTE);
+      await service.updateStatus('agend-1', { status });
+      expect(fidelidadeService.creditarPontosNaTransacao).not.toHaveBeenCalled();
+    },
+  );
+
+  it('solicita lock e usa o mesmo manager para gravar status e pontos antes do commit', async () => {
+    const { service, manager, fidelidadeService, queryRunner } = montarConclusao();
+    await service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO });
+    expect(queryRunner.startTransaction).toHaveBeenCalledWith('READ COMMITTED');
+    expect(manager.findOne).toHaveBeenCalledWith(Agendamento, {
+      where: { id: 'agend-1' },
+      relations: { profissional: true, servico: true },
+      lock: { mode: 'pessimistic_write' },
+    });
+    expect(manager.save.mock.invocationCallOrder[0]).toBeLessThan(
+      fidelidadeService.creditarPontosNaTransacao.mock.invocationCallOrder[0],
+    );
+    expect(fidelidadeService.creditarPontosNaTransacao.mock.invocationCallOrder[0]).toBeLessThan(
+      queryRunner.commitTransaction.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('desfaz a transação e libera recursos quando o crédito falha', async () => {
+    const { service, fidelidadeService, queryRunner } = montarConclusao();
+    const erro = new Error('Falha ao creditar');
+    fidelidadeService.creditarPontosNaTransacao.mockRejectedValueOnce(erro);
+    await expect(
+      service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO }),
+    ).rejects.toBe(erro);
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalledTimes(1);
+    expect(queryRunner.release).toHaveBeenCalledTimes(1);
+    expect(queryRunner.commitTransaction).not.toHaveBeenCalled();
+  });
+
+  it('não solicita crédito se a gravação do status falhar', async () => {
+    const { service, manager, fidelidadeService, queryRunner } = montarConclusao();
+    const erro = new Error('Falha ao salvar agendamento');
+    manager.save.mockRejectedValueOnce(erro);
+    await expect(
+      service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO }),
+    ).rejects.toBe(erro);
+    expect(fidelidadeService.creditarPontosNaTransacao).not.toHaveBeenCalled();
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalledTimes(1);
+    expect(queryRunner.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('propaga falha no commit e tenta rollback antes de liberar', async () => {
+    const { service, queryRunner } = montarConclusao();
+    const erro = new Error('Falha no commit');
+    queryRunner.commitTransaction.mockRejectedValueOnce(erro);
+    await expect(
+      service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO }),
+    ).rejects.toBe(erro);
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalledTimes(1);
+    expect(queryRunner.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('retorna 404 se o estabelecimento vinculado não existe, sem crédito', async () => {
+    const { service, manager, fidelidadeService, queryRunner, agendamento } = montarConclusao();
+    manager.findOne.mockResolvedValueOnce(agendamento).mockResolvedValueOnce(null);
+    await expect(
+      service.updateStatus('agend-1', { status: StatusAgendamento.CONCLUIDO }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(fidelidadeService.creditarPontosNaTransacao).not.toHaveBeenCalled();
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalledTimes(1);
   });
 });

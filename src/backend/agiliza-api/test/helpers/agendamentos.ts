@@ -9,6 +9,7 @@ import {
 } from '../../src/agendamentos/entities/agendamento.entity.js';
 import { DisponibilidadeProfissional } from '../../src/agenda/entities/disponibilidade-profissional.entity.js';
 import { BloqueioAgenda } from '../../src/agenda/entities/bloqueio-agenda.entity.js';
+import { ClienteEstabelecimento } from '../../src/fidelidade/entities/cliente-estabelecimento.entity.js';
 import { cliente, profissional, estabelecimento, ID, ESTABELECIMENTO_ID } from './fixtures.js';
 
 export const INICIO = '2030-10-21T10:00:00';
@@ -27,6 +28,7 @@ export function agendamentosMock() {
         nome: 'Corte',
         estabelecimentoId: ESTABELECIMENTO_ID,
         duracao: 40,
+        pontoFidelidade: 10,
       }),
     ],
     [
@@ -42,12 +44,24 @@ export function agendamentosMock() {
       }),
     ],
   ]);
+  const agendamento = registros.get(Agendamento) as Agendamento;
+  agendamento.profissional = registros.get(Profissional) as Profissional;
+  agendamento.servico = registros.get(Servico) as Servico;
+  const saldos = new Map<string, ClienteEstabelecimento>();
+  const chaveSaldo = (clienteId: string, estabelecimentoId: string) =>
+    `${clienteId}:${estabelecimentoId}`;
   const disponibilidades = [
     Object.assign(new DisponibilidadeProfissional(), { horaInicio: '09:00', horaFim: '18:00' }),
   ];
   const bloqueios: BloqueioAgenda[] = [];
   const manager = {
-    findOne: vi.fn(async (entidade: Function, _opcoes: object) => registros.get(entidade) ?? null),
+    findOne: vi.fn(async (entidade: Function, opcoes: object) => {
+      if (entidade === ClienteEstabelecimento) {
+        const { where } = opcoes as { where: { clienteId: string; estabelecimentoId: string } };
+        return saldos.get(chaveSaldo(where.clienteId, where.estabelecimentoId)) ?? null;
+      }
+      return registros.get(entidade) ?? null;
+    }),
     findOneOrFail: vi.fn(async (entidade: Function, _opcoes: object) => {
       const registro = registros.get(entidade);
       if (!registro) throw new Error('Registro vinculado ausente');
@@ -59,8 +73,17 @@ export function agendamentosMock() {
       return [];
     }),
     exists: vi.fn(async (_entidade: Function, _opcoes: object) => false),
-    create: vi.fn((_entidade: Function, dados: object) => Object.assign(new Agendamento(), dados)),
-    save: vi.fn(async (dados: object) => Object.assign(dados, { id: ID })),
+    create: vi.fn((entidade: Function, dados: object) =>
+      Object.assign(Object.create(entidade.prototype), dados),
+    ),
+    save: vi.fn(async (alvo: object | Function, dados?: object): Promise<object> => {
+      const registro = dados ?? alvo;
+      if (registro instanceof ClienteEstabelecimento) {
+        saldos.set(chaveSaldo(registro.clienteId, registro.estabelecimentoId), registro);
+        return registro;
+      }
+      return Object.assign(registro, { id: ID });
+    }),
   };
   const runner = {
     manager,
@@ -75,5 +98,19 @@ export function agendamentosMock() {
     enviarAgendamentoCriado: vi.fn(async () => true),
     enviarAgendamentoCancelado: vi.fn(async () => true),
   };
-  return { registros, disponibilidades, bloqueios, manager, runner, dataSource, email };
+  const fidelidadeRepository = {
+    findOne: vi.fn(async (opcoes: object) => manager.findOne(ClienteEstabelecimento, opcoes)),
+  };
+  return {
+    registros,
+    disponibilidades,
+    bloqueios,
+    manager,
+    runner,
+    dataSource,
+    email,
+    saldos,
+    fidelidadeRepository,
+    chaveSaldo,
+  };
 }

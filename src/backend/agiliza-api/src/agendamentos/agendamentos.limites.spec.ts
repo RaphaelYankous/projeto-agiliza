@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { EmailService } from '../email/email.service.js';
+import type { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { AgendamentosService } from './agendamentos.service.js';
@@ -15,6 +16,7 @@ function montar() {
     service: new AgendamentosService(
       mocks.dataSource as unknown as DataSource,
       mocks.email as unknown as EmailService,
+      {} as FidelidadeService,
     ),
   };
 }

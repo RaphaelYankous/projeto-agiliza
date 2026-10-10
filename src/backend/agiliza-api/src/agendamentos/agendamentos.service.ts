@@ -270,10 +270,7 @@ export class AgendamentosService {
     await this.notificar('criado', salvo, clienteDoAgendamento);
     return salvo;
   }
-  async updateStatus(
-    id: string,
-    dto: UpdateAgendamentoStatusDto,
-  ): Promise<Agendamento> {
+  async updateStatus(id: string, dto: UpdateAgendamentoStatusDto): Promise<Agendamento> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction('READ COMMITTED');
@@ -290,6 +287,15 @@ export class AgendamentosService {
         throw new NotFoundException(`Agendamento com ID ${id} não encontrado.`);
       }
 
+      const estadoDefinitivo =
+        agendamento.status === StatusAgendamento.CONCLUIDO ||
+        agendamento.status === StatusAgendamento.CANCELADO;
+      if (estadoDefinitivo && dto.status !== agendamento.status) {
+        throw new ConflictException(
+          'Não é possível alterar o status de um agendamento concluído ou cancelado.',
+        );
+      }
+
       const concluindo =
         dto.status === StatusAgendamento.CONCLUIDO &&
         agendamento.status !== StatusAgendamento.CONCLUIDO;
@@ -298,12 +304,20 @@ export class AgendamentosService {
       const atualizado = await manager.save(Agendamento, agendamento);
 
       if (concluindo && agendamento.servico.pontoFidelidade > 0) {
-        await this.fidelidadeService.creditarPontosNaTransacao(
-          manager,
-          agendamento.clienteId,
-          agendamento.profissional.estabelecimentoId,
-          agendamento.servico.pontoFidelidade,
-        );
+        const estabelecimento = await manager.findOne(Estabelecimento, {
+          where: { id: agendamento.profissional.estabelecimentoId },
+        });
+        if (!estabelecimento) {
+          throw new NotFoundException('Estabelecimento do agendamento não encontrado.');
+        }
+        if (estabelecimento.fidelidade) {
+          await this.fidelidadeService.creditarPontosNaTransacao(
+            manager,
+            agendamento.clienteId,
+            agendamento.profissional.estabelecimentoId,
+            agendamento.servico.pontoFidelidade,
+          );
+        }
       }
 
       await queryRunner.commitTransaction();

@@ -214,6 +214,7 @@ erDiagram
 | `bloqueios` | Folgas e bloqueios de agenda. | `profissional_id` FK. | RF-008 | Prevista |
 | `agendamentos` | Reservas de horário. | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
 | `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
+| `cliente_estabelecimentos` | Saldo de fidelidade de cada cliente em cada estabelecimento. | PK composta (`cliente_id`, `estabelecimento_id`), pontos inteiros e FKs com exclusão `RESTRICT`. | RF-014 | Implementada (saldo e crédito) |
 | `movimentos_fidelidade` | Extrato de pontos acumulados e resgatados; o saldo é a soma dos movimentos. | FKs para cliente e estabelecimento; `agendamento_id` opcional. | RF-014 | Prevista |
 
 ### Decisões de modelagem
@@ -223,7 +224,7 @@ erDiagram
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
-- **Fidelidade como extrato:** em vez de guardar um saldo que pode ficar inconsistente, cada acúmulo ou resgate é um registro; o saldo é calculado somando os `pontos`.
+- **Fidelidade:** o crédito e o saldo estão implementados em `cliente_estabelecimentos`. O modelo de extrato em `movimentos_fidelidade`, incluindo histórico e resgate, permanece previsto.
 - **MongoDB:** logs, artefatos e as avaliações da coleção `avaliacoes` (RF-013) ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
 
 ## 2.2. Integracao e Infraestrutura Distribuida
@@ -304,10 +305,14 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `DELETE` | `/api/bloqueios/{id}` | 	Remoção de um bloqueio | Sim | João Pedro Lopes |
 | `GET` | `/api/profissionais/{profissionalId}/horarios-disponiveis` | Cálculo de horários livres de um profissional em uma data | Sim | João Pedro Lopes |
 
-Ao alterar o status para `CONCLUIDO`, a API credita no saldo da relação
-`cliente_estabelecimento` os pontos definidos em `servico.ponto_fidelidade`.
-Essa operação ocorre na mesma transação do agendamento, e uma conclusão repetida
-não gera pontos novamente.
+O `PATCH /api/agendamentos/{id}` recebe um status inteiro: `0` (pendente), `1`
+(confirmado), `2` (concluído) ou `3` (cancelado). Ao concluir, a API credita os pontos
+do serviço no saldo de `cliente_estabelecimentos` somente quando o programa do
+estabelecimento está ativo e o serviço oferece pontos positivos. Status e crédito
+usam a mesma transação. Concluído e cancelado são estados definitivos: uma tentativa
+de alterá-los para outro estado retorna `409`; repetir o mesmo estado via `PATCH`
+retorna `200` sem novo crédito. A alteração permanece disponível a qualquer usuário
+autenticado, por decisão temporária; as permissões serão revisadas futuramente.
 
 ---
 
@@ -1612,9 +1617,9 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Método de Execução do Comando de Teste:** `npm run test:cov`
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
-Na verificação desta entrega, passaram **464 testes unitários e 306 testes HTTP**.
+Na verificação desta entrega, passaram **513 testes unitários e 329 testes HTTP**.
 A cobertura unitária medida sobre services, guards, política de acesso e validador
-de unicidade foi de **100% de linhas, statements e funções e 95,60% de branches**.
+de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 Esses percentuais não representam a cobertura de todos os arquivos da aplicação
 nem comprovam integridade ou concorrência em bancos reais.
 
@@ -1643,7 +1648,8 @@ npm run test:cov -- \
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408 e erro 500 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), rollback, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, cálculo de slots pela duração, bloqueios integrais/parciais, 400/401/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), rollback, lock solicitado, cancelamento lógico, autoria (403), status permitido e email após commit | ✔️ Unitários e HTTP entregues; concorrência real e integração com banco pendentes |
+| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), rollback, cancelamento lógico, autoria (403), status numérico, estados definitivos e crédito na conclusão | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Crédito e saldo cobertos; concorrência postergada, resgate e histórico previstos |
 | E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |
 
 Os testes seguem o contrato atualmente implementado. As divergências em relação à
