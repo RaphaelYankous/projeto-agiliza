@@ -283,9 +283,12 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Detalhes de um serviço | Não | [Nome do Aluno] |
 | `PUT` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Edição de um serviço | Sim | [Nome do Aluno] |
 | `DELETE` | `/api/v1/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Exclusão de um serviço | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/clientes/{id}` | Perfil de um cliente | Sim | [Nome do Aluno] |
-| `PUT` | `/api/v1/clientes/{id}` | Edição de um cliente | Sim | [Nome do Aluno] |
-| `GET` | `/api/v1/clientes/{id}/agendamentos` | Lista de agendamentos do cliente | Sim | [Nome do Aluno] |
+| `POST` | `/api/clientes` | Criação de um cliente | Não | [Julio de Oliveira Nascimento] |
+| `GET` | `/api/clientes` | Listagem de todos os clientes | Sim | [Julio de Oliveira Nascimento] |
+| `GET` | `/api/clientes/{id}` | Perfil de um cliente | Sim | [Julio de Oliveira Nascimento] |
+| `PATCH` | `/api/clientes/{id}` | Edição de um cliente | Sim | [Julio de Oliveira Nascimento] |
+| `DELETE` | `/api/clientes/{id}` | Deleta um cliente | Sim | [Julio de Oliveira Nascimento] |
+| `GET` | `/api/v1/clientes/{id}/agendamentos` | Lista de agendamentos do cliente *(pendente — rota ainda não implementada)* | Sim | [Nome do Aluno] |
 | `GET` | `/api/v1/agendamentos/disponibilidade` | Cálculo de horários livres para agendamento | Sim | [Nome do Aluno] |
 | `POST` | `/api/v1/agendamentos` | Criação de um novo agendamento | Sim | [Nome do Aluno] |
 | `GET` | `/api/v1/agendamentos` | Listagem paginada de agendamentos com filtros | Sim | [Nome do Aluno] |
@@ -834,69 +837,137 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 ### 3.2.5. Clientes
 
-#### Endpoint: `/api/v1/clientes/{id}` (Perfil do cliente)
-- **Método**: `GET`
-- **Autenticação**: Sim
-- **Resposta Sucesso (`200 OK`)**:
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/clientes/`](../src/backend/agiliza-api/src/clientes/), persistido no **MySQL** via TypeORM (tabelas `clientes` + `usuarios`, *migration* `1790256300000-CreateClientesTable`) — atende ao **RF-001**. O prefixo global da API é `api` (ver `main.ts`), então as rotas reais começam em `/api/clientes`. Os campos do payload seguem **camelCase**, conforme o `CreateClienteDto`.
+>
+> **Modelagem:** `usuarios` guarda e-mail, CPF, nome, sobrenome, telefone e a senha (hash `bcrypt`) de qualquer perfil; `clientes` guarda apenas o que é específico do perfil (`foto_perfil` como `longblob`), ligado 1:1 a `usuarios` via `usuario_id`. O cadastro cria as duas entidades na mesma transação (QueryRunner) e o retorno aninha o objeto `usuario` dentro do `cliente`.
+>
+> **Autorização:** somente o `POST` é `@Public()` (cadastro de conta). As demais rotas exigem token JWT, mas **não possuem restrição de perfil** (`@Roles`), ou seja, qualquer usuário autenticado (cliente, profissional ou admin) pode executá-las.
+
+#### Endpoint: `/api/clientes` (Cadastro de cliente)
+- **Método**: `POST`
+- **Autenticação**: Não (`@Public()`)
+- **Payload de Requisição**:
   ```json
   {
-    "id": 123,
-    "nome": "Usuário Um",
-    "email": "usuario.um@pucminas.br",
-    "telefone": "(31) 99888-7766",
-    "foto_perfil": "https://cdn.agiliza.com.br/clientes/123/perfil.jpg"
+    "nome": "João",
+    "sobrenome": "Silva",
+    "email": "joao.silva@exemplo.com",
+    "senha": "SenhaForte123@",
+    "cpf": "123.456.789-00",
+    "telefone": "(31) 98765-4321",
+    "fotoPerfil": "aGVsbG8gd29ybGQ="
+  }
+  ```
+  - `nome`, `sobrenome`, `email`, `senha`, `cpf` e `telefone` são **obrigatórios**; `fotoPerfil` é **opcional** e recebe a imagem em **base64** (persistida como binário).
+  - `senha` deve ter no mínimo 6 caracteres; no banco fica apenas o hash `bcrypt`.
+- **Resposta Sucesso (`201 Created`)**:
+  ```json
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "fotoPerfil": { "type": "Buffer", "data": [104, 101, 108, 108, 111] },
+    "usuarioId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "usuario": {
+      "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "perfil": "cliente",
+      "email": "joao.silva@exemplo.com",
+      "nome": "João",
+      "sobrenome": "Silva",
+      "cpf": "123.456.789-00",
+      "telefone": "(31) 98765-4321",
+      "createdAt": "2026-10-05T18:00:00.000Z",
+      "updatedAt": "2026-10-05T18:00:00.000Z"
+    },
+    "createdAt": "2026-10-05T18:00:00.000Z",
+    "updatedAt": "2026-10-05T18:00:00.000Z"
+  }
+  ```
+  - O campo `senha` nunca aparece na resposta (`@Exclude()`).
+  - `fotoPerfil` é devolvida como binário (`Buffer`); quando não enviada, o campo vem `null`.
+- **Erro (`400 Bad Request` - dados inválidos)**:
+  ```json
+  {
+    "statusCode": 400,
+    "message": ["email must be an email", "senha must be longer than or equal to 6 characters"],
+    "error": "Bad Request"
+  }
+  ```
+- **Erro (`409 Conflict` - e-mail ou CPF já cadastrados)**:
+  ```json
+  {
+    "statusCode": 409,
+    "message": "Email já cadastrado.",
+    "error": "Conflict"
   }
   ```
 
-#### Endpoint: `/api/v1/clientes/{id}` (Edição de cliente)
-- **Método**: `PUT`
+#### Endpoint: `/api/clientes` (Lista de clientes)
+- **Método**: `GET`
 - **Autenticação**: Sim
-- **Payload de Requisição**: campos atualizáveis (`nome`, `email`, `telefone`, `foto_perfil`).
-- **Resposta Sucesso (`200 OK`)**:
+- **Resposta Sucesso (`200 OK`)**: array com todos os clientes e o `usuario` vinculado carregado (mesmo formato do retorno do `POST`).
   ```json
-  { "id": 123, "nome": "Usuário Um", "email": "usuario.um@pucminas.br" }
+  [
+    {
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "fotoPerfil": null,
+      "usuarioId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "usuario": {
+        "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+        "perfil": "cliente",
+        "email": "joao.silva@exemplo.com",
+        "nome": "João",
+        "sobrenome": "Silva",
+        "cpf": "123.456.789-00",
+        "telefone": "(31) 98765-4321"
+      },
+      "createdAt": "2026-10-05T18:00:00.000Z",
+      "updatedAt": "2026-10-05T18:00:00.000Z"
+    }
+  ]
   ```
-- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
-  ```json
-  {
-    "status": 400,
-    "errors": [
-      "Email não pode ficar em branco",
-      "..."
-    ],
-    "message": "Bad Request"
-  }
-  ```
+
+#### Endpoint: `/api/clientes/{id}` (Perfil do cliente)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`200 OK`)**: mesmo formato do `POST` (UUID + `usuario` aninhado).
 - **Erro (`404 Not Found`)**:
   ```json
   {
-    "status": 404,
-    "error": "Usuário não encontrado.",
-    "message": "Not Found"
+    "statusCode": 404,
+    "message": "Cliente com ID a1b2c3d4-e5f6-7890-abcd-ef1234567890 não encontrado.",
+    "error": "Not Found"
   }
   ```
 
-#### Endpoint: `/api/v1/clientes/{id}/agendamentos` (Lista de agendamentos do cliente)
-- **Método**: `GET`
+#### Endpoint: `/api/clientes/{id}` (Edição de cliente)
+- **Método**: `PATCH`
 - **Autenticação**: Sim
-- **Parâmetros de Consulta**:
-  - `status` (opcional)
-- **Resposta Sucesso (`200 OK`)**:
+- **Payload de Requisição**: todos os campos são **opcionais** (`PartialType(CreateClienteDto)`): `nome`, `sobrenome`, `email`, `senha`, `cpf`, `telefone` e `fotoPerfil`. Enviando `fotoPerfil: null` a imagem é removida.
+- **Resposta Sucesso (`200 OK`)**: objeto cliente atualizado, com o `usuario` aninhado já refletindo as alterações.
+- **Erro (`400 Bad Request` - campos inválidos)**: mesmo formato do cadastro.
+- **Erro (`404 Not Found`)**:
   ```json
   {
-    "total": 2,
-    "agendamentos": [
-      {
-        "id": 10,
-        "estabelecimento": "Barbearia Clássica",
-        "profissional": "Kelven Rodrigues",
-        "servico": "Corte Clássico",
-        "dataHora": "2026-09-08T14:00:00-03:00",
-        "status": "confirmado"
-      }
-    ]
+    "statusCode": 404,
+    "message": "Cliente com ID a1b2c3d4-e5f6-7890-abcd-ef1234567890 não encontrado.",
+    "error": "Not Found"
   }
   ```
+- **Erro (`409 Conflict` - e-mail ou CPF pertencentes a outro usuário)**:
+  ```json
+  {
+    "statusCode": 409,
+    "message": "Email já em uso por outro usuário.",
+    "error": "Conflict"
+  }
+  ```
+
+#### Endpoint: `/api/clientes/{id}` (Exclusão de cliente)
+- **Método**: `DELETE`
+- **Autenticação**: Sim
+- **Resposta Sucesso (`204 No Content`)**: resposta sem corpo. A exclusão remove o registro em `clientes` **e o `usuarios` vinculado** (FK `usuario_id` com `onDelete: 'CASCADE'`).
+- **Erro (`404 Not Found`)**: `Cliente com ID {id} não encontrado.`
+
+> **Pendência:** o endpoint `GET /api/v1/clientes/{id}/agendamentos` listado na seção 3.1 **ainda não foi implementado** — o módulo de agendamentos expõe somente o `POST /api/agendamentos`. A listagem histórica de agendamentos do cliente será documentada aqui quando essa rota for construída.
 
 </details>
 
@@ -1503,7 +1574,7 @@ Pré-requisitos: [Node.js 24.0.0], arquivo `.env.test` com `JWT_SECRET` e [vari�
 | Avaliações (MongoDB) | Unitário (esqueleto `*.spec.ts` criado) | Criação (201), `nota` fora da faixa 1–5 e campos obrigatórios ausentes (400), sem token (401), 404 em detalhe/edição/exclusão, ordenação da listagem, exclusão (`deleted: true`) | ⏳ Pendente |
 | Profissionais | Integração (com DB mockado) | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente | ⏳ Pendente |
 | Serviços | Integração (com DB mockado) | Listagem pública, criação e edição autenticadas, validação de duração e preço, 404 | ⏳ Pendente |
-| Clientes | Integração (com DB mockado) | Perfil e edição do próprio cliente, listagem de agendamentos filtrada por `status`, 404 | ⏳ Pendente |
+| Clientes | Unitário (service, com DB mockado) + Integração (pendente) | Cadastro com sucesso (`201`), e-mail/CPF duplicados (`409`), hash da senha via `bcrypt`, conversão da foto de base64 para binário, rollback em falha do banco (`400`), listagem e perfil com `usuario` carregado (`200`/`404`), edição parcial via `PATCH` (campos do usuário, senha re-hasheadada, limpeza da foto, `409` de e-mail/CPF em uso, `404`), exclusão removendo o `usuario` vinculado (`204`/`404`) — **17 testes em [`clientes.service.spec.ts`](../src/backend/agiliza-api/src/clientes/clientes.service.spec.ts)** | 📝 Em Progresso |
 | Agendamentos | Unitário + Integração | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente |
 ---
 
