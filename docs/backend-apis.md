@@ -73,7 +73,7 @@ A API opera no modelo *stateless*, autenticando requisições diretamente via JW
 
 O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o sistema com logs, artefatos e as avaliações pós-atendimento (ver seção 5.2) e, por isso, não aparece neste diagrama. As tabelas do MySQL são criadas por *migrations* (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
 
-Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `admins`, que usa o próprio `usuario_id` como chave, e `profissional_servicos`, que usa uma chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra. Algumas dessas ligações ainda serão criadas no banco nas próximas entregas.
+Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `admins`, que usa o próprio `usuario_id` como chave, e `profissional_servicos` e `cliente_estabelecimentos`, que usam chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra.
 
 Na tabela de descrição mais abaixo, a coluna "Situação" indica se a tabela já foi implementada (**Implementada**) ou se faz parte do modelo previsto para as próximas entregas (**Prevista**).
 
@@ -84,19 +84,18 @@ erDiagram
     USUARIOS ||--o| ADMINS : "e um"
     USUARIOS ||--o| PROFISSIONAIS : "e um"
     USUARIOS ||--o| CLIENTES : "e um"
-    ADMINS ||--o| ESTABELECIMENTOS : administra
+    ADMINS ||--o{ ESTABELECIMENTOS : administra
     ESTABELECIMENTOS ||--o{ PROFISSIONAIS : emprega
     ESTABELECIMENTOS ||--o{ SERVICOS : oferece
     PROFISSIONAIS ||--o{ PROFISSIONAL_SERVICOS : realiza
     SERVICOS ||--o{ PROFISSIONAL_SERVICOS : "e realizado em"
-    PROFISSIONAIS ||--o{ HORARIOS_TRABALHO : define
-    PROFISSIONAIS ||--o{ BLOQUEIOS : registra
+    PROFISSIONAIS ||--o{ DISPONIBILIDADES_PROFISSIONAL : define
+    PROFISSIONAIS ||--o{ BLOQUEIOS_AGENDA : registra
     CLIENTES ||--o{ AGENDAMENTOS : faz
     PROFISSIONAIS ||--o{ AGENDAMENTOS : atende
     SERVICOS ||--o{ AGENDAMENTOS : "e agendado em"
-    CLIENTES ||--o{ MOVIMENTOS_FIDELIDADE : acumula
-    ESTABELECIMENTOS ||--o{ MOVIMENTOS_FIDELIDADE : concede
-    AGENDAMENTOS |o--o{ MOVIMENTOS_FIDELIDADE : gera
+    CLIENTES ||--o{ CLIENTE_ESTABELECIMENTOS : acumula
+    ESTABELECIMENTOS ||--o{ CLIENTE_ESTABELECIMENTOS : concede
 
     USUARIOS {
         varchar id PK
@@ -140,7 +139,7 @@ erDiagram
         decimal latitude
         decimal longitude
         text descricao
-        blob foto_perfil
+        mediumblob foto_perfil
         json fotos
         json rede_social
         boolean fidelidade
@@ -164,38 +163,42 @@ erDiagram
         varchar profissional_id PK,FK
         varchar servico_id PK,FK
     }
-    HORARIOS_TRABALHO {
+    DISPONIBILIDADES_PROFISSIONAL {
         varchar id PK
         varchar profissional_id FK
         tinyint dia_semana "0=domingo a 6=sabado"
-        time inicio
-        time fim
+        time hora_inicio
+        time hora_fim
+        boolean ativo
+        datetime created_at
+        datetime updated_at
     }
-    BLOQUEIOS {
+    BLOQUEIOS_AGENDA {
         varchar id PK
         varchar profissional_id FK
-        datetime inicio
-        datetime fim
-        boolean dia_inteiro
+        date data
+        time hora_inicio "nulo = dia inteiro"
+        time hora_fim "nulo = dia inteiro"
         varchar motivo
+        datetime created_at
     }
     AGENDAMENTOS {
         varchar id PK
         varchar cliente_id FK
         varchar profissional_id FK
         varchar servico_id FK
-        enum status "pendente, confirmado, concluido, cancelado"
+        int status "0 pendente, 1 confirmado, 2 concluido, 3 cancelado"
         datetime data_hora_inicio
         datetime data_hora_fim
-    }
-    MOVIMENTOS_FIDELIDADE {
-        varchar id PK
-        varchar cliente_id FK
-        varchar estabelecimento_id FK
-        varchar agendamento_id FK "opcional"
-        enum tipo "acumulo, resgate"
-        int pontos
         datetime created_at
+        datetime updated_at
+    }
+    CLIENTE_ESTABELECIMENTOS {
+        varchar cliente_id PK,FK
+        varchar estabelecimento_id PK,FK
+        int pontos "saldo de fidelidade"
+        datetime created_at
+        datetime updated_at
     }
 ```
 
@@ -210,11 +213,11 @@ erDiagram
 | `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `admin_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
 | `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam. | PK composta (`profissional_id`, `servico_id`). | RF-003 | Prevista |
-| `horarios_trabalho` | Expediente semanal de cada profissional. | `profissional_id` FK. | RF-003, RF-005 | Prevista |
-| `bloqueios` | Folgas e bloqueios de agenda. | `profissional_id` FK. | RF-008 | Prevista |
-| `agendamentos` | Reservas de horário. | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
+| `disponibilidades_profissional` | Expediente semanal de cada profissional (dia da semana, hora de início e fim, ativo ou não). | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `dia_semana`). | RF-003, RF-005 | Implementada |
+| `bloqueios_agenda` | Folgas e bloqueios de agenda. Sem `hora_inicio`/`hora_fim`, o bloqueio vale o dia todo. | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `data`). | RF-008 | Implementada |
+| `agendamentos` | Reservas de horário. O `status` é numérico (0 pendente, 1 confirmado, 2 concluído, 3 cancelado). | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
 | `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
-| `movimentos_fidelidade` | Extrato de pontos acumulados e resgatados; o saldo é a soma dos movimentos. | FKs para cliente e estabelecimento; `agendamento_id` opcional. | RF-014 | Prevista |
+| `cliente_estabelecimentos` | Saldo de pontos de fidelidade de um cliente em cada estabelecimento. | PK composta (`cliente_id`, `estabelecimento_id`); FKs para `clientes` e `estabelecimentos` (`RESTRICT`). | RF-014 | Implementada (tabela); a lógica de acúmulo e resgate ainda não existe na API |
 
 ### Decisões de modelagem
 
@@ -223,7 +226,7 @@ erDiagram
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
-- **Fidelidade como extrato:** em vez de guardar um saldo que pode ficar inconsistente, cada acúmulo ou resgate é um registro; o saldo é calculado somando os `pontos`.
+- **Fidelidade como saldo:** a tabela `cliente_estabelecimentos` guarda um saldo (`pontos`) por par cliente + estabelecimento, e não um extrato de movimentos. É mais simples de consultar, mas não registra o histórico de acúmulos e resgates pedido no RF-014 ("registrando o resgate no histórico"). Se o histórico for necessário, falta uma tabela de movimentos (a antiga ideia de `movimentos_fidelidade`).
 - **MongoDB:** logs, artefatos e as avaliações da coleção `avaliacoes` (RF-013) ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
 
 ## 2.2. Integracao e Infraestrutura Distribuida
