@@ -19,5 +19,5 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 - [Kelven Rodrigues da Silva](https://youtu.be/5oF-0NasgVc)
 - Leticia Beatriz da Silva: *(Pendente)*
 - Pedro Ivo Dias Ferreira da Silva: *(Pendente)*
-- Vinícius Claret Nunes: *(Pendente)*
+- [Vinícius Claret Nunes](https://www.youtube.com/watch?v=29BzQOatOGg)
 - Julio de Oliveira Nascimento: *(Pendente)*
