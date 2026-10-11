@@ -1,6 +1,6 @@
-# Videos de acompanhamento/apresentação das etapas
+# Vídeos de acompanhamento/apresentação das etapas
 
-Faça um vídeo para cada etapa para demonstrar a participação de cada membro do grupo. Utilize esta pasta para salvar cada arquivo de vídeo ou a url de hospedagem.
+Faça um vídeo para cada etapa para demonstrar a participação de cada membro do grupo. Utilize esta pasta para salvar cada arquivo de vídeo ou a URL de hospedagem.
 
 ## Etapa 1
 
@@ -12,13 +12,12 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 - [Vinícius Claret Nunes](https://www.youtube.com/watch?v=OnUDWToFFSo)
 - [Julio de Oliveira Nascimento](https://www.youtube.com/watch?v=V541W_SDxcc)
 
-
 ## Etapa 2
 
-- [João Pedro Lopes da Silva](https://)
+- João Pedro Lopes da Silva: *(Pendente)*
 - [Raphael Yankous Machado Clemente](https://youtu.be/wYTI_8e3POM)
 - [Kelven Rodrigues da Silva](https://youtu.be/5oF-0NasgVc)
-- [Leticia Beatriz da Silva](https:)
-- [Pedro Ivo Dias Ferreira da Silva](https://)
-- [Vinícius Claret Nunes](https://)
-- [Julio de Oliveira Nascimento](https://)
+- Leticia Beatriz da Silva: *(Pendente)*
+- Pedro Ivo Dias Ferreira da Silva: *(Pendente)*
+- Vinícius Claret Nunes: *(Pendente)*
+- Julio de Oliveira Nascimento: *(Pendente)*
