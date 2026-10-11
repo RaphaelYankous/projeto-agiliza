@@ -14,7 +14,7 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 
 ## Etapa 2
 
-- João Pedro Lopes da Silva: *(Pendente)*
+- [João Pedro Lopes da Silva](https://youtu.be/sLOqY14nbps)
 - [Raphael Yankous Machado Clemente](https://youtu.be/wYTI_8e3POM)
 - [Kelven Rodrigues da Silva](https://youtu.be/5oF-0NasgVc)
 - Leticia Beatriz da Silva: *(Pendente)*
