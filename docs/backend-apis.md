@@ -1611,17 +1611,24 @@ npm run test:e2e
 
 Para executar um subconjunto, acrescente um filtro: `npm test -- <filtro>` ou `npm run test:e2e -- <filtro>`, substituindo `<filtro>` pelo nome ou caminho desejado. As suítes com persistência simulada não exigem bancos, `.env.test` ou servidor externo; os testes HTTP usam segredo JWT exclusivo de teste.
 
+As duas configurações limitam a execução a dois workers. Em ambientes com pouca memória, acrescente `--maxWorkers=1` ao comando. A verificação completa abaixo usou o padrão de dois workers.
+
 A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com o compilador TypeScript e carrega `reflect-metadata` por meio de `test/setup.ts`. Isso permite exercitar a injeção de dependências e a identificação dos DTOs pelo Nest.
 
 - **Ferramentas Utilizadas:** Vitest, `@nestjs/testing`, `class-validator` e Supertest.
 - **Método de Execução do Comando de Teste:** `npm run test:cov`
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
-Na verificação desta entrega, passaram **513 testes unitários e 329 testes HTTP**.
+Na verificação de **11/10/2026**, passaram **513 testes unitários em 32 arquivos e 329 testes HTTP em 7 arquivos**, sem falhas. Os 19 testes de `src/agenda/agenda.service.spec.ts` também passaram na execução isolada.
+
+Os testes de agendamentos simulam falhas de notificação e podem emitir mensagens como `ERROR [AgendamentosService] Não foi possível enviar o e-mail de agendamento cancelado: banco fora do ar`. Esse log é esperado nos cenários que verificam a preservação do agendamento após o commit quando o envio de e-mail falha. O resultado da suíte deve ser conferido no resumo do Vitest (`passed`/`failed`) e no código de saída do comando.
+
 A cobertura unitária medida sobre services, guards, política de acesso e validador
 de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 Esses percentuais não representam a cobertura de todos os arquivos da aplicação
 nem comprovam integridade ou concorrência em bancos reais.
+
+O build e a verificação de tipos também passaram. O lint terminou sem erros, com seis avisos de imports não utilizados em arquivos de produção.
 
 O comando utilizado para essa medição foi:
 
@@ -1636,7 +1643,7 @@ npm run test:cov -- \
 
 ### Quadro de Cobertura de Testes
 
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| Módulo do Sistema | Tipo de Teste | Cenários Avaliados | Status da Suíte |
 |---|---|---|---|
 | Autenticação (`/auth`) | Unitário + contrato HTTP | Login válido com JWT, senha incorreta e usuário inexistente (401), validação traduzida (400), conteúdo e expiração do token | ✔️ Unitários e HTTP entregues |
 | Usuários | Unitário + contrato HTTP | Cadastro público, hash e serialização, unicidade no DTO (400) e no banco simulado (409), validação do perfil, listagem autenticada | ✔️ Unitários e HTTP entregues; integração com banco pendente |
@@ -1646,15 +1653,13 @@ npm run test:cov -- \
 | Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408 e erro 500 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), rollback, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), chamadas de commit/rollback com mocks, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, cálculo de slots pela duração, bloqueios integrais/parciais, 400/401/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), rollback, cancelamento lógico, autoria (403), status numérico, estados definitivos e crédito na conclusão | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Crédito e saldo cobertos; concorrência postergada, resgate e histórico previstos |
+| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de notificação após o commit | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
 | E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |
 
-Os testes seguem o contrato atualmente implementado. As divergências em relação à
-especificação e as decisões pendentes estão concentradas em
-[levantamento-correcoes.md](levantamento-correcoes.md).
+Os testes seguem o contrato atualmente implementado. A persistência simulada verifica as chamadas e a ordem das operações transacionais, mas não comprova rollback, constraints ou concorrência em bancos reais.
 ---
 
 # 5. Instruções de Implantação e DevOps
