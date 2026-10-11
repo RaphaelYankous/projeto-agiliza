@@ -20,4 +20,4 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 - [Leticia Beatriz da Silva](https://youtu.be/ox_v3qaqVuY)
 - [Pedro Ivo Dias Ferreira da Silva](https://www.youtube.com/watch?v=EYM0OV8JOKQ)
 - [Vinícius Claret Nunes](https://www.youtube.com/watch?v=29BzQOatOGg)
-- Julio de Oliveira Nascimento: *(Pendente)*
+- [Julio de Oliveira Nascimento](https://youtu.be/IUQ0SwGZ2OM)
