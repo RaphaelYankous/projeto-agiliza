@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     globals: true,
+    maxWorkers: 2,
     root: './',
     include: ['**/*.spec.ts'],
   },

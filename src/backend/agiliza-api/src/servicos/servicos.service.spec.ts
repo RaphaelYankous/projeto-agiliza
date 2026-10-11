@@ -2,177 +2,187 @@ import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import { ServicosService } from './servicos.service.js';
-import type { Servico } from './entities/servico.entity.js';
+import { Servico } from './entities/servico.entity.js';
 import type { CreateServicoDto } from './dto/create-servico.dto.js';
-import type { UpdateServicoDto } from './dto/update-servico.dto.js';
-
-const ESTABELECIMENTO_ID = 'a1b2c3d4-0000-0000-0000-000000000000';
 
 const dtoBase: CreateServicoDto = {
-  nome: 'Corte Degradê Navalhado',
+  nome: 'Corte',
   preco: 4500,
-  descricao: 'Corte moderno com acabamento navalhado e toalha quente.',
+  descricao: 'Corte com acabamento',
   duracao: 40,
-  pontoFidelidade: 10,
-  estabelecimentoId: ESTABELECIMENTO_ID,
+  pontoFidelidade: 0,
+  estabelecimentoId: 'estabelecimento-1',
 };
 
-const servicoPadrao = {
-  id: 'serv-1',
-  ...dtoBase,
-  createdAt: new Date('2030-01-01T10:00:00'),
-  updatedAt: new Date('2030-01-01T10:00:00'),
-} as Servico;
-
-function montarServicosService(
-  opcoes: {
-    servico?: Servico | null;
-    servicos?: Servico[];
-    erroNoSave?: boolean;
-  } = {},
-) {
-  const servicoEncontrado = 'servico' in opcoes ? (opcoes.servico ?? null) : servicoPadrao;
-
-  const servicoRepository = {
-    create: vi.fn((dados: Partial<Servico>) => ({ ...dados })),
-    save: vi.fn(async (dados: Partial<Servico>) => {
-      if (opcoes.erroNoSave) throw new Error('falha no banco');
-      return { ...dados } as Servico;
-    }),
-    find: vi.fn(async () => opcoes.servicos ?? [servicoPadrao]),
-    // Uma cópia por chamada: o update usa Object.assign e mutaria o objeto
-    // compartilhado, vazando estado entre os testes.
-    findOne: vi.fn(async () => (servicoEncontrado ? { ...servicoEncontrado } : null)),
-    remove: vi.fn(async () => undefined),
+function montarServico() {
+  const servico = Object.assign(new Servico(), { id: 'servico-1', ...dtoBase });
+  const repository = {
+    create: vi.fn().mockReturnValue(servico),
+    save: vi.fn().mockResolvedValue(servico),
+    find: vi.fn().mockResolvedValue([servico]),
+    findOne: vi.fn().mockResolvedValue(servico),
+    remove: vi.fn().mockResolvedValue(servico),
   };
-
-  const service = new ServicosService(servicoRepository as unknown as Repository<Servico>);
-
-  return { service, servicoRepository };
+  const service = new ServicosService(repository as unknown as Repository<Servico>);
+  return { service, repository, servico };
 }
 
-describe('ServicosService.create', () => {
-  it('cria a entidade com os dados do DTO e persiste', async () => {
-    const { service, servicoRepository } = montarServicosService();
+describe('ServicosService', () => {
+  describe('create', () => {
+    it('persiste o serviço e retorna o resultado do banco com seu identificador', async () => {
+      const { service, repository, servico } = montarServico();
 
-    const resultado = await service.create(dtoBase);
+      await expect(service.create({ ...dtoBase })).resolves.toBe(servico);
 
-    expect(servicoRepository.create).toHaveBeenCalledWith(dtoBase);
-    expect(servicoRepository.save).toHaveBeenCalledWith(
-      expect.objectContaining({ nome: dtoBase.nome, preco: 4500 }),
-    );
-    expect(resultado).toEqual(expect.objectContaining({ nome: dtoBase.nome }));
-  });
-
-  it('mantém o estabelecimento vinculado ao serviço', async () => {
-    const { service, servicoRepository } = montarServicosService();
-
-    await service.create(dtoBase);
-
-    expect(servicoRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ estabelecimentoId: ESTABELECIMENTO_ID }),
-    );
-  });
-
-  it('propaga o erro do banco quando o save falha', async () => {
-    const { service } = montarServicosService({ erroNoSave: true });
-
-    await expect(service.create(dtoBase)).rejects.toThrow('falha no banco');
-  });
-});
-
-describe('ServicosService.findAllByEstabelecimento', () => {
-  it('lista apenas os serviços do estabelecimento informado', async () => {
-    const { service, servicoRepository } = montarServicosService();
-
-    const resultado = await service.findAllByEstabelecimento(ESTABELECIMENTO_ID);
-
-    expect(servicoRepository.find).toHaveBeenCalledWith({
-      where: { estabelecimentoId: ESTABELECIMENTO_ID },
+      expect(repository.create).toHaveBeenCalledWith(dtoBase);
+      expect(repository.save).toHaveBeenCalledWith(servico);
     });
-    expect(resultado).toHaveLength(1);
-    expect(resultado[0].estabelecimentoId).toBe(ESTABELECIMENTO_ID);
+
+    it('propaga a falha de persistência', async () => {
+      const { service, repository } = montarServico();
+      const erro = new Error('Falha ao persistir');
+      repository.save.mockRejectedValue(erro);
+
+      await expect(service.create({ ...dtoBase })).rejects.toBe(erro);
+    });
   });
 
-  it('retorna lista vazia quando o estabelecimento não tem serviços', async () => {
-    const { service } = montarServicosService({ servicos: [] });
+  describe('findAllByEstabelecimento', () => {
+    it('consulta apenas os serviços do estabelecimento solicitado', async () => {
+      const { service, repository, servico } = montarServico();
 
-    await expect(service.findAllByEstabelecimento(ESTABELECIMENTO_ID)).resolves.toEqual([]);
-  });
-});
+      await expect(service.findAllByEstabelecimento('estabelecimento-1')).resolves.toEqual([
+        servico,
+      ]);
 
-describe('ServicosService.findOne', () => {
-  it('retorna o serviço pelo id', async () => {
-    const { service, servicoRepository } = montarServicosService();
+      expect(repository.find).toHaveBeenCalledWith({
+        where: { estabelecimentoId: 'estabelecimento-1' },
+      });
+    });
 
-    const resultado = await service.findOne('serv-1');
+    it('retorna lista vazia quando não há serviços', async () => {
+      const { service, repository } = montarServico();
+      repository.find.mockResolvedValue([]);
 
-    expect(servicoRepository.findOne).toHaveBeenCalledWith({ where: { id: 'serv-1' } });
-    expect(resultado.id).toBe('serv-1');
-  });
+      await expect(service.findAllByEstabelecimento('estabelecimento-1')).resolves.toEqual([]);
+    });
 
-  it('retorna 404 quando o serviço não existe', async () => {
-    const { service } = montarServicosService({ servico: null });
+    it('propaga falhas de consulta', async () => {
+      const { service, repository } = montarServico();
+      const erro = new Error('Banco indisponível');
+      repository.find.mockRejectedValue(erro);
 
-    await expect(service.findOne('inexistente')).rejects.toBeInstanceOf(NotFoundException);
-    await expect(service.findOne('inexistente')).rejects.toThrow(
-      'Serviço com ID inexistente não encontrado.',
-    );
-  });
-});
-
-describe('ServicosService.update', () => {
-  it('atualiza apenas os campos enviados no DTO', async () => {
-    const { service, servicoRepository } = montarServicosService();
-    const dto: UpdateServicoDto = { nome: 'Barba Terapia', preco: 3000 };
-
-    await service.update('serv-1', dto);
-
-    expect(servicoRepository.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'serv-1',
-        nome: 'Barba Terapia',
-        preco: 3000,
-        // campos não enviados são preservados
-        duracao: dtoBase.duracao,
-        descricao: dtoBase.descricao,
-        estabelecimentoId: ESTABELECIMENTO_ID,
-      }),
-    );
+      await expect(service.findAllByEstabelecimento('estabelecimento-1')).rejects.toBe(erro);
+    });
   });
 
-  it('retorna o serviço atualizado', async () => {
-    const { service } = montarServicosService();
+  describe('findOne', () => {
+    it('retorna o serviço encontrado pelo identificador', async () => {
+      const { service, repository, servico } = montarServico();
 
-    const resultado = await service.update('serv-1', { duracao: 60 });
+      await expect(service.findOne(servico.id)).resolves.toBe(servico);
 
-    expect(resultado).toEqual(expect.objectContaining({ id: 'serv-1', duracao: 60 }));
+      expect(repository.findOne).toHaveBeenCalledWith({ where: { id: servico.id } });
+    });
+
+    it('lança uma exceção 404 com o identificador do serviço ausente', async () => {
+      const { service, repository } = montarServico();
+      repository.findOne.mockResolvedValue(null);
+
+      const resultado = service.findOne('inexistente');
+      await expect(resultado).rejects.toBeInstanceOf(NotFoundException);
+      await expect(resultado).rejects.toMatchObject({
+        status: 404,
+        message: 'Serviço com ID inexistente não encontrado.',
+      });
+    });
+
+    it('propaga falhas da busca sem convertê-las em recurso inexistente', async () => {
+      const { service, repository } = montarServico();
+      const erro = new Error('Banco indisponível');
+      repository.findOne.mockRejectedValue(erro);
+
+      await expect(service.findOne('servico-1')).rejects.toBe(erro);
+    });
   });
 
-  it('retorna 404 e não salva quando o serviço não existe', async () => {
-    const { service, servicoRepository } = montarServicosService({ servico: null });
+  describe('update', () => {
+    it('altera os campos enviados e preserva os campos omitidos', async () => {
+      const { service, repository } = montarServico();
 
-    await expect(service.update('inexistente', { nome: 'Barba Terapia' })).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
-    expect(servicoRepository.save).not.toHaveBeenCalled();
+      const resultado = await service.update('servico-1', { preco: 5000, pontoFidelidade: 10 });
+
+      expect(resultado).toMatchObject({
+        id: 'servico-1',
+        ...dtoBase,
+        preco: 5000,
+        pontoFidelidade: 10,
+      });
+      expect(repository.findOne).toHaveBeenCalledWith({ where: { id: 'servico-1' } });
+      expect(repository.save).toHaveBeenCalledWith(resultado);
+    });
+
+    it('permite zerar os pontos de fidelidade', async () => {
+      const { service, servico } = montarServico();
+      servico.pontoFidelidade = 10;
+
+      await expect(service.update(servico.id, { pontoFidelidade: 0 })).resolves.toMatchObject({
+        pontoFidelidade: 0,
+      });
+    });
+
+    it('preserva os dados quando o body é vazio', async () => {
+      const { service } = montarServico();
+
+      await expect(service.update('servico-1', {})).resolves.toMatchObject({
+        id: 'servico-1',
+        ...dtoBase,
+      });
+    });
+
+    it('não salva quando o serviço não existe', async () => {
+      const { service, repository } = montarServico();
+      repository.findOne.mockResolvedValue(null);
+
+      await expect(service.update('inexistente', { preco: 5000 })).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(repository.save).not.toHaveBeenCalled();
+    });
+
+    it('propaga falhas ao salvar a atualização', async () => {
+      const { service, repository } = montarServico();
+      const erro = new Error('Falha ao atualizar');
+      repository.save.mockRejectedValue(erro);
+
+      await expect(service.update('servico-1', { preco: 5000 })).rejects.toBe(erro);
+    });
   });
-});
 
-describe('ServicosService.remove', () => {
-  it('remove o serviço encontrado', async () => {
-    const { service, servicoRepository } = montarServicosService();
+  describe('remove', () => {
+    it('remove o serviço encontrado e retorna void', async () => {
+      const { service, repository, servico } = montarServico();
 
-    await expect(service.remove('serv-1')).resolves.toBeUndefined();
-    expect(servicoRepository.remove).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'serv-1' }),
-    );
-  });
+      await expect(service.remove(servico.id)).resolves.toBeUndefined();
 
-  it('retorna 404 e não remove quando o serviço não existe', async () => {
-    const { service, servicoRepository } = montarServicosService({ servico: null });
+      expect(repository.findOne).toHaveBeenCalledWith({ where: { id: servico.id } });
+      expect(repository.remove).toHaveBeenCalledWith(servico);
+    });
 
-    await expect(service.remove('inexistente')).rejects.toBeInstanceOf(NotFoundException);
-    expect(servicoRepository.remove).not.toHaveBeenCalled();
+    it('não remove quando o serviço não existe', async () => {
+      const { service, repository } = montarServico();
+      repository.findOne.mockResolvedValue(null);
+
+      await expect(service.remove('inexistente')).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.remove).not.toHaveBeenCalled();
+    });
+
+    it('propaga falhas de exclusão, como restrições do banco', async () => {
+      const { service, repository } = montarServico();
+      const erro = new Error('Serviço possui agendamentos');
+      repository.remove.mockRejectedValue(erro);
+
+      await expect(service.remove('servico-1')).rejects.toBe(erro);
+    });
   });
 });

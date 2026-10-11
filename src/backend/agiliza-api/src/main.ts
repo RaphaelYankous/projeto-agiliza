@@ -1,23 +1,15 @@
 import 'reflect-metadata';
-import { NestFactory, Reflector } from '@nestjs/core';
+import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { I18nValidationExceptionFilter, I18nValidationPipe } from 'nestjs-i18n';
 import { DocumentBuilder, SwaggerDocumentOptions, SwaggerModule } from '@nestjs/swagger';
-import { TimeoutInterceptor } from './common/interceptors/timeout.interceptor.js';
-import { ClassSerializerInterceptor } from '@nestjs/common';
+import { configurarApp } from './app.setup.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     routeConflictPolicy: { duplicate: 'error', shadow: 'warn' },
   });
 
-  app.setGlobalPrefix('api');
-  app.useGlobalPipes(new I18nValidationPipe());
-  app.useGlobalFilters(new I18nValidationExceptionFilter({ detailedErrors: false }));
-  app.useGlobalInterceptors(
-    new TimeoutInterceptor(),
-    new ClassSerializerInterceptor(app.get(Reflector)),
-  );
+  configurarApp(app);
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Agiliza API')

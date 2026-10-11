@@ -38,7 +38,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seções 3.2.2 e 3.2.7](#32-detalhamento-dos-payloads-de-requisição-e-resposta-exemplos) | [x] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
-| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `📝 Em Progresso` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
+| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.1](#51-conteinerização-de-serviços) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Vinícius CLaret Nunes] | `viniciusclaretnuns` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
 
@@ -217,7 +217,7 @@ erDiagram
 | `bloqueios_agenda` | Folgas e bloqueios de agenda. Sem `hora_inicio`/`hora_fim`, o bloqueio vale o dia todo. | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `data`). | RF-008 | Implementada |
 | `agendamentos` | Reservas de horário. O `status` é numérico (0 pendente, 1 confirmado, 2 concluído, 3 cancelado). | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
 | `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
-| `cliente_estabelecimentos` | Saldo de pontos de fidelidade de um cliente em cada estabelecimento. | PK composta (`cliente_id`, `estabelecimento_id`); FKs para `clientes` e `estabelecimentos` (`RESTRICT`). | RF-014 | Implementada (tabela); a lógica de acúmulo e resgate ainda não existe na API |
+| `cliente_estabelecimentos` | Saldo de pontos de fidelidade de um cliente em cada estabelecimento. | PK composta (`cliente_id`, `estabelecimento_id`); FKs para `clientes` e `estabelecimentos` (`RESTRICT`). | RF-014 | Implementada (saldo e crédito) |
 
 ### Decisões de modelagem
 
@@ -226,7 +226,7 @@ erDiagram
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
-- **Fidelidade como saldo:** a tabela `cliente_estabelecimentos` guarda um saldo (`pontos`) por par cliente + estabelecimento, e não um extrato de movimentos. É mais simples de consultar, mas não registra o histórico de acúmulos e resgates pedido no RF-014 ("registrando o resgate no histórico"). Se o histórico for necessário, falta uma tabela de movimentos (a antiga ideia de `movimentos_fidelidade`).
+- **Fidelidade como saldo:** a tabela `cliente_estabelecimentos` guarda um saldo (`pontos`) por par cliente + estabelecimento. O crédito e o saldo estão implementados; o extrato de movimentos, incluindo histórico e resgate, permanece previsto.
 - **MongoDB:** logs, artefatos e as avaliações da coleção `avaliacoes` (RF-013) ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
 
 ## 2.2. Integracao e Infraestrutura Distribuida
@@ -307,10 +307,14 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `DELETE` | `/api/bloqueios/{id}` | 	Remoção de um bloqueio | Sim | João Pedro Lopes |
 | `GET` | `/api/profissionais/{profissionalId}/horarios-disponiveis` | Cálculo de horários livres de um profissional em uma data | Sim | João Pedro Lopes |
 
-Ao alterar o status para `CONCLUIDO`, a API credita no saldo da relação
-`cliente_estabelecimento` os pontos definidos em `servico.ponto_fidelidade`.
-Essa operação ocorre na mesma transação do agendamento, e uma conclusão repetida
-não gera pontos novamente.
+O `PATCH /api/agendamentos/{id}` recebe um status inteiro: `0` (pendente), `1`
+(confirmado), `2` (concluído) ou `3` (cancelado). Ao concluir, a API credita os pontos
+do serviço no saldo de `cliente_estabelecimentos` somente quando o programa do
+estabelecimento está ativo e o serviço oferece pontos positivos. Status e crédito
+usam a mesma transação. Concluído e cancelado são estados definitivos: uma tentativa
+de alterá-los para outro estado retorna `409`; repetir o mesmo estado via `PATCH`
+retorna `200` sem novo crédito. A alteração permanece disponível a qualquer usuário
+autenticado, por decisão temporária; as permissões serão revisadas futuramente.
 
 ---
 
@@ -1576,23 +1580,22 @@ A verificação de papéis será implementada com **decorators e guards** do Nes
 
 A equipe adota a abordagem da pirâmide de testes, com três níveis complementares:
 
-1. **Testes unitários:** validam services, guards e utilitários de forma isolada. As dependências externas (repositórios/ORM, `JwtService`, `bcrypt`) são substituídas por mocks (`jest.fn()`), de modo que o teste falha somente por erro na regra de negócio testada.
-2. **Testes de integração/E2E das rotas:** sobem a aplicação NestJS em memória com `Test.createTestingModule` e disparam requisições HTTP contra os controllers usando Supertest. Verificam o contrato descrito na seção 3: status HTTP, formato do payload, validação de entrada, autenticação (JWT) e autorização (RBAC). O banco de dados é [mockado / um banco de teste isolado].
-3. **Testes de regras críticas:** cenários de maior risco, como o cálculo de disponibilidade e a prevenção de conflito de horários, recebem cobertura reforçada.
+1. **Testes unitários:** validam services, DTOs, guards e utilitários isoladamente com Vitest. As dependências externas (repositórios/ORM, `JwtService`, `bcrypt`) são substituídas por mocks (`vi.fn()`). As validações dos DTOs usam instâncias reais e `class-validator`.
+2. **Testes de contrato HTTP:** sobem uma aplicação NestJS de teste com `Test.createTestingModule` e disparam requisições usando Supertest. Exercitam controllers, services, guards e JWT reais, com persistência simulada, verificando status, corpos das respostas, validação e regras de acesso. O prefixo, os pipes, o filtro e os interceptors de produção são compartilhados por `src/app.setup.ts`.
+3. **Testes de integração com persistência:** previstos para verificar constraints, relacionamentos, transações e concorrência em bancos isolados. Cenários críticos, como o cálculo de disponibilidade e a prevenção de conflito de horários, devem receber cobertura reforçada nos níveis aplicáveis.
 
 **Critérios de priorização:** foram priorizados os módulos que concentram regra de negócio ou segurança (Autenticação/RBAC e Agendamentos), seguidos dos CRUDs de Estabelecimentos, Profissionais, Serviços e Clientes.
 
 **Padrões adotados:**
 
-- Cada rota é testada com pelo menos um cenário de sucesso e os cenários de erro documentados na seção 3.2 (400, 401, 403, 404, 409).
-- Rotas protegidas são testadas com token válido, sem token e com token de perfil não autorizado.
+- Cada rota deve ser testada com pelo menos um cenário de sucesso e os cenários de erro aplicáveis ao seu contrato (validação, autenticação, autorização, recurso inexistente, conflitos, timeout e falhas inesperadas).
+- Rotas protegidas devem ser testadas com token válido, ausente, inválido e expirado. Restrições de perfil são verificadas quando declaradas no endpoint.
 - Os testes são independentes entre si (dados criados no `beforeEach` e limpos no `afterEach`).
 - Testes unitários ficam ao lado do código, em arquivos `*.spec.ts`. Testes E2E ficam na pasta `test/`, em arquivos `*.e2e-spec.ts`.
 
 ### Como executar os testes localmente
 
-
-### Exemplo de Quadro de Cobertura de Testes:
+Execute os comandos em `src/backend/agiliza-api`:
 
 ```bash
 # Instalar dependências
@@ -1604,28 +1607,45 @@ npm run test
 # Testes unitários com relatório de cobertura
 npm run test:cov
 
-# Testes de integração/E2E
+# Testes de contrato HTTP
 npm run test:e2e
 ```
 
-Pré-requisitos: [Node.js 24.0.0], arquivo `.env.test` com `JWT_SECRET` e [variáveis do banco quando definidas]. O relatório HTML de cobertura é gerado em `coverage/lcov-report/index.html`.
+Para executar um subconjunto, acrescente um filtro: `npm test -- <filtro>` ou `npm run test:e2e -- <filtro>`, substituindo `<filtro>` pelo nome ou caminho desejado. As suítes com persistência simulada não exigem bancos, `.env.test` ou servidor externo; os testes HTTP usam segredo JWT exclusivo de teste.
 
-- **Ferramenta de Asserção Utilizada:** Jest (com `@nestjs/testing` e Supertest para as rotas HTTP)
+As duas configurações limitam a execução a dois workers. Em ambientes com pouca memória, acrescente `--maxWorkers=1` ao comando. A verificação completa abaixo usou o padrão de dois workers.
+
+A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com o compilador TypeScript e carrega `reflect-metadata` por meio de `test/setup.ts`. Isso permite exercitar a injeção de dependências e a identificação dos DTOs pelo Nest.
+
+- **Ferramentas Utilizadas:** Vitest, `@nestjs/testing`, `class-validator` e Supertest.
 - **Método de Execução do Comando de Teste:** `npm run test:cov`
-- **Cobertura Esperada/Alcançada:** esperada de no mínimo [80]% de linhas e branches em services e guards, imposta por `coverageThreshold` no `package.json`. Alcançada: [a preencher após a implementação].
+- **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
+
+Na verificação de **11/10/2026**, passaram **513 testes unitários em 32 arquivos e 329 testes HTTP em 7 arquivos**.
+
+A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
+Esses percentuais não representam a cobertura de todos os arquivos da aplicação nem comprovam integridade ou concorrência em bancos reais.
+
 
 ### Quadro de Cobertura de Testes
 
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| Módulo do Sistema | Tipo de Teste | Cenários Avaliados | Status da Suíte |
 |---|---|---|---|
-| Autenticação (`/auth`) | Unitário + Integração | Registro com sucesso (201), e-mail duplicado (409), login válido com emissão de JWT, senha incorreta e usuário inexistente (401), expiração do token | ⏳ Pendente |
-| Autorização (RBAC) | Unitário (guards) + Integração | Rota protegida sem token (401), perfil não autorizado (403), rotas `@Public()` acessíveis sem token, `RolesGuard` lendo metadados de `@Roles()` | ⏳ Pendente |
-| Estabelecimentos | Integração (com DB mockado) | Listagem completa (filtros e paginação ainda não implementados), criação com payload válido e inválido (400), detalhes e 404, edição parcial via `PATCH`, rota `admin/{adminId}`, exclusão (204) | ⏳ Pendente |
-| Avaliações (MongoDB) | Unitário (esqueleto `*.spec.ts` criado) | Criação (201), `nota` fora da faixa 1–5 e campos obrigatórios ausentes (400), sem token (401), 404 em detalhe/edição/exclusão, ordenação da listagem, exclusão (`deleted: true`) | ⏳ Pendente |
-| Profissionais | Integração (com DB mockado) | CRUD dentro de um estabelecimento, filtro por `servico`, agenda exigindo `data_inicio` e `data_fim`, 404 para profissional inexistente | ⏳ Pendente |
-| Serviços | Unitário (service e controller, com repositório mockado) + Integração (pendente) | Criação aplicando o DTO e vinculando o estabelecimento (`201`), falha de banco propagada, listagem filtrada por estabelecimento e lista vazia (`200`/`[]`), detalhe (`200`/`404` com mensagem), edição parcial alterando **só** os campos enviados (`200`/`404` sem `save`), exclusão (`204`/`404`), injeção do `estabelecimentoId` da rota no DTO e sobrescrita de valor enviado no corpo, validações do `CreateServicoDto` (`preco`/`duracao` inteiros e positivos, campos obrigatórios → `400`) — **18 testes em [`servicos.service.spec.ts`](../src/backend/agiliza-api/src/servicos/servicos.service.spec.ts) e [`servicos.controller.spec.ts`](../src/backend/agiliza-api/src/servicos/servicos.controller.spec.ts)** | 📝 Em Progresso |
-| Clientes | Unitário (service, com DB mockado) + Integração (pendente) | Cadastro com sucesso (`201`), e-mail/CPF duplicados (`409`), hash da senha via `bcrypt`, conversão da foto de base64 para binário, rollback em falha do banco (`400`), listagem e perfil com `usuario` carregado (`200`/`404`), edição parcial via `PATCH` (campos do usuário, senha re-hasheadada, limpeza da foto, `409` de e-mail/CPF em uso, `404`), exclusão removendo o `usuario` vinculado (`204`/`404`) — **17 testes em [`clientes.service.spec.ts`](../src/backend/agiliza-api/src/clientes/clientes.service.spec.ts)** | 📝 Em Progresso |
-| Agendamentos | Unitário + Integração | Cálculo de disponibilidade (respeita horário do profissional e duração do serviço), criação com sucesso, conflito de horário (409), alteração de status via PATCH, cancelamento (204), listagem filtrada | ⏳ Pendente |
+| Autenticação (`/auth`) | Unitário + contrato HTTP | Login válido com JWT, senha incorreta e usuário inexistente (401), validação traduzida (400), conteúdo e expiração do token | ✔️ Unitários e HTTP entregues |
+| Usuários | Unitário + contrato HTTP | Cadastro público, hash e serialização, unicidade no DTO (400) e no banco simulado (409), validação do perfil, listagem autenticada | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Administradores | Unitário + contrato HTTP | Cadastro público transacional, CRUD restrito a admin, hash, atualização parcial, duplicidade (409), recurso ausente (404), exclusão (204) | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
+| Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por admin, listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408 e erro 500 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), chamadas de commit/rollback com mocks, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, cálculo de slots pela duração, bloqueios integrais/parciais, 400/401/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de notificação após o commit | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
+| E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |
+
+Os testes seguem o contrato atualmente implementado. A persistência simulada verifica as chamadas e a ordem das operações transacionais, mas não comprova rollback, constraints ou concorrência em bancos reais.
 ---
 
 # 5. Instruções de Implantação e DevOps

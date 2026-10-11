@@ -16,6 +16,15 @@ function contextFor(handler: Function, controller: Function): ExecutionContext {
 }
 
 describe('resolveAccessPolicy', () => {
+  it('rejeita uma declaração de perfis vazia', () => {
+    class Controller {}
+    const handler = () => undefined;
+    Reflect.defineMetadata(ROLES_KEY, [], handler);
+    expect(() => resolveAccessPolicy(reflector, contextFor(handler, Controller))).toThrow(
+      InternalServerErrorException,
+    );
+  });
+
   it('requer autenticação quando não há policy declarada', () => {
     class Controller {}
     const handler = () => undefined;
