@@ -222,7 +222,6 @@ erDiagram
 ### Decisões de modelagem
 
 - **Um único cadastro de credenciais:** `usuarios` guarda e-mail, CPF, nome e senha de qualquer perfil. `admins`, `clientes` e `profissionais` guardam só o que é específico de cada perfil, ligados 1:1 a `usuarios`. Isso evita repetir a senha em três tabelas e mantém o login atual (`/auth/login`) funcionando com uma tabela só.
-- **Perfil `admin`:** o valor do enum no banco é `admin`. Em trechos anteriores desta documentação, o mesmo perfil aparece como `dono`.
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
@@ -727,7 +726,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 >
 > **Modelagem:** `preco` é um inteiro em **centavos** (`4500` = R$ 45,00 — evita ponto flutuante), `duracao` é um inteiro em **minutos** e `pontoFidelidade` tem `DEFAULT 0` no banco. Existe relação `1:N` com `agendamentos` (`FK_agendamentos_servico ... ON DELETE RESTRICT`). O vínculo com `estabelecimentos` é apenas lógico (`estabelecimento_id varchar(36)` **sem chave estrangeira**).
 >
-> **Autorização:** o `AuthGuard` é global (`APP_GUARD` em [`auth.module.ts`](../src/backend/agiliza-api/src/auth/auth.module.ts)) e **nenhuma rota deste controller usa `@Public()` nem `@Roles()`**. Ou seja, **as cinco rotas exigem token JWT** e podem ser executadas por qualquer perfil autenticado (dono, profissional ou cliente). Sem token:
+> **Autorização:** o `AuthGuard` é global (`APP_GUARD` em [`auth.module.ts`](../src/backend/agiliza-api/src/auth/auth.module.ts)) e **nenhuma rota deste controller usa `@Public()` nem `@Roles()`**. Ou seja, **as cinco rotas exigem token JWT** e podem ser executadas por qualquer perfil autenticado (admin, profissional ou cliente). Sem token:
 > ```json
 > { "statusCode": 401, "message": "Usuário não autenticado" }
 > ```
@@ -1561,13 +1560,13 @@ O controle de acesso será baseado em papéis (RBAC), com os perfis definidos na
 
 | Perfil | Descrição |
 | --- | --- |
-| `dono` | Administrador/gerente do estabelecimento (acesso ao painel de gestão) |
+| `admin` | Administrador/gerente do estabelecimento (acesso ao painel de gestão) |
 | `profissional` | Profissional vinculado ao estabelecimento (consulta da própria agenda) |
 | `cliente` | Cliente final (busca, agendamento e histórico) |
 
 A verificação de papéis será implementada com **decorators e guards** do NestJS:
 
-- Decorator `@Roles('dono')` aplicado a controllers/rotas, gravando os papéis permitidos como metadados via `Reflector`;
+- Decorator `@Roles('admin')` aplicado a controllers/rotas, gravando os papéis permitidos como metadados via `Reflector`;
 - Um `RolesGuard` que lê esses metadados e compara com `request.user.perfil` (extraído do JWT), devolvendo `403 Forbidden` em caso de perfil não autorizado;
 
 ---
@@ -1611,10 +1610,6 @@ npm run test:cov
 npm run test:e2e
 ```
 
-Para executar um subconjunto, acrescente um filtro: `npm test -- <filtro>` ou `npm run test:e2e -- <filtro>`, substituindo `<filtro>` pelo nome ou caminho desejado. As suítes com persistência simulada não exigem bancos, `.env.test` ou servidor externo; os testes HTTP usam segredo JWT exclusivo de teste.
-
-As duas configurações limitam a execução a dois workers. Em ambientes com pouca memória, acrescente `--maxWorkers=1` ao comando. A verificação completa abaixo usou o padrão de dois workers.
-
 A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com o compilador TypeScript e carrega `reflect-metadata` por meio de `test/setup.ts`. Isso permite exercitar a injeção de dependências e a identificação dos DTOs pelo Nest.
 
 - **Ferramentas Utilizadas:** Vitest, `@nestjs/testing`, `class-validator` e Supertest.
@@ -1624,8 +1619,6 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 Na verificação de **11/10/2026**, passaram **513 testes unitários em 32 arquivos e 329 testes HTTP em 7 arquivos**.
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
-Esses percentuais não representam a cobertura de todos os arquivos da aplicação nem comprovam integridade ou concorrência em bancos reais.
-
 
 ### Quadro de Cobertura de Testes
 
@@ -1646,6 +1639,7 @@ Esses percentuais não representam a cobertura de todos os arquivos da aplicaç�
 | E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |
 
 Os testes seguem o contrato atualmente implementado. A persistência simulada verifica as chamadas e a ordem das operações transacionais, mas não comprova rollback, constraints ou concorrência em bancos reais.
+
 ---
 
 # 5. Instruções de Implantação e DevOps
