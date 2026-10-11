@@ -38,7 +38,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seções 3.2.2 e 3.2.7](#32-detalhamento-dos-payloads-de-requisição-e-resposta-exemplos) | [x] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 3.3](#33-segurança-e-autorização) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
-| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `📝 Em Progresso` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
+| **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.1](#51-conteinerização-de-serviços) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Vinícius CLaret Nunes] | `viniciusclaretnuns` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
 
@@ -1621,27 +1621,11 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Método de Execução do Comando de Teste:** `npm run test:cov`
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
-Na verificação de **11/10/2026**, passaram **513 testes unitários em 32 arquivos e 329 testes HTTP em 7 arquivos**, sem falhas. Os 19 testes de `src/agenda/agenda.service.spec.ts` também passaram na execução isolada.
+Na verificação de **11/10/2026**, passaram **513 testes unitários em 32 arquivos e 329 testes HTTP em 7 arquivos**.
 
-Os testes de agendamentos simulam falhas de notificação e podem emitir mensagens como `ERROR [AgendamentosService] Não foi possível enviar o e-mail de agendamento cancelado: banco fora do ar`. Esse log é esperado nos cenários que verificam a preservação do agendamento após o commit quando o envio de e-mail falha. O resultado da suíte deve ser conferido no resumo do Vitest (`passed`/`failed`) e no código de saída do comando.
+A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
+Esses percentuais não representam a cobertura de todos os arquivos da aplicação nem comprovam integridade ou concorrência em bancos reais.
 
-A cobertura unitária medida sobre services, guards, política de acesso e validador
-de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
-Esses percentuais não representam a cobertura de todos os arquivos da aplicação
-nem comprovam integridade ou concorrência em bancos reais.
-
-O build e a verificação de tipos também passaram. O lint terminou sem erros, com seis avisos de imports não utilizados em arquivos de produção.
-
-O comando utilizado para essa medição foi:
-
-```bash
-npm run test:cov -- \
-  --coverage.include='src/**/*.service.ts' \
-  --coverage.include='src/auth/guards/*.ts' \
-  --coverage.include='src/auth/policies/access-policy.ts' \
-  --coverage.include='src/common/validators/*.validator.ts' \
-  --coverage.reporter=text
-```
 
 ### Quadro de Cobertura de Testes
 
