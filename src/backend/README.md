@@ -34,30 +34,6 @@ npm run test:e2e
 npm run test:cov
 ```
 
-Os testes unitários ficam junto ao código, em arquivos `*.spec.ts`, e validam services,
-DTOs, guards e utilitários isoladamente. Dependências externas são substituídas por
-mocks do Vitest (`vi.fn()`), enquanto as validações dos DTOs usam `class-validator`.
+Para executar um subconjunto, acrescente um filtro ao comando: `npm test -- <caminho>` ou `npm run test:e2e -- <caminho>`, substituindo `<caminho>` pelo nome ou caminho desejado.
 
-Os testes de contrato HTTP ficam em `test/`, em arquivos `*.e2e-spec.ts`. Eles montam
-uma aplicação Nest de teste, enviam requisições com Supertest e verificam status,
-corpos das respostas, validação, autenticação e autorização conforme cada endpoint.
-A persistência é simulada, com mocks renovados a cada teste e JWTs assinados com um
-segredo exclusivo de teste. Essas suítes não exigem bancos, `.env.test` ou uma API
-previamente iniciada.
-
-Para executar um subconjunto, acrescente um filtro ao comando: `npm test -- <filtro>`
-ou `npm run test:e2e -- <filtro>`, substituindo `<filtro>` pelo nome ou caminho desejado.
-
-Fixtures, mocks e a criação da aplicação HTTP de teste são compartilhados em
-`test/helpers/`. As configurações do Vitest limitam a execução a dois workers para
-controlar o consumo de memória à medida que a quantidade de suítes aumenta.
-
-`src/app.setup.ts` centraliza o prefixo, os pipes, o filtro e os interceptors globais,
-compartilhados pela aplicação e pelos testes. A configuração `vitest.config.e2e.ts`
-usa o compilador TypeScript para preservar os metadados dos decorators utilizados
-pelo Nest na injeção de dependências e na identificação dos DTOs.
-
-Constraints, relacionamentos, transações e concorrência em banco real devem ser
-verificados em testes de integração com bancos isolados, ainda previstos. A estratégia
-e o acompanhamento por módulo estão em
-[Estratégia e Relatório de Testes Automatizados](../../docs/backend-apis.md#4-estratégia-e-relatório-de-testes-automatizados).
+A estratégia e o acompanhamento por módulo estão em [Estratégia e Relatório de Testes Automatizados](../../docs/backend-apis.md#4-estratégia-e-relatório-de-testes-automatizados).
