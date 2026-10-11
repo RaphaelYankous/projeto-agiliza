@@ -11,8 +11,8 @@
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
 | Etapa 1 | `97%` | `25` |
+| Etapa 2 | `100%` | `5` |
 
----
 
 ## 🔍 Avaliação por Etapa
 
@@ -24,4 +24,12 @@
 *   **Atividades Pendentes/Incompletas**:
     - Nenhuma pendência na tarefa sob sua responsabilidade (T1.9).
 *   **Parecer do Professor**: A entrega mais completa da etapa em profundidade de detalhe: texto, tabela de navegação, diagrama de fluxo e wireframes de todas as telas, todos com leitura de usabilidade explícita (gestos, tabs, transições). Trabalho construído em múltiplas sessões entre 01/09 e 02/09, com iteração visível no conteúdo (não apenas commits repetidos sem substância).
+
+### 🏗️ ETAPA 2 - Desenvolvimento de Funcionalidades da API
+*   **Participação**: `100%` — Commits: `5`
+*   **Atividades Entregues**:
+    - CRUD de administradores — commit `eb7fae0`: criação do módulo, controller, service, entidade, DTOs e migration da tabela de administradores.
+    - Fluxo de fidelidade — commits `cf0aea8`, `d354fe4`, `a160a56`, `b9e2a34`: crédito de pontos na conclusão do agendamento, integração com cliente e estabelecimento, prevenção de pontuação duplicada, testes automatizados e documentação da API.
+*   **Atividades Pendentes/Incompletas**:
+    - Nenhuma pendência nas entregas sob sua responsabilidade.
 
