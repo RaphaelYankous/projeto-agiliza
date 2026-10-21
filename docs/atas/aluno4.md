@@ -10,11 +10,26 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 2 | `72%` | `7` |
 | Etapa 1 | `97%` | `25` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
+*   **Participação**: `72%` — Commits: `7`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - F3 — Administradores: implementou CRUD — commit(s) `eb7fae0`
+    - F10 — Fidelidade: implementou fluxo e testes — commit(s) `cf0aea8`, `d354fe4`, `b9e2a34`
+*   **Atividades Entregues**:
+    - CRUD de Administradores (H36b) — commit `eb7fae0`: controller, service, DTOs, entidade e migration `CreateAdminsTable`.
+    - Fluxo de fidelidade (H36b/H35b) — commits `cf0aea8`, `d354fe4`: tabela `cliente_estabelecimentos`, FKs, service de crédito de pontos e integração na conclusão do agendamento.
+    - Testes do fluxo de fidelidade (H36c) — commit `b9e2a34`: cerca de 86 linhas de testes no service de agendamentos e 5 linhas de documentação.
+*   **Atividades Pendentes/Incompletas**:
+    - Sua participação não consta no Quadro de Contribuição Real (admins e fidelidade não têm linha atribuída); registrar as atividades no quadro.
+    - Documentação própria dos módulos Admin e Fidelidade (rotas, payloads) é mínima ou ausente.
+*   **Parecer do Professor**: Entrega técnica relevante e correta (admins e fidelidade, com testes), mas com pouca documentação e sem registro no quadro de contribuição. Poucos commits, porém substanciais. Documente os endpoints de Administradores e o fluxo de fidelidade na próxima rodada.
 
 ### 🏗️ ETAPA 1 - Etapa 1: Contexto e Planejamento da Solução Distribuída
 *   **Participação**: `97%` — Commits: `25`

@@ -10,11 +10,26 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 2 | `70%` | `6` |
 | Etapa 1 | `97%` | `16` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
+*   **Participação**: `70%` — Commits: `6`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - F7 — Agenda de profissionais (disponibilidade e bloqueios): implementou módulo e documentou — commit(s) `01af7e9`, `e3699a5`
+    - F13 — Testes automatizados: definiu a estratégia (seção 4); contribuição pontual — commit(s) `e1948a0`
+*   **Atividades Entregues**:
+    - Módulo de Agenda: disponibilidades semanais, bloqueios e cálculo de horários livres (H36b) — commit `01af7e9`: controller, service, DTOs, entidades e migration `CreateAgenda`.
+    - Documentação dos endpoints de Agenda, seção 3.2.8 (H36a) — commits `e3699a5`, `819d9fa`: cerca de 270 linhas com rotas, payloads e erros.
+    - Estratégia de testes automatizados, seção 4 (H36c) — commit `e1948a0`: pirâmide de testes, padrões e critérios de priorização.
+*   **Atividades Pendentes/Incompletas**:
+    - T2.6 (Desenvolvimento de testes automatizados) consta no quadro como de sua responsabilidade, mas os arquivos de teste (inclusive os da Agenda) foram commitados por Pedro e Leticia; não há commit seu em `*.spec.ts`/`*.e2e-spec.ts`.
+    - O status `Entregue` declarado no quadro para T2.6 não corresponde à autoria real.
+*   **Parecer do Professor**: Entrega consistente em código (Agenda) e em documentação (3.2.8 e estratégia de testes), com boa qualidade técnica. Porém a tarefa de testes que lhe foi atribuída não tem commit seu: a autoria dos testes é de colegas. Para as próximas etapas, entregue os testes do módulo que você desenvolveu.
 
 ### 🏗️ ETAPA 1 - Etapa 1: Contexto e Planejamento da Solução Distribuída
 *   **Participação**: `97%` — Commits: `16`

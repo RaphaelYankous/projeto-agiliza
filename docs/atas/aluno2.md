@@ -10,11 +10,28 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 2 | `92%` | `13` |
 | Etapa 1 | `97%` | `8` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
+*   **Participação**: `92%` — Commits: `13`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - F12 — Modelagem e persistência (DER, schema, migrations): modelou e documentou — commit(s) `cda708b`, `864bac8`, `cfba4b2`
+    - F8 — Agendamentos (criação, conflito, cancelamento): implementou — commit(s) `315dff8`, `47a55a3`, `08d45ba`
+    - F9 — Notificações por e-mail: implementou módulo e templates — commit(s) `99e31b8`, `7793c86`
+*   **Atividades Entregues**:
+    - Modelagem e persistência, DER e schema (T2.2, H36b/H35b) — commits `cda708b`, `864bac8`, `c8f9bba`: DER Mermaid completo, descrição das tabelas e decisões de modelagem (UUID, double booking, fidelidade, MongoDB), correspondendo ao código.
+    - Migrations e alinhamento de entidades — commits `cfba4b2`, `3a69bb7`, `11c5193`: migration de alinhamento ao schema e entidade/tabela de agendamentos.
+    - Core de Agendamentos (H36b) — commits `315dff8`, `47a55a3`, `08d45ba`, `7793c86`: criação, verificação de disponibilidade e bloqueios, conflito 409, cancelamento.
+    - Módulo de e-mail transacional (H35b) — commits `99e31b8`, `7793c86`: templates e envio em criação/cancelamento.
+*   **Atividades Pendentes/Incompletas**:
+    - Não há testes de sua autoria para os módulos de Agendamentos e e-mail (os testes foram feitos por colegas).
+    - A documentação da seção 3.2.6 (Agendamentos) merece revisão final de consistência com o código atual.
+*   **Parecer do Professor**: Contribuição forte e bem distribuída entre modelagem, regra de negócio central (agendamentos) e integração de e-mail, com documentação aderente ao código. Participação constante de 01/10 a 10/10. Seguir a mesma linha, acrescentando testes para os módulos de sua autoria.
 
 ### 🏗️ ETAPA 1 - Etapa 1: Contexto e Planejamento da Solução Distribuída
 *   **Participação**: `97%` — Commits: `8`

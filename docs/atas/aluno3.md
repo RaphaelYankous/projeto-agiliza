@@ -10,11 +10,27 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 2 | `82%` | `19` |
 | Etapa 1 | `98%` | `24` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
+*   **Participação**: `82%` — Commits: `19`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - F4 — Estabelecimentos (com latitude/longitude): implementou CRUD e documentou — commit(s) `69ace2b`, `33ea34a`, `73ed6c1`
+    - F11 — Avaliações (MongoDB): implementou CRUD e documentou — commit(s) `2252fd6`, `603fd64`
+*   **Atividades Entregues**:
+    - CRUD de Estabelecimentos com latitude/longitude (T2.3, H36b) — commits `69ace2b`, `33ea34a`, `b70b14f`: entidade, DTOs, controller, service e migrations.
+    - CRUD de Avaliações em MongoDB (H36b/H35b) — commit `2252fd6`: schema Mongoose, controller, service e DTOs.
+    - Seção 2.2 Integração e Infraestrutura Distribuída (T2.5, H35b) — commit `992e9f7`; documentação dos payloads 3.2.2 e 3.2.7 — commits `73ed6c1`, `603fd64`, `d1fb623`.
+*   **Atividades Pendentes/Incompletas**:
+    - T2.7 (Dockerfile e docker-compose) está marcada `Entregue`, mas não existe Dockerfile/compose no repositório e a seção 5.1 afirma que a equipe optou por execução local sem Docker: atividade não entregue.
+    - T2.5 (gateway/clientes HTTP externos): a seção 2.2 é descritiva e não há implementação de gateway ou cliente externo de sua autoria; parcial.
+    - Vários commits são triviais ("Hello/Goodbye", remoção de swagger e node_modules), sem valor de entrega.
+*   **Parecer do Professor**: Boa entrega de código (Estabelecimentos e Avaliações/MongoDB) e documentação correspondente. A atividade de conteinerização declarada como entregue não existe, e a de integração está só em texto; o status do quadro precisa refletir a realidade. Priorizar a entrega efetiva do que foi assumido.
 
 ### 🏗️ ETAPA 1 - Etapa 1: Contexto e Planejamento da Solução Distribuída
 *   **Participação**: `98%` — Commits: `24`

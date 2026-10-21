@@ -10,11 +10,26 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 2 | `74%` | `7` |
 | Etapa 1 | `82%` | `12` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
+*   **Participação**: `74%` — Commits: `7`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - F5 — Profissionais: implementou CRUD — commit(s) `499e95a`, `f36c600`, `1b9eac9`
+    - F14 — Proposta de implantação e CI/CD: documentou — commit(s) `e782eb1`, `6aafb82`
+*   **Atividades Entregues**:
+    - Proposta de implantação e CI/CD (T2.8, H35c/H36c) — commits `e782eb1`, `6aafb82`: modelo de CI/CD planejado e arquitetura física proposta (seção 5.2), cerca de 145 linhas com detalhamento próprio.
+    - CRUD de Profissionais (H36b) — commits `499e95a`, `f36c600`, `1b9eac9`: controller, service, DTOs, entidade e migration.
+*   **Atividades Pendentes/Incompletas**:
+    - A documentação da seção 3.2.3 (Profissionais) segue com exemplos fora do código real (IDs numéricos, snake_case, campos embutidos) e a tabela 3.1 lista seus endpoints como `[Nome do Aluno]`.
+    - O CRUD de Profissionais não consta no quadro de contribuição, e não há testes de sua autoria para ele.
+    - Parte dos commits é de vídeo/quadro (valor baixo).
+*   **Parecer do Professor**: Entrega correta na proposta de infraestrutura/CI/CD e no CRUD de profissionais, ambos com conteúdo autoral. Falta alinhar a documentação dos endpoints ao código e registrar a atividade no quadro. Evolua para testes e documentação do módulo que desenvolveu.
 
 ### 🏗️ ETAPA 1 - Etapa 1: Contexto e Planejamento da Solução Distribuída
 *   **Participação**: `82%` — Commits: `12`
