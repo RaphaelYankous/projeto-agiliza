@@ -221,7 +221,7 @@ erDiagram
 
 ### Decisões de modelagem
 
-- **Um único cadastro de credenciais:** `usuarios` guarda e-mail, CPF, nome e senha de qualquer perfil. `admins`, `clientes` e `profissionais` guardam só o que é específico de cada perfil, ligados 1:1 a `usuarios`. Isso evita repetir a senha em três tabelas e mantém o login atual (`/auth/login`) funcionando com uma tabela só.
+- **Um único cadastro de credenciais:** `usuarios` guarda e-mail, CPF, nome e senha de qualquer perfil. `admins`, `clientes` e `profissionais` guardam só o que é específico de cada perfil, ligados 1:1 a `usuarios`. Isso evita repetir a senha em três tabelas e mantém o login atual (`api/auth/login`) funcionando com uma tabela só.
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
@@ -261,8 +261,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 
 | Método / Verbo | Caminho da Rota (URI) | Descrição do Recurso / Ação | Reclama Autenticação? | Responsável Técnico |
 | :---: | :--- | :--- | :---: | :---: |
-| `POST` | `/api/auth/register` | Criação de conta (cliente, admin ou profissional) | Não | [Nome do Aluno] |
-| `POST` | `/api/auth/login` | Autenticação e geração de JWT | Não | [Nome do Aluno] |
+| `POST` | `/api/auth/register` | Criação de conta (cliente, admin ou profissional) | Não | Pedro Ivo Dias Ferreira da Silva |
+| `POST` | `/api/auth/login` | Autenticação e geração de JWT | Não | Pedro Ivo Dias Ferreira da Silva |
 | `GET` | `/api/estabelecimentos` | Listagem de estabelecimentos (sem filtros/paginação nesta versão) | Não | Kelven Rodrigues da Silva |
 | `POST` | `/api/estabelecimentos` | Criação de um novo estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | Kelven Rodrigues da Silva |
@@ -372,7 +372,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```json
   {
     "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "expiresIn": 3600,
+    "expiresIn": 600,
     "user": { "id": 123, "nome": "Usuário Um", "perfil": "cliente" }
   }
   ```
@@ -1564,7 +1564,7 @@ O controle de acesso será baseado em papéis (RBAC), com os perfis definidos na
 | `profissional` | Profissional vinculado ao estabelecimento (consulta da própria agenda) |
 | `cliente` | Cliente final (busca, agendamento e histórico) |
 
-A verificação de papéis será implementada com **decorators e guards** do NestJS:
+A verificação de papéis segue o padrão de **decorators e guards** do NestJS:
 
 - Decorator `@Roles('admin')` aplicado a controllers/rotas, gravando os papéis permitidos como metadados via `Reflector`;
 - Um `RolesGuard` que lê esses metadados e compara com `request.user.perfil` (extraído do JWT), devolvendo `403 Forbidden` em caso de perfil não autorizado;
