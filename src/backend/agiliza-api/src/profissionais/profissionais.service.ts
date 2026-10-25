@@ -45,21 +45,17 @@ export class ProfissionaisService {
     return profissional;
   }
 
-  async update(
-    id: string,
-    updateProfissionalDto: UpdateProfissionalDto,
-  ): Promise<Profissional> {
-    const profissional = await this.findOne(id);
-
-    const profissionalAtualizado = Object.assign(
-      profissional,
-      updateProfissionalDto,
-    );
-
-    return this.profissionalRepository.save(
-      profissionalAtualizado,
-    );
-  }
+ async update(
+  id: string,
+  updateProfissionalDto: UpdateProfissionalDto,
+): Promise<Profissional> {
+  await this.findOne(id);
+  await this.profissionalRepository.update(
+    { id },
+    updateProfissionalDto,
+  );
+  return this.findOne(id);
+}
 
   async remove(id: string): Promise<void> {
     const profissional = await this.findOne(id);
