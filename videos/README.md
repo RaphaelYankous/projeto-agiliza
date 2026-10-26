@@ -15,7 +15,7 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 ## Etapa 2
 
 - [João Pedro Lopes da Silva](https://youtu.be/fNdMHGuhI28)
-- [Raphael Yankous Machado Clemente](https://youtu.be/wYTI_8e3POM)
+- [Raphael Yankous Machado Clemente](https://youtu.be/watch?v=1bh5K3lMs9c)
 - [Kelven Rodrigues da Silva](https://youtu.be/5oF-0NasgVc)
 - [Leticia Beatriz da Silva](https://youtu.be/ox_v3qaqVuY)
 - [Pedro Ivo Dias Ferreira da Silva](https://www.youtube.com/watch?v=s_R4fyj9e0A)
