@@ -1,6 +1,6 @@
 # 💻 Módulo Frontend (Aplicação Web)
 
-Este diretório deve conter todo o código-fonte da aplicação Web do projeto (interface responsiva).
+Este diretório contém o código-fonte da aplicação Web do projeto **Agiliza** (interface responsiva construída em React com Vite).
 
 ---
 
@@ -9,13 +9,31 @@ Este diretório deve conter todo o código-fonte da aplicação Web do projeto (
 Para manter a organização e a qualidade do projeto, garanta que:
 1. O frontend consuma de forma dinâmica as APIs construídas no módulo [backend](../../src/backend).
 2. O layout seja responsivo e reflita as escolhas de design e wireframes descritas em [docs/frontend-web.md](../../docs/frontend-web.md).
-3. A pasta possua os roteiros de testes de interface adequados.
+3. A estrutura de componentes e páginas siga o padrão modular adotado na pasta `src/`.
 
-## 🛠️ Como Executar a Aplicação (Preencher)
+---
 
-*[Estudantes: substituam esta seção pelas instruções reais de infraestrutura de desenvolvimento do Frontend Web]*
+## 📁 Estrutura de Pastas (`src/`)
 
-1. **Requisitos Prévios**: [Instalar Node.js, etc]
-2. **Setup do Projeto**: `[npm install]`
-3. **Execução**: `[npm run dev]`
-4. **Testes**: `[npm run test]`
+```text
+src/
+├── assets/          # Arquivos estáticos
+├── components/      # Componentes globais e reutilizáveis
+├── pages/           # Páginas da aplicação
+├── styles/          # Estilos globais global.css e colors.js
+├── App.tsx          # Componente raiz
+└── main.tsx         # Ponto de entrada da aplicação
+```
+
+### 1. Setup do Projeto
+Abra o seu terminal na pasta do frontend (onde está o arquivo `package.json`) e instale as dependências:
+
+```bash
+npm install
+```
+## 2. Execução (Modo de Desenvolvimento)
+Para rodar a aplicação localmente em tempo de desenvolvimento:
+
+```bash
+npm run dev
+```
