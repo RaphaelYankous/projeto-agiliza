@@ -1,5 +1,6 @@
 import logoAgiliza from '../../assets/logo-agiliza.png'
-import { Button } from '../../components/button'
+import { Link } from 'react-router'
+import { Button } from '../../components/Button'
 
 export function Home() {
   const handleAcaoEquipe = () => {
@@ -62,8 +63,11 @@ export function Home() {
           </div>
 
           {/* Botão Reutilizável Adicionado Abaixo do Grid */}
-          <div style={{ marginTop: '32px' }}>
+          <div className="home-actions">
             <Button text="Iniciar Desenvolvimento" onClick={handleAcaoEquipe} />
+            <Link to="/cadastro" className="home-link-cta">
+              Criar conta
+            </Link>
           </div>
         </div>
       </main>

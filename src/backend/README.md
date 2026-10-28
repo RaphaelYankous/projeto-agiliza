@@ -19,6 +19,16 @@ Para manter a organização e a qualidade do projeto, garanta que:
 4. **Execução:** `npm run start:dev`
 5. **Testes**: `npm run test`
 
+### CORS (acesso pelo front web)
+
+A API só aceita chamadas do navegador vindas das origens listadas em `CORS_ORIGIN`
+(em `src/config/development.env`, separadas por vírgula). Sem a variável, o padrão é
+`http://localhost:5173`, a porta do front em `npm run dev`.
+
+```env
+CORS_ORIGIN=http://localhost:5173
+```
+
 ## Testes com Vitest
 
 Execute os comandos abaixo em `src/backend/agiliza-api`, após instalar as dependências:
