@@ -1615,9 +1615,12 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Método de Execução do Comando de Teste:** `npm run test:cov`
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
-Na verificação de **11/10/2026**, passaram **513 testes unitários em 32 arquivos e 329 testes HTTP em 7 arquivos**.
+### Evidência de Testes
+Na verificação passaram **513 testes unitários em 32 arquivos e 329 testes HTTP em 7 arquivos**.
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
+
+<img width="883" height="255" alt="image" src="https://github.com/user-attachments/assets/e3c39c2e-9978-4ac3-af03-e65566f13d01" />
 
 ### Quadro de Cobertura de Testes
 
