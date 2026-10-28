@@ -6,6 +6,10 @@ export function repositoryMock<T extends object>(registro: T) {
       (dados: object) => Object.assign(Object.create(Object.getPrototypeOf(registro)), dados) as T,
     ),
     save: vi.fn(async (dados: T) => Object.assign(registro, dados)),
+    update: vi.fn(async (_criterio: unknown, dados: Partial<T>) => {
+      Object.assign(registro, dados);
+      return { affected: 1 };
+    }),
     find: vi.fn(async () => [registro]),
     findOne: vi.fn(async (_opcoes: unknown): Promise<T | null> => registro),
     findOneBy: vi.fn(async (_opcoes: unknown): Promise<T | null> => registro),
