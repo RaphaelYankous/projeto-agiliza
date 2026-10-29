@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { AppLayout } from './components/AppLayout'
 import { AuthProvider } from './contexts/AuthProvider'
 import { Cadastro } from './pages/Cadastro'
 import { Home } from './pages/Home'
@@ -13,7 +14,9 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route element={<RotaProtegida />}>
-            <Route path="/" element={<Home />} />
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<Home />} />
+            </Route>
           </Route>
 
           <Route element={<RotaPublica />}>

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import styles from './Alert.module.css'
 
 type AlertProps = {
-  /** `error` para falhas, `success` para confirmações. */
   variant: 'error' | 'success'
   children: ReactNode
 }

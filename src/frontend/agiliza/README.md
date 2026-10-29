@@ -1,75 +1,40 @@
-# React + TypeScript + Vite
+# Agiliza: front web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web do Agiliza, feita em React 19, TypeScript e Vite. Ela consome a API do backend em `src/backend/agiliza-api`.
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 ou superior, com npm.
+- Backend rodando, por padrão em `http://localhost:3000`. As instruções estão em `src/backend/README.md`.
 
-## React Compiler
+## Como rodar
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+A aplicação abre em `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Comando | O que faz |
+|---------|-----------|
+| `npm run dev` | Servidor de desenvolvimento com recarga automática |
+| `npm run build` | Checa os tipos e gera a versão de produção em `dist/` |
+| `npm run lint` | Verifica o padrão de código (ESLint) |
+| `npm run preview` | Serve localmente o conteúdo de `dist/` |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Endereço da API
 
+O front lê o endereço da API da variável `VITE_API_URL`. Sem ela, usa `http://localhost:3000/api`.
+
+Para usar outro endereço, copie o `.env.example` para `.env.local` e ajuste o valor:
+
+```bash
+cp .env.example .env.local
 ```
+
+O `.env.local` não vai para o git. O backend também precisa aceitar a origem do front: veja `CORS_ORIGIN` no README do backend.
+
+## Melhorias futuras
+
+- Transição suave ao abrir e recolher o painel lateral pelo botão de menu (☰). Hoje ele aparece e some sem animação. Antes de implementar, avaliar se só transições CSS resolvem ou se compensa uma biblioteca de animação.

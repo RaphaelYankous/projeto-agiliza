@@ -18,10 +18,8 @@ const ENDPOINT_POR_PERFIL: Record<PerfilCadastro, string> = {
   admin: '/admins',
 }
 
-/** Erro com mensagem pronta para exibir ao usuário. */
 export class CadastroError extends Error {}
 
-/** Cria a conta no backend. CPF e telefone vão só com dígitos. */
 export async function cadastrarUsuario(perfil: PerfilCadastro, dados: DadosCadastro): Promise<void> {
   try {
     await api.post(ENDPOINT_POR_PERFIL[perfil], {
@@ -49,7 +47,6 @@ function mensagemDeErro(erro: unknown): string {
       ? [data.message]
       : []
 
-  // E-mail ou CPF duplicado: 409 com mensagem pronta, ou 400 de validação ("email já está em uso").
   if (status === 409 && mensagens.length > 0) return mensagens.join(' ')
   const duplicado = mensagens.find((mensagem) => mensagem.includes('já está em uso'))
   if (duplicado) {

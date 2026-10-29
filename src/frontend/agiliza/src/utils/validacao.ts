@@ -1,7 +1,5 @@
 import { somenteDigitos } from './mascaras'
 
-// Cada função devolve a mensagem de erro, ou `undefined` quando o valor é válido.
-
 export const SENHA_TAMANHO_MINIMO = 6
 
 export function validarObrigatorio(valor: string): string | undefined {
@@ -14,11 +12,9 @@ export function validarEmail(email: string): string | undefined {
   return formatoValido ? undefined : 'Informe um e-mail válido.'
 }
 
-/** Confere os dois dígitos verificadores do CPF. */
 export function cpfValido(cpf: string): boolean {
   const digitos = somenteDigitos(cpf)
   if (digitos.length !== 11) return false
-  // Sequências como 111.111.111-11 passam na conta, mas não são CPFs válidos.
   if (/^(\d)\1{10}$/.test(digitos)) return false
 
   const calcularDigito = (base: string) => {
@@ -41,7 +37,6 @@ export function validarCpf(cpf: string): string | undefined {
   return cpfValido(cpf) ? undefined : 'Informe um CPF válido.'
 }
 
-/** Aceita fixo (10 dígitos) ou celular (11 dígitos), contando o DDD. */
 export function validarTelefone(telefone: string): string | undefined {
   if (telefone.trim() === '') return 'Campo obrigatório.'
   const tamanho = somenteDigitos(telefone).length

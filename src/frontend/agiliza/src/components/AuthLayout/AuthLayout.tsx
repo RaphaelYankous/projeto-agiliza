@@ -3,12 +3,10 @@ import logoAgiliza from '../../assets/logo-agiliza.png'
 import styles from './AuthLayout.module.css'
 
 type AuthLayoutProps = {
-  /** Título exibido no topo do card (ex.: "Criar conta"). */
   title?: string
   children: ReactNode
 }
 
-/** Moldura das telas de acesso (cadastro, login): barra superior, logo e card central. */
 export function AuthLayout({ title, children }: AuthLayoutProps) {
   return (
     <div className={styles.page}>

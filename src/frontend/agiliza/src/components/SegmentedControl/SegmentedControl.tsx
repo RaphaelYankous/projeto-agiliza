@@ -6,14 +6,12 @@ type Opcao<T extends string> = {
 }
 
 type SegmentedControlProps<T extends string> = {
-  /** Nome acessível do grupo, lido por leitores de tela. */
   ariaLabel: string
   options: Opcao<T>[]
   value: T
   onChange: (value: T) => void
 }
 
-/** Seletor de uma opção entre poucas (ex.: perfil Cliente/Admin). */
 export function SegmentedControl<T extends string>({
   ariaLabel,
   options,

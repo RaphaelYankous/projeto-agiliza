@@ -11,7 +11,6 @@ async function bootstrap() {
 
   configurarApp(app);
 
-  // Origens que podem chamar a API pelo navegador (ex.: front web). Separe várias por vírgula.
   const origensPermitidas = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
     .split(',')
     .map((origem) => origem.trim());

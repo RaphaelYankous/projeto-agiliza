@@ -2,13 +2,9 @@ import type { ButtonHTMLAttributes } from 'react'
 import styles from './ActionButton.module.css'
 
 type ActionButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  /** `primary` (coral, ação principal) ou `secondary` (contorno, ação de apoio). */
   variant?: 'primary' | 'secondary'
-  /** Mostra o estado de carregamento e bloqueia novos cliques. */
   loading?: boolean
-  /** Texto exibido durante o carregamento. */
   loadingText?: string
-  /** Ocupa toda a largura do container. */
   fullWidth?: boolean
 }
 
