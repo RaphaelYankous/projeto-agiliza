@@ -1,6 +1,7 @@
 import logoAgiliza from '../../assets/logo-agiliza.png'
 import { Link } from 'react-router'
 import { Button } from '../../components/Button'
+import { SessaoUsuario } from '../../components/SessaoUsuario'
 
 export function Home() {
   const handleAcaoEquipe = () => {
@@ -39,6 +40,11 @@ export function Home() {
 
       {/* Conteúdo Principal Estilo "Dashboard Card" */}
       <main className="main-content">
+        {/* Barra superior: quem está logado e o botão Sair */}
+        <header className="home-topbar">
+          <SessaoUsuario />
+        </header>
+
         <div className="welcome-card">
           <span className="badge">🚀 Projeto Inicial Ativo</span>
           <h1>Bem-vindo ao Agiliza</h1>

@@ -50,7 +50,6 @@ function validar(campos: Campos): Erros {
     senha: validarSenha(campos.senha),
     confirmacaoSenha: validarConfirmacaoSenha(campos.senha, campos.confirmacaoSenha),
   }
-  // Mantém só os campos com erro.
   return Object.fromEntries(Object.entries(erros).filter(([, mensagem]) => mensagem)) as Erros
 }
 
@@ -68,7 +67,6 @@ export function Cadastro() {
     if (campo === 'telefone') valor = mascararTelefone(valor)
 
     setCampos((atuais) => ({ ...atuais, [campo]: valor }))
-    // Limpa o erro do campo assim que o usuário volta a editá-lo.
     if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
   }
 

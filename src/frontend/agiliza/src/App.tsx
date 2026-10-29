@@ -1,17 +1,27 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { AuthProvider } from './contexts/AuthProvider'
 import { Cadastro } from './pages/Cadastro'
 import { Home } from './pages/Home'
-import { LoginProvisorio } from './pages/LoginProvisorio'
+import { Login } from './pages/Login'
+import { RotaProtegida } from './routes/RotaProtegida'
+import { RotaPublica } from './routes/RotaPublica'
 import './styles/global.css'
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/cadastro" element={<Cadastro />} />
-        <Route path="/login" element={<LoginProvisorio />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route element={<RotaProtegida />}>
+            <Route path="/" element={<Home />} />
+          </Route>
+
+          <Route element={<RotaPublica />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/cadastro" element={<Cadastro />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

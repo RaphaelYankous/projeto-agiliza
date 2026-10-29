@@ -364,23 +364,21 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```json
   {
     "email": "kelven@pucminas.br",
-    "password": "123@mudar"
+    "senha": "123@mudar"
   }
   ```
-- **Resposta Sucesso (`200 OK`)**:
+- **Resposta Sucesso (`200 OK`)**: só o token. E-mail, perfil e expiração ficam dentro dele (payload `{ "sub", "email", "role", "iat", "exp" }`), e ele vale **8 horas**.
   ```json
   {
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "expiresIn": 600,
-    "user": { "id": 123, "nome": "Usuário Um", "perfil": "cliente" }
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   }
   ```
-- **Erro (`401 Unauthorized`)**:
+- **Erro (`401 Unauthorized`)**: e-mail inexistente ou senha incorreta.
   ```json
   {
-    "status": 401,
-    "error": "E-mail ou senha inválidos.",
-    "message": "Unauthorized"
+    "message": "Email ou senha inválidos.",
+    "error": "Unauthorized",
+    "statusCode": 401
   }
   ```
 
@@ -1550,7 +1548,7 @@ A autenticação é gerenciada pelo módulo `auth` da API (NestJS com `@nestjs/j
 
 - **Fluxo de Login**: `POST /api/auth/login` recebe `email` e `senha`; a senha é conferida com `bcrypt` e, em caso de sucesso, é retornado um JWT no formato `{ "access_token": "<jwt>" }`.
 - **Geração do token**: A assinatura usa o algoritmo **HS256** (simétrico), com chave secreta `JWT_SECRET` definida em variável de ambiente.
-- **Expiração**: o token expira em **600 segundos (10 minutos)**.
+- **Expiração**: o token expira em **8 horas (28800 segundos)**, um expediente de trabalho, sem renovação automática (não há refresh token). O valor fica na constante `JWT_EXPIRES_IN`, em `src/auth/auth.constants.ts`. Depois disso, o usuário precisa entrar novamente.
 - **Envio**: o cliente autentica enviando o header `Authorization: Bearer <access_token>`.
 
 #### Autorização (RBAC)

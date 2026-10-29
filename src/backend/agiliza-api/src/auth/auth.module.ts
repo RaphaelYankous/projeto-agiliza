@@ -7,6 +7,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthGuard } from './guards/auth.guard.js';
 import { APP_GUARD } from '@nestjs/core';
 import { RoleGuard } from './guards/roles.guard.js';
+import { JWT_EXPIRES_IN } from './auth.constants.js';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { RoleGuard } from './guards/roles.guard.js';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.getOrThrow('JWT_SECRET'),
-        signOptions: { expiresIn: '600s' },
+        signOptions: { expiresIn: JWT_EXPIRES_IN },
       }),
     }),
   ],

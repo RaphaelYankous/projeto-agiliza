@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { configurarApp } from '../../src/app.setup.js';
+import { JWT_EXPIRES_IN } from '../../src/auth/auth.constants.js';
 import { AuthGuard } from '../../src/auth/guards/auth.guard.js';
 import { RoleGuard } from '../../src/auth/guards/roles.guard.js';
 import { Role } from '../../src/usuarios/entities/usuario.entity.js';
@@ -18,7 +19,7 @@ export async function criarAppTeste(metadata: ModuleMetadata) {
     imports: [
       JwtModule.register({
         secret: 'segredo-exclusivo-dos-testes-http',
-        signOptions: { expiresIn: '600s' },
+        signOptions: { expiresIn: JWT_EXPIRES_IN },
       }),
       I18nModule.forRoot({
         fallbackLanguage: 'pt-BR',

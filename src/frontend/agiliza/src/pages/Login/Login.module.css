@@ -1,11 +1,12 @@
-.content {
+.form {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.text {
-  font-size: 15px;
+.separador {
+  margin: -4px 0;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-align: center;
 }

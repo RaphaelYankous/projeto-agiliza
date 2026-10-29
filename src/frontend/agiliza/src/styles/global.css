@@ -122,10 +122,11 @@ html, body, #root {
   height: 100%;
   background-color: var(--content-bg);
   border-radius: 16px;
-  padding: 48px;
+  padding: 24px 48px 48px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 24px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   overflow-y: auto; /* Permite rolar apenas internamente se a tela for muito pequena */
 }
@@ -133,6 +134,7 @@ html, body, #root {
 .welcome-card {
   max-width: 750px;
   width: 100%;
+  margin: auto 0;
   text-align: left;
 }
 
@@ -222,4 +224,67 @@ html, body, #root {
 
 .home-link-cta:hover {
   text-decoration: underline;
+}
+
+.home-topbar {
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  html, body, #root {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .app-container {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 16px;
+  }
+
+  .sidebar-header {
+    margin-bottom: 12px;
+    padding-left: 0;
+  }
+
+  .logo {
+    width: 88px;
+  }
+
+  .nav-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .nav-link {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .main-content {
+    height: auto;
+    padding: 16px;
+    overflow-y: visible;
+  }
+
+  .welcome-card h1 {
+    font-size: 26px;
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+  }
 }
