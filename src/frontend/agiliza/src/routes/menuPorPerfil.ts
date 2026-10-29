@@ -1,0 +1,36 @@
+import type { NomeIcone } from '../components/Icone'
+import type { Perfil } from '../services/sessao'
+
+export type ItemMenu = {
+  rotulo: string
+  icone: NomeIcone
+  caminho?: string
+  descricao?: string
+}
+
+const INICIO: ItemMenu = { rotulo: 'Início', icone: 'inicio', caminho: '/' }
+const BUSCAR: ItemMenu = {
+  rotulo: 'Buscar',
+  icone: 'buscar',
+  descricao: 'Encontre salões e serviços perto de você.',
+}
+
+export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
+  cliente: [
+    INICIO,
+    BUSCAR,
+    { rotulo: 'Agenda', icone: 'agenda', descricao: 'Acompanhe seus agendamentos.' },
+  ],
+  profissional: [
+    INICIO,
+    BUSCAR,
+    { rotulo: 'Agenda', icone: 'agenda', descricao: 'Veja seus horários do dia.' },
+    { rotulo: 'Bloqueios', icone: 'bloqueio', descricao: 'Registre folgas e pausas na agenda.' },
+  ],
+  admin: [
+    INICIO,
+    { rotulo: 'Painel', icone: 'painel', descricao: 'Resumo do dia do estabelecimento.' },
+    { rotulo: 'Profissionais', icone: 'pessoa', descricao: 'Gerencie a equipe.' },
+    { rotulo: 'Serviços', icone: 'tesoura', descricao: 'Catálogo, duração e preços.' },
+  ],
+}

@@ -1,72 +1,33 @@
-import logoAgiliza from '../../assets/logo-agiliza.png'
-import { Button } from '../../components/button'
+import { Icone } from '../../components/Icone'
+import { useAuth } from '../../contexts/AuthContext'
+import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
+import styles from './Home.module.css'
 
 export function Home() {
-  const handleAcaoEquipe = () => {
-    alert('Vamos começar o desenvolvimento!')
-  }
+  const { usuario } = useAuth()
+  const funcionalidades = usuario
+    ? MENU_POR_PERFIL[usuario.perfil].filter((item) => item.descricao)
+    : []
 
   return (
-    <div className="app-container">
-      {/* Menu Lateral Minimalista */}
-      <aside className="sidebar">
-        <div className="sidebar-header">
-          <img src={logoAgiliza} alt="Logo Agiliza" className="logo" />
-        </div>
-        
-        <nav className="nav-menu">
-          <a href="#inicio" className="nav-link active">
-            <span className="nav-icon">🏠</span> Início
-          </a>
-          <a href="#buscar" className="nav-link">
-            <span className="nav-icon">🔍</span> Buscar
-          </a>
-          <a href="#agenda" className="nav-link">
-            <span className="nav-icon">📅</span> Agenda
-          </a>
-          <a href="#bloqueios" className="nav-link">
-            <span className="nav-icon">🔒</span> Bloqueios
-          </a>
-          <a href="#profissionais" className="nav-link">
-            <span className="nav-icon">👤</span> Profissionais
-          </a>
-          <a href="#servicos" className="nav-link">
-            <span className="nav-icon">✂️</span> Serviços
-          </a>
-        </nav>
-      </aside>
+    <section className={styles.home}>
+      <h1 className={styles.titulo}>Início</h1>
+      <p className={styles.saudacao}>Olá! Boas-vindas ao Agiliza.</p>
 
-      {/* Conteúdo Principal Estilo "Dashboard Card" */}
-      <main className="main-content">
-        <div className="welcome-card">
-          <span className="badge">🚀 Projeto Inicial Ativo</span>
-          <h1>Bem-vindo ao Agiliza</h1>
-          <p>Estrutura base pronta para a equipe iniciar o desenvolvimento das telas e funcionalidades.</p>
-          
-          <div className="steps-grid">
-            <div className="step-item">
-              <span className="step-num">01</span>
-              <h3>Organização</h3>
-              <p>Pastas e componentes estruturados por features.</p>
+      <ul className={styles.cartoes}>
+        {funcionalidades.map((item) => (
+          <li key={item.rotulo} className={styles.cartao}>
+            <span className={styles.icone}>
+              <Icone nome={item.icone} tamanho={24} />
+            </span>
+            <div className={styles.texto}>
+              <h2 className={styles.rotulo}>{item.rotulo}</h2>
+              <p className={styles.descricao}>{item.descricao}</p>
             </div>
-            <div className="step-item">
-              <span className="step-num">02</span>
-              <h3>Navegação</h3>
-              <p>Menu lateral configurado e responsivo.</p>
-            </div>
-            <div className="step-item">
-              <span className="step-num">03</span>
-              <h3>Próximo passo</h3>
-              <p>Conectar rotas e implementar as regras de negócio.</p>
-            </div>
-          </div>
-
-          {/* Botão Reutilizável Adicionado Abaixo do Grid */}
-          <div style={{ marginTop: '32px' }}>
-            <Button text="Iniciar Desenvolvimento" onClick={handleAcaoEquipe} />
-          </div>
-        </div>
-      </main>
-    </div>
+            <span className={styles.selo}>Em breve</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

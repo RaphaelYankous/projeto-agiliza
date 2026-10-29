@@ -11,6 +11,11 @@ async function bootstrap() {
 
   configurarApp(app);
 
+  const origensPermitidas = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((origem) => origem.trim());
+  app.enableCors({ origin: origensPermitidas });
+
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Agiliza API')
     .setVersion('1.0')

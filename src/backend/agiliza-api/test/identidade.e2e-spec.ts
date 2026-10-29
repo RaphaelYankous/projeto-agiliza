@@ -42,7 +42,7 @@ describe('Autenticação e usuários — HTTP', () => {
 
   testarRotasProtegidas(() => contexto, [{ metodo: 'get', caminho: '/api/usuarios' }]);
 
-  it('login público retorna apenas access_token com JWT válido e expiração de dez minutos', async () => {
+  it('login público retorna apenas access_token com JWT válido e expiração de oito horas', async () => {
     const resposta = await request(contexto.app.getHttpServer())
       .post('/api/auth/login')
       .send({ email: dadosPessoa.email, senha: dadosPessoa.senha })
@@ -50,7 +50,7 @@ describe('Autenticação e usuários — HTTP', () => {
     expect(Object.keys(resposta.body)).toEqual(['access_token']);
     const payload = await contexto.jwt.verifyAsync(resposta.body.access_token);
     expect(payload).toMatchObject({ sub: ID, email: dadosPessoa.email, role: Role.CLIENTE });
-    expect(payload.exp - payload.iat).toBe(600);
+    expect(payload.exp - payload.iat).toBe(8 * 60 * 60);
   });
 
   it('login retorna 401 para email ausente', async () => {

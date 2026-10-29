@@ -1,0 +1,149 @@
+.container {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+.painelFechado {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.painelFechado .painel {
+  display: none;
+}
+
+.painel {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  height: 100vh;
+  padding: 24px 16px;
+  overflow-y: auto;
+  background-color: var(--color-navy);
+}
+
+.logo {
+  display: block;
+  width: 140px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.itens {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+a.item:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+a.item:focus-visible {
+  outline: 2px solid var(--color-coral);
+  outline-offset: 2px;
+}
+
+.ativo {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--color-coral);
+}
+
+.desabilitado {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.principal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.barraSuperior {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 24px;
+  background-color: var(--color-navy);
+}
+
+.botaoMenu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.botaoMenu:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.botaoMenu:focus-visible {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 2px;
+}
+
+.conteudo {
+  flex: 1;
+  padding: 40px 48px;
+}
+
+.fundo {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .painel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(260px, 85vw);
+  }
+
+  .fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    display: block;
+    background-color: rgba(4, 33, 42, 0.6);
+  }
+
+  .barraSuperior {
+    padding: 0 12px;
+  }
+
+  .conteudo {
+    padding: 24px 16px;
+  }
+}
