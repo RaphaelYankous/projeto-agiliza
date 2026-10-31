@@ -51,7 +51,7 @@
   text-decoration: none;
 }
 
-a.item:hover {
+.item:hover {
   background-color: rgba(255, 255, 255, 0.06);
 }
 
@@ -88,7 +88,8 @@ a.item:focus-visible {
   background-color: var(--color-navy);
 }
 
-.botaoMenu {
+.botaoMenu,
+.botaoIcone {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,13 +102,40 @@ a.item:focus-visible {
   cursor: pointer;
 }
 
-.botaoMenu:hover {
+.botaoMenu:hover,
+.botaoIcone {
   background-color: rgba(255, 255, 255, 0.1);
 }
+
 
 .botaoMenu:focus-visible {
   outline: 3px solid var(--color-coral);
   outline-offset: 2px;
+}
+
+.botaoIcone:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.botaoIcone {
+  position: relative;
+}
+
+.pontoNotificacao {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--color-coral);
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .conteudo {
