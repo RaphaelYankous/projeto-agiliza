@@ -61,7 +61,7 @@ Abaixo detalhe como as interfaces visuais foram implementadas nos diretórios de
 
 Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais planejados.
 
-*   **Página 1: Login / Cadastro Administrativo**: [Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
+*   **Página 1: Login / Cadastro do Gestor**: [Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
 *   **Página 2: Dashboard de Soluções**: ...
 
 *Insira ou anexe Screenshots funcionais do sistema rodando:*
