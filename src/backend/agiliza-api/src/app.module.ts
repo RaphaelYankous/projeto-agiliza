@@ -20,7 +20,7 @@ import { ClientesModule } from './clientes/clientes.module.js';
 import { ServicosModule } from './servicos/servicos.module.js';
 import { FidelidadeModule } from './fidelidade/fidelidade.module.js';
 import { AgendamentosModule } from './agendamentos/agendamentos.module.js';
-import { AdminsModule } from './admins/admins.module.js';
+import { GestoresModule } from './gestores/gestores.module.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AvaliacoesModule } from './avaliacoes/avaliacoes.module.js';
 import { AgendasModule } from './agenda/agenda.module.js';
@@ -67,7 +67,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     ClientesModule,
     ServicosModule,
     FidelidadeModule,
-    AdminsModule,
+    GestoresModule,
     ProfissionaisModule,
     AgendamentosModule,
     AvaliacoesModule,

@@ -13,47 +13,47 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../common/decorators/public.decorator.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
-import { AdminCreateDto } from './dtos/admin-create.dto.js';
-import { AdminUpdateDto } from './dtos/admin-update.dto.js';
-import { AdminsService } from './admins.service.js';
-import { Admin } from './entities/admin.entity.js';
+import { GestorCreateDto } from './dtos/gestor-create.dto.js';
+import { GestorUpdateDto } from './dtos/gestor-update.dto.js';
+import { GestoresService } from './gestores.service.js';
+import { Gestor } from './entities/gestor.entity.js';
 
-@ApiTags('Admins')
+@ApiTags('Gestores')
 @ApiBearerAuth()
-@Roles(Role.ADMIN)
-@Controller('admins')
-export class AdminsController {
-  constructor(private readonly adminsService: AdminsService) {}
+@Roles(Role.GESTOR)
+@Controller('gestores')
+export class GestoresController {
+  constructor(private readonly gestoresService: GestoresService) {}
 
   @Post()
   @Public()
-  @ApiOperation({ summary: 'Cadastra um administrador' })
-  create(@Body() dto: AdminCreateDto): Promise<Admin> {
-    return this.adminsService.create(dto);
+  @ApiOperation({ summary: 'Cadastra um gestor' })
+  create(@Body() dto: GestorCreateDto): Promise<Gestor> {
+    return this.gestoresService.create(dto);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista os administradores' })
-  findAll(): Promise<Admin[]> {
-    return this.adminsService.findAll();
+  @ApiOperation({ summary: 'Lista os gestores' })
+  findAll(): Promise<Gestor[]> {
+    return this.gestoresService.findAll();
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Busca um administrador por ID' })
-  findOne(@Param('id') id: string): Promise<Admin> {
-    return this.adminsService.findOne(id);
+  @ApiOperation({ summary: 'Busca um gestor por ID' })
+  findOne(@Param('id') id: string): Promise<Gestor> {
+    return this.gestoresService.findOne(id);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Atualiza um administrador' })
-  update(@Param('id') id: string, @Body() dto: AdminUpdateDto): Promise<Admin> {
-    return this.adminsService.update(id, dto);
+  @ApiOperation({ summary: 'Atualiza um gestor' })
+  update(@Param('id') id: string, @Body() dto: GestorUpdateDto): Promise<Gestor> {
+    return this.gestoresService.update(id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Remove um administrador' })
+  @ApiOperation({ summary: 'Remove um gestor' })
   remove(@Param('id') id: string) {
-    return this.adminsService.remove(id);
+    return this.gestoresService.remove(id);
   }
 }

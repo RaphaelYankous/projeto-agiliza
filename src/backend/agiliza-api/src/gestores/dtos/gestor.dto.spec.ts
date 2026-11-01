@@ -1,12 +1,12 @@
-import { AdminCreateDto } from './admin-create.dto.js';
-import { AdminUpdateDto } from './admin-update.dto.js';
+import { GestorCreateDto } from './gestor-create.dto.js';
+import { GestorUpdateDto } from './gestor-update.dto.js';
 import { dadosPessoa } from '../../../test/helpers/fixtures.js';
 import { testarDto } from '../../../test/helpers/validation.js';
 
 testarDto({
-  nome: 'DTOs de Admin',
-  criar: AdminCreateDto,
-  atualizar: AdminUpdateDto,
+  nome: 'DTOs de Gestor',
+  criar: GestorCreateDto,
+  atualizar: GestorUpdateDto,
   dados: dadosPessoa,
   obrigatorios: Object.keys(dadosPessoa),
   invalidos: [

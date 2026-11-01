@@ -54,7 +54,7 @@ describe('Agendamentos — HTTP', () => {
     ],
   );
 
-  it.each([Role.ADMIN, Role.PROFISSIONAL])(
+  it.each([Role.GESTOR, Role.PROFISSIONAL])(
     'nega criação e cancelamento ao perfil %s',
     async (role) => {
       await request(contexto.app.getHttpServer())
@@ -211,7 +211,7 @@ describe('Agendamentos — HTTP', () => {
     },
   );
 
-  it.each([Role.ADMIN, Role.PROFISSIONAL, Role.CLIENTE])(
+  it.each([Role.GESTOR, Role.PROFISSIONAL, Role.CLIENTE])(
     'PATCH permite ao perfil %s concluir e credita o cliente do agendamento',
     async (role) => {
       Object.assign(mocks.registros.get(Estabelecimento)!, { fidelidade: true });

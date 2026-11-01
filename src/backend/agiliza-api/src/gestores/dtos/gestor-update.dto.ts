@@ -1,4 +1,4 @@
 import { PartialType } from '@nestjs/swagger';
-import { AdminCreateDto } from './admin-create.dto.js';
+import { GestorCreateDto } from './gestor-create.dto.js';
 
-export class AdminUpdateDto extends PartialType(AdminCreateDto) {}
+export class GestorUpdateDto extends PartialType(GestorCreateDto) {}
