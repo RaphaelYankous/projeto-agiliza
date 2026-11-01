@@ -1,9 +1,10 @@
 import { Icone } from '../../components/Icone'
 import { useAuth } from '../../contexts/AuthContext'
 import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
+import { HomeCliente } from './HomeCliente'
 import styles from './Home.module.css'
 
-export function Home() {
+function HomePadrao() {
   const { usuario } = useAuth()
   const funcionalidades = usuario
     ? MENU_POR_PERFIL[usuario.perfil].filter((item) => item.descricao)
@@ -30,4 +31,12 @@ export function Home() {
       </ul>
     </section>
   )
+}
+
+export function Home() {
+  const { usuario } = useAuth()
+
+  if (usuario?.perfil === 'cliente') return <HomeCliente />
+
+  return <HomePadrao />
 }
