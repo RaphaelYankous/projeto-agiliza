@@ -40,7 +40,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Vinícius CLaret Nunes] | `viniciusclaretnuns` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
-| **H36b** | `T2.9` | `ATV2.1` | CRUD de Administradores | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Módulo Admins](../src/backend/agiliza-api/src/admins/) | [x] |
+| **H36b/H36c** | `T2.9` | `ATV2.1/ATV2.2` | CRUD de Administradores, Fluxo de Fidelidade e Testes Automatizados | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Módulo Admins](../src/backend/agiliza-api/src/admins/), [Módulo Fidelidade](../src/backend/agiliza-api/src/fidelidade/) e [Testes da API](#4-estratégia-e-relatório-de-testes-automatizados) | [x] |
 
 ---
 
