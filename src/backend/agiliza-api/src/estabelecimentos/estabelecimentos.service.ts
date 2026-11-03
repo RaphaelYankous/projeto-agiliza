@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Model } from 'mongoose';
@@ -84,8 +84,16 @@ export class EstabelecimentosService {
   ) {}
 
   async create(createDto: CreateEstabelecimentoDto): Promise<Estabelecimento> {
-    const estabelecimento = this.estabelecimentoRepository.create(createDto);
-    return this.estabelecimentoRepository.save(estabelecimento);
+    try {
+      const estabelecimento = this.estabelecimentoRepository.create(createDto);
+      return await this.estabelecimentoRepository.save(estabelecimento);
+    } catch (error: any) {
+      if (error.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('CNPJ ou e-mail já cadastrado.');
+      }
+
+      throw error;
+    }
   }
 
   async findAll(): Promise<Estabelecimento[]> {
@@ -183,7 +191,16 @@ export class EstabelecimentosService {
   async update(id: string, updateDto: UpdateEstabelecimentoDto): Promise<Estabelecimento> {
     const estabelecimento = await this.findOne(id);
     const estabelecimentoAtualizado = Object.assign(estabelecimento, updateDto);
-    return this.estabelecimentoRepository.save(estabelecimentoAtualizado);
+
+    try {
+      return await this.estabelecimentoRepository.save(estabelecimentoAtualizado);
+    } catch (error: any) {
+      if (error.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('CNPJ ou e-mail já cadastrado.');
+      }
+
+      throw error;
+    }
   }
 
   async remove(id: string): Promise<void> {

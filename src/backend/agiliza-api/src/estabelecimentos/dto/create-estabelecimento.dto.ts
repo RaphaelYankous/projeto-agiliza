@@ -125,11 +125,24 @@ export class CreateEstabelecimentoDto {
   @IsNotEmpty()
   horarioFechamento: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
+    example: ['segunda', 'terca', 'quarta', 'quinta', 'sexta'],
+    description: 'Dias da semana em que o estabelecimento funciona',
+    type: [String],
+  })
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayMaxSize(7)
+  @IsOptional()
+  diasFuncionamento?: string[];
+
+  @ApiPropertyOptional({
     example: 'a1b2c3d4-0000-0000-0000-000000000000',
-    description: 'ID (UUID) do usuário gestor responsável pelo estabelecimento',
+    description:
+      'ID do gestor responsável. Preenchido automaticamente pelo servidor a partir do token autenticado.',
   })
   @IsString()
   @IsNotEmpty()
-  gestorId: string;
+  @IsOptional()
+  gestorId?: string;
 }

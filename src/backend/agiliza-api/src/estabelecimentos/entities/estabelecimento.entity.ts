@@ -80,6 +80,9 @@ export class Estabelecimento {
   @Column({ type: 'time', name: 'horario_fechamento' })
   horarioFechamento: string;
 
+  @Column({ type: 'json', nullable: true, name: 'dias_funcionamento' })
+  diasFuncionamento?: string[];
+
   @Column({ name: 'gestor_id', type: 'varchar', length: 36 })
   gestorId: string;
 

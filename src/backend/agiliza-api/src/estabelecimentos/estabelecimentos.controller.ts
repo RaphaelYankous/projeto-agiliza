@@ -27,9 +27,10 @@ export class EstabelecimentosController {
   constructor(private readonly estabelecimentosService: EstabelecimentosService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Cadastra um novo estabelecimento' })
-  create(@Body() createDto: CreateEstabelecimentoDto) {
-    return this.estabelecimentosService.create(createDto);
+  @Roles(Role.GESTOR)
+  @ApiOperation({ summary: 'Cadastra um novo estabelecimento para o gestor logado' })
+  create(@CurrentUser() user: JwtPayload, @Body() createDto: CreateEstabelecimentoDto) {
+    return this.estabelecimentosService.create({ ...createDto, gestorId: user.sub });
   }
 
   @Get()
