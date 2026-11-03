@@ -40,6 +40,9 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Vinícius CLaret Nunes] | `viniciusclaretnuns` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
+| **H36b** | `T2.9` | `ATV2.1` | CRUD de Clientes ligado a Usuários | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 3.2.5](#325-clientes) | [ ] |
+| **H36b** | `T2.10` | `ATV2.1` | CRUD de Serviços | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 3.2.4](#324-serviços) | [ ] |
+| **H36c** | `T2.11` | `ATV2.2` | Testes unitários de Clientes e Serviços | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H36b/H36c** | `T2.9` | `ATV2.1/ATV2.2` | CRUD de Administradores, Fluxo de Fidelidade e Testes Automatizados | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Módulo Admins](../src/backend/agiliza-api/src/admins/), [Módulo Fidelidade](../src/backend/agiliza-api/src/fidelidade/) e [Testes da API](#4-estratégia-e-relatório-de-testes-automatizados) | [x] |
 
 ---
@@ -870,13 +873,15 @@ npx vitest run src/servicos
 
 #### Pendências de ajuste (previstas para a próxima etapa)
 
-Nenhuma alteração de código foi feita nesta etapa — os itens abaixo estão **documentados como estão hoje** e serão corrigidos em seguida:
+As pendências abaixo foram corrigidas nesta etapa:
 
-| # | Pendência | Arquivo a ajustar |
-|---|---|---|
-| 1 | `estabelecimentoId` não deveria ser obrigatório no corpo do `POST` (é sobrescrito pela rota): marcar como `@IsOptional()` | [`create-servico.dto.ts`](../src/backend/agiliza-api/src/servicos/dto/create-servico.dto.ts) |
-| 2 | Mensagens de validação em inglês: adicionar `AcceptLanguageResolver`/`HeaderResolver` ao `I18nModule` para usar as traduções do `validation.json` | [`app.module.ts`](../src/backend/agiliza-api/src/app.module.ts) |
-| 3 | Excluir serviço com agendamentos vinculados retorna `500`: tratar antes e responder `409 Conflict` | [`servicos.service.ts`](../src/backend/agiliza-api/src/servicos/servicos.service.ts) |
+| # | Pendência | Status | Arquivo ajustado |
+|---|---|---|---|
+| 1 | `estabelecimentoId` não deveria ser obrigatório no corpo do `POST` (é sobrescrito pela rota): marcado como `@IsOptional()` | ✔️ Corrigido | [`create-servico.dto.ts`](../src/backend/agiliza-api/src/servicos/dto/create-servico.dto.ts) |
+| 2 | Mensagens de validação em inglês: adicionado `AcceptLanguageResolver` ao `I18nModule` para usar as traduções do `validation.json` | ✔️ Corrigido | [`app.module.ts`](../src/backend/agiliza-api/src/app.module.ts) |
+| 3 | Excluir serviço com agendamentos vinculados retorna `500`: tratado antes e responde `409 Conflict` | ✔️ Corrigido | [`servicos.service.ts`](../src/backend/agiliza-api/src/servicos/servicos.service.ts) |
+
+Além disso, foi adicionada validação de existência do estabelecimento antes de criar o serviço (`servicos.service.ts`), impedindo a criação de serviços com `estabelecimentoId` inexistente.
 
 </details>
 

@@ -12,7 +12,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { I18nModule } from 'nestjs-i18n';
+import { AcceptLanguageResolver, I18nModule } from 'nestjs-i18n';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
 import { IsUnique } from './common/validators/isUnique.validator.js';
 import { EntityManager } from 'typeorm';
@@ -61,6 +61,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
         path: path.join(dirname, 'i18n'),
         watch: true,
       },
+      resolvers: [AcceptLanguageResolver],
     }),
     UsuariosModule,
     AuthModule,

@@ -9,10 +9,9 @@ const dadosValidos: CreateServicoDto = {
   descricao: 'Corte com acabamento',
   duracao: 40,
   pontoFidelidade: 0,
-  estabelecimentoId: 'estabelecimento-1',
 };
 
-const camposTexto = ['nome', 'descricao', 'estabelecimentoId'] as const;
+const camposTexto = ['nome', 'descricao'] as const;
 const camposPositivos = ['preco', 'duracao'] as const;
 
 describe('CreateServicoDto', () => {
@@ -76,7 +75,6 @@ describe('UpdateServicoDto', () => {
   it.each([
     ['nome', ''],
     ['descricao', 123],
-    ['estabelecimentoId', ''],
     ['preco', 0],
     ['duracao', 1.5],
     ['pontoFidelidade', -1],
