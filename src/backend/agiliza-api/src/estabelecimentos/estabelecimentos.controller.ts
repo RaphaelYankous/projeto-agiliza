@@ -38,10 +38,10 @@ export class EstabelecimentosController {
     return this.estabelecimentosService.findOne(id);
   }
 
-  @Get('admin/:adminId')
-  @ApiOperation({ summary: 'Lista estabelecimentos de um administrador' })
-  findByAdminId(@Param('adminId') adminId: string) {
-    return this.estabelecimentosService.findByAdminId(adminId);
+  @Get('gestor/:gestorId')
+  @ApiOperation({ summary: 'Lista estabelecimentos de um gestor' })
+  findByGestorId(@Param('gestorId') gestorId: string) {
+    return this.estabelecimentosService.findByGestorId(gestorId);
   }
 
   @Patch(':id')

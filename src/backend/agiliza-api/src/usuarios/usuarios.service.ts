@@ -33,7 +33,7 @@ export class UsuariosService {
     }
   }
 
-  // Método para ser utilizado na criação de Admins, Profissionais e Clientes
+  // Método para ser utilizado na criação de Gestores, Profissionais e Clientes
   // private async createUsuario(
   //   manager: EntityManager,
   //   dto: UsuarioDto,

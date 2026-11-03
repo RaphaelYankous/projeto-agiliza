@@ -37,7 +37,7 @@ const CAMPOS_VAZIOS: Campos = {
 
 const OPCOES_PERFIL: { value: PerfilCadastro; label: string }[] = [
   { value: 'cliente', label: 'Cliente' },
-  { value: 'admin', label: 'Admin' },
+  { value: 'gestor', label: 'Gestor de estabelecimento' },
 ]
 
 function validar(campos: Campos): Erros {

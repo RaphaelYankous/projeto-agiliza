@@ -1,11 +1,11 @@
 import { vi } from 'vitest';
 import { Usuario } from '../../src/usuarios/entities/usuario.entity.js';
 import { Cliente } from '../../src/clientes/entities/cliente.entity.js';
-import { admin, cliente, ID } from './fixtures.js';
+import { gestor, cliente, ID } from './fixtures.js';
 import { repositoryMock } from './mocks.js';
 
-export function perfisMock(tipo: 'cliente' | 'admin') {
-  const registro = tipo === 'cliente' ? cliente() : admin();
+export function perfisMock(tipo: 'cliente' | 'gestor') {
+  const registro = tipo === 'cliente' ? cliente() : gestor();
   const usuario = registro.usuario;
   const repository = repositoryMock(registro);
   const usuarioRepository = repositoryMock(usuario);

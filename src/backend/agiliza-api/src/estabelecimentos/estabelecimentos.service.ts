@@ -33,9 +33,9 @@ export class EstabelecimentosService {
     return estabelecimento;
   }
 
-  async findByAdminId(adminId: string): Promise<Estabelecimento[]> {
+  async findByGestorId(gestorId: string): Promise<Estabelecimento[]> {
     return this.estabelecimentoRepository.find({
-      where: { adminId },
+      where: { gestorId },
     });
   }
 

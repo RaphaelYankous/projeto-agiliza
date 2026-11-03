@@ -1,6 +1,6 @@
 const CHAVE_TOKEN = 'agiliza.token'
 
-export type Perfil = 'cliente' | 'profissional' | 'admin'
+export type Perfil = 'cliente' | 'profissional' | 'gestor'
 
 export type UsuarioLogado = {
   email: string
@@ -14,7 +14,7 @@ type DadosToken = UsuarioLogado & {
 export const ROTULO_PERFIL: Record<Perfil, string> = {
   cliente: 'Cliente',
   profissional: 'Profissional',
-  admin: 'Admin',
+  gestor: 'Gestor',
 }
 
 export function lerToken(): string | null {
