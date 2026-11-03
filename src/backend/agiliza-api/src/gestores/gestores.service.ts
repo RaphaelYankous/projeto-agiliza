@@ -6,41 +6,41 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcrypt';
 import { DataSource, Repository } from 'typeorm';
-import { AdminCreateDto } from './dtos/admin-create.dto.js';
-import { AdminUpdateDto } from './dtos/admin-update.dto.js';
-import { Admin } from './entities/admin.entity.js';
+import { GestorCreateDto } from './dtos/gestor-create.dto.js';
+import { GestorUpdateDto } from './dtos/gestor-update.dto.js';
+import { Gestor } from './entities/gestor.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 
 const SALT_ROUNDS = 10;
 
 @Injectable()
-export class AdminsService {
+export class GestoresService {
   constructor(
-    @InjectRepository(Admin)
-    private readonly adminRepository: Repository<Admin>,
+    @InjectRepository(Gestor)
+    private readonly gestorRepository: Repository<Gestor>,
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
     private readonly dataSource: DataSource,
   ) {}
 
-  findAll(): Promise<Admin[]> {
-    return this.adminRepository.find({ relations: { usuario: true } });
+  findAll(): Promise<Gestor[]> {
+    return this.gestorRepository.find({ relations: { usuario: true } });
   }
 
-  async findOne(id: string): Promise<Admin> {
-    const admin = await this.adminRepository.findOne({
+  async findOne(id: string): Promise<Gestor> {
+    const gestor = await this.gestorRepository.findOne({
       where: { usuarioId: id },
       relations: { usuario: true },
     });
 
-    if (!admin) {
-      throw new NotFoundException(`Administrador com ID ${id} não encontrado.`);
+    if (!gestor) {
+      throw new NotFoundException(`Gestor com ID ${id} não encontrado.`);
     }
 
-    return admin;
+    return gestor;
   }
 
-  async create(dto: AdminCreateDto): Promise<Admin> {
+  async create(dto: GestorCreateDto): Promise<Gestor> {
     try {
       return await this.dataSource.transaction(async (manager) => {
         const usuario = await manager.save(
@@ -48,13 +48,13 @@ export class AdminsService {
           manager.create(Usuario, {
             ...dto,
             senha: await bcrypt.hash(dto.senha, SALT_ROUNDS),
-            perfil: Role.ADMIN,
+            perfil: Role.GESTOR,
           }),
         );
 
         return manager.save(
-          Admin,
-          manager.create(Admin, { usuarioId: usuario.id, usuario }),
+          Gestor,
+          manager.create(Gestor, { usuarioId: usuario.id, usuario }),
         );
       });
     } catch (error: any) {
@@ -66,9 +66,9 @@ export class AdminsService {
     }
   }
 
-  async update(id: string, dto: AdminUpdateDto): Promise<Admin> {
-    const admin = await this.findOne(id);
-    const changes: Partial<AdminCreateDto> & { senha?: string } = { ...dto };
+  async update(id: string, dto: GestorUpdateDto): Promise<Gestor> {
+    const gestor = await this.findOne(id);
+    const changes: Partial<GestorCreateDto> & { senha?: string } = { ...dto };
 
     if (dto.senha) {
       changes.senha = await bcrypt.hash(dto.senha, SALT_ROUNDS);
@@ -77,12 +77,12 @@ export class AdminsService {
     try {
       return await this.dataSource.transaction(async (manager) => {
         const usuario = await manager.findOneByOrFail(Usuario, {
-          id: admin.usuarioId,
-          perfil: Role.ADMIN,
+          id: gestor.usuarioId,
+          perfil: Role.GESTOR,
         });
         Object.assign(usuario, changes);
         await manager.save(Usuario, usuario);
-        return manager.findOneOrFail(Admin, {
+        return manager.findOneOrFail(Gestor, {
           where: { usuarioId: id },
           relations: { usuario: true },
         });
@@ -97,7 +97,7 @@ export class AdminsService {
   }
 
   async remove(id: string): Promise<void> {
-    const admin = await this.findOne(id);
-    await this.usuarioRepository.delete(admin.usuarioId);
+    const gestor = await this.findOne(id);
+    await this.usuarioRepository.delete(gestor.usuarioId);
   }
 }

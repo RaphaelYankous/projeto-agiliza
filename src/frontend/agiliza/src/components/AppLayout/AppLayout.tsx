@@ -59,7 +59,7 @@ export function AppLayout() {
                     {item.rotulo}
                   </NavLink>
                 ) : (
-                  <span className={`${styles.item} ${styles.desabilitado}`} aria-disabled="true">
+                  <span className={styles.item}>
                     <Icone nome={item.icone} />
                     {item.rotulo}
                   </span>
@@ -82,7 +82,18 @@ export function AppLayout() {
           >
             <Icone nome="menu" tamanho={24} />
           </button>
-          <MenuUsuario />
+                    <div className={styles.acoes}>
+                     <button
+              type="button"
+              className={styles.botaoIcone}
+              aria-label="Notificações"
+              aria-disabled="true"
+            >
+              <Icone nome="sino" tamanho={24} />
+              <span className={styles.pontoNotificacao} aria-hidden="true" />
+            </button>
+            <MenuUsuario />
+          </div>
         </header>
 
         <main className={styles.conteudo}>

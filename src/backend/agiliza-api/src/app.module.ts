@@ -12,7 +12,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { I18nModule } from 'nestjs-i18n';
+import { AcceptLanguageResolver, I18nModule } from 'nestjs-i18n';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
 import { IsUnique } from './common/validators/isUnique.validator.js';
 import { EntityManager } from 'typeorm';
@@ -20,7 +20,7 @@ import { ClientesModule } from './clientes/clientes.module.js';
 import { ServicosModule } from './servicos/servicos.module.js';
 import { FidelidadeModule } from './fidelidade/fidelidade.module.js';
 import { AgendamentosModule } from './agendamentos/agendamentos.module.js';
-import { AdminsModule } from './admins/admins.module.js';
+import { GestoresModule } from './gestores/gestores.module.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AvaliacoesModule } from './avaliacoes/avaliacoes.module.js';
 import { AgendasModule } from './agenda/agenda.module.js';
@@ -61,13 +61,14 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
         path: path.join(dirname, 'i18n'),
         watch: true,
       },
+      resolvers: [AcceptLanguageResolver],
     }),
     UsuariosModule,
     AuthModule,
     ClientesModule,
     ServicosModule,
     FidelidadeModule,
-    AdminsModule,
+    GestoresModule,
     ProfissionaisModule,
     AgendamentosModule,
     AvaliacoesModule,

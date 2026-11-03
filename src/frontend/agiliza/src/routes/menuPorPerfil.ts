@@ -28,7 +28,7 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
     { rotulo: 'Agenda', icone: 'agenda', descricao: 'Veja seus horários do dia.' },
     { rotulo: 'Bloqueios', icone: 'bloqueio', descricao: 'Registre folgas e pausas na agenda.' },
   ],
-  admin: [
+  gestor: [
     INICIO,
     { rotulo: 'Painel', icone: 'painel', descricao: 'Resumo do dia do estabelecimento.' },
     { rotulo: 'Profissionais', icone: 'pessoa', descricao: 'Gerencie a equipe.' },

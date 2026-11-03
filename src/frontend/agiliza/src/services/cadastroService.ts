@@ -2,7 +2,7 @@ import { isAxiosError } from 'axios'
 import { api } from './api'
 import { somenteDigitos } from '../utils/mascaras'
 
-export type PerfilCadastro = 'cliente' | 'admin'
+export type PerfilCadastro = 'cliente' | 'gestor'
 
 export type DadosCadastro = {
   nome: string
@@ -15,7 +15,7 @@ export type DadosCadastro = {
 
 const ENDPOINT_POR_PERFIL: Record<PerfilCadastro, string> = {
   cliente: '/clientes',
-  admin: '/admins',
+  gestor: '/gestores',
 }
 
 export class CadastroError extends Error {}

@@ -1,6 +1,6 @@
 import { Role, Usuario } from '../../src/usuarios/entities/usuario.entity.js';
 import { Cliente } from '../../src/clientes/entities/cliente.entity.js';
-import { Admin } from '../../src/admins/entities/admin.entity.js';
+import { Gestor } from '../../src/gestores/entities/gestor.entity.js';
 import { Profissional } from '../../src/profissionais/entities/profissional.entity.js';
 import { Estabelecimento } from '../../src/estabelecimentos/entities/estabelecimento.entity.js';
 
@@ -26,7 +26,7 @@ export const dadosEstabelecimento = {
   telefone: '31999990000',
   horarioAbertura: '09:00',
   horarioFechamento: '18:00',
-  adminId: ID,
+  gestorId: ID,
 };
 export const dadosAvaliacao = {
   clienteId: ID,
@@ -44,8 +44,8 @@ export function cliente() {
   return Object.assign(new Cliente(), { id: ID, usuarioId: ID, usuario: usuario() });
 }
 
-export function admin() {
-  return Object.assign(new Admin(), { usuarioId: ID, usuario: usuario(Role.ADMIN) });
+export function gestor() {
+  return Object.assign(new Gestor(), { usuarioId: ID, usuario: usuario(Role.GESTOR) });
 }
 
 export function profissional() {

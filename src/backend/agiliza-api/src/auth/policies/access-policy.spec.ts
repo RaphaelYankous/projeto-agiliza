@@ -37,7 +37,7 @@ describe('resolveAccessPolicy', () => {
   it('permite que método público sobrescreva roles do controller', () => {
     class Controller {}
     const handler = () => undefined;
-    Reflect.defineMetadata(ROLES_KEY, [Role.ADMIN], Controller);
+    Reflect.defineMetadata(ROLES_KEY, [Role.GESTOR], Controller);
     Reflect.defineMetadata(IS_PUBLIC_KEY, true, handler);
 
     expect(resolveAccessPolicy(reflector, contextFor(handler, Controller))).toEqual({
@@ -72,7 +72,7 @@ describe('resolveAccessPolicy', () => {
     class Controller {}
     const handler = () => undefined;
     Reflect.defineMetadata(IS_PUBLIC_KEY, true, handler);
-    Reflect.defineMetadata(ROLES_KEY, [Role.ADMIN], handler);
+    Reflect.defineMetadata(ROLES_KEY, [Role.GESTOR], handler);
 
     expect(() => resolveAccessPolicy(reflector, contextFor(handler, Controller))).toThrow(
       InternalServerErrorException,

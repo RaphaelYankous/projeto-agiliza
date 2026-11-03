@@ -75,7 +75,7 @@ describe('RoleGuard', () => {
     expect(roles.canActivate(context)).toBe(true);
   });
 
-  it.each([undefined, Role.PROFISSIONAL, Role.ADMIN])(
+  it.each([undefined, Role.PROFISSIONAL, Role.GESTOR])(
     'rejeita identidade ou perfil %j fora da política',
     (role) => {
       const { roles, context, handler, request } = montar();

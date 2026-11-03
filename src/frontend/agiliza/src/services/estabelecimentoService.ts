@@ -46,6 +46,18 @@ export type EstabelecimentoDetalhe = {
   horarioFechamento: string
 }
 
+export type Estabelecimento = {
+  id: string
+  nome: string
+  endereco: string
+  latitude: number
+  longitude: number
+}
+
+type ServicoResumo = {
+  nome: string
+}
+
 export class BuscaError extends Error {}
 
 export async function buscarEstabelecimentos(
@@ -74,6 +86,26 @@ export async function buscarEstabelecimentoPorId(id: string): Promise<Estabeleci
   } catch (erro) {
     throw new BuscaError(mensagemDeErro(erro))
   }
+}
+
+export async function listarEstabelecimentos(): Promise<Estabelecimento[]> {
+  const { data } = await api.get<Estabelecimento[]>('/estabelecimentos')
+
+  return data
+    .map((e) => ({
+      id: e.id,
+      nome: e.nome,
+      endereco: e.endereco,
+      latitude: Number(e.latitude),
+      longitude: Number(e.longitude),
+    }))
+    .filter((e) => Number.isFinite(e.latitude) && Number.isFinite(e.longitude))
+}
+
+export async function listarNomesDosServicos(estabelecimentoId: string): Promise<string[]> {
+  const { data } = await api.get<ServicoResumo[]>(`/estabelecimentos/${estabelecimentoId}/servicos`)
+
+  return data.map((s) => s.nome)
 }
 
 function mensagemDeErro(erro: unknown): string {

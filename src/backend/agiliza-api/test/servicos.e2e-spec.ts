@@ -11,6 +11,8 @@ import { AuthGuard } from '../src/auth/guards/auth.guard.js';
 import { RoleGuard } from '../src/auth/guards/roles.guard.js';
 import { Role } from '../src/usuarios/entities/usuario.entity.js';
 import { Servico } from '../src/servicos/entities/servico.entity.js';
+import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
+import { Agendamento } from '../src/agendamentos/entities/agendamento.entity.js';
 import { ServicosController } from '../src/servicos/servicos.controller.js';
 import { ServicosService } from '../src/servicos/servicos.service.js';
 
@@ -58,6 +60,18 @@ function montarRepository() {
   };
 }
 
+function montarEstabelecimentoRepository() {
+  return {
+    existsBy: vi.fn(async () => true),
+  };
+}
+
+function montarAgendamentoRepository() {
+  return {
+    existsBy: vi.fn(async () => false),
+  };
+}
+
 const operacoes = [
   { metodo: 'get', caminho: rota },
   { metodo: 'post', caminho: rota },
@@ -74,6 +88,8 @@ describe('Serviços — contrato HTTP atual', () => {
 
   beforeAll(async () => {
     repository = montarRepository();
+    const estabelecimentoRepository = montarEstabelecimentoRepository();
+    const agendamentoRepository = montarAgendamentoRepository();
     const module = await Test.createTestingModule({
       imports: [
         JwtModule.register({ secret: 'segredo-exclusivo-dos-testes-de-servicos' }),
@@ -89,6 +105,14 @@ describe('Serviços — contrato HTTP atual', () => {
       providers: [
         ServicosService,
         { provide: getRepositoryToken(Servico), useValue: repository },
+        {
+          provide: getRepositoryToken(Estabelecimento),
+          useValue: estabelecimentoRepository,
+        },
+        {
+          provide: getRepositoryToken(Agendamento),
+          useValue: agendamentoRepository,
+        },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: RoleGuard },
       ],
@@ -98,7 +122,7 @@ describe('Serviços — contrato HTTP atual', () => {
     configurarApp(app);
     await app.init();
     jwt = module.get(JwtService);
-    token = jwt.sign({ sub: 'usuario-teste', email: 'teste@example.com', role: Role.ADMIN });
+    token = jwt.sign({ sub: 'usuario-teste', email: 'teste@example.com', role: Role.GESTOR });
   });
 
   beforeEach(() => {
@@ -120,7 +144,7 @@ describe('Serviços — contrato HTTP atual', () => {
         const requisicao = request(app.getHttpServer())[metodo](caminho).send(dadosValidos);
         if (cenario === 'inválido') requisicao.set('Authorization', 'Bearer token-invalido');
         if (cenario === 'expirado') {
-          const expirado = jwt.sign({ sub: 'usuario-teste', role: Role.ADMIN }, { expiresIn: -1 });
+          const expirado = jwt.sign({ sub: 'usuario-teste', role: Role.GESTOR }, { expiresIn: -1 });
           requisicao.set('Authorization', `Bearer ${expirado}`);
         }
         if (cenario === 'Basic') requisicao.set('Authorization', `Basic ${token}`);
@@ -156,20 +180,19 @@ describe('Serviços — contrato HTTP atual', () => {
     expect(repository.create).toHaveBeenCalledWith(dadosValidos);
   });
 
-  it('POST ainda exige estabelecimentoId no body antes de executar o controller', async () => {
+  it('POST usa o estabelecimentoId da rota quando o body não informa', async () => {
     const { estabelecimentoId: _id, ...body } = dadosValidos;
     const resposta = await request(app.getHttpServer())
       .post(rota)
       .auth(token, { type: 'bearer' })
       .send(body)
-      .expect(400);
+      .expect(201);
 
-    expect(resposta.body.statusCode).toBe(400);
-    expect(resposta.body.message).toEqual(
-      expect.arrayContaining([expect.stringContaining('estabelecimentoId')]),
+    expect(resposta.body.estabelecimentoId).toBe(estabelecimentoId);
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ estabelecimentoId }),
     );
-    expect(repository.create).not.toHaveBeenCalled();
-    expect(repository.save).not.toHaveBeenCalled();
+    expect(repository.save).toHaveBeenCalledTimes(1);
   });
 
   it.each([
