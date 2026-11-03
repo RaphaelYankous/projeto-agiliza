@@ -40,7 +40,7 @@ export async function criarAppTeste(metadata: ModuleMetadata) {
   configurarApp(app);
   await app.init();
   const jwt = module.get(JwtService);
-  const token = (role = Role.ADMIN, sub = ID) =>
+  const token = (role = Role.GESTOR, sub = ID) =>
     jwt.sign({ sub, email: 'teste@example.com', role });
   return { app, jwt, token };
 }

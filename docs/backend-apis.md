@@ -43,6 +43,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H36b** | `T2.9` | `ATV2.1` | CRUD de Clientes ligado a Usuários | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 3.2.5](#325-clientes) | [ ] |
 | **H36b** | `T2.10` | `ATV2.1` | CRUD de Serviços | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 3.2.4](#324-serviços) | [ ] |
 | **H36c** | `T2.11` | `ATV2.2` | Testes unitários de Clientes e Serviços | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
+| **H36b/H36c** | `T2.9` | `ATV2.1/ATV2.2` | CRUD de Administradores, Fluxo de Fidelidade e Testes Automatizados | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Módulo Admins](../src/backend/agiliza-api/src/admins/), [Módulo Fidelidade](../src/backend/agiliza-api/src/fidelidade/) e [Testes da API](#4-estratégia-e-relatório-de-testes-automatizados) | [x] |
 
 ---
 
@@ -51,7 +52,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 O backend do sistema **Agiliza** é responsável por centralizar a lógica de negócios da plataforma, expondo uma API REST desenvolvida em **NestJS** (Node.js e TypeScript). Ele atende tanto ao aplicativo móvel em React Native quanto ao painel web em React.js, focando no gerenciamento de horários, regras operacionais e controle de concorrência para evitar agendamentos simultâneos (*double booking*).
 
 ### Módulos do Sistema
-* **Autenticação e Perfis (Identity)**: Gerencia o cadastro e acesso dos perfis de Cliente, Profissional e Administrador/Lojista (RF-001) usando autenticação via JWT e controle de permissões por perfil (RBAC).
+* **Autenticação e Perfis (Identity)**: Gerencia o cadastro e acesso dos perfis de Cliente, Profissional e Gestor do Estabelecimento (RF-001) usando autenticação via JWT e controle de permissões por perfil (RBAC).
 * **Core de Agendamentos**: Processa a criação de reservas (RF-006), calcula os intervalos livres com base na duração dos serviços (RF-005) e valida a concorrência de horários para evitar choques na grade (RNF-005).
 * **Catálogo e Gestão**: Permite cadastrar e alterar dados do estabelecimento (RF-002), catálogo de serviços e combos (RF-004), além dos horários de trabalho, folgas e bloqueios dos profissionais (RF-008).
 * **Fidelidade e Avaliações**: Trata as regras de pontuação pós-serviço (RF-014) e registra o histórico de notas e avaliações recebidas (RF-013).
@@ -75,7 +76,7 @@ A API opera no modelo *stateless*, autenticando requisições diretamente via JW
 
 O banco relacional é o MySQL, acessado pelo TypeORM. O MongoDB complementa o sistema com logs, artefatos e as avaliações pós-atendimento (ver seção 5.2) e, por isso, não aparece neste diagrama. As tabelas do MySQL são criadas por *migrations* (arquivos que montam o banco), que ficam em [`src/backend/agiliza-api/src/db/migrations/`](../src/backend/agiliza-api/src/db/migrations/).
 
-Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `admins`, que usa o próprio `usuario_id` como chave, e `profissional_servicos` e `cliente_estabelecimentos`, que usam chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra.
+Quase todas as tabelas usam um `id` único do tipo UUID (um código gerado automaticamente, como `a1b2c3d4-...`). As exceções são `gestores`, que usa o próprio `usuario_id` como chave, e `profissional_servicos` e `cliente_estabelecimentos`, que usam chave composta. As tabelas se ligam por chaves estrangeiras (FK), que guardam o `id` da tabela relacionada. É isso que o diagrama abaixo mostra.
 
 Na tabela de descrição mais abaixo, a coluna "Situação" indica se a tabela já foi implementada (**Implementada**) ou se faz parte do modelo previsto para as próximas entregas (**Prevista**).
 
@@ -83,10 +84,10 @@ Na tabela de descrição mais abaixo, a coluna "Situação" indica se a tabela j
 
 ```mermaid
 erDiagram
-    USUARIOS ||--o| ADMINS : "e um"
+    USUARIOS ||--o| GESTORES : "e um"
     USUARIOS ||--o| PROFISSIONAIS : "e um"
     USUARIOS ||--o| CLIENTES : "e um"
-    ADMINS ||--o{ ESTABELECIMENTOS : administra
+    GESTORES ||--o{ ESTABELECIMENTOS : gerencia
     ESTABELECIMENTOS ||--o{ PROFISSIONAIS : emprega
     ESTABELECIMENTOS ||--o{ SERVICOS : oferece
     PROFISSIONAIS ||--o{ PROFISSIONAL_SERVICOS : realiza
@@ -101,7 +102,7 @@ erDiagram
 
     USUARIOS {
         varchar id PK
-        enum perfil "admin, profissional, cliente"
+        enum perfil "gestor, profissional, cliente"
         varchar email UK
         varchar nome
         varchar sobrenome
@@ -111,7 +112,7 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
-    ADMINS {
+    GESTORES {
         varchar usuario_id PK,FK
     }
     CLIENTES {
@@ -131,7 +132,7 @@ erDiagram
     }
     ESTABELECIMENTOS {
         varchar id PK
-        varchar admin_id FK
+        varchar gestor_id FK
         varchar nome
         varchar razao_social
         varchar cnpj UK
@@ -209,10 +210,10 @@ erDiagram
 | Tabela | Finalidade | Chaves e restrições principais | Requisito | Situação |
 | :--- | :--- | :--- | :---: | :---: |
 | `usuarios` | Identidade e credenciais de todos os perfis (login e JWT). | PK `id`; `email` e `cpf` únicos. | RF-001 | Implementada |
-| `admins` | Marca que o usuário é dono/administrador. | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
+| `gestores` | Marca que o usuário é dono/gerente (gestor). | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
 | `clientes` | Dados específicos do cliente (foto). | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
 | `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK. | RF-003 | Implementada |
-| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `admin_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
+| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
 | `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam. | PK composta (`profissional_id`, `servico_id`). | RF-003 | Prevista |
 | `disponibilidades_profissional` | Expediente semanal de cada profissional (dia da semana, hora de início e fim, ativo ou não). | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `dia_semana`). | RF-003, RF-005 | Implementada |
@@ -223,7 +224,7 @@ erDiagram
 
 ### Decisões de modelagem
 
-- **Um único cadastro de credenciais:** `usuarios` guarda e-mail, CPF, nome e senha de qualquer perfil. `admins`, `clientes` e `profissionais` guardam só o que é específico de cada perfil, ligados 1:1 a `usuarios`. Isso evita repetir a senha em três tabelas e mantém o login atual (`api/auth/login`) funcionando com uma tabela só.
+- **Um único cadastro de credenciais:** `usuarios` guarda e-mail, CPF, nome e senha de qualquer perfil. `gestores`, `clientes` e `profissionais` guardam só o que é específico de cada perfil, ligados 1:1 a `usuarios`. Isso evita repetir a senha em três tabelas e mantém o login atual (`api/auth/login`) funcionando com uma tabela só.
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
@@ -263,12 +264,12 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 
 | Método / Verbo | Caminho da Rota (URI) | Descrição do Recurso / Ação | Reclama Autenticação? | Responsável Técnico |
 | :---: | :--- | :--- | :---: | :---: |
-| `POST` | `/api/auth/register` | Criação de conta (cliente, admin ou profissional) | Não | Pedro Ivo Dias Ferreira da Silva |
+| `POST` | `/api/auth/register` | Criação de conta (cliente, gestor ou profissional) | Não | Pedro Ivo Dias Ferreira da Silva |
 | `POST` | `/api/auth/login` | Autenticação e geração de JWT | Não | Pedro Ivo Dias Ferreira da Silva |
 | `GET` | `/api/estabelecimentos` | Listagem de estabelecimentos (sem filtros/paginação nesta versão) | Não | Kelven Rodrigues da Silva |
 | `POST` | `/api/estabelecimentos` | Criação de um novo estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | Kelven Rodrigues da Silva |
-| `GET` | `/api/estabelecimentos/admin/{adminId}` | Lista de estabelecimentos de um administrador | Sim | Kelven Rodrigues da Silva |
+| `GET` | `/api/estabelecimentos/gestor/{gestorId}` | Lista de estabelecimentos de um gestor | Sim | Kelven Rodrigues da Silva |
 | `PATCH` | `/api/estabelecimentos/{id}` | Edição parcial de um estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `DELETE` | `/api/estabelecimentos/{id}` | Exclusão de um estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `POST` | `/api/avaliacoes` | Criação de uma avaliação pós-atendimento (RF-013) | Sim | Kelven Rodrigues da Silva |
@@ -419,7 +420,7 @@ Cada tópico abaixo pode ser expandido individualmente.
       "redeSocial": ["https://instagram.com/barbeariaclassica"],
       "horarioAbertura": "09:00:00",
       "horarioFechamento": "20:00:00",
-      "adminId": "b2c3d4e5-0000-0000-0000-000000000000",
+      "gestorId": "b2c3d4e5-0000-0000-0000-000000000000",
       "createdAt": "2026-09-16T18:00:00.000Z",
       "updatedAt": "2026-09-16T18:00:00.000Z"
     }
@@ -429,7 +430,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos` (Criação de estabelecimento)
 - **Método**: `POST`
 - **Autenticação**: Sim
-- **Payload de Requisição** (obrigatórios: `nome`, `razaoSocial`, `cnpj`, `email`, `endereco`, `latitude`, `longitude`, `telefone`, `horarioAbertura`, `horarioFechamento` e `adminId`):
+- **Payload de Requisição** (obrigatórios: `nome`, `razaoSocial`, `cnpj`, `email`, `endereco`, `latitude`, `longitude`, `telefone`, `horarioAbertura`, `horarioFechamento` e `gestorId`):
   ```json
   {
     "nome": "Barbearia Clássica",
@@ -445,7 +446,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "redeSocial": ["https://instagram.com/barbeariaclassica"],
     "horarioAbertura": "09:00",
     "horarioFechamento": "20:00",
-    "adminId": "b2c3d4e5-0000-0000-0000-000000000000"
+    "gestorId": "b2c3d4e5-0000-0000-0000-000000000000"
   }
   ```
   - `endereco` é um **texto único** (a rua/número/cidade num campo só) e `latitude`/`longitude` são campos separados — é o que permite a busca por proximidade (RF-011).
@@ -488,7 +489,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "redeSocial": ["https://instagram.com/barbeariaclassica"],
     "horarioAbertura": "09:00:00",
     "horarioFechamento": "20:00:00",
-    "adminId": "b2c3d4e5-0000-0000-0000-000000000000",
+    "gestorId": "b2c3d4e5-0000-0000-0000-000000000000",
     "createdAt": "2026-09-16T18:00:00.000Z",
     "updatedAt": "2026-09-16T18:00:00.000Z"
   }
@@ -502,10 +503,10 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/estabelecimentos/admin/{adminId}` (Lista de estabelecimentos do administrador)
+#### Endpoint: `/api/estabelecimentos/gestor/{gestorId}` (Lista de estabelecimentos do gestor)
 - **Método**: `GET`
 - **Autenticação**: Sim
-- **Resposta Sucesso (`200 OK`)**: array com os estabelecimentos daquele `adminId`, no mesmo formato da listagem acima. Se o administrador não tiver estabelecimentos, a resposta é `[]` (não há `404`).
+- **Resposta Sucesso (`200 OK`)**: array com os estabelecimentos daquele `gestorId`, no mesmo formato da listagem acima. Se o gestor não tiver estabelecimentos, a resposta é `[]` (não há `404`).
 
 #### Endpoint: `/api/estabelecimentos/{id}` (Edição de estabelecimento)
 - **Método**: `PATCH` (atualização parcial — a rota `PUT` prevista inicialmente não foi implementada)
@@ -726,7 +727,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 >
 > **Modelagem:** `preco` é um inteiro em **centavos** (`4500` = R$ 45,00 — evita ponto flutuante), `duracao` é um inteiro em **minutos** e `pontoFidelidade` tem `DEFAULT 0` no banco. Existe relação `1:N` com `agendamentos` (`FK_agendamentos_servico ... ON DELETE RESTRICT`). O vínculo com `estabelecimentos` é apenas lógico (`estabelecimento_id varchar(36)` **sem chave estrangeira**).
 >
-> **Autorização:** o `AuthGuard` é global (`APP_GUARD` em [`auth.module.ts`](../src/backend/agiliza-api/src/auth/auth.module.ts)) e **nenhuma rota deste controller usa `@Public()` nem `@Roles()`**. Ou seja, **as cinco rotas exigem token JWT** e podem ser executadas por qualquer perfil autenticado (admin, profissional ou cliente). Sem token:
+> **Autorização:** o `AuthGuard` é global (`APP_GUARD` em [`auth.module.ts`](../src/backend/agiliza-api/src/auth/auth.module.ts)) e **nenhuma rota deste controller usa `@Public()` nem `@Roles()`**. Ou seja, **as cinco rotas exigem token JWT** e podem ser executadas por qualquer perfil autenticado (gestor, profissional ou cliente). Sem token:
 > ```json
 > { "statusCode": 401, "message": "Usuário não autenticado" }
 > ```
@@ -896,7 +897,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 >
 > **Modelagem:** `usuarios` guarda e-mail, CPF, nome, sobrenome, telefone e a senha (hash `bcrypt`) de qualquer perfil; `clientes` guarda apenas o que é específico do perfil (`foto_perfil` como `longblob`), ligado 1:1 a `usuarios` via `usuario_id`. O cadastro cria as duas entidades na mesma transação (QueryRunner) e o retorno aninha o objeto `usuario` dentro do `cliente`.
 >
-> **Autorização:** somente o `POST` é `@Public()` (cadastro de conta). As demais rotas exigem token JWT, mas **não possuem restrição de perfil** (`@Roles`), ou seja, qualquer usuário autenticado (cliente, profissional ou admin) pode executá-las.
+> **Autorização:** somente o `POST` é `@Public()` (cadastro de conta). As demais rotas exigem token JWT, mas **não possuem restrição de perfil** (`@Roles`), ou seja, qualquer usuário autenticado (cliente, profissional ou gestor) pode executá-las.
 
 #### Endpoint: `/api/clientes` (Cadastro de cliente)
 - **Método**: `POST`
@@ -1562,13 +1563,15 @@ O controle de acesso será baseado em papéis (RBAC), com os perfis definidos na
 
 | Perfil | Descrição |
 | --- | --- |
-| `admin` | Administrador/gerente do estabelecimento (acesso ao painel de gestão) |
+| `gestor` | Gestor (dono ou gerente) do estabelecimento (acesso ao painel de gestão) |
 | `profissional` | Profissional vinculado ao estabelecimento (consulta da própria agenda) |
 | `cliente` | Cliente final (busca, agendamento e histórico) |
 
+> **Atenção:** o perfil `gestor` representa o dono ou gerente de **um estabelecimento**. Ele **não é um superusuário** do sistema e deve gerenciar apenas o próprio cadastro e o(s) próprio(s) estabelecimento(s). (Hoje as rotas `GET/PATCH/DELETE /api/gestores` ainda não restringem o acesso ao próprio registro — ajuste pendente.) Até a Etapa 2 este perfil se chamava `admin`; foi renomeado pela migration `RenomearAdminParaGestor1791100000000` para evitar essa confusão.
+
 A verificação de papéis segue o padrão de **decorators e guards** do NestJS:
 
-- Decorator `@Roles('admin')` aplicado a controllers/rotas, gravando os papéis permitidos como metadados via `Reflector`;
+- Decorator `@Roles('gestor')` aplicado a controllers/rotas, gravando os papéis permitidos como metadados via `Reflector`;
 - Um `RolesGuard` que lê esses metadados e compara com `request.user.perfil` (extraído do JWT), devolvendo `403 Forbidden` em caso de perfil não autorizado;
 
 ---
@@ -1631,9 +1634,9 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 |---|---|---|---|
 | Autenticação (`/auth`) | Unitário + contrato HTTP | Login válido com JWT, senha incorreta e usuário inexistente (401), validação traduzida (400), conteúdo e expiração do token | ✔️ Unitários e HTTP entregues |
 | Usuários | Unitário + contrato HTTP | Cadastro público, hash e serialização, unicidade no DTO (400) e no banco simulado (409), validação do perfil, listagem autenticada | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Administradores | Unitário + contrato HTTP | Cadastro público transacional, CRUD restrito a admin, hash, atualização parcial, duplicidade (409), recurso ausente (404), exclusão (204) | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Gestores | Unitário + contrato HTTP | Cadastro público transacional, CRUD restrito a gestor, hash, atualização parcial, duplicidade (409), recurso ausente (404), exclusão (204) | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
-| Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por admin, listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por gestor, listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408 e erro 500 | ✔️ Unitários e HTTP entregues; integração com banco pendente |

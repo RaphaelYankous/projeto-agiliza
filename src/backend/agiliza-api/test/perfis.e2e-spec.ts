@@ -4,9 +4,9 @@ import request from 'supertest';
 import { ClientesController } from '../src/clientes/clientes.controller.js';
 import { ClientesService } from '../src/clientes/clientes.service.js';
 import { Cliente } from '../src/clientes/entities/cliente.entity.js';
-import { AdminsController } from '../src/admins/admins.controller.js';
-import { AdminsService } from '../src/admins/admins.service.js';
-import { Admin } from '../src/admins/entities/admin.entity.js';
+import { GestoresController } from '../src/gestores/gestores.controller.js';
+import { GestoresService } from '../src/gestores/gestores.service.js';
+import { Gestor } from '../src/gestores/entities/gestor.entity.js';
 import { Usuario, Role } from '../src/usuarios/entities/usuario.entity.js';
 import { dadosPessoa, usuario, ID } from './helpers/fixtures.js';
 import { perfisMock } from './helpers/perfis.js';
@@ -22,12 +22,12 @@ describe.each([
     entidade: Cliente,
   },
   {
-    nome: 'Admins',
-    tipo: 'admin' as const,
-    rota: '/api/admins',
-    controller: AdminsController,
-    service: AdminsService,
-    entidade: Admin,
+    nome: 'Gestores',
+    tipo: 'gestor' as const,
+    rota: '/api/gestores',
+    controller: GestoresController,
+    service: GestoresService,
+    entidade: Gestor,
   },
 ])('$nome — HTTP', ({ tipo, rota, controller, service, entidade }) => {
   let contexto: AppTeste;
@@ -157,7 +157,7 @@ describe.each([
     expect(mocks.usuarioRepository.delete).toHaveBeenCalledWith(ID);
   });
 
-  if (tipo === 'admin') {
+  if (tipo === 'gestor') {
     it.each([Role.CLIENTE, Role.PROFISSIONAL])(
       'nega todas as operações protegidas ao perfil %s',
       async (role) => {

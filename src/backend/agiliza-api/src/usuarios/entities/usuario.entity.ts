@@ -8,11 +8,11 @@ import {
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
 import type { Relation } from 'typeorm';
-import { Admin } from '../../admins/entities/admin.entity.js';
+import { Gestor } from '../../gestores/entities/gestor.entity.js';
 import { Cliente } from '../../clientes/entities/cliente.entity.js';
 
 export enum Role {
-  ADMIN = 'admin',
+  GESTOR = 'gestor',
   PROFISSIONAL = 'profissional',
   CLIENTE = 'cliente',
 }
@@ -50,8 +50,8 @@ export class Usuario {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @OneToOne(() => Admin, (admin) => admin.usuario)
-  admin?: Relation<Admin>;
+  @OneToOne(() => Gestor, (gestor) => gestor.usuario)
+  gestor?: Relation<Gestor>;
 
   // @OneToOne(() => Profissional, (profissional) => profissional.usuario )
   // profissional?: Relation<Profissional>;

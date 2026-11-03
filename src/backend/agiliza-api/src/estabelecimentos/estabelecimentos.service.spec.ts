@@ -33,10 +33,10 @@ describe('EstabelecimentosService', () => {
     await expect(service.findAll()).resolves.toEqual([]);
   });
 
-  it('filtra pelo administrador informado', async () => {
+  it('filtra pelo gestor informado', async () => {
     const { service, repository } = montar();
-    await service.findByAdminId(ID);
-    expect(repository.find).toHaveBeenCalledWith({ where: { adminId: ID } });
+    await service.findByGestorId(ID);
+    expect(repository.find).toHaveBeenCalledWith({ where: { gestorId: ID } });
   });
 
   it('busca pelo ID e preserva campos na atualização parcial', async () => {

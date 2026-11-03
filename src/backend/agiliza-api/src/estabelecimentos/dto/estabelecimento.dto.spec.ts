@@ -18,7 +18,7 @@ testarDto({
     ['email', 'invalido'],
     ['endereco', ''],
     ['telefone', 123],
-    ['adminId', ''],
+    ['gestorId', ''],
     ['horarioAbertura', ''],
     ['horarioFechamento', 123],
     ['latitude', -90.1],

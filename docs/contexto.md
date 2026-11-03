@@ -134,10 +134,10 @@ O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Bras
 
 | ID | Descrição do Requisito | Canal Prático (Onde ocorre?) | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RF-001` | O sistema deve permitir cadastro e login diferenciando os perfis de Administrador/Lojista, Profissional e Cliente em ambas as plataformas | Web e Mobile | Alta | `H37a` |
-| `RF-002` | O Administrador deve poder gerenciar o estabelecimento, definindo dados de contato, endereço, horários de abertura/fechamento e dias de funcionamento e serviços ofertados. | Web e Mobile | Alta | `H38a` |
-| `RF-003` | O sistema deve permitir ao Administrador cadastrar profissionais vinculados ao estabelecimento, definindo horários de expediente individual, dias de trabalho e especialidades. | API / Backend | Alta | `H36a` |
-| `RF-004` | O sistema deve permitir ao Administrador cadastrar serviços individuais e combos com valor e tempo de duração estimado parametrizado. | Web | Alta | `H37a` |
+| `RF-001` | O sistema deve permitir cadastro e login diferenciando os perfis de Gestor do Estabelecimento, Profissional e Cliente em ambas as plataformas | Web e Mobile | Alta | `H37a` |
+| `RF-002` | O Gestor deve poder gerenciar o estabelecimento, definindo dados de contato, endereço, horários de abertura/fechamento e dias de funcionamento e serviços ofertados. | Web e Mobile | Alta | `H38a` |
+| `RF-003` | O sistema deve permitir ao Gestor cadastrar profissionais vinculados ao estabelecimento, definindo horários de expediente individual, dias de trabalho e especialidades. | API / Backend | Alta | `H36a` |
+| `RF-004` | O sistema deve permitir ao Gestor cadastrar serviços individuais e combos com valor e tempo de duração estimado parametrizado. | Web | Alta | `H37a` |
 | `RF-005` | O sistema deve calcular dinamicamente e exibir para o cliente apenas intervalos contínuos de horários livres compatíveis com a duração total do serviço ou combo selecionado. | Móvel | Alta | `H38a` |
 | `RF-006` | O cliente deve poder agendar serviços escolhendo barbearia, profissional, serviço/combo, data e horário, com suporte completo tanto via Web quanto via aplicativo móvel. | API / Backend | Alta | `H36a` |
 | `RF-007` | O profissional deve poder visualizar sua própria agenda de atendimentos em tempo real por meio do aplicativo móvel ou navegador Web. | Web | Alta | `H37a` |
@@ -145,7 +145,7 @@ O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Bras
 | `RF-009` | O sistema deve permitir o cancelamento de agendamentos pelo cliente ou pelo estabelecimento, liberando automaticamente o horário na grade em todas as plataformas. | API / Backend | Alta | `H36a` |
 | `RF-010` | O sistema deve disparar notificações e e-mails de confirmação, lembrete e cancelamento de agendamentos para os usuários envolvidos. | API / Backend | Média | `H36a` |
 | `RF-011` | O sistema deve permitir que o cliente busque e ordene estabelecimentos por proximidade via geolocalização ou endereço cadastrado (Web e Mobile). | Móvel | Média | `H38a` |
-| `RF-012` | O Administrador deve dispor de um painel de métricas analíticas com histórico de atendimentos, faturamento, fluxo de clientes, serviços mais procurados e profissionais de destaque. | API / Backend | Média | `H36a` |
+| `RF-012` | O Gestor deve dispor de um painel de métricas analíticas com histórico de atendimentos, faturamento, fluxo de clientes, serviços mais procurados e profissionais de destaque. | API / Backend | Média | `H36a` |
 | `RF-013` | O sistema deve permitir que o cliente envie avaliações e comentários após a conclusão do serviço. | Web | Baixa | `H37a` |
 | `RF-014` | O sistema deve permitir que o cliente acumule pontos por meio dos serviços realizados no estabelecimento e, ao atingir a quantidade necessária, utilize seus pontos para trocar por serviços disponíveis, realizando a validação do saldo e registrando o resgate no histórico. | Móvel | Baixa | `H38a` |
 
@@ -175,7 +175,7 @@ Use a tabela abaixo para mapear a Gestão de Serviços de TI que o grupo irá di
 
 | Serviço de TI | Canal de Comunicação | Nível de Serviço (SLA) Esperado | Mecanismo de Monitoração | Responsável |
 | :--- | :---: | :---: | :--- | :---: |
-| **Serviço de Autenticação e Perfis (Identity)** <br> *(Gerencia acessos de Admin, Profissional e Cliente)* | JSON / HTTPS | 99.9% de uptime / Up em < 2s pós queda | LOGs de Auditoria / Middleware de telemetria | João Pedro Lopes da Silva |
+| **Serviço de Autenticação e Perfis (Identity)** <br> *(Gerencia acessos de Gestor, Profissional e Cliente)* | JSON / HTTPS | 99.9% de uptime / Up em < 2s pós queda | LOGs de Auditoria / Middleware de telemetria | João Pedro Lopes da Silva |
 | **API Core de Agendamentos** <br> *(Calcula horários livres dinamicamente e previne double booking)* | JSON / HTTPS | Tempo de resposta para busca de slots < 1s | Monitoramento de APM / Health Checks | Julio de Oliveira Nascimento |
 | **Serviço de Catálogo e Gestão** <br> *(Gerencia dados da loja, dias de funcionamento, profissionais e combos)* | JSON / HTTPS | 99.5% de uptime / Resposta < 800ms | Monitoramento de taxa de acerto de cache | Kelven Rodrigues da Silva |
 | **Serviço de Notificações** <br> *(Dispara e-mails e alertas de confirmação/lembrete)* | Mensageria / WebSockets | Processamento em no máximo 5 segundos | Fila Morta (Dead Letter Queues) | Leticia Beatriz da Silva |
@@ -255,7 +255,7 @@ graph TD
 * **O que escolhemos:** JWT para validação de sessão e OAuth para login.
 * **Por que escolhemos:** Fica como um serviço isolado que valida o token JWT e trata a autorização OAuth antes de liberar o acesso à API principal.
 
-**Painel Web do Administrador (React.js)**
+**Painel Web do Gestor (React.js)**
 * **O que escolhemos:** React.js.
 * **Por que escolhemos:** O dono da barbearia precisa de uma tela rápida para mexer na agenda e nos serviços sem ter que ficar recarregando a página toda hora. O React resolve isso mudando só o pedaço da tela que atualizou, deixando tudo mais fluido.
 
@@ -486,7 +486,7 @@ Authorization: Bearer <TOKEN_JWT>
 
 ### 5.8 Listagem Geral de Agendamentos para o Painel Web
 
-**Endpoint**: (`/api/v1/admin/agendamentos`)
+**Endpoint**: (`/api/v1/gestor/agendamentos`)
 
 - **Método**: `GET`
 
@@ -556,7 +556,7 @@ data=2026-09-10
 
 ### 5.10 Atualização de Status do Agendamento (Painel Web)
 
-**Endpoint:** (`/api/v1/admin/agendamentos/{id}/status`)
+**Endpoint:** (`/api/v1/gestor/agendamentos/{id}/status`)
 
 - **Método**: `PATCH`
 
@@ -600,12 +600,12 @@ Exemplo de Resposta de Erro (400 Bad Request / 401 Unauthorized / 404 Not Found)
 # 6. Projeto do Frontend Web
 
 Objetivo
-- Fornecer a interface web que clientes, profissionais e administradores usarão para buscar serviços, agendar horários e gerir o estabelecimento.
+- Fornecer a interface web que clientes, profissionais e gestores usarão para buscar serviços, agendar horários e gerir o estabelecimento.
 
 Quem usa:
 - Cliente: busca salões, escolhe serviço e agenda.
 - Profissional: vê sua agenda e registra folgas/bloqueios.
-- Administrador/Lojista: gerencia serviços, profissionais e visualiza métricas básicas.
+- Gestor do Estabelecimento: gerencia serviços, profissionais e visualiza métricas básicas.
 
 O que o site permite:
 - Procurar salões por categoria e ver avaliações.
@@ -613,7 +613,7 @@ O que o site permite:
 - Escolher data e horário compatível com o serviço.
 - Confirmar agendamento e ver histórico de agendamentos.
 - Profissionais bloquearem horários e consultarem sua agenda.
-- Administrador editar dados do estabelecimento e ver indicadores simples (atendimentos, avaliações).
+- Gestor editar dados do estabelecimento e ver indicadores simples (atendimentos, avaliações).
 
 Páginas principais:
 - Login / Cadastro — entrar ou criar conta.
@@ -628,13 +628,13 @@ Páginas principais:
 - Bloqueio / Folga — registrar ausências.
 - Perfil / Fidelidade — ver pontos e histórico.
 - Perfil Profissional — ver e gerenciar dados da conta.
-- Painel do Administrador / Dados do Estabelecimento — alterar horários, endereço e dados da loja.
+- Painel do Gestor / Dados do Estabelecimento — alterar horários, endereço e dados da loja.
 
 
 ### 6.1. Relação de Telas do Sistema Web:
 
 - Tela 1 — Cadastro / Login (RF-001)  
-  Objetivo: criar conta e autenticar com seleção de perfil (Cliente / Profissional / Administrador).  
+  Objetivo: criar conta e autenticar com seleção de perfil (Cliente / Profissional / Gestor).  
   Componentes visíveis: formulário (nome, e‑mail, telefone, senha), botão principal fixo na base, link para cadastro/recuperação de senha.  
   Ações principais: validação inline, envio do formulário, navegação para a Home.
 
@@ -693,7 +693,7 @@ Páginas principais:
   Componentes visíveis: resumo, lista de serviços, avaliações e botão editar.  
   Ações principais: editar dados e gerenciar serviços oferecidos.
 
-- Tela 13 — Painel do Administrador (RF-002)  
+- Tela 13 — Painel do Gestor (RF-002)  
   Objetivo: fornecer visão operacional com KPIs e atalhos de gestão.  
   Componentes visíveis: cartões de KPI, gráfico de tendência, lista de próximos agendamentos, atalhos rápidos.  
   Ações principais: filtrar por período, acessar áreas de cadastro e relatórios.
@@ -708,7 +708,7 @@ Páginas principais:
 
 | Nº | Tela | Perfil | Descrição | Requisito atendido |
 | :--: | :--- | :---: | :--- | :---: |
-| 1 | Login / Cadastro | Todos | Autenticação e direcionamento do usuário conforme o perfil selecionado (Cliente/Profissional/Admin) | `RF-001` |
+| 1 | Login / Cadastro | Todos | Autenticação e direcionamento do usuário conforme o perfil selecionado (Cliente/Profissional/Gestor) | `RF-001` |
 | 2 | Home | Cliente | Busca de estabelecimentos, categorias, mapa de locais próximos e estabelecimentos em destaque | `RF-011` |
 | 3 | Busca e Filtros | Cliente | Pesquisa de serviços e estabelecimentos com filtros por distância, preço, avaliação, disponibilidade e categoria | `RF-011` |
 | 4 | Detalhe do Salão | Cliente | Exibição dos serviços, profissionais, avaliações, endereço, distância e valores do estabelecimento | `RF-004` |
@@ -720,8 +720,8 @@ Páginas principais:
 | 10 | Bloqueio / Folga | Profissional | Cadastro de horários indisponíveis, períodos de folga e demais bloqueios na agenda | `RF-008` |
 | 11 | Perfil / Fidelidade | Cliente | Visualização dos dados do cliente, pontos de fidelidade e configurações da conta | `RF-014` |
 | 12 | Perfil Profissional | Profissional | Consulta dos dados profissionais, serviços, avaliações, dados bancários, notificações e configurações da conta | — |
-| 13 | Painel do Administrador | Admin | Resumo de atendimentos, faturamento e avaliações, com acesso às funcionalidades de gestão | `RF-002` |
-| 14 | Dados do Estabelecimento | Admin | Gerenciamento do nome, endereço, telefone, horário e dias de funcionamento do estabelecimento | `RF-002` |
+| 13 | Painel do Gestor | Gestor | Resumo de atendimentos, faturamento e avaliações, com acesso às funcionalidades de gestão | `RF-002` |
+| 14 | Dados do Estabelecimento | Gestor | Gerenciamento do nome, endereço, telefone, horário e dias de funcionamento do estabelecimento | `RF-002` |
 
 ### Diagrama de navegação
 
@@ -786,9 +786,9 @@ Páginas principais:
 
 <img width="1440" height="1024" alt="10 - Perfil Profissional" src="https://github.com/user-attachments/assets/697f8db1-a247-4fce-a81b-dd86e8d77b45" />
 
-### TELA 13 - PAINEL DO ADMINISTRADOR (RF-002)
+### TELA 13 - PAINEL DO GESTOR (RF-002)
 
-<img width="1440" height="1024" alt="11 - Painel do Administrador" src="https://github.com/user-attachments/assets/720b238d-3cfc-4a0e-998d-5ba2541d947d" />
+<img width="1440" height="1024" alt="11 - Painel do Gestor" src="https://github.com/user-attachments/assets/720b238d-3cfc-4a0e-998d-5ba2541d947d" />
 
 ### TELA 14 - DADOS DO ESTABELECIMENTO (RF-002)
 
@@ -802,13 +802,13 @@ Páginas principais:
 
 *(Esta seção atende diretamente à rubrica **H38a**)*
 
-O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **Cliente** (busca, agendamento e fidelidade), **Profissional** (consulta de agenda e bloqueios de horário) e **Administrador/Lojista** (gestão rápida do estabelecimento, conforme `RF-002`). Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de chips de categoria (Todos, Cabelo, Unhas, Estética), ao tocar em uma categoria, o mapa e a listagem são refiltrados na hora, sem sair da tela. A navegação foi projetada em torno de barras de guias (*tabs*) fixas na base da tela — mantendo as ações mais usadas ao alcance do polegar, com transições em pilha para fluxos sequenciais, como o agendamento, e uma tela de confirmação em formato modal (sem opção de "voltar") para evitar o reenvio do mesmo agendamento.
+O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **Cliente** (busca, agendamento e fidelidade), **Profissional** (consulta de agenda e bloqueios de horário) e **Gestor do Estabelecimento** (gestão rápida do estabelecimento, conforme `RF-002`). Na própria Home do Cliente, logo abaixo da busca, fica uma faixa de chips de categoria (Todos, Cabelo, Unhas, Estética), ao tocar em uma categoria, o mapa e a listagem são refiltrados na hora, sem sair da tela. A navegação foi projetada em torno de barras de guias (*tabs*) fixas na base da tela — mantendo as ações mais usadas ao alcance do polegar, com transições em pilha para fluxos sequenciais, como o agendamento, e uma tela de confirmação em formato modal (sem opção de "voltar") para evitar o reenvio do mesmo agendamento.
 
 ### 7.1. Fluxograma de Navegação (Navegabilidade):
 
 | Nº | Tela | Perfil | Descrição | Requisito atendido |
 | :---: | :--- | :---: | :--- | :---: |
-| 1 | Login / Cadastro | Todos | Autenticação com seleção de perfil (Cliente/Profissional/Admin) | `RF-001` |
+| 1 | Login / Cadastro | Todos | Autenticação com seleção de perfil (Cliente/Profissional/Gestor) | `RF-001` |
 | 2 | Home – Mapa/Listagem | Cliente | Busca geolocalizada de estabelecimentos, com filtro de categoria (Cabelo/Unhas/Estética) embutido na própria tela | `RF-011` |
 | 3 | Busca e Filtros | Cliente | Filtro adicional por serviço, avaliação e horário disponível | `RF-011` |
 | 4 | Detalhe do Estabelecimento | Cliente | Serviços, combos, profissionais e avaliações do salão | `RF-004` |
@@ -820,15 +820,15 @@ O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **C
 | 10 | Agenda do Profissional | Profissional | Visualização da agenda do dia em tempo real | `RF-007` |
 | 11 | Bloqueio de Agenda / Folga | Profissional | Registro de indisponibilidades e ausências | `RF-008` |
 | 12 | Perfil Profissional | Profissional | Avaliações recebidas e dados da conta | — |
-| 13 | Painel do Administrador | Admin | Resumo diário (atendimentos, faturamento, avaliação) e atalhos de gestão | `RF-002` |
-| 14 | Dados do Estabelecimento | Admin | Nome, endereço, telefone, horário e dias de funcionamento | `RF-002` |
+| 13 | Painel do Gestor | Gestor | Resumo diário (atendimentos, faturamento, avaliação) e atalhos de gestão | `RF-002` |
+| 14 | Dados do Estabelecimento | Gestor | Nome, endereço, telefone, horário e dias de funcionamento | `RF-002` |
 
 ### Diagrama de navegação
 <img width="900" height="588" alt="Fluxograma de Navegação - Agiliza" src="img/fluxograma-navegacao-agiliza.png">
 
 ### Detalhamento das telas e componentes nativos
 
-- **Tela 1 – Login / Cadastro**: alterna Cliente/Profissional/Admin em um *segmented control* nativo; o campo de e-mail abre teclado no formato `email-address` (atalho de "@" e domínios); o campo de senha usa entrada segura (`secureTextEntry`) com ícone de mostrar/ocultar.
+- **Tela 1 – Login / Cadastro**: alterna Cliente/Profissional/Gestor em um *segmented control* nativo; o campo de e-mail abre teclado no formato `email-address` (atalho de "@" e domínios); o campo de senha usa entrada segura (`secureTextEntry`) com ícone de mostrar/ocultar.
 - **Tela 2 – Home (Mapa/Listagem)**: logo abaixo da busca, uma faixa horizontal de *chips* de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local (`AsyncStorage`/`SharedPreferences`); solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema; a lista de destaques suporta o gesto de *pull-to-refresh*.
 - **Tela 3 – Busca e Filtros**: os filtros (serviço, avaliação, horário) abrem em uma *bottom sheet* nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um *slider* nativo de dois pontos; categorias aparecem como *chips* selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
 - **Tela 4 – Detalhe do Estabelecimento**: cabeçalho recolhível (*collapsing header*) ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a *swipe* horizontal, padrão nativo de `TabView`.
@@ -840,8 +840,8 @@ O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **C
 - **Tela 10 – Agenda do Profissional**: lista com *pull-to-refresh*; recebe atualizações em tempo real via notificação *push* nativa quando um agendamento é confirmado ou cancelado (`RF-007`).
 - **Tela 11 – Bloqueio de Agenda / Folga**: campos "De"/"Até" abrem o seletor nativo tipo *wheel picker* (iOS) / *time picker* (Android); a opção "Dia inteiro" usa um `Switch` (toggle) nativo (`RF-008`).
 - **Tela 12 – Perfil Profissional**: reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 (reconfirmação biométrica) para alterações sensíveis de conta.
-- **Tela 13 – Painel do Administrador**: cartões de resumo diário (atendimentos, faturamento, avaliação média) atualizados via *pull-to-refresh*; lista de gestão com o mesmo padrão de linha com *chevron* usado nas telas 9 e 12.
-- **Tela 14 – Dados do Estabelecimento**: campos de horário abrem o mesmo *time picker* nativo da Tela 11 (consistência entre Profissional e Admin); dias da semana usam *chips* multi-seleção (mesmo padrão da categoria na Home).
+- **Tela 13 – Painel do Gestor**: cartões de resumo diário (atendimentos, faturamento, avaliação média) atualizados via *pull-to-refresh*; lista de gestão com o mesmo padrão de linha com *chevron* usado nas telas 9 e 12.
+- **Tela 14 – Dados do Estabelecimento**: campos de horário abrem o mesmo *time picker* nativo da Tela 11 (consistência entre Profissional e Gestor); dias da semana usam *chips* multi-seleção (mesmo padrão da categoria na Home).
 
 ### 7.2. Wireframes Móveis:
 
@@ -913,11 +913,11 @@ Transição em pilha a partir da Agenda (voltar no cabeçalho); Switch de "Dia i
 
 Mesmo padrão de lista com chevron da Tela 9, agora para dados do Profissional (serviços, avaliações recebidas, dados bancários); tab "Perfil" ativa na barra do Profissional (Agenda/Bloqueios/Perfil).
 
-**13. Painel do Administrador**
+**13. Painel do Gestor**
 
-<img width="220" height="486" alt="Tela 13 - Painel do Administrador" src="img/13-painel-do-administrador.png">
+<img width="220" height="486" alt="Tela 13 - Painel do Gestor" src="img/13-painel-do-gestor.png">
 
-Tela de entrada do perfil Admin (RF-002): cartões de resumo do dia seguidos de uma lista de atalhos de gestão.
+Tela de entrada do perfil Gestor (RF-002): cartões de resumo do dia seguidos de uma lista de atalhos de gestão.
 
 **14. Dados do Estabelecimento**
 

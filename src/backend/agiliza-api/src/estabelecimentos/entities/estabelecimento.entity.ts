@@ -80,8 +80,8 @@ export class Estabelecimento {
   @Column({ type: 'time', name: 'horario_fechamento' })
   horarioFechamento: string;
 
-  @Column({ name: 'admin_id', type: 'varchar', length: 36 })
-  adminId: string;
+  @Column({ name: 'gestor_id', type: 'varchar', length: 36 })
+  gestorId: string;
 
   @OneToMany(
     () => ClienteEstabelecimento,

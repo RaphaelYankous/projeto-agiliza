@@ -127,9 +127,9 @@ export class CreateEstabelecimentoDto {
 
   @ApiProperty({
     example: 'a1b2c3d4-0000-0000-0000-000000000000',
-    description: 'ID (UUID) do usuário administrador responsável pelo estabelecimento',
+    description: 'ID (UUID) do usuário gestor responsável pelo estabelecimento',
   })
   @IsString()
   @IsNotEmpty()
-  adminId: string;
+  gestorId: string;
 }

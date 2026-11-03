@@ -122,7 +122,7 @@ describe('Serviços — contrato HTTP atual', () => {
     configurarApp(app);
     await app.init();
     jwt = module.get(JwtService);
-    token = jwt.sign({ sub: 'usuario-teste', email: 'teste@example.com', role: Role.ADMIN });
+    token = jwt.sign({ sub: 'usuario-teste', email: 'teste@example.com', role: Role.GESTOR });
   });
 
   beforeEach(() => {
@@ -144,7 +144,7 @@ describe('Serviços — contrato HTTP atual', () => {
         const requisicao = request(app.getHttpServer())[metodo](caminho).send(dadosValidos);
         if (cenario === 'inválido') requisicao.set('Authorization', 'Bearer token-invalido');
         if (cenario === 'expirado') {
-          const expirado = jwt.sign({ sub: 'usuario-teste', role: Role.ADMIN }, { expiresIn: -1 });
+          const expirado = jwt.sign({ sub: 'usuario-teste', role: Role.GESTOR }, { expiresIn: -1 });
           requisicao.set('Authorization', `Bearer ${expirado}`);
         }
         if (cenario === 'Basic') requisicao.set('Authorization', `Basic ${token}`);

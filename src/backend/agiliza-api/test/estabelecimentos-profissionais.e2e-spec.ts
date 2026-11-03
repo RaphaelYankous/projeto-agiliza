@@ -38,7 +38,7 @@ describe('Estabelecimentos — HTTP', () => {
       { metodo: 'post', caminho: rota },
       { metodo: 'get', caminho: rota },
       { metodo: 'get', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
-      { metodo: 'get', caminho: `${rota}/admin/${ID}` },
+      { metodo: 'get', caminho: `${rota}/gestor/${ID}` },
       { metodo: 'patch', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
       { metodo: 'delete', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
     ],
@@ -83,14 +83,14 @@ describe('Estabelecimentos — HTTP', () => {
     expect(vazia.body).toEqual([]);
   });
 
-  it('GET /admin/:id encaminha o filtro e aceita resultado vazio', async () => {
+  it('GET /gestor/:id encaminha o filtro e aceita resultado vazio', async () => {
     repository.find.mockResolvedValueOnce([]);
     const resposta = await request(contexto.app.getHttpServer())
-      .get(`${rota}/admin/${ID}`)
+      .get(`${rota}/gestor/${ID}`)
       .auth(contexto.token(), { type: 'bearer' })
       .expect(200);
     expect(resposta.body).toEqual([]);
-    expect(repository.find).toHaveBeenCalledWith({ where: { adminId: ID } });
+    expect(repository.find).toHaveBeenCalledWith({ where: { gestorId: ID } });
   });
 
   it('GET /:id retorna detalhes', async () => {
