@@ -12,6 +12,7 @@ const INICIO: ItemMenu = { rotulo: 'Início', icone: 'inicio', caminho: '/' }
 const BUSCAR: ItemMenu = {
   rotulo: 'Buscar',
   icone: 'buscar',
+  caminho: '/buscar',
   descricao: 'Encontre salões e serviços perto de você.',
 }
 
