@@ -3,6 +3,8 @@ import { NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import { ServicosService } from './servicos.service.js';
 import { Servico } from './entities/servico.entity.js';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
+import { Agendamento } from '../agendamentos/entities/agendamento.entity.js';
 import type { CreateServicoDto } from './dto/create-servico.dto.js';
 
 const dtoBase: CreateServicoDto = {
@@ -23,8 +25,18 @@ function montarServico() {
     findOne: vi.fn().mockResolvedValue(servico),
     remove: vi.fn().mockResolvedValue(servico),
   };
-  const service = new ServicosService(repository as unknown as Repository<Servico>);
-  return { service, repository, servico };
+  const estabelecimentoRepository = {
+    existsBy: vi.fn().mockResolvedValue(true),
+  };
+  const agendamentoRepository = {
+    existsBy: vi.fn().mockResolvedValue(false),
+  };
+  const service = new ServicosService(
+    repository as unknown as Repository<Servico>,
+    estabelecimentoRepository as unknown as Repository<Estabelecimento>,
+    agendamentoRepository as unknown as Repository<Agendamento>,
+  );
+  return { service, repository, servico, estabelecimentoRepository, agendamentoRepository };
 }
 
 describe('ServicosService', () => {
