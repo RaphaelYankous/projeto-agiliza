@@ -22,7 +22,10 @@ function estadoInicial(): EstadoSessao {
   if (tokenExpirado(token)) return { usuario: null, sessaoExpirada: true }
 
   const dados = decodificarToken(token)
-  return { usuario: dados && { email: dados.email, perfil: dados.perfil }, sessaoExpirada: false }
+  return {
+    usuario: dados && { id: dados.id, email: dados.email, perfil: dados.perfil },
+    sessaoExpirada: false,
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -33,7 +36,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const dados = decodificarToken(token)
     if (!dados) return
     salvarToken(token)
-    setEstado({ usuario: { email: dados.email, perfil: dados.perfil }, sessaoExpirada: false })
+    setEstado({
+      usuario: { id: dados.id, email: dados.email, perfil: dados.perfil },
+      sessaoExpirada: false,
+    })
   }, [])
 
   const sair = useCallback(() => {

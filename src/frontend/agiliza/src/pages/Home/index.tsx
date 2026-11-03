@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Icone } from '../../components/Icone'
 import { useAuth } from '../../contexts/AuthContext'
 import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
@@ -25,7 +26,13 @@ function HomePadrao() {
               <h2 className={styles.rotulo}>{item.rotulo}</h2>
               <p className={styles.descricao}>{item.descricao}</p>
             </div>
-            <span className={styles.selo}>Em breve</span>
+            {item.caminho ? (
+              <Link to={item.caminho} className={`${styles.selo} ${styles.seloAcesso}`}>
+                Acessar
+              </Link>
+            ) : (
+              <span className={styles.selo}>Em breve</span>
+            )}
           </li>
         ))}
       </ul>

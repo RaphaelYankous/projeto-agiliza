@@ -3,6 +3,7 @@ const CHAVE_TOKEN = 'agiliza.token'
 export type Perfil = 'cliente' | 'profissional' | 'gestor'
 
 export type UsuarioLogado = {
+  id: string
   email: string
   perfil: Perfil
 }
@@ -52,11 +53,21 @@ export function decodificarToken(token: string): DadosToken | null {
     const payload = JSON.parse(new TextDecoder().decode(bytes))
 
     const perfilValido = typeof payload.role === 'string' && payload.role in ROTULO_PERFIL
-    if (typeof payload.email !== 'string' || !perfilValido || typeof payload.exp !== 'number') {
+    if (
+      typeof payload.sub !== 'string' ||
+      typeof payload.email !== 'string' ||
+      !perfilValido ||
+      typeof payload.exp !== 'number'
+    ) {
       return null
     }
 
-    return { email: payload.email, perfil: payload.role as Perfil, expiraEm: payload.exp * 1000 }
+    return {
+      id: payload.sub,
+      email: payload.email,
+      perfil: payload.role as Perfil,
+      expiraEm: payload.exp * 1000,
+    }
   } catch {
     return null
   }

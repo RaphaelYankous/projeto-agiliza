@@ -76,6 +76,22 @@
   color: var(--color-text-muted);
 }
 
+.seloAcesso {
+  background-color: var(--color-coral);
+  border-color: var(--color-coral);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.seloAcesso:hover {
+  filter: brightness(0.93);
+}
+
+.seloAcesso:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
 @media (max-width: 480px) {
   .titulo {
     font-size: 26px;
