@@ -57,33 +57,6 @@
   gap: 12px;
 }
 
-.chip {
-  padding: 8px 24px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background-color: var(--color-surface);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-navy);
-  cursor: pointer;
-}
-
-.chip:hover {
-  border-color: var(--color-navy);
-}
-
-.chip:focus-visible {
-  outline: 3px solid var(--color-coral);
-  outline-offset: 2px;
-}
-
-.chipAtivo {
-  background-color: var(--color-navy);
-  border-color: var(--color-navy);
-  color: #ffffff;
-}
-
 .colunas {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);

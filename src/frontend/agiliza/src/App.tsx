@@ -2,7 +2,9 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { AuthProvider } from './contexts/AuthProvider'
 import { FotoPerfilProvider } from './contexts/FotoPerfilProvider'
+import { Buscar } from './pages/Busca'
 import { Cadastro } from './pages/Cadastro'
+import { Estabelecimento } from './pages/Estabelecimento'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { AgendaProfissional } from './pages/AgendaProfissional/AgendaProfissional'
@@ -21,6 +23,9 @@ function App() {
           <Route element={<RotaProtegida />}>
             <Route element={<FotoPerfilProvider><AppLayout /></FotoPerfilProvider>}>
               <Route path="/" element={<Home />} />
+              <Route path="/buscar" element={<Buscar />} />
+              <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
+
               <Route element={<RotaProfissional />}>
                 <Route path="/agenda" element={<AgendaProfissional />} />
                 <Route path="/perfil" element={<PerfilProfissional />} />

@@ -18,22 +18,30 @@ function HomePadrao() {
 
       <ul className={styles.cartoes}>
         {funcionalidades.map((item) => {
-          const conteudo = <>
-            <span className={styles.icone}>
-              <Icone nome={item.icone} tamanho={24} />
-            </span>
-            <div className={styles.texto}>
-              <h2 className={styles.rotulo}>{item.rotulo}</h2>
-              <p className={styles.descricao}>{item.descricao}</p>
-            </div>
-            {!item.caminho && <span className={styles.selo}>Em breve</span>}
-          </>
+          const conteudo = (
+            <>
+              <span className={styles.icone}>
+                <Icone nome={item.icone} tamanho={24} />
+              </span>
+              <div className={styles.texto}>
+                <h2 className={styles.rotulo}>{item.rotulo}</h2>
+                <p className={styles.descricao}>{item.descricao}</p>
+              </div>
+              <span className={item.caminho ? styles.seloAtivo : styles.selo}>
+                {item.caminho ? 'Acessar' : 'Em breve'}
+              </span>
+            </>
+          )
 
           return (
-            <li key={item.rotulo}>
-              {item.caminho
-                ? <Link to={item.caminho} className={[styles.cartao, styles.cartaoLink].join(' ')}>{conteudo}</Link>
-                : <div className={styles.cartao}>{conteudo}</div>}
+            <li key={item.rotulo} className={styles.item}>
+              {item.caminho ? (
+                <Link to={item.caminho} className={`${styles.cartao} ${styles.link}`}>
+                  {conteudo}
+                </Link>
+              ) : (
+                <div className={styles.cartao}>{conteudo}</div>
+              )}
             </li>
           )
         })}

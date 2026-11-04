@@ -3,6 +3,7 @@ import { divIcon } from 'leaflet'
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Icone } from '../../components/Icone'
+import { Chip } from '../../components/Chip'
 import { listarEstabelecimentos, listarNomesDosServicos } from '../../services/estabelecimentoService'
 import type { Estabelecimento } from '../../services/estabelecimentoService'
 import styles from './HomeCliente.module.css'
@@ -180,15 +181,14 @@ export function HomeCliente() {
 
       <div className={styles.categorias} role="group" aria-label="Categorias">
         {CATEGORIAS.map((nome) => (
-          <button
+          <Chip
             key={nome}
-            type="button"
-            className={[styles.chip, nome === categoria ? styles.chipAtivo : ''].join(' ')}
+            ativo={nome === categoria}
             aria-pressed={nome === categoria}
             onClick={() => setCategoria(nome)}
           >
             {nome}
-          </button>
+          </Chip>
         ))}
       </div>
 
