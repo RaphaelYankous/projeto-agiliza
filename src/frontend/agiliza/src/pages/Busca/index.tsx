@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { Icone } from '../../components/Icone'
+import { Chip } from '../../components/Chip'
 import {
   buscarEstabelecimentos,
   BuscaError,
@@ -182,17 +183,14 @@ export function Buscar() {
         <div className={styles.ordenacao} role="group" aria-label="Ordenar resultados da busca">
           <span className={styles.rotulo}>Ordenar por</span>
           {ORDENACOES.map((opcao) => (
-            <button
+            <Chip
               key={opcao.value}
-              type="button"
-              className={[styles.chip, ordenacao === opcao.value ? styles.chipAtivo : ''].join(
-                ' ',
-              )}
+              ativo={ordenacao === opcao.value}
               aria-pressed={ordenacao === opcao.value}
               onClick={() => selecionarOrdenacao(opcao.value)}
             >
               {opcao.label}
-            </button>
+            </Chip>
           ))}
         </div>
 
