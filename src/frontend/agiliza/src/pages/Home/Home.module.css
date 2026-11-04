@@ -36,6 +36,23 @@
   border-radius: 12px;
 }
 
+.cartaoLink {
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.cartaoLink:hover {
+  border-color: var(--color-coral);
+  transform: translateY(-2px);
+}
+
+.cartaoLink:focus-visible {
+  outline: 2px solid var(--color-coral);
+  outline-offset: 2px;
+}
+
 .icone {
   display: flex;
   align-items: center;

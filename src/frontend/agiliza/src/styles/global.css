@@ -12,6 +12,13 @@
   --color-danger-bg: #fdecec;
   --color-success: #2e7d32;
   --color-success-bg: #edf7ee;
+  --color-warning: #d98c18;
+  --color-info-bg: #e6f0f2;
+  --color-neutral-100: #f6f6f6;
+  --color-neutral-200: #f0f0f0;
+  --color-neutral-300: #eeeeee;
+  --color-overlay: rgba(4, 33, 42, 0.6);
+  --color-shadow: rgba(0, 0, 0, 0.2);
 }
 
 * {

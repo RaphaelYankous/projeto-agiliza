@@ -6,7 +6,7 @@ import { ID } from './helpers/fixtures.js';
 import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
 
 describe('Perfil profissional — HTTP', () => {
-  const service = { consultar: vi.fn(), atualizar: vi.fn(), atualizarFoto: vi.fn(), avaliacoes: vi.fn(), atualizarServico: vi.fn() };
+  const service = { consultar: vi.fn(), atualizar: vi.fn(), atualizarFoto: vi.fn(), avaliacoes: vi.fn() };
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==', 'base64');
   let contexto: AppTeste;
   beforeAll(async () => {
@@ -21,7 +21,6 @@ describe('Perfil profissional — HTTP', () => {
     service.atualizar.mockResolvedValue({ nome: 'Ana', sobrenome: 'Silva' });
     service.atualizarFoto.mockResolvedValue({ foto: 'data:image/png;base64,imagem' });
     service.avaliacoes.mockResolvedValue({ media: null, quantidade: 0, avaliacoes: [] });
-    service.atualizarServico.mockResolvedValue({ id: ID, nome: 'Corte', preco: 4000, duracao: 30 });
   });
   afterAll(async () => contexto?.app.close());
 
@@ -29,7 +28,7 @@ describe('Perfil profissional — HTTP', () => {
   testarRotasProtegidas(() => contexto, [
     { metodo: 'get', caminho: rota }, { metodo: 'patch', caminho: rota },
     { metodo: 'patch', caminho: `${rota}/foto` },
-    { metodo: 'get', caminho: `${rota}/avaliacoes` }, { metodo: 'patch', caminho: `${rota}/servicos/${ID}` },
+    { metodo: 'get', caminho: `${rota}/avaliacoes` },
   ]);
 
   it.each([Role.CLIENTE, Role.GESTOR])('nega acesso de %s a todas as opções', async (role) => {
@@ -41,8 +40,6 @@ describe('Perfil profissional — HTTP', () => {
       .auth(contexto.token(role), { type: 'bearer' }).send({ nome: 'A', sobrenome: 'B' }).expect(403);
     await request(contexto.app.getHttpServer()).patch(`${rota}/foto`)
       .auth(contexto.token(role), { type: 'bearer' }).attach('foto', png, { filename: 'foto.png', contentType: 'image/png' }).expect(403);
-    await request(contexto.app.getHttpServer()).patch(`${rota}/servicos/${ID}`)
-      .auth(contexto.token(role), { type: 'bearer' }).send({ preco: 4000 }).expect(403);
     expect(service.consultar).not.toHaveBeenCalled();
   });
 
@@ -54,14 +51,11 @@ describe('Perfil profissional — HTTP', () => {
     expect(service.avaliacoes).toHaveBeenCalledWith(ID);
   });
 
-  it('valida o nome e os campos numéricos antes de atualizar', async () => {
+  it('valida o nome antes de atualizar', async () => {
     const auth = contexto.token(Role.PROFISSIONAL);
     await request(contexto.app.getHttpServer()).patch(rota).auth(auth, { type: 'bearer' })
       .send({ nome: '', sobrenome: 'Silva' }).expect(400);
-    await request(contexto.app.getHttpServer()).patch(`${rota}/servicos/${ID}`).auth(auth, { type: 'bearer' })
-      .send({ preco: -1 }).expect(400);
     expect(service.atualizar).not.toHaveBeenCalled();
-    expect(service.atualizarServico).not.toHaveBeenCalled();
   });
 
   it('atualiza somente com o id do titular vindo do token', async () => {
@@ -69,9 +63,6 @@ describe('Perfil profissional — HTTP', () => {
     await request(contexto.app.getHttpServer()).patch(rota).auth(auth, { type: 'bearer' })
       .send({ nome: 'Ana', sobrenome: 'Silva' }).expect(200);
     expect(service.atualizar).toHaveBeenCalledWith(ID, { nome: 'Ana', sobrenome: 'Silva' });
-    await request(contexto.app.getHttpServer()).patch(`${rota}/servicos/${ID}`).auth(auth, { type: 'bearer' })
-      .send({ preco: 4000 }).expect(200);
-    expect(service.atualizarServico).toHaveBeenCalledWith(ID, ID, { preco: 4000 });
   });
 
   it('recebe foto multipart do profissional logado e rejeita arquivo ausente ou grande', async () => {

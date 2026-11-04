@@ -8,7 +8,6 @@ import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { AtualizarPerfilDto } from './dto/atualizar-perfil.dto.js';
-import { AtualizarServicoPerfilDto } from './dto/atualizar-servico-perfil.dto.js';
 
 const TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024;
 
@@ -100,22 +99,5 @@ export class PerfilProfissionalService {
       media: quantidade ? Math.round(avaliacoes.reduce((total, a) => total + a.nota, 0) / quantidade * 10) / 10 : null,
       avaliacoes: avaliacoes.map((a) => ({ id: String(a._id), nota: a.nota, comentario: a.comentario ?? '' })),
     };
-  }
-
-  async atualizarServico(usuarioId: string, id: string, dto: AtualizarServicoPerfilDto) {
-    if (dto.nome === undefined && dto.preco === undefined && dto.duracao === undefined) {
-      throw new BadRequestException('Informe pelo menos um dado do serviço.');
-    }
-    if (dto.nome !== undefined && !dto.nome.trim()) throw new BadRequestException('Informe o nome do serviço.');
-    const profissional = await this.profissional(usuarioId);
-    const servico = await this.dataSource.manager.findOne(Servico, {
-      where: { id, estabelecimentoId: profissional.estabelecimentoId },
-    });
-    if (!servico) throw new NotFoundException('Serviço não encontrado neste estabelecimento.');
-    if (dto.nome !== undefined) servico.nome = dto.nome.trim();
-    if (dto.preco !== undefined) servico.preco = dto.preco;
-    if (dto.duracao !== undefined) servico.duracao = dto.duracao;
-    const salvo = await this.dataSource.manager.save(Servico, servico);
-    return { id: salvo.id, nome: salvo.nome, preco: salvo.preco, duracao: salvo.duracao };
   }
 }

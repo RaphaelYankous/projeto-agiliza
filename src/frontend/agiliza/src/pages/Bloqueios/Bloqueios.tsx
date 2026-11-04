@@ -14,7 +14,7 @@ function descreverErro(erro: unknown) {
     if (erro.response?.status === 409) return 'Já existe um agendamento ou bloqueio neste período.'
     if (erro.response?.status === 400) return 'Verifique a data e o período informado.'
     if (erro.response?.status === 403) return 'Sua conta não tem permissão para acessar os bloqueios.'
-    if (!erro.response) return 'Não foi possível conectar à API. Confirme se ela está iniciada em localhost:3000.'
+    if (!erro.response) return 'Não foi possível conectar ao servidor. Tente novamente em instantes.'
   }
   return 'Não foi possível acessar os bloqueios. Tente novamente.'
 }

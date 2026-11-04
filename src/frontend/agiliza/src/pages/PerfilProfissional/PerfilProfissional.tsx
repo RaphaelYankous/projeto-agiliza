@@ -4,9 +4,10 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import {
-  consultarPerfil, consultarAvaliacoes, atualizarFoto, atualizarNome, atualizarServico,
-  type PerfilProfissional as DadosPerfil, type AvaliacoesProfissional, type ServicoPerfil,
+  consultarPerfil, consultarAvaliacoes, atualizarFoto, atualizarNome,
+  type PerfilProfissional as DadosPerfil, type AvaliacoesProfissional,
 } from '../../services/perfilProfissionalService'
+import { Modal } from '../../components/Modal'
 import styles from './PerfilProfissional.module.css'
 
 type Secao = 'servicos' | 'avaliacoes' | null
@@ -27,10 +28,6 @@ export function PerfilProfissional() {
   const [edicaoNome, setEdicaoNome] = useState(false)
   const [nome, setNome] = useState('')
   const [sobrenome, setSobrenome] = useState('')
-  const [servicoEditando, setServicoEditando] = useState<ServicoPerfil | null>(null)
-  const [nomeServico, setNomeServico] = useState('')
-  const [precoServico, setPrecoServico] = useState('')
-  const [duracaoServico, setDuracaoServico] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [erroEdicao, setErroEdicao] = useState('')
   const [enviandoFoto, setEnviandoFoto] = useState(false)
@@ -44,7 +41,7 @@ export function PerfilProfissional() {
       if (!cancelado) {
         setErro(isAxiosError(falha) && falha.response?.status === 404
           ? 'Sua conta ainda não está vinculada a um profissional e estabelecimento. Peça ao gestor para concluir seu cadastro.'
-          : 'Não foi possível carregar seu perfil profissional. Verifique a conexão com a API.')
+          : 'Não foi possível carregar seu perfil profissional. Verifique sua conexão e tente novamente.')
         setCarregando(false)
       }
     })
@@ -85,14 +82,6 @@ export function PerfilProfissional() {
     }
   }
 
-  function abrirServico(servico: ServicoPerfil) {
-    setServicoEditando(servico)
-    setNomeServico(servico.nome)
-    setPrecoServico((servico.preco / 100).toFixed(2))
-    setDuracaoServico(String(servico.duracao))
-    setErroEdicao('')
-  }
-
   async function salvarNome(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     if (!nome.trim() || !sobrenome.trim()) { setErroEdicao('Informe nome e sobrenome.'); return }
@@ -104,29 +93,6 @@ export function PerfilProfissional() {
       setEdicaoNome(false)
     } catch {
       setErroEdicao('Não foi possível atualizar o nome. Tente novamente.')
-    } finally { setSalvando(false) }
-  }
-
-  async function salvarServico(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault()
-    if (!servicoEditando) return
-    const preco = Math.round(Number(precoServico) * 100)
-    const duracao = Number(duracaoServico)
-    if (!nomeServico.trim() || !Number.isSafeInteger(preco) || preco <= 0 || !Number.isInteger(duracao) || duracao <= 0) {
-      setErroEdicao('Informe nome, preço e duração válidos.'); return
-    }
-    setSalvando(true)
-    setErroEdicao('')
-    try {
-      const atualizado = await atualizarServico(servicoEditando.id, { nome: nomeServico.trim(), preco, duracao })
-      setPerfil((atual) => atual ? {
-        ...atual,
-        servicos: atual.servicos.map((servico) => servico.id === atualizado.id ? atualizado : servico)
-          .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
-      } : atual)
-      setServicoEditando(null)
-    } catch {
-      setErroEdicao('Não foi possível atualizar o serviço. Tente novamente.')
     } finally { setSalvando(false) }
   }
 
@@ -166,14 +132,13 @@ export function PerfilProfissional() {
         <h2>Conta profissional</h2>
         <div className={styles.opcoes}>
           <button type="button" className={styles.opcao} aria-expanded={secao === 'servicos'} onClick={() => setSecao(secao === 'servicos' ? null : 'servicos')}>
-            <span><strong>Meus serviços</strong><small>Veja e edite serviços, preços e duração do estabelecimento</small></span><span aria-hidden="true">›</span>
+            <span><strong>Meus serviços</strong><small>Consulte serviços, preços e duração do estabelecimento</small></span><span aria-hidden="true">›</span>
           </button>
           {secao === 'servicos' && <div className={styles.painel}>
-            <p className={styles.explicacao}>Serviços cadastrados em {perfil.estabelecimento}. A API ainda não vincula serviços a profissionais individualmente.</p>
+            <p className={styles.explicacao}>Serviços oferecidos por {perfil.estabelecimento}. A edição é feita pelo gestor.</p>
             {perfil.servicos.length === 0 ? <p>Nenhum serviço cadastrado neste estabelecimento.</p> :
               <ul className={styles.lista}>{perfil.servicos.map((servico) => <li key={servico.id}>
                 <span><strong>{servico.nome}</strong><small>{precoReais(servico.preco)} · {servico.duracao} min</small></span>
-                <button type="button" onClick={() => abrirServico(servico)}>Editar</button>
               </li>)}</ul>}
           </div>}
           <button type="button" className={styles.opcao} aria-expanded={secao === 'avaliacoes'} onClick={() => setSecao(secao === 'avaliacoes' ? null : 'avaliacoes')}>
@@ -187,8 +152,8 @@ export function PerfilProfissional() {
                 </li>)}</ul>}
           </div>}
           {[
-            ['Dados bancários', 'Indisponível: não há dados bancários cadastrados na API.'],
-            ['Notificações', 'Indisponível: a API ainda não armazena preferências de avisos.'],
+            ['Dados bancários', 'Em breve: você poderá informar seus dados para recebimentos.'],
+            ['Notificações', 'Em breve: você poderá escolher quais avisos deseja receber.'],
             ['Ajuda', 'Indisponível: central de suporte ainda não configurada.'],
           ].map(([titulo, descricao]) => <div key={titulo} className={[styles.opcao, styles.indisponivel].join(' ')}>
             <span><strong>{titulo}</strong><small>{descricao}</small></span>
@@ -200,22 +165,18 @@ export function PerfilProfissional() {
       </div>
     </>}
 
-    {(edicaoNome || servicoEditando) && <div className={styles.sobreposicao} onClick={() => { if (!salvando) { setEdicaoNome(false); setServicoEditando(null) } }}>
-      <form className={styles.modal} role="dialog" aria-modal="true" aria-label={edicaoNome ? 'Editar nome' : 'Editar serviço'}
-        onClick={(evento) => evento.stopPropagation()} onSubmit={(evento) => void (edicaoNome ? salvarNome(evento) : salvarServico(evento))}>
-        <h2>{edicaoNome ? 'Editar nome' : 'Editar serviço'}</h2>
-        {edicaoNome ? <>
-          <label>Nome<input autoFocus required maxLength={100} value={nome} onChange={(evento) => setNome(evento.target.value)} /></label>
-          <label>Sobrenome<input required maxLength={100} value={sobrenome} onChange={(evento) => setSobrenome(evento.target.value)} /></label>
-        </> : <>
-          <label>Serviço<input autoFocus required maxLength={100} value={nomeServico} onChange={(evento) => setNomeServico(evento.target.value)} /></label>
-          <label>Preço (R$)<input type="number" required min="0.01" step="0.01" value={precoServico} onChange={(evento) => setPrecoServico(evento.target.value)} /></label>
-          <label>Duração (minutos)<input type="number" required min="1" step="1" value={duracaoServico} onChange={(evento) => setDuracaoServico(evento.target.value)} /></label>
-        </>}
-        {erroEdicao && <p role="alert" className={styles.erro}>{erroEdicao}</p>}
-        <div className={styles.acoes}><button type="button" disabled={salvando} onClick={() => { setEdicaoNome(false); setServicoEditando(null) }}>Cancelar</button>
-          <button type="submit" className={styles.salvar} disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</button></div>
-      </form>
-    </div>}
+    {edicaoNome && <Modal
+      titulo="Editar nome"
+      className={styles.modal}
+      aoFechar={() => setEdicaoNome(false)}
+      aoEnviar={(evento) => void salvarNome(evento)}
+      fechamentoBloqueado={salvando}
+    >
+      <label>Nome<input autoFocus required maxLength={100} value={nome} onChange={(evento) => setNome(evento.target.value)} /></label>
+      <label>Sobrenome<input required maxLength={100} value={sobrenome} onChange={(evento) => setSobrenome(evento.target.value)} /></label>
+      {erroEdicao && <p role="alert" className={styles.erro}>{erroEdicao}</p>}
+      <div className={styles.acoes}><button type="button" disabled={salvando} onClick={() => setEdicaoNome(false)}>Cancelar</button>
+        <button type="submit" className={styles.salvar} disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</button></div>
+    </Modal>}
   </section>
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseFilePipe, Patch, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, ParseFilePipe, Patch, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -6,7 +6,6 @@ import { Roles } from '../common/decorators/roles.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
 import type { JwtPayload } from '../auth/types/jwt-payload.js';
 import { AtualizarPerfilDto } from './dto/atualizar-perfil.dto.js';
-import { AtualizarServicoPerfilDto } from './dto/atualizar-servico-perfil.dto.js';
 import { PerfilProfissionalService } from './perfil-profissional.service.js';
 
 @ApiTags('Perfil profissional')
@@ -44,11 +43,5 @@ export class PerfilProfissionalController {
   @ApiOperation({ summary: 'Lista avaliações e calcula a nota do profissional autenticado' })
   avaliacoes(@CurrentUser() user: JwtPayload) {
     return this.service.avaliacoes(user.sub);
-  }
-
-  @Patch('servicos/:id')
-  @ApiOperation({ summary: 'Atualiza um serviço do estabelecimento do profissional autenticado' })
-  atualizarServico(@CurrentUser() user: JwtPayload, @Param('id') id: string, @Body() dto: AtualizarServicoPerfilDto) {
-    return this.service.atualizarServico(user.sub, id, dto);
   }
 }

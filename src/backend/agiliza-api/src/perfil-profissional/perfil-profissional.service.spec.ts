@@ -8,7 +8,7 @@ import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { PerfilProfissionalService } from './perfil-profissional.service.js';
 
 describe('PerfilProfissionalService', () => {
-  const manager = { findOne: vi.fn(), find: vi.fn(), update: vi.fn(), save: vi.fn() };
+  const manager = { findOne: vi.fn(), find: vi.fn(), update: vi.fn() };
   const exec = vi.fn();
   const modelo = { find: vi.fn(() => ({ sort: () => ({ lean: () => ({ exec }) }) })) };
   const service = new PerfilProfissionalService(
@@ -101,20 +101,6 @@ describe('PerfilProfissionalService', () => {
       buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), mimetype: 'image/png', size: 8,
     })).rejects.toMatchObject({ status: 404 });
     expect(manager.update).not.toHaveBeenCalled();
-  });
-
-  it('rejeita serviço de outro estabelecimento sem salvar', async () => {
-    manager.findOne.mockImplementation((entidade) => entidade === Profissional ? profissional : null);
-    await expect(service.atualizarServico('usuario-1', 'servico-externo', { preco: 3000 })).rejects.toMatchObject({ status: 404 });
-    expect(manager.findOne).toHaveBeenCalledWith(Servico, { where: { id: 'servico-externo', estabelecimentoId: 'est-1' } });
-    expect(manager.save).not.toHaveBeenCalled();
-  });
-
-  it('atualiza preço e duração apenas dentro do estabelecimento do profissional', async () => {
-    manager.save.mockImplementation((_entidade, dados) => dados);
-    const resultado = await service.atualizarServico('usuario-1', 'servico-1', { preco: 5000, duracao: 45 });
-    expect(manager.save).toHaveBeenCalledWith(Servico, expect.objectContaining({ id: 'servico-1', preco: 5000, duracao: 45 }));
-    expect(resultado).toEqual({ id: 'servico-1', nome: 'Corte', preco: 5000, duracao: 45 });
   });
 
   it('filtra avaliações pelo profissional e calcula nota sem expor identificador do cliente', async () => {

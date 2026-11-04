@@ -38,8 +38,3 @@ export async function atualizarFoto(arquivo: File): Promise<Pick<PerfilProfissio
   })
   return data
 }
-
-export async function atualizarServico(id: string, dados: Pick<ServicoPerfil, 'nome' | 'preco' | 'duracao'>): Promise<ServicoPerfil> {
-  const { data } = await api.patch<ServicoPerfil>(`/meu-perfil-profissional/servicos/${encodeURIComponent(id)}`, dados)
-  return data
-}

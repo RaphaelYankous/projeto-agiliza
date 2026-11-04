@@ -5,6 +5,7 @@ import {
   consultarMinhaAgenda, criarBloqueio, removerBloqueio,
   type AgendaDoDia, type Agendamento, type Bloqueio,
 } from '../../services/agendaProfissionalService'
+import { Modal } from '../../components/Modal'
 import styles from './AgendaProfissional.module.css'
 
 type Horario = { inicio: number; fim: number; tipo: 'livre' | 'agendado' | 'bloqueado'; agendamento?: Agendamento; bloqueio?: Bloqueio }
@@ -190,7 +191,7 @@ export function AgendaProfissional() {
               {item.tipo === 'livre' ? 'Livre' : item.tipo === 'bloqueado' ? `Bloqueado${item.bloqueio?.motivo ? ` (${item.bloqueio.motivo})` : ''}` : `${item.agendamento?.cliente} · ${item.agendamento?.servico}`}
             </button>
           </div>)}
-        </div> : <p role="status" className={styles.aviso}>Sem horários de atendimento neste dia. {agenda.bloqueios.length > 0 ? 'Há bloqueios registrados abaixo.' : 'Para exibir horários livres, é preciso cadastrar a disponibilidade do profissional na API.'}</p>)}
+        </div> : <p role="status" className={styles.aviso}>Sem horários de atendimento neste dia. {agenda.bloqueios.length > 0 ? 'Há bloqueios registrados abaixo.' : 'Seus horários de atendimento ainda não foram configurados para este dia da semana.'}</p>)}
 
       {agenda && !carregando && horarios.length === 0 && agenda.bloqueios.length > 0 &&
         <div className={styles.bloqueiosDoDia}>
@@ -203,23 +204,23 @@ export function AgendaProfissional() {
 
       {agenda && !carregando && <p className={styles.linkBloqueios}><Link to="/bloqueios">Adicionar ou gerenciar bloqueios</Link></p>}
 
-      {selecionado && <div className={styles.sobreposicao} onClick={() => setSelecionado(null)}>
-        <section className={styles.detalhes} role="dialog" aria-modal="true" aria-label="Detalhes do horário" onClick={(evento) => evento.stopPropagation()}>
-          <h2>{selecionado.tipo === 'livre' ? 'Bloquear horário' : selecionado.tipo === 'bloqueado' ? 'Horário bloqueado' : 'Atendimento agendado'}</h2>
-          <p>{hora(selecionado.inicio)}–{hora(selecionado.fim)} · {new Intl.DateTimeFormat('pt-BR').format(new Date(`${dia}T12:00:00`))}</p>
-          {selecionado.agendamento && <p>{selecionado.agendamento.cliente} · {selecionado.agendamento.servico}</p>}
-          {selecionado.bloqueio?.motivo && <p>Motivo: {selecionado.bloqueio.motivo}</p>}
-          {selecionado.tipo === 'livre' && <label className={styles.campo}>Motivo (opcional)
-            <input value={motivo} maxLength={255} onChange={(evento) => setMotivo(evento.target.value)} placeholder="Ex.: almoço" />
-          </label>}
-          <div className={styles.acoes}>
-            <button type="button" autoFocus onClick={() => setSelecionado(null)} disabled={salvando}>Fechar</button>
-            {selecionado.tipo !== 'agendado' && <button type="button" className={styles.confirmar} onClick={() => void confirmar()} disabled={salvando}>
-              {salvando ? 'Aguarde...' : selecionado.tipo === 'livre' ? 'Confirmar bloqueio' : 'Remover bloqueio'}
-            </button>}
-          </div>
-        </section>
-      </div>}
+      {selecionado && <Modal
+        titulo={selecionado.tipo === 'livre' ? 'Bloquear horário' : selecionado.tipo === 'bloqueado' ? 'Horário bloqueado' : 'Atendimento agendado'}
+        aoFechar={() => setSelecionado(null)}
+      >
+        <p>{hora(selecionado.inicio)}–{hora(selecionado.fim)} · {new Intl.DateTimeFormat('pt-BR').format(new Date(`${dia}T12:00:00`))}</p>
+        {selecionado.agendamento && <p>{selecionado.agendamento.cliente} · {selecionado.agendamento.servico}</p>}
+        {selecionado.bloqueio?.motivo && <p>Motivo: {selecionado.bloqueio.motivo}</p>}
+        {selecionado.tipo === 'livre' && <label className={styles.campo}>Motivo (opcional)
+          <input value={motivo} maxLength={255} onChange={(evento) => setMotivo(evento.target.value)} placeholder="Ex.: almoço" />
+        </label>}
+        <div className={styles.acoes}>
+          <button type="button" autoFocus onClick={() => setSelecionado(null)} disabled={salvando}>Fechar</button>
+          {selecionado.tipo !== 'agendado' && <button type="button" className={styles.confirmar} onClick={() => void confirmar()} disabled={salvando}>
+            {salvando ? 'Aguarde...' : selecionado.tipo === 'livre' ? 'Confirmar bloqueio' : 'Remover bloqueio'}
+          </button>}
+        </div>
+      </Modal>}
     </section>
   )
 }
