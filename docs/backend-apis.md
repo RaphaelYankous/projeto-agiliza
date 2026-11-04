@@ -623,6 +623,15 @@ Cada tópico abaixo pode ser expandido individualmente.
     "message": "Bad Request"
   }
   ```
+- **Observação**: o estabelecimento do vínculo vem sempre do `{estabelecimentoId}` da URL. Se o corpo enviar outro valor, ele é ignorado.
+- **Erro (`404 Not Found` - estabelecimento inexistente)**:
+  ```json
+  {
+    "statusCode": 404,
+    "message": "Estabelecimento com ID 594ee737-250a-437e-bcfe-10594f158c09 não encontrado.",
+    "error": "Not Found"
+  }
+  ```
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Detalhes do profissional)
 - **Método**: `GET`

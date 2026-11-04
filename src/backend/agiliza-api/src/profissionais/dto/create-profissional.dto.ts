@@ -1,8 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsInt,
-  IsNotEmpty,
-  IsPositive,
+  IsOptional,
   IsString,
 } from 'class-validator';
 
@@ -14,10 +12,12 @@ export class CreateProfissionalDto {
   @IsString()
   usuarioId: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'a1b2c3d4-0000-0000-0000-000000000000',
+    description:
+      'Ignorado no cadastro: o vínculo usa o estabelecimento informado na URL.',
   })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  estabelecimentoId: string;
+  estabelecimentoId?: string;
 }

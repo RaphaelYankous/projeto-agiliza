@@ -15,6 +15,7 @@ export function repositoryMock<T extends object>(registro: T) {
     findOneBy: vi.fn(async (_opcoes: unknown): Promise<T | null> => registro),
     remove: vi.fn(async (dados: T) => dados),
     delete: vi.fn(async () => ({ affected: 1 })),
+    existsBy: vi.fn(async (_criterio: unknown) => true),
   };
 }
 

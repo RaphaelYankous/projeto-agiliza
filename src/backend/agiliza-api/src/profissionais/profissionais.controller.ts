@@ -36,11 +36,10 @@ export class ProfissionaisController {
     @Param('estabelecimentoId') estabelecimentoId: string,
     @Body() createProfissionalDto: CreateProfissionalDto,
   ) {
-    createProfissionalDto.estabelecimentoId = estabelecimentoId;
-
-    return this.profissionaisService.create(
-      createProfissionalDto,
-    );
+    return this.profissionaisService.create({
+      ...createProfissionalDto,
+      estabelecimentoId,
+    });
   }
 
   @Get()

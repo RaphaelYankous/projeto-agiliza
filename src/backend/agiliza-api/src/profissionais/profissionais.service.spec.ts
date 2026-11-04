@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { ProfissionaisService } from './profissionais.service.js';
 import type { Profissional } from './entities/profissional.entity.js';
 import { profissional, ESTABELECIMENTO_ID, ID } from '../../test/helpers/fixtures.js';
@@ -9,17 +10,35 @@ import { repositoryMock } from '../../test/helpers/mocks.js';
 function montar() {
   const registro = profissional();
   const repository = repositoryMock(registro);
-  const service = new ProfissionaisService(repository as unknown as Repository<Profissional>);
-  return { service, repository, registro };
+  const estabelecimentos = repositoryMock({
+    id: ESTABELECIMENTO_ID,
+    nome: 'Barbearia Clássica',
+  } as Estabelecimento);
+  const service = new ProfissionaisService(
+    repository as unknown as Repository<Profissional>,
+    estabelecimentos as unknown as Repository<Estabelecimento>,
+  );
+  return { service, repository, estabelecimentos, registro };
 }
 
 describe('ProfissionaisService', () => {
   it('cadastra o vínculo entre usuário e estabelecimento', async () => {
-    const { service, repository, registro } = montar();
+    const { service, repository, estabelecimentos, registro } = montar();
     const dto = { usuarioId: ID, estabelecimentoId: ESTABELECIMENTO_ID };
     repository.save.mockResolvedValueOnce(registro);
     await expect(service.create(dto)).resolves.toBe(registro);
+    expect(estabelecimentos.existsBy).toHaveBeenCalledWith({ id: ESTABELECIMENTO_ID });
     expect(repository.create).toHaveBeenCalledWith(dto);
+  });
+
+  it('rejeita estabelecimento inexistente sem gravar o vínculo', async () => {
+    const { service, repository, estabelecimentos } = montar();
+    estabelecimentos.existsBy.mockResolvedValueOnce(false);
+    await expect(
+      service.create({ usuarioId: ID, estabelecimentoId: 'estabelecimento-inexistente' }),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(repository.create).not.toHaveBeenCalled();
+    expect(repository.save).not.toHaveBeenCalled();
   });
 
   it('lista apenas profissionais do estabelecimento e retorna [] sem resultados', async () => {
