@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { Icone } from '../../components/Icone'
-import { SegmentedControl } from '../../components/SegmentedControl'
 import {
   buscarEstabelecimentos,
   BuscaError,
@@ -60,6 +59,11 @@ export function Buscar() {
     setOrdenacao(valor)
   }
 
+  const selecionarOrdenacao = (valor: OrdenacaoBusca) => {
+    alterarOrdenacao(valor)
+    if (valor === 'distancia' && !localizacao) obterLocalizacao()
+  }
+
   const buscarAgora = () => {
     iniciarBusca()
     setBuscaForcada((valor) => valor + 1)
@@ -97,7 +101,7 @@ export function Buscar() {
     }
   }, [nome, ordenacao, localizacao, buscaForcada])
 
-  const usarLocalizacao = () => {
+  const obterLocalizacao = (aoConcluir?: () => void) => {
     if (!('geolocation' in navigator)) {
       setErroLocalizacao('Seu navegador não suporta geolocalização.')
       return
@@ -112,7 +116,7 @@ export function Buscar() {
           latitude: posicao.coords.latitude,
           longitude: posicao.coords.longitude,
         })
-        alterarOrdenacao('distancia')
+        aoConcluir?.()
         setLocalizando(false)
       },
       (falha) => {
@@ -125,6 +129,10 @@ export function Buscar() {
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     )
+  }
+
+  const usarLocalizacao = () => {
+    obterLocalizacao(() => alterarOrdenacao('distancia'))
   }
 
   return (
@@ -171,14 +179,21 @@ export function Buscar() {
           </ActionButton>
         </form>
 
-        <div className={styles.ordenacao}>
+        <div className={styles.ordenacao} role="group" aria-label="Ordenar resultados da busca">
           <span className={styles.rotulo}>Ordenar por</span>
-          <SegmentedControl
-            ariaLabel="Ordenar resultados da busca"
-            options={ORDENACOES}
-            value={ordenacao}
-            onChange={alterarOrdenacao}
-          />
+          {ORDENACOES.map((opcao) => (
+            <button
+              key={opcao.value}
+              type="button"
+              className={[styles.chip, ordenacao === opcao.value ? styles.chipAtivo : ''].join(
+                ' ',
+              )}
+              aria-pressed={ordenacao === opcao.value}
+              onClick={() => selecionarOrdenacao(opcao.value)}
+            >
+              {opcao.label}
+            </button>
+          ))}
         </div>
 
         <div className={styles.localizacao}>
