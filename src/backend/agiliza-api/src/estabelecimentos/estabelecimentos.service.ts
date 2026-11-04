@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Model } from 'mongoose';
@@ -75,15 +75,12 @@ export class EstabelecimentosService {
   constructor(
     @InjectRepository(Estabelecimento)
     private readonly estabelecimentoRepository: Repository<Estabelecimento>,
-    @Optional()
     @InjectRepository(Servico)
-    private readonly servicoRepository?: Repository<Servico>,
-    @Optional()
+    private readonly servicoRepository: Repository<Servico>,
     @InjectRepository(Profissional)
-    private readonly profissionalRepository?: Repository<Profissional>,
-    @Optional()
+    private readonly profissionalRepository: Repository<Profissional>,
     @InjectModel(Avaliacao.name)
-    private readonly avaliacaoModel?: Model<AvaliacaoDocument>,
+    private readonly avaliacaoModel: Model<AvaliacaoDocument>,
   ) {}
 
   async create(createDto: CreateEstabelecimentoDto): Promise<Estabelecimento> {
@@ -104,12 +101,12 @@ export class EstabelecimentosService {
     if (estabelecimentos.length === 0) return [];
 
     const ids = estabelecimentos.map((estabelecimento) => estabelecimento.id);
-    const servicos = this.servicoRepository
-      ? await this.servicoRepository.find({ where: { estabelecimentoId: In(ids) } })
-      : [];
-    const profissionais = this.profissionalRepository
-      ? await this.profissionalRepository.find({ where: { estabelecimentoId: In(ids) } })
-      : [];
+    const servicos = await this.servicoRepository.find({
+      where: { estabelecimentoId: In(ids) },
+    });
+    const profissionais = await this.profissionalRepository.find({
+      where: { estabelecimentoId: In(ids) },
+    });
     const avaliacoes = await this.carregarAvaliacoes(profissionais);
 
     const precos = this.agruparPrecos(servicos);
@@ -195,7 +192,7 @@ export class EstabelecimentosService {
   }
 
   private async carregarAvaliacoes(profissionais: Profissional[]): Promise<Avaliacao[]> {
-    if (profissionais.length === 0 || !this.avaliacaoModel) return [];
+    if (profissionais.length === 0) return [];
 
     const ids = profissionais.map((profissional) => profissional.id);
     try {

@@ -1,5 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsIn,
+  IsLatitude,
+  IsLongitude,
+  IsOptional,
+  IsPositive,
+  IsString,
+} from 'class-validator';
 import type { OrdemBusca, OrdenacaoBusca } from '../estabelecimentos.service.js';
 
 const ORDENACOES: OrdenacaoBusca[] = ['distancia', 'preco', 'avaliacao', 'nome'];
@@ -35,7 +43,7 @@ export class BuscarEstabelecimentosDto {
     example: -19.9167,
     description: 'Latitude do cliente para calcular a distância até o estabelecimento',
   })
-  @IsString()
+  @IsLatitude()
   @IsOptional()
   lat?: string;
 
@@ -43,15 +51,16 @@ export class BuscarEstabelecimentosDto {
     example: -43.9345,
     description: 'Longitude do cliente para calcular a distância até o estabelecimento',
   })
-  @IsString()
+  @IsLongitude()
   @IsOptional()
   lng?: string;
 
   @ApiPropertyOptional({
     example: 10,
-    description: 'Raio máximo em quilômetros (aplicado apenas quando lat e lng são informados)',
+    description: 'Raio máximo em quilômetros (apenas quando lat e lng são informados)',
   })
-  @IsString()
+  @Type(() => Number)
+  @IsPositive()
   @IsOptional()
   raio?: string;
 }
