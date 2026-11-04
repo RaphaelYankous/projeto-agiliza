@@ -89,6 +89,21 @@ const DESENHOS = {
       <line x1="2" y1="2" x2="22" y2="22" />
     </>
   ),
+  estrela: (
+    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z" />
+  ),
+  local: (
+    <>
+      <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </>
+  ),
+  fechar: (
+    <>
+      <line x1="5" y1="5" x2="19" y2="19" />
+      <line x1="19" y1="5" x2="5" y2="19" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type NomeIcone = keyof typeof DESENHOS

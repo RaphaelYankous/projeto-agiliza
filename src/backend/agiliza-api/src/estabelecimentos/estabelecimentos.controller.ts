@@ -8,9 +8,11 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { EstabelecimentosService } from './estabelecimentos.service.js';
+import { BuscarEstabelecimentosDto } from './dto/buscar-estabelecimentos.dto.js';
 import { CreateEstabelecimentoDto } from './dto/create-estabelecimento.dto.js';
 import { UpdateEstabelecimentoDto } from './dto/update-estabelecimento.dto.js';
 
@@ -30,6 +32,14 @@ export class EstabelecimentosController {
   @ApiOperation({ summary: 'Lista todos os estabelecimentos' })
   findAll() {
     return this.estabelecimentosService.findAll();
+  }
+
+  @Get('busca')
+  @ApiOperation({
+    summary: 'Busca estabelecimentos pelo nome e ordena por distância, preço ou avaliação',
+  })
+  buscar(@Query() filtros: BuscarEstabelecimentosDto) {
+    return this.estabelecimentosService.buscar(filtros);
   }
 
   @Get(':id')

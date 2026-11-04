@@ -1,11 +1,14 @@
+import { getModelToken } from '@nestjs/mongoose';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
+import { Avaliacao } from '../src/avaliacoes/schemas/avaliacao.schema.js';
 import { EstabelecimentosController } from '../src/estabelecimentos/estabelecimentos.controller.js';
 import { EstabelecimentosService } from '../src/estabelecimentos/estabelecimentos.service.js';
 import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
 import { ProfissionaisController } from '../src/profissionais/profissionais.controller.js';
 import { ProfissionaisService } from '../src/profissionais/profissionais.service.js';
 import { Profissional } from '../src/profissionais/entities/profissional.entity.js';
+import { Servico } from '../src/servicos/entities/servico.entity.js';
 import {
   dadosEstabelecimento,
   estabelecimento,
@@ -26,6 +29,9 @@ describe('Estabelecimentos — HTTP', () => {
       providers: [
         EstabelecimentosService,
         { provide: getRepositoryToken(Estabelecimento), useValue: repository },
+        { provide: getRepositoryToken(Servico), useValue: { find: vi.fn(async () => []) } },
+        { provide: getRepositoryToken(Profissional), useValue: { find: vi.fn(async () => []) } },
+        { provide: getModelToken(Avaliacao.name), useValue: { find: () => ({ exec: async () => [] }) } },
       ],
     });
   });
@@ -99,6 +105,44 @@ describe('Estabelecimentos — HTTP', () => {
       .auth(contexto.token(), { type: 'bearer' })
       .expect(200);
     expect(resposta.body.id).toBe(ESTABELECIMENTO_ID);
+  });
+
+  it.each([
+    ['lat', 'abc'],
+    ['lat', '91'],
+    ['lng', 'abc'],
+    ['lng', '-181'],
+    ['raio', 'abc'],
+    ['raio', '-5'],
+  ])('GET /busca rejeita %s=%s com 400', async (campo, valor) => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/busca`)
+      .query({ [campo]: valor })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(400);
+    expect(resposta.body.message).toEqual(
+      expect.arrayContaining([expect.stringContaining(campo)]),
+    );
+  });
+
+  it('GET /busca aceita coordenadas e raio válidos', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/busca`)
+      .query({ lat: '-19.9', lng: '-43.9', raio: '50', ordenarPor: 'distancia' })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toHaveLength(1);
+    expect(resposta.body[0].distanciaKm).toBe(0);
+  });
+
+  it('GET /busca devolve 200 sem filtros de localização', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/busca`)
+      .query({ nome: 'Central' })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toHaveLength(1);
+    expect(resposta.body[0].distanciaKm).toBeNull();
   });
 
   it('PATCH preserva dados omitidos', async () => {

@@ -1,8 +1,12 @@
 import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
+import type { Model } from 'mongoose';
 import type { Repository } from 'typeorm';
 import { EstabelecimentosService } from './estabelecimentos.service.js';
 import type { Estabelecimento } from './entities/estabelecimento.entity.js';
+import type { Servico } from '../servicos/entities/servico.entity.js';
+import type { Profissional } from '../profissionais/entities/profissional.entity.js';
+import type { AvaliacaoDocument } from '../avaliacoes/schemas/avaliacao.schema.js';
 import {
   dadosEstabelecimento,
   estabelecimento,
@@ -14,7 +18,15 @@ import { repositoryMock } from '../../test/helpers/mocks.js';
 function montar() {
   const registro = estabelecimento();
   const repository = repositoryMock(registro);
-  const service = new EstabelecimentosService(repository as unknown as Repository<Estabelecimento>);
+  const servicoRepository = { find: vi.fn(async () => []) };
+  const profissionalRepository = { find: vi.fn(async () => []) };
+  const avaliacaoModel = { find: vi.fn(() => ({ exec: async () => [] })) };
+  const service = new EstabelecimentosService(
+    repository as unknown as Repository<Estabelecimento>,
+    servicoRepository as unknown as Repository<Servico>,
+    profissionalRepository as unknown as Repository<Profissional>,
+    avaliacaoModel as unknown as Model<AvaliacaoDocument>,
+  );
   return { service, repository, registro };
 }
 
