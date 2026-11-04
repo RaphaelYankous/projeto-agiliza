@@ -1,10 +1,15 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { AuthProvider } from './contexts/AuthProvider'
+import { FotoPerfilProvider } from './contexts/FotoPerfilProvider'
 import { Cadastro } from './pages/Cadastro'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
+import { AgendaProfissional } from './pages/AgendaProfissional/AgendaProfissional'
+import { PerfilProfissional } from './pages/PerfilProfissional/PerfilProfissional'
+import { Bloqueios } from './pages/Bloqueios/Bloqueios'
 import { RotaProtegida } from './routes/RotaProtegida'
+import { RotaProfissional } from './routes/RotaProfissional'
 import { RotaPublica } from './routes/RotaPublica'
 import './styles/global.css'
 
@@ -14,8 +19,13 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route element={<RotaProtegida />}>
-            <Route element={<AppLayout />}>
+            <Route element={<FotoPerfilProvider><AppLayout /></FotoPerfilProvider>}>
               <Route path="/" element={<Home />} />
+              <Route element={<RotaProfissional />}>
+                <Route path="/agenda" element={<AgendaProfissional />} />
+                <Route path="/perfil" element={<PerfilProfissional />} />
+                <Route path="/bloqueios" element={<Bloqueios />} />
+              </Route>
             </Route>
           </Route>
 
