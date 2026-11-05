@@ -7,6 +7,8 @@ import { Agendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { AgendasService } from './agenda.service.js';
 import { AgendasController } from './agenda.controller.js';
+import { MinhaAgendaController } from './minha-agenda.controller.js';
+import { MinhaAgendaService } from './minha-agenda.service.js';
 
 @Module({
   imports: [
@@ -17,8 +19,8 @@ import { AgendasController } from './agenda.controller.js';
       Servico,
     ]),
   ],
-  controllers: [AgendasController],
-  providers: [AgendasService],
+  controllers: [AgendasController, MinhaAgendaController],
+  providers: [AgendasService, MinhaAgendaService],
   exports: [AgendasService],
 })
 export class AgendasModule {}

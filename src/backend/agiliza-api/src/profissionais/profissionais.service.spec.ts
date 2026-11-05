@@ -34,7 +34,7 @@ function montar() {
   const repository = Object.assign(repositoryMock(registro), {
     findOneOrFail: vi.fn(async () => registro),
   });
-  const estabelecimentos = { findOneBy: vi.fn(async () => estabelecimento() as Estabelecimento | null) };
+  const estabelecimentos = repositoryMock(estabelecimento());
   const servicos = { findBy: vi.fn(async () => [servico()]) };
   const usuarios = { existsBy: vi.fn(async (_criterio: Record<string, unknown>) => false) };
   const manager = {
@@ -125,6 +125,16 @@ describe('ProfissionaisService', () => {
       expect(dataSource.transaction).not.toHaveBeenCalled();
     });
 
+    it('copia apenas os dados pessoais do corpo para o usuário', async () => {
+      const { service, manager } = montar();
+      const corpo = { ...dto, id: 'usuario-existente', estabelecimentoId: 'outro' };
+      await service.create(ESTABELECIMENTO_ID, GESTOR_ID, corpo);
+      const [, usuarioSalvo] = manager.save.mock.calls[0] as [unknown, Record<string, unknown>];
+      expect(usuarioSalvo).not.toHaveProperty('id');
+      expect(usuarioSalvo).not.toHaveProperty('estabelecimentoId');
+      expect(manager.save.mock.calls[1][1]).toMatchObject({ estabelecimentoId: ESTABELECIMENTO_ID });
+    });
+
     it('converte duplicidade detectada pelo banco em 409', async () => {
       const { service, manager } = montar();
       manager.save.mockRejectedValueOnce(Object.assign(new Error('dup'), { code: 'ER_DUP_ENTRY' }));
@@ -161,6 +171,15 @@ describe('ProfissionaisService', () => {
     await expect(
       service.update(ID, { estabelecimentoId: 'outro-estabelecimento' }),
     ).resolves.toMatchObject({ usuarioId: ID, estabelecimentoId: 'outro-estabelecimento' });
+  });
+
+  it('rejeita troca para estabelecimento inexistente sem gravar', async () => {
+    const { service, repository, estabelecimentos } = montar();
+    estabelecimentos.existsBy.mockResolvedValueOnce(false);
+    await expect(
+      service.update(ID, { estabelecimentoId: 'estabelecimento-inexistente' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(repository.update).not.toHaveBeenCalled();
   });
 
   it.each(['findOne', 'update', 'remove'] as const)(

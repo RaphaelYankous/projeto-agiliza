@@ -28,6 +28,18 @@ export class ProfissionaisService {
     private readonly estabelecimentoRepository: Repository<Estabelecimento>,
   ) {}
 
+  private async validarEstabelecimento(estabelecimentoId: string): Promise<void> {
+    const existe = await this.estabelecimentoRepository.existsBy({
+      id: estabelecimentoId,
+    });
+
+    if (!existe) {
+      throw new NotFoundException(
+        `Estabelecimento com ID ${estabelecimentoId} não encontrado.`,
+      );
+    }
+  }
+
   async create(
     estabelecimentoId: string,
     gestorId: string,
@@ -45,7 +57,8 @@ export class ProfissionaisService {
       throw new ForbiddenException('Este estabelecimento não pertence ao gestor.');
     }
 
-    const { servicoIds, senha, ...dadosPessoa } = dto;
+    const { servicoIds, senha, nome, sobrenome, email, cpf, telefone } = dto;
+    const dadosPessoa = { nome, sobrenome, email, cpf, telefone };
     const servicos = await this.dataSource.getRepository(Servico).findBy({
       id: In(servicoIds),
       estabelecimentoId,
@@ -125,6 +138,11 @@ export class ProfissionaisService {
   updateProfissionalDto: UpdateProfissionalDto,
 ): Promise<Profissional> {
   await this.findOne(id);
+  if (updateProfissionalDto.estabelecimentoId !== undefined) {
+    await this.validarEstabelecimento(
+      updateProfissionalDto.estabelecimentoId,
+    );
+  }
   await this.profissionalRepository.update(
     { id },
     updateProfissionalDto,
