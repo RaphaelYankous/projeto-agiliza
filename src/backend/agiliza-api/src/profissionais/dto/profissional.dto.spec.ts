@@ -8,10 +8,9 @@ testarDto({
   criar: CreateProfissionalDto,
   atualizar: UpdateProfissionalDto,
   dados: { usuarioId: ID, estabelecimentoId: ESTABELECIMENTO_ID },
-  obrigatorios: ['usuarioId', 'estabelecimentoId'],
+  obrigatorios: ['usuarioId'],
   invalidos: [
     ['usuarioId', 123],
-    ['estabelecimentoId', ''],
     ['estabelecimentoId', 123],
   ],
 });

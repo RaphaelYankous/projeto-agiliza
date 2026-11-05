@@ -199,6 +199,7 @@ describe('Estabelecimentos — HTTP', () => {
 describe('Profissionais — HTTP', () => {
   let contexto: AppTeste;
   const repository = repositoryMock(profissional());
+  const estabelecimentos = repositoryMock(estabelecimento());
   const rota = `/api/estabelecimentos/${ESTABELECIMENTO_ID}/profissionais`;
   const dto = { usuarioId: ID, estabelecimentoId: ESTABELECIMENTO_ID };
   beforeAll(async () => {
@@ -207,10 +208,14 @@ describe('Profissionais — HTTP', () => {
       providers: [
         ProfissionaisService,
         { provide: getRepositoryToken(Profissional), useValue: repository },
+        { provide: getRepositoryToken(Estabelecimento), useValue: estabelecimentos },
       ],
     });
   });
-  beforeEach(() => Object.assign(repository, repositoryMock(profissional())));
+  beforeEach(() => {
+    Object.assign(repository, repositoryMock(profissional()));
+    Object.assign(estabelecimentos, repositoryMock(estabelecimento()));
+  });
   afterAll(async () => contexto?.app.close());
   testarRotasProtegidas(
     () => contexto,
@@ -231,6 +236,16 @@ describe('Profissionais — HTTP', () => {
       .expect(201);
     expect(resposta.body).toMatchObject(dto);
     expect(repository.create).toHaveBeenCalledWith(dto);
+  });
+
+  it('POST rejeita estabelecimento inexistente com 404', async () => {
+    estabelecimentos.existsBy.mockResolvedValueOnce(false);
+    await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(dto)
+      .expect(404);
+    expect(repository.save).not.toHaveBeenCalled();
   });
 
   it('POST rejeita usuário não textual', async () => {

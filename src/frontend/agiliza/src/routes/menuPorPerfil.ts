@@ -24,9 +24,8 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
   ],
   profissional: [
     INICIO,
-    BUSCAR,
-    { rotulo: 'Agenda', icone: 'agenda', descricao: 'Veja seus horários do dia.' },
-    { rotulo: 'Bloqueios', icone: 'bloqueio', descricao: 'Registre folgas e pausas na agenda.' },
+    { rotulo: 'Agenda', icone: 'agenda', caminho: '/agenda', descricao: 'Veja seus horários do dia.' },
+    { rotulo: 'Bloqueios', icone: 'bloqueio', caminho: '/bloqueios', descricao: 'Registre folgas e pausas na agenda.' },
   ],
   gestor: [
     INICIO,

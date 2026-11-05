@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from './entities/profissional.entity.js';
 import { CreateProfissionalDto } from './dto/create-profissional.dto.js';
 import { UpdateProfissionalDto } from './dto/update-profissional.dto.js';
@@ -11,11 +12,30 @@ export class ProfissionaisService {
   constructor(
     @InjectRepository(Profissional)
     private readonly profissionalRepository: Repository<Profissional>,
+    @InjectRepository(Estabelecimento)
+    private readonly estabelecimentoRepository: Repository<Estabelecimento>,
   ) {}
 
+  private async validarEstabelecimento(estabelecimentoId: string): Promise<void> {
+    const existe = await this.estabelecimentoRepository.existsBy({
+      id: estabelecimentoId,
+    });
+
+    if (!existe) {
+      throw new NotFoundException(
+        `Estabelecimento com ID ${estabelecimentoId} não encontrado.`,
+      );
+    }
+  }
+
   async create(
-    createProfissionalDto: CreateProfissionalDto,
+    createProfissionalDto: CreateProfissionalDto & { estabelecimentoId: string },
   ): Promise<Profissional> {
+    // O estabelecimento vem da URL da rota; um id inválido não pode ser gravado.
+    await this.validarEstabelecimento(
+      createProfissionalDto.estabelecimentoId,
+    );
+
     const profissional = this.profissionalRepository.create(
       createProfissionalDto,
     );
@@ -50,6 +70,11 @@ export class ProfissionaisService {
   updateProfissionalDto: UpdateProfissionalDto,
 ): Promise<Profissional> {
   await this.findOne(id);
+  if (updateProfissionalDto.estabelecimentoId !== undefined) {
+    await this.validarEstabelecimento(
+      updateProfissionalDto.estabelecimentoId,
+    );
+  }
   await this.profissionalRepository.update(
     { id },
     updateProfissionalDto,
