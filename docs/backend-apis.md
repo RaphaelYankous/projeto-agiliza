@@ -40,6 +40,9 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | João Pedro Lopes | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Vinícius CLaret Nunes] | `viniciusclaretnuns` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-produção) | [ ] |
+| **H36b** | `T2.9` | `ATV2.1` | CRUD de Clientes ligado a Usuários | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 3.2.5](#325-clientes) | [ ] |
+| **H36b** | `T2.10` | `ATV2.1` | CRUD de Serviços | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 3.2.4](#324-serviços) | [ ] |
+| **H36c** | `T2.11` | `ATV2.2` | Testes unitários de Clientes e Serviços | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 4.0](#4-estratégia-e-relatório-de-testes-automatizados) | [ ] |
 | **H36b/H36c** | `T2.9` | `ATV2.1/ATV2.2` | CRUD de Administradores, Fluxo de Fidelidade e Testes Automatizados | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Módulo Admins](../src/backend/agiliza-api/src/admins/), [Módulo Fidelidade](../src/backend/agiliza-api/src/fidelidade/) e [Testes da API](#4-estratégia-e-relatório-de-testes-automatizados) | [x] |
 
 ---
@@ -212,7 +215,7 @@ erDiagram
 | `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK. | RF-003 | Implementada |
 | `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
-| `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam. | PK composta (`profissional_id`, `servico_id`). | RF-003 | Prevista |
+| `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam (*migration* `1791300000000-CreateProfissionalServicosTable`). | PK composta (`profissional_id`, `servico_id`); FKs para `profissionais` e `servicos` (removem em cascata); índice em `servico_id`. | RF-003 | Implementada |
 | `disponibilidades_profissional` | Expediente semanal de cada profissional (dia da semana, hora de início e fim, ativo ou não). | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `dia_semana`). | RF-003, RF-005 | Implementada |
 | `bloqueios_agenda` | Folgas e bloqueios de agenda. Sem `hora_inicio`/`hora_fim`, o bloqueio vale o dia todo. | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `data`). | RF-008 | Implementada |
 | `agendamentos` | Reservas de horário. O `status` é numérico (0 pendente, 1 confirmado, 2 concluído, 3 cancelado). | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
@@ -306,6 +309,14 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `	/api/profissionais/{profissionalId}/bloqueios` | 	Lista de bloqueios do profissional | Sim | João Pedro Lopes |
 | `DELETE` | `/api/bloqueios/{id}` | 	Remoção de um bloqueio | Sim | João Pedro Lopes |
 | `GET` | `/api/profissionais/{profissionalId}/horarios-disponiveis` | Cálculo de horários livres de um profissional em uma data | Sim | João Pedro Lopes |
+| `GET` | `/api/minha-agenda` | Agenda do dia (disponibilidades, agendamentos e bloqueios) do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `GET` | `/api/minha-agenda/bloqueios` | Lista os bloqueios do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `POST` | `/api/minha-agenda/bloqueios` | Cadastra um bloqueio de horário ou de dia inteiro na agenda do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `DELETE` | `/api/minha-agenda/bloqueios/{id}` | Remove um bloqueio do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `GET` | `/api/meu-perfil-profissional` | Perfil e catálogo do estabelecimento do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `PATCH` | `/api/meu-perfil-profissional` | Atualização do nome e sobrenome do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `PATCH` | `/api/meu-perfil-profissional/foto` | Substituição da foto do profissional autenticado (`multipart/form-data`) | Sim | Vinícius Claret Nunes |
+| `GET` | `/api/meu-perfil-profissional/avaliacoes` | Avaliações recebidas e nota média do profissional autenticado | Sim | Vinícius Claret Nunes |
 
 O `PATCH /api/agendamentos/{id}` recebe um status inteiro: `0` (pendente), `1`
 (confirmado), `2` (concluído) ou `3` (cancelado). Ao concluir, a API credita os pontos
@@ -622,29 +633,61 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
 - **Método**: `POST`
-- **Autenticação**: Sim
-- **Payload de Requisição**:
+- **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
+- **Funcionamento**: cria, numa única transação, o usuário com perfil `profissional` (senha com hash bcrypt), o vínculo em `profissionais` com o estabelecimento da URL e os vínculos em `profissional_servicos`. Se qualquer etapa falhar, nada é gravado. Depois do cadastro, o profissional já consegue entrar em `/api/auth/login` com o e-mail e a senha informados.
+- **Payload de Requisição** (todos os campos são obrigatórios):
   ```json
   {
-    "cpf": "123.456.789-00",
-    "nome": "Kelven Rodrigues",
-    "email": "kelven@clasica.com.br",
-    "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
-    "telefone": "(31) 99888-1122",
-    "horarios": [
-      { "dia_semana": 2, "inicio": "09:00", "fim": "18:00" },
-      { "dia_semana": 3, "inicio": "09:00", "fim": "18:00" }
-    ],
-    "servicos": [1, 3]
+    "nome": "Mariana",
+    "sobrenome": "Costa",
+    "email": "mariana.costa@email.com",
+    "cpf": "12345678909",
+    "telefone": "31999998888",
+    "senha": "senha123",
+    "servicoIds": ["c1d2e3f4-0000-4000-8000-000000000000"]
   }
   ```
-- **Resposta Sucesso (`201 Created`)**:
+  - `senha`: no mínimo 6 caracteres.
+  - `cpf` (11 a 14 caracteres) e `telefone` (8 a 14 caracteres): o front envia só os dígitos.
+  - `servicoIds`: lista de UUIDs sem repetição, com ao menos um serviço, todos do estabelecimento da URL.
+- **Resposta Sucesso (`201 Created`)**: o profissional criado, com o usuário (sem a senha) e os serviços vinculados.
   ```json
   {
-    "id": 1,
-    "nome": "Kelven Rodrigues",
-    "estabelecimento_id": 1
+    "id": "5b0c2f7e-0000-4000-8000-000000000000",
+    "usuarioId": "9a8b7c6d-0000-4000-8000-000000000000",
+    "estabelecimentoId": "a1b2c3d4-0000-0000-0000-000000000000",
+    "fotoPerfil": null,
+    "createdAt": "2026-11-05T12:00:00.000Z",
+    "updatedAt": "2026-11-05T12:00:00.000Z",
+    "usuario": {
+      "id": "9a8b7c6d-0000-4000-8000-000000000000",
+      "perfil": "profissional",
+      "email": "mariana.costa@email.com",
+      "nome": "Mariana",
+      "sobrenome": "Costa",
+      "cpf": "12345678909",
+      "telefone": "31999998888"
+    },
+    "servicos": [
+      { "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico", "preco": 4500, "duracao": 40 }
+    ]
   }
+  ```
+- **Erro (`403 Forbidden` - perfil diferente de gestor)**: `{ "statusCode": 403, "message": "Forbidden resource", "error": "Forbidden" }`
+- **Erro (`403 Forbidden` - estabelecimento de outro gestor)**:
+  ```json
+  { "statusCode": 403, "message": "Este estabelecimento não pertence ao gestor.", "error": "Forbidden" }
+  ```
+- **Erro (`400 Bad Request` - serviço de outro estabelecimento ou inexistente)**:
+  ```json
+  { "statusCode": 400, "message": "Algum serviço informado não pertence ao estabelecimento.", "error": "Bad Request" }
+  ```
+- **Erro (`409 Conflict` - e-mail ou CPF já usado por outra conta, de qualquer perfil)**: a mensagem indica o campo, sem revelar a qual conta ele pertence.
+  ```json
+  { "statusCode": 409, "message": "Email já cadastrado.", "error": "Conflict" }
+  ```
+  ```json
+  { "statusCode": 409, "message": "CPF já cadastrado.", "error": "Conflict" }
   ```
 - **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json
@@ -655,6 +698,15 @@ Cada tópico abaixo pode ser expandido individualmente.
       "..."
     ],
     "message": "Bad Request"
+  }
+  ```
+- **Observação**: o estabelecimento do vínculo vem sempre do `{estabelecimentoId}` da URL. Se o corpo enviar outro valor, ele é ignorado.
+- **Erro (`404 Not Found` - estabelecimento inexistente)**:
+  ```json
+  {
+    "statusCode": 404,
+    "message": "Estabelecimento com ID 594ee737-250a-437e-bcfe-10594f158c09 não encontrado.",
+    "error": "Not Found"
   }
   ```
 
@@ -915,13 +967,15 @@ npx vitest run src/servicos
 
 #### Pendências de ajuste (previstas para a próxima etapa)
 
-Nenhuma alteração de código foi feita nesta etapa — os itens abaixo estão **documentados como estão hoje** e serão corrigidos em seguida:
+As pendências abaixo foram corrigidas nesta etapa:
 
-| # | Pendência | Arquivo a ajustar |
-|---|---|---|
-| 1 | `estabelecimentoId` não deveria ser obrigatório no corpo do `POST` (é sobrescrito pela rota): marcar como `@IsOptional()` | [`create-servico.dto.ts`](../src/backend/agiliza-api/src/servicos/dto/create-servico.dto.ts) |
-| 2 | Mensagens de validação em inglês: adicionar `AcceptLanguageResolver`/`HeaderResolver` ao `I18nModule` para usar as traduções do `validation.json` | [`app.module.ts`](../src/backend/agiliza-api/src/app.module.ts) |
-| 3 | Excluir serviço com agendamentos vinculados retorna `500`: tratar antes e responder `409 Conflict` | [`servicos.service.ts`](../src/backend/agiliza-api/src/servicos/servicos.service.ts) |
+| # | Pendência | Status | Arquivo ajustado |
+|---|---|---|---|
+| 1 | `estabelecimentoId` não deveria ser obrigatório no corpo do `POST` (é sobrescrito pela rota): marcado como `@IsOptional()` | ✔️ Corrigido | [`create-servico.dto.ts`](../src/backend/agiliza-api/src/servicos/dto/create-servico.dto.ts) |
+| 2 | Mensagens de validação em inglês: adicionado `AcceptLanguageResolver` ao `I18nModule` para usar as traduções do `validation.json` | ✔️ Corrigido | [`app.module.ts`](../src/backend/agiliza-api/src/app.module.ts) |
+| 3 | Excluir serviço com agendamentos vinculados retorna `500`: tratado antes e responde `409 Conflict` | ✔️ Corrigido | [`servicos.service.ts`](../src/backend/agiliza-api/src/servicos/servicos.service.ts) |
+
+Além disso, foi adicionada validação de existência do estabelecimento antes de criar o serviço (`servicos.service.ts`), impedindo a criação de serviços com `estabelecimentoId` inexistente.
 
 </details>
 
@@ -1586,6 +1640,195 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 ---
 
 
+<details>
+
+<summary><b>3.2.9. Minha agenda e perfil do profissional</b></summary>
+
+### 3.2.9. Minha agenda e perfil do profissional
+
+> **Implementação real:** controllers em [`src/backend/agiliza-api/src/agenda/minha-agenda.controller.ts`](../src/backend/agiliza-api/src/agenda/minha-agenda.controller.ts) e [`src/backend/agiliza-api/src/perfil-profissional/perfil-profissional.controller.ts`](../src/backend/agiliza-api/src/perfil-profissional/perfil-profissional.controller.ts). Os dados de agenda, profissionais e serviços ficam no **MySQL** (TypeORM) e as avaliações no **MongoDB** (Mongoose). O prefixo global da API é `api`, então as rotas começam em `/api/...`.
+>
+> **Autorização:** estes endpoints usam `@Roles(Role.PROFISSIONAL)`. Um cliente ou gestor autenticado recebe `403 Forbidden`; sem token válido, a resposta é `401 Unauthorized`.
+>
+> **Identificação do titular:** diferente das rotas administrativas, o `id` do profissional **não** vai na URL. O vínculo é resolvido pelo `sub` (usuário) do JWT, o que impede um profissional de consultar ou alterar a agenda/perfil de outro.
+>
+> **Formato dos erros:** padrão do NestJS (`statusCode`, `message` e `error`).
+
+#### Endpoint: `/api/minha-agenda` (Agenda do dia)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `profissional`)
+- **Parâmetros de Consulta**:
+  - `data` (obrigatório): data desejada no formato `AAAA-MM-DD`.
+- **Resposta Sucesso (`200 OK`)**: disponibilidades ativas do dia da semana, bloqueios e agendamentos não cancelados do profissional autenticado. `status` do agendamento é numérico (`0` pendente, `1` confirmado, `2` concluído, `3` cancelado).
+  ```json
+  {
+    "data": "2026-11-04",
+    "disponibilidades": [
+      { "horaInicio": "09:00:00", "horaFim": "18:00:00" }
+    ],
+    "bloqueios": [
+      { "id": "7c1d5e2a-9b34-4f6e-8a21-3d0f4b9c6e15", "horaInicio": "13:00:00", "horaFim": "14:00:00", "motivo": "Almoço" }
+    ],
+    "agendamentos": [
+      {
+        "id": "e5f6a7b8-0000-0000-0000-000000000000",
+        "horaInicio": "2026-11-04T14:00:00",
+        "horaFim": "2026-11-04T14:40:00",
+        "cliente": "João",
+        "servico": "Corte Clássico",
+        "status": 1
+      }
+    ]
+  }
+  ```
+  - Profissional sem disponibilidade cadastrada no dia retorna as listas vazias (`200 OK`), e não `404`.
+  - Datas e horários são devolvidos sem fuso horário, no horário de parede da agenda (o `DATETIME` do MySQL não guarda fuso).
+- **Erro (`400 Bad Request` - `data` ausente ou fora do formato)**:
+  ```json
+  {
+    "statusCode": 400,
+    "message": ["data must be a valid ISO 8601 date string"],
+    "error": "Bad Request"
+  }
+  ```
+- **Erro (`404 Not Found` - usuário sem vínculo profissional)**:
+  ```json
+  { "statusCode": 404, "message": "Perfil profissional não encontrado." }
+  ```
+
+#### Endpoint: `/api/minha-agenda/bloqueios` (Lista de bloqueios)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `profissional`)
+- **Resposta Sucesso (`200 OK`)**: array com os bloqueios do profissional autenticado, ordenado por data decrescente e horário de início. `horaInicio` e `horaFim` vêm `null` quando o bloqueio cobre o dia inteiro. Sem bloqueios, retorna `[]`.
+  ```json
+  [
+    {
+      "id": "7c1d5e2a-9b34-4f6e-8a21-3d0f4b9c6e15",
+      "data": "2026-11-04",
+      "horaInicio": "13:00:00",
+      "horaFim": "14:00:00",
+      "motivo": "Almoço"
+    }
+  ]
+  ```
+
+#### Endpoint: `/api/minha-agenda/bloqueios` (Criação de bloqueio)
+- **Método**: `POST`
+- **Autenticação**: Sim (perfil `profissional`)
+- **Payload de Requisição** (`data` obrigatória; os demais campos são opcionais):
+  ```json
+  {
+    "data": "2026-11-04",
+    "horaInicio": "13:00",
+    "horaFim": "14:00",
+    "motivo": "Almoço"
+  }
+  ```
+  - `data`: `AAAA-MM-DD`.
+  - `horaInicio` e `horaFim`: formato `HH:mm`. **Os dois devem ser informados juntos**, e o fim precisa ser posterior ao início. Omitindo ambos, o bloqueio vale para o **dia inteiro**.
+  - `motivo`: texto livre com até 255 caracteres.
+- **Resposta Sucesso (`201 Created`)**: bloqueio criado, no mesmo formato de um item da listagem.
+- **Erro (`400 Bad Request` - data inválida ou intervalo incoerente)**:
+  ```json
+  {
+    "statusCode": 400,
+    "message": "Informe o início e o fim de um intervalo válido ou deixe ambos em branco para o dia inteiro."
+  }
+  ```
+- **Erro (`409 Conflict` - período já ocupado)**:
+  ```json
+  { "statusCode": 409, "message": "Este horário já está ocupado ou bloqueado." }
+  ```
+  A verificação roda em transação com trava no registro do profissional, cobrindo bloqueios existentes e agendamentos não cancelados que se sobreponham ao período.
+
+#### Endpoint: `/api/minha-agenda/bloqueios/{id}` (Remoção de bloqueio)
+- **Método**: `DELETE`
+- **Autenticação**: Sim (perfil `profissional`)
+- **Parâmetros de Caminho**: `id` (obrigatório)
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erro (`404 Not Found`)**:
+  ```json
+  { "statusCode": 404, "message": "Bloqueio não encontrado." }
+  ```
+  A exclusão considera o `profissional_id` do token; um bloqueio de outro profissional também resulta em `404`.
+
+#### Endpoint: `/api/meu-perfil-profissional` (Perfil do profissional)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `profissional`)
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "nome": "Roberto",
+    "sobrenome": "Silva",
+    "funcao": "Profissional",
+    "estabelecimento": "Barbearia do Pedro",
+    "foto": "data:image/png;base64,iVBORw0KGgo...",
+    "servicos": [
+      { "id": "c1d2e3f4-0000-0000-0000-000000000000", "nome": "Barba Completa", "preco": 3500, "duracao": 30 }
+    ]
+  }
+  ```
+  - `foto` é `null` quando não há imagem e, quando existe, é devolvida como *data URI*.
+  - `servicos` é o catálogo do **estabelecimento** do profissional (a relação individual profissional-serviço ainda está prevista). `preco` é inteiro em centavos e `duracao` em minutos.
+  - A resposta não inclui senha, e-mail, CPF, CNPJ nem outros dados de cadastro.
+- **Erro (`404 Not Found` - usuário sem vínculo profissional)**:
+  ```json
+  { "statusCode": 404, "message": "Perfil profissional não encontrado." }
+  ```
+
+#### Endpoint: `/api/meu-perfil-profissional` (Atualização do nome)
+- **Método**: `PATCH`
+- **Autenticação**: Sim (perfil `profissional`)
+- **Payload de Requisição** (`nome` e `sobrenome` obrigatórios):
+  ```json
+  { "nome": "Roberto", "sobrenome": "Silva" }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "nome": "Roberto", "sobrenome": "Silva" }
+  ```
+- **Erro (`400 Bad Request` - campo vazio ou inválido)**: padrão do `class-validator`.
+- **Erro (`404 Not Found` - usuário sem vínculo profissional)**:
+  ```json
+  { "statusCode": 404, "message": "Perfil profissional não encontrado." }
+  ```
+
+#### Endpoint: `/api/meu-perfil-profissional/foto` (Substituição da foto)
+- **Método**: `PATCH`
+- **Autenticação**: Sim (perfil `profissional`)
+- **Content-Type**: `multipart/form-data`
+- **Campo**: `foto` (obrigatório) — arquivo **JPG, PNG ou WebP**, até **2 MB**. O tipo real do arquivo é conferido pelos *magic numbers*, não apenas pelo `mimetype`.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "foto": "data:image/png;base64,iVBORw0KGgo..." }
+  ```
+- **Erro (`400 Bad Request` - arquivo ausente, tipo inválido ou conteúdo que não é imagem)**:
+  ```json
+  { "statusCode": 400, "message": "A foto deve ser um arquivo JPG, PNG ou WebP válido." }
+  ```
+- **Erro (`413 Payload Too Large` - arquivo acima de 2 MB)**: barrado pelo `FileInterceptor` antes do service.
+
+#### Endpoint: `/api/meu-perfil-profissional/avaliacoes` (Avaliações recebidas)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `profissional`)
+- **Resposta Sucesso (`200 OK`)**: avaliações do profissional autenticado, da mais recente para a mais antiga. `media` é `null` enquanto não houver avaliações.
+  ```json
+  {
+    "quantidade": 2,
+    "media": 4.5,
+    "avaliacoes": [
+      { "id": "66b1c0a2f1a2b3c4d5e6f7a8", "nota": 5, "comentario": "Ótimo atendimento!" },
+      { "id": "66b1c0a2f1a2b3c4d5e6f7a9", "nota": 4, "comentario": "Bom atendimento." }
+    ]
+  }
+  ```
+  - `id` corresponde ao `_id` do documento no MongoDB; o identificador do cliente não é exposto.
+  - Sem avaliações: `{ "quantidade": 0, "media": null, "avaliacoes": [] }`.
+
+</details>
+
+---
+
 ### 3.3. Segurança e Autorização
 
 #### Autenticação (JWT)
@@ -1662,7 +1905,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **513 testes unitários em 32 arquivos e 329 testes HTTP em 7 arquivos**.
+Na verificação passaram **527 testes unitários em 34 arquivos e 372 testes HTTP em 9 arquivos**.
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -1682,6 +1925,8 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408 e erro 500 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), chamadas de commit/rollback com mocks, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, cálculo de slots pela duração, bloqueios integrais/parciais, 400/401/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Perfil profissional | Unitário + contrato HTTP | Consulta sem dados sensíveis, atualização de nome, upload de foto (JPG/PNG/WebP e limite de 2 MB), avaliações e nota média, 400/401/403/404/413 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de notificação após o commit | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
 | E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |

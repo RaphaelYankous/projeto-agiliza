@@ -1,11 +1,14 @@
 import { useCallback, useId, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../../contexts/AuthContext'
+import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
 import { Icone } from '../Icone'
 import styles from './MenuUsuario.module.css'
 
 export function MenuUsuario() {
   const { usuario, sair } = useAuth()
+  const { foto } = useFotoPerfil()
   const [aberto, setAberto] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
@@ -31,7 +34,7 @@ export function MenuUsuario() {
         aria-controls={menuId}
         onClick={() => setAberto((atual) => !atual)}
       >
-        <Icone nome="usuario" tamanho={32} />
+        {foto ? <img className={styles.foto} src={foto} alt="" /> : <Icone nome="usuario" tamanho={32} />}
       </button>
 
       {aberto && (
@@ -39,10 +42,17 @@ export function MenuUsuario() {
           <p className={styles.email} title={usuario.email}>
             {usuario.email}
           </p>
-          <button type="button" role="menuitem" className={styles.item} aria-disabled="true">
-            <Icone nome="pessoa" tamanho={18} />
-            Perfil
-          </button>
+          {usuario.perfil === 'profissional' ? (
+            <Link to="/perfil" role="menuitem" className={styles.item} onClick={fechar}>
+              <Icone nome="pessoa" tamanho={18} />
+              Perfil
+            </Link>
+          ) : (
+            <button type="button" role="menuitem" className={styles.item} aria-disabled="true">
+              <Icone nome="pessoa" tamanho={18} />
+              Perfil
+            </button>
+          )}
           <button type="button" role="menuitem" className={styles.item} onClick={aoSair}>
             <Icone nome="sair" tamanho={18} />
             Sair

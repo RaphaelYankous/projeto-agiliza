@@ -69,6 +69,19 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
 [Insira aqui imagens das telas navegáveis na Web para evidência física]
 ```
 
+### Telas do gestor: Profissionais
+
+*   **Profissionais** (`/gestor/profissionais` — [`src/frontend/agiliza/src/pages/Profissionais/`](../src/frontend/agiliza/src/pages/Profissionais/)): aberta pelo item "Profissionais" do menu do gestor. Por enquanto é uma lista temporária, só com o botão **Cadastrar novo profissional**; a listagem, a edição e a exclusão ficam para a issue #183. A tela consulta o estabelecimento do gestor logado em `GET /api/estabelecimentos/meus`. Enquanto carrega ou se a consulta falhar, o botão fica desabilitado. Gestor sem estabelecimento vê o aviso `AvisoSemEstabelecimento` (mensagem e link "Cadastrar estabelecimento" desabilitado).
+*   **Novo profissional** (`/gestor/profissionais/novo` — [`src/frontend/agiliza/src/pages/NovoProfissional/`](../src/frontend/agiliza/src/pages/NovoProfissional/)): formulário de cadastro de profissional (issue #172). Não há seletor de estabelecimento, porque cada gestor tem um único estabelecimento.
+    *   **Campos:** Nome, Sobrenome, E-mail, CPF (máscara `000.000.000-00`), Telefone (máscara `(00) 00000-0000`), Senha de acesso (mínimo de 6 caracteres, com botão de mostrar/ocultar) e Serviços. Os serviços vêm de `GET /api/estabelecimentos/{id}/servicos` e são escolhidos em chips de seleção múltipla.
+    *   **Validação no envio:** as mesmas regras do cadastro público ([`utils/validacao.ts`](../src/frontend/agiliza/src/utils/validacao.ts)): campos obrigatórios, e-mail válido, CPF com dígitos verificadores, telefone com DDD e senha com 6 caracteres. Também exige ao menos um serviço. As mensagens aparecem junto a cada campo, e nada é enviado enquanto houver erro.
+    *   **Envio:** `POST /api/estabelecimentos/{id}/profissionais` com CPF e telefone só com dígitos. No sucesso, o gestor vai para o Início, que exibe "Profissional {nome} cadastrado com sucesso.". E-mail ou CPF já usados aparecem no próprio campo; os demais erros (403, 400, rede) aparecem num alerta acima do formulário.
+    *   **Cancelar:** volta para `/gestor/profissionais` sem gravar nada.
+    *   **Estados:** estabelecimento sem serviços mostra "Nenhum serviço cadastrado no estabelecimento." e desabilita o botão **Cadastrar profissional**. Gestor sem estabelecimento vê o mesmo aviso da tela de Profissionais no lugar do formulário.
+*   **Controle de acesso:** as duas rotas ficam dentro de `RotaPorPerfil perfis={['gestor']}` ([`routes/RotaPorPerfil.tsx`](../src/frontend/agiliza/src/routes/RotaPorPerfil.tsx)). Cliente e profissional voltam ao Início com o aviso "Você não tem permissão para acessar essa página."; sem login, vão para `/login`. Os avisos de navegação (sucesso ou erro) são enviados no `state` da rota (`aviso: { tipo, mensagem }`) e exibidos pelo `AppLayout` até a próxima navegação.
+*   **Componentes reutilizáveis criados:** `SelecaoChips` ([`components/SelecaoChips/`](../src/frontend/agiliza/src/components/SelecaoChips/)), um campo de seleção múltipla com rótulo, chips (`Chip`), mensagem para lista vazia e erro; e `AvisoSemEstabelecimento` ([`components/AvisoSemEstabelecimento/`](../src/frontend/agiliza/src/components/AvisoSemEstabelecimento/)).
+*   **Chamadas à API:** centralizadas em [`services/profissionaisService.ts`](../src/frontend/agiliza/src/services/profissionaisService.ts) (`carregarEstabelecimentoDoGestor`, `listarServicos` e `cadastrarProfissional`).
+
 ## 2.2. Rotas e Estado de Autenticação
 
 [Descreva como o aplicativo lida com autenticação. Explique se há um contexto de autenticação global para guardar o JWT gerado no backend, como o guardião de rotas (Route Guards) protege as páginas privadas de usuários sem login e como os dados são retidos no navegador (ex: localStorage, sessionStorage).]

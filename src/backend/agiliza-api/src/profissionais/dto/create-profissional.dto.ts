@@ -1,23 +1,30 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, OmitType } from '@nestjs/swagger';
 import {
-  IsInt,
+  ArrayNotEmpty,
+  ArrayUnique,
+  IsArray,
   IsNotEmpty,
-  IsPositive,
   IsString,
+  IsUUID,
+  MinLength,
 } from 'class-validator';
+import { UsuarioDto } from '../../usuarios/dtos/usuario.dto.js';
 
-export class CreateProfissionalDto {
-  @ApiProperty({
-    example: '1',
-    description: 'ID do usuário associado ao profissional',
-  })
-  @IsString()
-  usuarioId: string;
+export class CreateProfissionalDto extends OmitType(UsuarioDto, ['perfil', 'senha'] as const) {
+  @ApiProperty({ example: 'SenhaForte123', minLength: 6 })
+  @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY' })
+  @IsString({ message: 'validation.IS_STRING' })
+  @MinLength(6)
+  senha: string;
 
   @ApiProperty({
-    example: 'a1b2c3d4-0000-0000-0000-000000000000',
+    example: ['c1d2e3f4-0000-4000-8000-000000000000'],
+    description: 'Serviços do estabelecimento que o profissional realiza (ao menos um)',
+    type: [String],
   })
-  @IsString()
-  @IsNotEmpty()
-  estabelecimentoId: string;
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  servicoIds: string[];
 }

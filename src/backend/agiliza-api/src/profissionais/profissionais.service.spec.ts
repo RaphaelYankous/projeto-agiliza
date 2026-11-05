@@ -1,25 +1,159 @@
 import 'reflect-metadata';
-import { NotFoundException } from '@nestjs/common';
-import type { Repository } from 'typeorm';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
+import bcrypt from 'bcrypt';
+import type { DataSource, Repository } from 'typeorm';
 import { ProfissionaisService } from './profissionais.service.js';
-import type { Profissional } from './entities/profissional.entity.js';
-import { profissional, ESTABELECIMENTO_ID, ID } from '../../test/helpers/fixtures.js';
+import { Profissional } from './entities/profissional.entity.js';
+import type { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
+import { Servico } from '../servicos/entities/servico.entity.js';
+import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
+import {
+  dadosPessoa,
+  estabelecimento,
+  profissional,
+  ESTABELECIMENTO_ID,
+  ID,
+} from '../../test/helpers/fixtures.js';
 import { repositoryMock } from '../../test/helpers/mocks.js';
+
+const GESTOR_ID = ID;
+const SERVICO_ID = 'c1d2e3f4-0000-4000-8000-000000000000';
+const USUARIO_NOVO_ID = '1a2b3c4d-0000-4000-8000-000000000001';
+
+function servico() {
+  return Object.assign(new Servico(), { id: SERVICO_ID, nome: 'Corte', estabelecimentoId: ESTABELECIMENTO_ID });
+}
 
 function montar() {
   const registro = profissional();
-  const repository = repositoryMock(registro);
-  const service = new ProfissionaisService(repository as unknown as Repository<Profissional>);
-  return { service, repository, registro };
+  const repository = Object.assign(repositoryMock(registro), {
+    findOneOrFail: vi.fn(async () => registro),
+  });
+  const estabelecimentos = repositoryMock(estabelecimento());
+  const servicos = { findBy: vi.fn(async () => [servico()]) };
+  const usuarios = { existsBy: vi.fn(async (_criterio: Record<string, unknown>) => false) };
+  const manager = {
+    create: vi.fn((_entidade: unknown, dados: object) => ({ ...dados })),
+    save: vi.fn(async (entidade: unknown, dados: object) => ({
+      ...dados,
+      id: entidade === Usuario ? USUARIO_NOVO_ID : ID,
+    })),
+  };
+  const dataSource = {
+    transaction: vi.fn(async (trabalho: (m: typeof manager) => Promise<unknown>) => trabalho(manager)),
+    getRepository: vi.fn((entidade: unknown) => (entidade === Servico ? servicos : usuarios)),
+  };
+  const service = new ProfissionaisService(
+    dataSource as unknown as DataSource,
+    repository as unknown as Repository<Profissional>,
+    estabelecimentos as unknown as Repository<Estabelecimento>,
+  );
+  return { service, repository, estabelecimentos, servicos, usuarios, manager, dataSource, registro };
 }
 
+const dto = { ...dadosPessoa, servicoIds: [SERVICO_ID] };
+
 describe('ProfissionaisService', () => {
-  it('cadastra o vínculo entre usuário e estabelecimento', async () => {
-    const { service, repository, registro } = montar();
-    const dto = { usuarioId: ID, estabelecimentoId: ESTABELECIMENTO_ID };
-    repository.save.mockResolvedValueOnce(registro);
-    await expect(service.create(dto)).resolves.toBe(registro);
-    expect(repository.create).toHaveBeenCalledWith(dto);
+  describe('create', () => {
+    it('cria usuário profissional, vínculo e serviços na mesma transação', async () => {
+      const { service, repository, manager, dataSource, registro } = montar();
+      await expect(service.create(ESTABELECIMENTO_ID, GESTOR_ID, dto)).resolves.toBe(registro);
+
+      expect(dataSource.transaction).toHaveBeenCalledTimes(1);
+      const [, usuarioSalvo] = manager.save.mock.calls[0] as [unknown, Record<string, unknown>];
+      expect(manager.save.mock.calls[0][0]).toBe(Usuario);
+      expect(usuarioSalvo).toMatchObject({
+        nome: dadosPessoa.nome,
+        email: dadosPessoa.email,
+        cpf: dadosPessoa.cpf,
+        perfil: Role.PROFISSIONAL,
+      });
+      expect(usuarioSalvo).not.toHaveProperty('servicoIds');
+      await expect(bcrypt.compare(dadosPessoa.senha, usuarioSalvo.senha as string)).resolves.toBe(true);
+
+      expect(manager.save.mock.calls[1]).toEqual([
+        Profissional,
+        { usuarioId: USUARIO_NOVO_ID, estabelecimentoId: ESTABELECIMENTO_ID, servicos: [servico()] },
+      ]);
+      expect(repository.findOneOrFail).toHaveBeenCalledWith({
+        where: { id: ID },
+        relations: { servicos: true },
+      });
+    });
+
+    it('rejeita estabelecimento inexistente com 404', async () => {
+      const { service, estabelecimentos, dataSource } = montar();
+      estabelecimentos.findOneBy.mockResolvedValueOnce(null);
+      await expect(service.create(ESTABELECIMENTO_ID, GESTOR_ID, dto)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it('rejeita estabelecimento de outro gestor com 403', async () => {
+      const { service, servicos, dataSource } = montar();
+      await expect(service.create(ESTABELECIMENTO_ID, 'outro-gestor', dto)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      expect(servicos.findBy).not.toHaveBeenCalled();
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it('rejeita serviço que não pertence ao estabelecimento com 400', async () => {
+      const { service, servicos, dataSource } = montar();
+      servicos.findBy.mockResolvedValueOnce([]);
+      await expect(service.create(ESTABELECIMENTO_ID, GESTOR_ID, dto)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['email', 'Email já cadastrado.'],
+      ['cpf', 'CPF já cadastrado.'],
+    ])('rejeita %s já cadastrado com 409 e mensagem própria', async (campo, mensagem) => {
+      const { service, usuarios, dataSource } = montar();
+      usuarios.existsBy.mockImplementation(async (criterio: Record<string, unknown>) => campo in criterio);
+      await expect(service.create(ESTABELECIMENTO_ID, GESTOR_ID, dto)).rejects.toEqual(
+        new ConflictException(mensagem),
+      );
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it('copia apenas os dados pessoais do corpo para o usuário', async () => {
+      const { service, manager } = montar();
+      const corpo = { ...dto, id: 'usuario-existente', estabelecimentoId: 'outro' };
+      await service.create(ESTABELECIMENTO_ID, GESTOR_ID, corpo);
+      const [, usuarioSalvo] = manager.save.mock.calls[0] as [unknown, Record<string, unknown>];
+      expect(usuarioSalvo).not.toHaveProperty('id');
+      expect(usuarioSalvo).not.toHaveProperty('estabelecimentoId');
+      expect(manager.save.mock.calls[1][1]).toMatchObject({ estabelecimentoId: ESTABELECIMENTO_ID });
+    });
+
+    it('converte duplicidade detectada pelo banco em 409', async () => {
+      const { service, manager } = montar();
+      manager.save.mockRejectedValueOnce(Object.assign(new Error('dup'), { code: 'ER_DUP_ENTRY' }));
+      await expect(service.create(ESTABELECIMENTO_ID, GESTOR_ID, dto)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+    });
+
+    it('propaga falhas da transação sem gravar fora dela', async () => {
+      const { service, repository, manager } = montar();
+      const erro = new Error('falha no vínculo');
+      manager.save.mockImplementation(async (entidade: unknown, dados: object) => {
+        if (entidade === Profissional) throw erro;
+        return { ...dados, id: USUARIO_NOVO_ID };
+      });
+      await expect(service.create(ESTABELECIMENTO_ID, GESTOR_ID, dto)).rejects.toBe(erro);
+      expect(repository.save).not.toHaveBeenCalled();
+      expect(repository.findOneOrFail).not.toHaveBeenCalled();
+    });
   });
 
   it('lista apenas profissionais do estabelecimento e retorna [] sem resultados', async () => {
@@ -37,6 +171,15 @@ describe('ProfissionaisService', () => {
     await expect(
       service.update(ID, { estabelecimentoId: 'outro-estabelecimento' }),
     ).resolves.toMatchObject({ usuarioId: ID, estabelecimentoId: 'outro-estabelecimento' });
+  });
+
+  it('rejeita troca para estabelecimento inexistente sem gravar', async () => {
+    const { service, repository, estabelecimentos } = montar();
+    estabelecimentos.existsBy.mockResolvedValueOnce(false);
+    await expect(
+      service.update(ID, { estabelecimentoId: 'estabelecimento-inexistente' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(repository.update).not.toHaveBeenCalled();
   });
 
   it.each(['findOne', 'update', 'remove'] as const)(

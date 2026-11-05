@@ -12,6 +12,7 @@ const INICIO: ItemMenu = { rotulo: 'Início', icone: 'inicio', caminho: '/' }
 const BUSCAR: ItemMenu = {
   rotulo: 'Buscar',
   icone: 'buscar',
+  caminho: '/buscar',
   descricao: 'Encontre salões e serviços perto de você.',
 }
 
@@ -23,9 +24,8 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
   ],
   profissional: [
     INICIO,
-    BUSCAR,
-    { rotulo: 'Agenda', icone: 'agenda', descricao: 'Veja seus horários do dia.' },
-    { rotulo: 'Bloqueios', icone: 'bloqueio', descricao: 'Registre folgas e pausas na agenda.' },
+    { rotulo: 'Agenda', icone: 'agenda', caminho: '/agenda', descricao: 'Veja seus horários do dia.' },
+    { rotulo: 'Bloqueios', icone: 'bloqueio', caminho: '/bloqueios', descricao: 'Registre folgas e pausas na agenda.' },
   ],
   gestor: [
     INICIO,
@@ -35,7 +35,12 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
       caminho: '/gestor',
       descricao: 'Resumo do dia do estabelecimento.',
     },
-    { rotulo: 'Profissionais', icone: 'pessoa', descricao: 'Gerencie a equipe.' },
+    {
+      rotulo: 'Profissionais',
+      icone: 'pessoa',
+      caminho: '/gestor/profissionais',
+      descricao: 'Gerencie a equipe.',
+    },
     { rotulo: 'Serviços', icone: 'tesoura', descricao: 'Catálogo, duração e preços.' },
   ],
 }

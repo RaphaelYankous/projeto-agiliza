@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import logoEscuro from '../../assets/logo-agiliza-escuro.png'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
 import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
+import { Alert } from '../Alert'
 import { Icone } from '../Icone'
 import { MenuUsuario } from '../MenuUsuario'
 import styles from './AppLayout.module.css'
 
 const CONSULTA_CELULAR = '(max-width: 768px)'
+
+export type AvisoNavegacao = {
+  tipo: 'success' | 'error'
+  mensagem: string
+}
 
 function ehCelular() {
   return window.matchMedia(CONSULTA_CELULAR).matches
@@ -16,6 +22,8 @@ function ehCelular() {
 
 export function AppLayout() {
   const { usuario } = useAuth()
+  const location = useLocation()
+  const aviso = (location.state as { aviso?: AvisoNavegacao } | null)?.aviso
   const [celular, setCelular] = useState(ehCelular)
   const [painelAberto, setPainelAberto] = useState(() => !ehCelular())
   const painelRef = useRef<HTMLElement>(null)
@@ -97,6 +105,11 @@ export function AppLayout() {
         </header>
 
         <main className={styles.conteudo}>
+          {aviso && (
+            <div className={styles.alerta}>
+              <Alert variant={aviso.tipo}>{aviso.mensagem}</Alert>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

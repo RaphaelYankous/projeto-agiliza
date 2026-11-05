@@ -12,7 +12,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { I18nModule } from 'nestjs-i18n';
+import { AcceptLanguageResolver, I18nModule } from 'nestjs-i18n';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
 import { IsUnique } from './common/validators/isUnique.validator.js';
 import { EntityManager } from 'typeorm';
@@ -25,6 +25,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AvaliacoesModule } from './avaliacoes/avaliacoes.module.js';
 import { AgendasModule } from './agenda/agenda.module.js';
 import { EstabelecimentosModule } from './estabelecimentos/estabelecimentos.module.js';
+import { PerfilProfissionalModule } from './perfil-profissional/perfil-profissional.module.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -61,6 +62,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
         path: path.join(dirname, 'i18n'),
         watch: true,
       },
+      resolvers: [AcceptLanguageResolver],
     }),
     UsuariosModule,
     AuthModule,
@@ -72,6 +74,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     AgendamentosModule,
     AvaliacoesModule,
     AgendasModule,
+    PerfilProfissionalModule,
      EstabelecimentosModule,
   ],
   providers: [IsUnique],

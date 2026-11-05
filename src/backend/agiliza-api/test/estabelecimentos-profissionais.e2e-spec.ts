@@ -1,13 +1,18 @@
+import { getModelToken } from '@nestjs/mongoose';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
+import { Avaliacao } from '../src/avaliacoes/schemas/avaliacao.schema.js';
 import { EstabelecimentosController } from '../src/estabelecimentos/estabelecimentos.controller.js';
 import { EstabelecimentosService } from '../src/estabelecimentos/estabelecimentos.service.js';
 import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
-import { Role } from '../src/usuarios/entities/usuario.entity.js';
 import { ProfissionaisController } from '../src/profissionais/profissionais.controller.js';
 import { ProfissionaisService } from '../src/profissionais/profissionais.service.js';
 import { Profissional } from '../src/profissionais/entities/profissional.entity.js';
+import { Servico } from '../src/servicos/entities/servico.entity.js';
+import { DataSource } from 'typeorm';
+import { Role, Usuario } from '../src/usuarios/entities/usuario.entity.js';
 import {
+  dadosPessoa,
   dadosEstabelecimento,
   estabelecimento,
   profissional,
@@ -27,6 +32,9 @@ describe('Estabelecimentos — HTTP', () => {
       providers: [
         EstabelecimentosService,
         { provide: getRepositoryToken(Estabelecimento), useValue: repository },
+        { provide: getRepositoryToken(Servico), useValue: { find: vi.fn(async () => []) } },
+        { provide: getRepositoryToken(Profissional), useValue: { find: vi.fn(async () => []) } },
+        { provide: getModelToken(Avaliacao.name), useValue: { find: () => ({ exec: async () => [] }) } },
       ],
     });
   });
@@ -39,7 +47,6 @@ describe('Estabelecimentos — HTTP', () => {
       { metodo: 'post', caminho: rota },
       { metodo: 'get', caminho: rota },
       { metodo: 'get', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
-      { metodo: 'get', caminho: `${rota}/meus` },
       { metodo: 'get', caminho: `${rota}/gestor/${ID}` },
       { metodo: 'patch', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
       { metodo: 'delete', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
@@ -95,41 +102,50 @@ describe('Estabelecimentos — HTTP', () => {
     expect(repository.find).toHaveBeenCalledWith({ where: { gestorId: ID } });
   });
 
-  it('GET /meus lista os estabelecimentos do gestor do token', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(`${rota}/meus`)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toEqual([{ ...dadosEstabelecimento, id: ESTABELECIMENTO_ID }]);
-    expect(repository.find).toHaveBeenCalledWith({ where: { gestorId: ID } });
-  });
-
-  it('GET /meus devolve [] quando o gestor não tem estabelecimentos', async () => {
-    repository.find.mockResolvedValueOnce([]);
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(`${rota}/meus`)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toEqual([]);
-  });
-
-  it.each([Role.CLIENTE, Role.PROFISSIONAL])(
-    'GET /meus retorna 403 para o perfil %s',
-    async (perfil) => {
-      await request(contexto.app.getHttpServer())
-        .get(`${rota}/meus`)
-        .auth(contexto.token(perfil), { type: 'bearer' })
-        .expect(403);
-      expect(repository.find).not.toHaveBeenCalled();
-    },
-  );
-
   it('GET /:id retorna detalhes', async () => {
     const resposta = await request(contexto.app.getHttpServer())
       .get(`${rota}/${ESTABELECIMENTO_ID}`)
       .auth(contexto.token(), { type: 'bearer' })
       .expect(200);
     expect(resposta.body.id).toBe(ESTABELECIMENTO_ID);
+  });
+
+  it.each([
+    ['lat', 'abc'],
+    ['lat', '91'],
+    ['lng', 'abc'],
+    ['lng', '-181'],
+    ['raio', 'abc'],
+    ['raio', '-5'],
+  ])('GET /busca rejeita %s=%s com 400', async (campo, valor) => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/busca`)
+      .query({ [campo]: valor })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(400);
+    expect(resposta.body.message).toEqual(
+      expect.arrayContaining([expect.stringContaining(campo)]),
+    );
+  });
+
+  it('GET /busca aceita coordenadas e raio válidos', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/busca`)
+      .query({ lat: '-19.9', lng: '-43.9', raio: '50', ordenarPor: 'distancia' })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toHaveLength(1);
+    expect(resposta.body[0].distanciaKm).toBe(0);
+  });
+
+  it('GET /busca devolve 200 sem filtros de localização', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/busca`)
+      .query({ nome: 'Central' })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toHaveLength(1);
+    expect(resposta.body[0].distanciaKm).toBeNull();
   });
 
   it('PATCH preserva dados omitidos', async () => {
@@ -186,19 +202,47 @@ describe('Estabelecimentos — HTTP', () => {
 describe('Profissionais — HTTP', () => {
   let contexto: AppTeste;
   const repository = repositoryMock(profissional());
+  const estabelecimentos = repositoryMock(estabelecimento());
   const rota = `/api/estabelecimentos/${ESTABELECIMENTO_ID}/profissionais`;
-  const dto = { usuarioId: ID, estabelecimentoId: ESTABELECIMENTO_ID };
+  const SERVICO_ID = 'c1d2e3f4-0000-4000-8000-000000000000';
+  const servicos = { findBy: vi.fn() };
+  const usuarios = { existsBy: vi.fn() };
+  const manager = { create: vi.fn(), save: vi.fn() };
+  const dataSource = {
+    transaction: vi.fn(),
+    getRepository: (entidade: unknown) => (entidade === Servico ? servicos : usuarios),
+  };
+  const cadastro = { ...dadosPessoa, servicoIds: [SERVICO_ID] };
   beforeAll(async () => {
     contexto = await criarAppTeste({
       controllers: [ProfissionaisController],
       providers: [
+        { provide: DataSource, useValue: dataSource },
         ProfissionaisService,
         { provide: getRepositoryToken(Profissional), useValue: repository },
+        { provide: getRepositoryToken(Estabelecimento), useValue: estabelecimentos },
       ],
     });
   });
-  beforeEach(() => Object.assign(repository, repositoryMock(profissional())));
+  beforeEach(() => {
+    Object.assign(repository, repositoryMock(profissional()));
+    Object.assign(estabelecimentos, repositoryMock(estabelecimento()));
+  });
   afterAll(async () => contexto?.app.close());
+  beforeEach(() => {
+    Object.assign(repository, {
+      findOneOrFail: vi.fn(async () => Object.assign(profissional(), { servicos: [{ id: SERVICO_ID }] })),
+    });
+    servicos.findBy.mockReset().mockResolvedValue([{ id: SERVICO_ID, estabelecimentoId: ESTABELECIMENTO_ID }]);
+    usuarios.existsBy.mockReset().mockResolvedValue(false);
+    manager.create.mockReset().mockImplementation((_entidade: unknown, dados: object) => ({ ...dados }));
+    manager.save.mockReset().mockImplementation(async (_entidade: unknown, dados: object) => ({ ...dados, id: ID }));
+    dataSource.transaction
+      .mockReset()
+      .mockImplementation(async (trabalho: (m: typeof manager) => Promise<unknown>) => trabalho(manager));
+  });
+  const postar = (corpo: object, token = contexto.token(Role.GESTOR, ID)) =>
+    request(contexto.app.getHttpServer()).post(rota).auth(token, { type: 'bearer' }).send(corpo);
   testarRotasProtegidas(
     () => contexto,
     [
@@ -210,23 +254,65 @@ describe('Profissionais — HTTP', () => {
     ],
   );
 
-  it('POST vincula ao estabelecimento da URL', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .post(rota)
-      .auth(contexto.token(), { type: 'bearer' })
-      .send({ ...dto, estabelecimentoId: 'outro' })
-      .expect(201);
-    expect(resposta.body).toMatchObject(dto);
-    expect(repository.create).toHaveBeenCalledWith(dto);
+  it('POST do gestor dono cria o profissional e não expõe a senha', async () => {
+    const resposta = await postar(cadastro).expect(201);
+    expect(resposta.body).toMatchObject({ id: ID, estabelecimentoId: ESTABELECIMENTO_ID });
+    expect(resposta.body.servicos).toEqual([{ id: SERVICO_ID }]);
+    expect(resposta.body.usuario).not.toHaveProperty('senha');
+    expect(manager.save).toHaveBeenCalledWith(
+      Usuario,
+      expect.objectContaining({ email: dadosPessoa.email, perfil: Role.PROFISSIONAL }),
+    );
+    expect(servicos.findBy).toHaveBeenCalledWith({
+      id: expect.anything(),
+      estabelecimentoId: ESTABELECIMENTO_ID,
+    });
   });
 
-  it('POST rejeita usuário não textual', async () => {
-    await request(contexto.app.getHttpServer())
-      .post(rota)
-      .auth(contexto.token(), { type: 'bearer' })
-      .send({ ...dto, usuarioId: 123 })
-      .expect(400);
-    expect(repository.save).not.toHaveBeenCalled();
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])('POST retorna 403 para o perfil %s', async (perfil) => {
+    await postar(cadastro, contexto.token(perfil)).expect(403);
+    expect(estabelecimentos.findOneBy).not.toHaveBeenCalled();
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it('POST retorna 403 para estabelecimento de outro gestor', async () => {
+    const resposta = await postar(cadastro, contexto.token(Role.GESTOR, 'outro-gestor')).expect(403);
+    expect(resposta.body.message).toBe('Este estabelecimento não pertence ao gestor.');
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it('POST retorna 404 para estabelecimento inexistente', async () => {
+    estabelecimentos.findOneBy.mockResolvedValueOnce(null);
+    await postar(cadastro).expect(404);
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it('POST retorna 400 para serviço de outro estabelecimento', async () => {
+    servicos.findBy.mockResolvedValueOnce([]);
+    const resposta = await postar(cadastro).expect(400);
+    expect(resposta.body.message).toBe('Algum serviço informado não pertence ao estabelecimento.');
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['email', 'invalido'],
+    ['senha', '12345'],
+    ['servicoIds', []],
+    ['servicoIds', ['nao-e-uuid']],
+  ])('POST retorna 400 com %s inválido', async (campo, valor) => {
+    const resposta = await postar({ ...cadastro, [campo]: valor }).expect(400);
+    expect(resposta.body.message).toEqual(expect.arrayContaining([expect.stringContaining(campo)]));
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['email', 'Email já cadastrado.'],
+    ['cpf', 'CPF já cadastrado.'],
+  ])('POST retorna 409 quando o %s já está em uso', async (campo, mensagem) => {
+    usuarios.existsBy.mockImplementation(async (criterio: Record<string, unknown>) => campo in criterio);
+    const resposta = await postar(cadastro).expect(409);
+    expect(resposta.body.message).toBe(mensagem);
+    expect(dataSource.transaction).not.toHaveBeenCalled();
   });
 
   it('GET filtra pelo estabelecimento e não expõe senha do usuário', async () => {
