@@ -215,7 +215,7 @@ erDiagram
 | `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK. | RF-003 | Implementada |
 | `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
-| `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam. | PK composta (`profissional_id`, `servico_id`). | RF-003 | Prevista |
+| `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam (*migration* `1791300000000-CreateProfissionalServicosTable`). | PK composta (`profissional_id`, `servico_id`); FKs para `profissionais` e `servicos` (removem em cascata); índice em `servico_id`. | RF-003 | Implementada |
 | `disponibilidades_profissional` | Expediente semanal de cada profissional (dia da semana, hora de início e fim, ativo ou não). | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `dia_semana`). | RF-003, RF-005 | Implementada |
 | `bloqueios_agenda` | Folgas e bloqueios de agenda. Sem `hora_inicio`/`hora_fim`, o bloqueio vale o dia todo. | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `data`). | RF-008 | Implementada |
 | `agendamentos` | Reservas de horário. O `status` é numérico (0 pendente, 1 confirmado, 2 concluído, 3 cancelado). | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
@@ -580,29 +580,61 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
 - **Método**: `POST`
-- **Autenticação**: Sim
-- **Payload de Requisição**:
+- **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
+- **Funcionamento**: cria, numa única transação, o usuário com perfil `profissional` (senha com hash bcrypt), o vínculo em `profissionais` com o estabelecimento da URL e os vínculos em `profissional_servicos`. Se qualquer etapa falhar, nada é gravado. Depois do cadastro, o profissional já consegue entrar em `/api/auth/login` com o e-mail e a senha informados.
+- **Payload de Requisição** (todos os campos são obrigatórios):
   ```json
   {
-    "cpf": "123.456.789-00",
-    "nome": "Kelven Rodrigues",
-    "email": "kelven@clasica.com.br",
-    "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
-    "telefone": "(31) 99888-1122",
-    "horarios": [
-      { "dia_semana": 2, "inicio": "09:00", "fim": "18:00" },
-      { "dia_semana": 3, "inicio": "09:00", "fim": "18:00" }
-    ],
-    "servicos": [1, 3]
+    "nome": "Mariana",
+    "sobrenome": "Costa",
+    "email": "mariana.costa@email.com",
+    "cpf": "12345678909",
+    "telefone": "31999998888",
+    "senha": "senha123",
+    "servicoIds": ["c1d2e3f4-0000-4000-8000-000000000000"]
   }
   ```
-- **Resposta Sucesso (`201 Created`)**:
+  - `senha`: no mínimo 6 caracteres.
+  - `cpf` (11 a 14 caracteres) e `telefone` (8 a 14 caracteres): o front envia só os dígitos.
+  - `servicoIds`: lista de UUIDs sem repetição, com ao menos um serviço, todos do estabelecimento da URL.
+- **Resposta Sucesso (`201 Created`)**: o profissional criado, com o usuário (sem a senha) e os serviços vinculados.
   ```json
   {
-    "id": 1,
-    "nome": "Kelven Rodrigues",
-    "estabelecimento_id": 1
+    "id": "5b0c2f7e-0000-4000-8000-000000000000",
+    "usuarioId": "9a8b7c6d-0000-4000-8000-000000000000",
+    "estabelecimentoId": "a1b2c3d4-0000-0000-0000-000000000000",
+    "fotoPerfil": null,
+    "createdAt": "2026-11-05T12:00:00.000Z",
+    "updatedAt": "2026-11-05T12:00:00.000Z",
+    "usuario": {
+      "id": "9a8b7c6d-0000-4000-8000-000000000000",
+      "perfil": "profissional",
+      "email": "mariana.costa@email.com",
+      "nome": "Mariana",
+      "sobrenome": "Costa",
+      "cpf": "12345678909",
+      "telefone": "31999998888"
+    },
+    "servicos": [
+      { "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico", "preco": 4500, "duracao": 40 }
+    ]
   }
+  ```
+- **Erro (`403 Forbidden` - perfil diferente de gestor)**: `{ "statusCode": 403, "message": "Forbidden resource", "error": "Forbidden" }`
+- **Erro (`403 Forbidden` - estabelecimento de outro gestor)**:
+  ```json
+  { "statusCode": 403, "message": "Este estabelecimento não pertence ao gestor.", "error": "Forbidden" }
+  ```
+- **Erro (`400 Bad Request` - serviço de outro estabelecimento ou inexistente)**:
+  ```json
+  { "statusCode": 400, "message": "Algum serviço informado não pertence ao estabelecimento.", "error": "Bad Request" }
+  ```
+- **Erro (`409 Conflict` - e-mail ou CPF já usado por outra conta, de qualquer perfil)**: a mensagem indica o campo, sem revelar a qual conta ele pertence.
+  ```json
+  { "statusCode": 409, "message": "Email já cadastrado.", "error": "Conflict" }
+  ```
+  ```json
+  { "statusCode": 409, "message": "CPF já cadastrado.", "error": "Conflict" }
   ```
 - **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json

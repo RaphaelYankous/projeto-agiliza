@@ -16,6 +16,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { Roles } from '../common/decorators/roles.decorator.js';
+import { Role } from '../usuarios/entities/usuario.entity.js';
+import type { JwtPayload } from '../auth/types/jwt-payload.js';
 import { ProfissionaisService } from './profissionais.service.js';
 import { CreateProfissionalDto } from './dto/create-profissional.dto.js';
 import { UpdateProfissionalDto } from './dto/update-profissional.dto.js';
@@ -29,16 +33,18 @@ export class ProfissionaisController {
   ) {}
 
   @Post()
+  @Roles(Role.GESTOR)
   @ApiOperation({
-    summary: 'Cadastra um novo profissional no estabelecimento',
+    summary: 'Cadastra um novo profissional no estabelecimento do gestor logado',
   })
   create(
     @Param('estabelecimentoId') estabelecimentoId: string,
+    @CurrentUser() user: JwtPayload,
     @Body() createProfissionalDto: CreateProfissionalDto,
   ) {
-    createProfissionalDto.estabelecimentoId = estabelecimentoId;
-
     return this.profissionaisService.create(
+      estabelecimentoId,
+      user.sub,
       createProfissionalDto,
     );
   }
