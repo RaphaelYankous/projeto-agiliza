@@ -143,6 +143,11 @@ a.item:focus-visible {
   padding: 40px 48px;
 }
 
+.alerta {
+  max-width: 1050px;
+  margin: 0 auto 24px;
+}
+
 .fundo {
   display: none;
 }

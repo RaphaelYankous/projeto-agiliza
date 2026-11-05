@@ -11,6 +11,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { Roles } from '../common/decorators/roles.decorator.js';
+import { Role } from '../usuarios/entities/usuario.entity.js';
+import type { JwtPayload } from '../auth/types/jwt-payload.js';
 import { EstabelecimentosService } from './estabelecimentos.service.js';
 import { BuscarEstabelecimentosDto } from './dto/buscar-estabelecimentos.dto.js';
 import { CreateEstabelecimentoDto } from './dto/create-estabelecimento.dto.js';
@@ -32,6 +36,13 @@ export class EstabelecimentosController {
   @ApiOperation({ summary: 'Lista todos os estabelecimentos' })
   findAll() {
     return this.estabelecimentosService.findAll();
+  }
+
+  @Get('meus')
+  @Roles(Role.GESTOR)
+  @ApiOperation({ summary: 'Lista os estabelecimentos do gestor logado' })
+  findMeus(@CurrentUser() user: JwtPayload) {
+    return this.estabelecimentosService.findByGestorId(user.sub);
   }
 
   @Get('busca')
