@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import logoEscuro from '../../assets/logo-agiliza-escuro.png'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
 import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
+import { Alert } from '../Alert'
 import { Icone } from '../Icone'
 import { MenuUsuario } from '../MenuUsuario'
 import styles from './AppLayout.module.css'
@@ -16,6 +17,8 @@ function ehCelular() {
 
 export function AppLayout() {
   const { usuario } = useAuth()
+  const location = useLocation()
+  const acessoNegado = (location.state as { acessoNegado?: boolean } | null)?.acessoNegado === true
   const [celular, setCelular] = useState(ehCelular)
   const [painelAberto, setPainelAberto] = useState(() => !ehCelular())
   const painelRef = useRef<HTMLElement>(null)
@@ -97,6 +100,11 @@ export function AppLayout() {
         </header>
 
         <main className={styles.conteudo}>
+          {acessoNegado && (
+            <div className={styles.alerta}>
+              <Alert variant="error">Você não tem permissão para acessar essa página.</Alert>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

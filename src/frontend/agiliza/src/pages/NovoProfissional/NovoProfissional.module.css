@@ -1,0 +1,19 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.titulo {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-navy);
+  text-align: center;
+}
+
+.carregando {
+  color: var(--color-text-muted);
+  text-align: center;
+}

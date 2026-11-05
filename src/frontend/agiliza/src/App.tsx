@@ -4,6 +4,9 @@ import { AuthProvider } from './contexts/AuthProvider'
 import { Buscar } from './pages/Busca'
 import { Cadastro } from './pages/Cadastro'
 import { Estabelecimento } from './pages/Estabelecimento'
+import { NovoProfissional } from './pages/NovoProfissional'
+import { Profissionais } from './pages/Profissionais'
+import { RotaPorPerfil } from './routes/RotaPorPerfil'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { RotaProtegida } from './routes/RotaProtegida'
@@ -19,6 +22,10 @@ function App() {
             <Route element={<AppLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/buscar" element={<Buscar />} />
+              <Route element={<RotaPorPerfil perfis={['gestor']} />}>
+                <Route path="/gestor/profissionais" element={<Profissionais />} />
+                <Route path="/gestor/profissionais/novo" element={<NovoProfissional />} />
+              </Route>
               <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
             </Route>
           </Route>
