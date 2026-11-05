@@ -56,7 +56,11 @@ export function decodificarToken(token: string): DadosToken | null {
       return null
     }
 
-    return { email: payload.email, perfil: payload.role as Perfil, expiraEm: payload.exp * 1000 }
+    return {
+      email: payload.email,
+      perfil: payload.role as Perfil,
+      expiraEm: payload.exp * 1000,
+    }
   } catch {
     return null
   }

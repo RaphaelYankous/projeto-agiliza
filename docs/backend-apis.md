@@ -269,6 +269,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/estabelecimentos` | Listagem de estabelecimentos (sem filtros/paginação nesta versão) | Não | Kelven Rodrigues da Silva |
 | `POST` | `/api/estabelecimentos` | Criação de um novo estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | Kelven Rodrigues da Silva |
+| `GET` | `/api/estabelecimentos/meus` | Lista de estabelecimentos do gestor autenticado (somente perfil `gestor`) | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/gestor/{gestorId}` | Lista de estabelecimentos de um gestor | Sim | Kelven Rodrigues da Silva |
 | `PATCH` | `/api/estabelecimentos/{id}` | Edição parcial de um estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `DELETE` | `/api/estabelecimentos/{id}` | Exclusão de um estabelecimento | Sim | Kelven Rodrigues da Silva |
@@ -508,6 +509,50 @@ Cada tópico abaixo pode ser expandido individualmente.
   {
     "statusCode": 404,
     "message": "Estabelecimento com ID a1b2c3d4-0000-0000-0000-000000000000 não encontrado."
+  }
+  ```
+
+#### Endpoint: `/api/estabelecimentos/meus` (Estabelecimentos do gestor logado)
+- **Método**: `GET`
+- **Autenticação**: Sim
+- **Autorização**: somente o perfil `gestor`. Cliente e profissional recebem `403 Forbidden`.
+- **Parâmetros**: nenhum. O gestor é obtido do token JWT (`sub`), então um gestor só lista os **próprios** estabelecimentos — não é possível consultar os de outra pessoa.
+- **Resposta Sucesso (`200 OK`)**: array com os estabelecimentos do gestor logado, no mesmo formato do `GET /api/estabelecimentos/{id}`. Se não houver nenhum, a resposta é `[]` (não há `404`).
+  ```json
+  [
+    {
+      "id": "a1b2c3d4-0000-0000-0000-000000000000",
+      "nome": "Barbearia Clássica",
+      "razaoSocial": "Barbearia Clássica LTDA",
+      "cnpj": "12.345.678/0001-90",
+      "email": "contato@clasica.com.br",
+      "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
+      "latitude": -19.920382,
+      "longitude": -43.938004,
+      "telefone": "(31) 3222-4455",
+      "descricao": "Barbearia tradicional com foco em cortes clássicos.",
+      "fidelidade": true,
+      "redeSocial": ["https://instagram.com/barbeariaclassica"],
+      "horarioAbertura": "09:00:00",
+      "horarioFechamento": "20:00:00",
+      "gestorId": "b2c3d4e5-0000-0000-0000-000000000000",
+      "createdAt": "2026-09-16T18:00:00.000Z",
+      "updatedAt": "2026-09-16T18:00:00.000Z"
+    }
+  ]
+  ```
+- **Erro (`401 Unauthorized`)** — token ausente, inválido ou expirado:
+  ```json
+  {
+    "statusCode": 401,
+    "message": "Usuário não autenticado"
+  }
+  ```
+- **Erro (`403 Forbidden`)** — perfil diferente de `gestor`:
+  ```json
+  {
+    "statusCode": 403,
+    "message": "Você não tem permissão para acessar este recurso."
   }
   ```
 
