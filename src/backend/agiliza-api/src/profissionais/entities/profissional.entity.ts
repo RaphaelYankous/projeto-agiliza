@@ -7,6 +7,8 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { Agendamento } from '../../agendamentos/entities/agendamento.entity.js';
@@ -15,6 +17,7 @@ import { BloqueioAgenda } from '../../agenda/entities/bloqueio-agenda.entity.js'
 
 
 import { Usuario } from '../../usuarios/entities/usuario.entity.js';
+import { Servico } from '../../servicos/entities/servico.entity.js';
 
 @Entity('profissionais')
 export class Profissional {
@@ -46,6 +49,14 @@ export class Profissional {
 
   @OneToMany(() => BloqueioAgenda, (b) => b.profissional)
   bloqueios: Relation<BloqueioAgenda[]>;
+
+  @ManyToMany(() => Servico)
+  @JoinTable({
+    name: 'profissional_servicos',
+    joinColumn: { name: 'profissional_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'servico_id', referencedColumnName: 'id' },
+  })
+  servicos: Relation<Servico[]>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
