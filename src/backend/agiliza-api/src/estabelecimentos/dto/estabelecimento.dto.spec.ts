@@ -10,7 +10,7 @@ testarDto({
   criar: CreateEstabelecimentoDto,
   atualizar: UpdateEstabelecimentoDto,
   dados: dadosEstabelecimento,
-  obrigatorios: Object.keys(dadosEstabelecimento),
+  obrigatorios: Object.keys(dadosEstabelecimento).filter((campo) => campo !== 'gestorId'),
   invalidos: [
     ['nome', ''],
     ['razaoSocial', 123],

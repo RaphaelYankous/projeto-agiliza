@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Model } from 'mongoose';
@@ -84,8 +89,16 @@ export class EstabelecimentosService {
   ) {}
 
   async create(createDto: CreateEstabelecimentoDto): Promise<Estabelecimento> {
-    const estabelecimento = this.estabelecimentoRepository.create(createDto);
-    return this.estabelecimentoRepository.save(estabelecimento);
+    try {
+      const estabelecimento = this.estabelecimentoRepository.create(createDto);
+      return await this.estabelecimentoRepository.save(estabelecimento);
+    } catch (error: any) {
+      if (error.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('CNPJ ou e-mail já cadastrado.');
+      }
+
+      throw error;
+    }
   }
 
   async findAll(): Promise<Estabelecimento[]> {
@@ -180,15 +193,40 @@ export class EstabelecimentosService {
     });
   }
 
-  async update(id: string, updateDto: UpdateEstabelecimentoDto): Promise<Estabelecimento> {
-    const estabelecimento = await this.findOne(id);
-    const estabelecimentoAtualizado = Object.assign(estabelecimento, updateDto);
-    return this.estabelecimentoRepository.save(estabelecimentoAtualizado);
+  async update(
+    id: string,
+    gestorId: string,
+    updateDto: UpdateEstabelecimentoDto,
+  ): Promise<Estabelecimento> {
+    const estabelecimento = await this.somenteDoGestor(id, gestorId);
+    const dados = { ...updateDto };
+    delete dados.gestorId;
+    const estabelecimentoAtualizado = Object.assign(estabelecimento, dados);
+
+    try {
+      return await this.estabelecimentoRepository.save(estabelecimentoAtualizado);
+    } catch (error: any) {
+      if (error.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('CNPJ ou e-mail já cadastrado.');
+      }
+
+      throw error;
+    }
   }
 
-  async remove(id: string): Promise<void> {
-    const estabelecimento = await this.findOne(id);
+  async remove(id: string, gestorId: string): Promise<void> {
+    const estabelecimento = await this.somenteDoGestor(id, gestorId);
     await this.estabelecimentoRepository.remove(estabelecimento);
+  }
+
+  private async somenteDoGestor(id: string, gestorId: string): Promise<Estabelecimento> {
+    const estabelecimento = await this.findOne(id);
+
+    if (estabelecimento.gestorId !== gestorId) {
+      throw new ForbiddenException('Você só pode alterar os seus estabelecimentos.');
+    }
+
+    return estabelecimento;
   }
 
   private async carregarAvaliacoes(profissionais: Profissional[]): Promise<Avaliacao[]> {

@@ -54,6 +54,20 @@ export type Estabelecimento = {
   longitude: number
 }
 
+type DadosCriacaoEstabelecimento = {
+  nome: string
+  razaoSocial: string
+  cnpj: string
+  email: string
+  endereco: string
+  latitude: number
+  longitude: number
+  telefone: string
+  horarioAbertura: string
+  horarioFechamento: string
+  diasFuncionamento?: string[]
+}
+
 type ServicoResumo = {
   nome: string
 }
@@ -100,6 +114,16 @@ export async function listarEstabelecimentos(): Promise<Estabelecimento[]> {
       longitude: Number(e.longitude),
     }))
     .filter((e) => Number.isFinite(e.latitude) && Number.isFinite(e.longitude))
+}
+
+export async function cadastrarEstabelecimento(dados: DadosCriacaoEstabelecimento) {
+  const { data } = await api.post<Estabelecimento>('/estabelecimentos', dados)
+  return data
+}
+
+export async function atualizarEstabelecimento(id: string, dados: Partial<DadosCriacaoEstabelecimento>) {
+  const { data } = await api.patch<Estabelecimento>(`/estabelecimentos/${id}`, dados)
+  return data
 }
 
 export async function listarNomesDosServicos(estabelecimentoId: string): Promise<string[]> {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Icone } from '../../components/Icone'
 import {
@@ -70,6 +70,7 @@ function rotuloStatus(status: StatusFuncionamento) {
 }
 
 export function PainelGestor() {
+  const navigate = useNavigate()
   const [resumos, setResumos] = useState<ResumoEstabelecimento[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
@@ -144,6 +145,10 @@ export function PainelGestor() {
             Você ainda não cadastrou um estabelecimento. Cadastre o seu para começar a receber
             agendamentos.
           </p>
+          <ActionButton onClick={() => navigate('/gestor/criar-estabelecimento')}>
+            <Icone nome="painel" tamanho={18} />
+            Cadastrar estabelecimento
+          </ActionButton>
         </div>
       )}
 
@@ -220,6 +225,19 @@ export function PainelGestor() {
                   <span className={styles.rotulo}>Profissionais na equipe</span>
                 </div>
               </div>
+              <div className={styles.acoes}>
+                <ActionButton
+                  variant="secondary"
+                  onClick={() =>
+                    navigate('/gestor/editar-estabelecimento', {
+                      state: { estabelecimento },
+                    })
+                  }
+                >
+                  <Icone nome="painel" tamanho={18} />
+                  Dados do estabelecimento
+                </ActionButton>
+              </div>
             </article>
           )
         })}
@@ -230,34 +248,52 @@ export function PainelGestor() {
             Gestão
           </h2>
           <ul className={styles.gestaoLista}>
-            {ITENS_GESTAO.map((item) => (
-              <li key={item.rotulo} className={styles.gestaoItem}>
-                <div className={styles.gestaoTexto}>
-                  <span className={styles.gestaoRotulo}>{item.rotulo}</span>
-                  <span className={styles.gestaoDescricao}>{item.descricao}</span>
-                </div>
+            {ITENS_GESTAO.map((item) => {
+              const ehDadosDoEstabelecimento = item.rotulo === 'Dados do estabelecimento'
+              const temEstabelecimento = resumos.length > 0
+              const caminho = ehDadosDoEstabelecimento
+                ? temEstabelecimento
+                  ? '/gestor/editar-estabelecimento'
+                  : '/gestor/criar-estabelecimento'
+                : item.caminho
+              const estado =
+                ehDadosDoEstabelecimento && temEstabelecimento
+                  ? { estabelecimento: resumos[0].estabelecimento }
+                  : undefined
 
-                {item.caminho ? (
-                  <Link to={item.caminho} className={styles.gestaoLink}>
-                    <span className={styles.oculto}>Abrir {item.rotulo}</span>
-                    <svg
-                      className={styles.seta}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
+              return (
+                <li key={item.rotulo} className={styles.gestaoItem}>
+                  <div className={styles.gestaoTexto}>
+                    <span className={styles.gestaoRotulo}>{item.rotulo}</span>
+                    <span className={styles.gestaoDescricao}>{item.descricao}</span>
+                  </div>
+
+                  {caminho ? (
+                    <Link
+                      to={caminho}
+                      state={estado}
+                      className={styles.gestaoLink}
                     >
-                      <path d="m9 18 6-6-6-6" />
-                    </svg>
-                  </Link>
-                ) : (
-                  <span className={styles.emBreve}>Em breve</span>
-                )}
-              </li>
-            ))}
+                      <span className={styles.oculto}>Abrir {item.rotulo}</span>
+                      <svg
+                        className={styles.seta}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                    </Link>
+                  ) : (
+                    <span className={styles.emBreve}>Em breve</span>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}
