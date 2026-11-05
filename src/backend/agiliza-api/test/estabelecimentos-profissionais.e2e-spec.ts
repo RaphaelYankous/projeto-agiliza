@@ -157,6 +157,28 @@ describe('Estabelecimentos — HTTP', () => {
     expect(resposta.body).toMatchObject({ ...dadosEstabelecimento, telefone: '3133334444' });
   });
 
+  it('POST descarta campos que não estão no DTO', async () => {
+    await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ...dadosEstabelecimento, id: 'estabelecimento-de-outro-gestor', avaliacaoMedia: 5 })
+      .expect(201);
+    const [dadosCriados] = repository.create.mock.calls[0] as [Record<string, unknown>];
+    expect(dadosCriados).not.toHaveProperty('id');
+    expect(dadosCriados).not.toHaveProperty('avaliacaoMedia');
+  });
+
+  it('PATCH descarta id no corpo e altera só o estabelecimento da URL', async () => {
+    await request(contexto.app.getHttpServer())
+      .patch(`${rota}/${ESTABELECIMENTO_ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ id: 'estabelecimento-de-outro-gestor', telefone: '3133334444' })
+      .expect(200);
+    expect(repository.save).toHaveBeenCalledWith(
+      expect.objectContaining({ id: ESTABELECIMENTO_ID, telefone: '3133334444' }),
+    );
+  });
+
   it('PATCH rejeita coordenada inválida sem salvar', async () => {
     await request(contexto.app.getHttpServer())
       .patch(`${rota}/${ESTABELECIMENTO_ID}`)
