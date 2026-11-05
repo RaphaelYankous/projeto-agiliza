@@ -7,6 +7,7 @@ import {
   cadastrarEstabelecimento,
   atualizarEstabelecimento,
 } from '../../services/estabelecimentoService'
+import { validarEmail, validarTelefone } from '../../utils/validacao'
 import styles from './CriarEstabelecimento.module.css'
 
 const DIAS_SEMANA = [
@@ -25,8 +26,8 @@ type Campos = {
   cnpj: string
   email: string
   endereco: string
-  latitude: number
-  longitude: number
+  latitude: string
+  longitude: string
   telefone: string
   horarioAbertura: string
   horarioFechamento: string
@@ -48,18 +49,49 @@ type EstabelecimentoRecebido = {
   diasFuncionamento?: string[]
 }
 
-function validar(campos: Campos): string | null {
-  if (!campos.nome) return 'Nome é obrigatório'
-  if (!campos.razaoSocial) return 'Razão social é obrigatória'
-  if (!campos.cnpj) return 'CNPJ é obrigatório'
-  if (!campos.email) return 'E-mail é obrigatório'
-  if (!campos.endereco) return 'Endereço é obrigatório'
-  if (!Number.isFinite(campos.latitude)) return 'Latitude é obrigatória'
-  if (!Number.isFinite(campos.longitude)) return 'Longitude é obrigatória'
-  if (!campos.telefone) return 'Telefone é obrigatório'
-  if (!campos.horarioAbertura) return 'Horário de abertura é obrigatório'
-  if (!campos.horarioFechamento) return 'Horário de fechamento é obrigatório'
-  return null
+type Erros = Partial<Record<keyof Campos, string>>
+
+function validarCoordenada(
+  valor: string,
+  rotulo: string,
+  minimo: number,
+  maximo: number,
+): string | undefined {
+  if (!valor.trim()) return `${rotulo} é obrigatória`
+
+  const numero = Number(valor)
+  if (!Number.isFinite(numero) || numero < minimo || numero > maximo) {
+    return `${rotulo} deve estar entre ${minimo} e ${maximo}`
+  }
+
+  return undefined
+}
+
+function validar(campos: Campos): Erros {
+  const erros: Erros = {}
+
+  if (!campos.nome.trim()) erros.nome = 'Nome é obrigatório'
+  if (!campos.razaoSocial.trim()) erros.razaoSocial = 'Razão social é obrigatória'
+  if (!campos.cnpj) erros.cnpj = 'CNPJ é obrigatório'
+
+  const email = validarEmail(campos.email)
+  if (email) erros.email = email
+
+  if (!campos.endereco.trim()) erros.endereco = 'Endereço é obrigatório'
+
+  const latitude = validarCoordenada(campos.latitude, 'Latitude', -90, 90)
+  if (latitude) erros.latitude = latitude
+
+  const longitude = validarCoordenada(campos.longitude, 'Longitude', -180, 180)
+  if (longitude) erros.longitude = longitude
+
+  const telefone = validarTelefone(campos.telefone)
+  if (telefone) erros.telefone = telefone
+
+  if (!campos.horarioAbertura) erros.horarioAbertura = 'Horário de abertura é obrigatório'
+  if (!campos.horarioFechamento) erros.horarioFechamento = 'Horário de fechamento é obrigatório'
+
+  return erros
 }
 
 export function EditarEstabelecimento() {
@@ -76,8 +108,8 @@ export function EditarEstabelecimento() {
       cnpj: '',
       email: '',
       endereco: '',
-      latitude: 0,
-      longitude: 0,
+      latitude: '',
+      longitude: '',
       telefone: '',
       horarioAbertura: '',
       horarioFechamento: '',
@@ -91,8 +123,8 @@ export function EditarEstabelecimento() {
         cnpj: estabelecimento.cnpj ?? '',
         email: estabelecimento.email ?? '',
         endereco: estabelecimento.endereco ?? '',
-        latitude: Number(estabelecimento.latitude) || 0,
-        longitude: Number(estabelecimento.longitude) || 0,
+        latitude: estabelecimento.latitude != null ? String(estabelecimento.latitude) : '',
+        longitude: estabelecimento.longitude != null ? String(estabelecimento.longitude) : '',
         telefone: estabelecimento.telefone ?? '',
         horarioAbertura: estabelecimento.horarioAbertura ?? '',
         horarioFechamento: estabelecimento.horarioFechamento ?? '',
@@ -140,9 +172,9 @@ export function EditarEstabelecimento() {
     evento.preventDefault()
     setErros({})
 
-    const erroValidacao = validar(campos)
-    if (erroValidacao) {
-      setErros({ [erroValidacao]: erroValidacao })
+    const errosValidacao = validar(campos)
+    if (Object.keys(errosValidacao).length > 0) {
+      setErros(errosValidacao)
       return
     }
 
@@ -154,8 +186,8 @@ export function EditarEstabelecimento() {
         cnpj: campos.cnpj,
         email: campos.email,
         endereco: campos.endereco,
-        latitude: campos.latitude,
-        longitude: campos.longitude,
+        latitude: Number(campos.latitude),
+        longitude: Number(campos.longitude),
         telefone: campos.telefone,
         horarioAbertura: campos.horarioAbertura,
         horarioFechamento: campos.horarioFechamento,
@@ -171,7 +203,7 @@ export function EditarEstabelecimento() {
       setSucesso(true)
       navigate('/gestor', { replace: true })
     } catch {
-      setErros({ submit: 'Erro ao salvar estabelecimento. Tente novamente.' })
+      setErros({ submit: 'Não foi possível salvar o estabelecimento. Tente novamente.' })
     } finally {
       setEnviando(false)
     }
@@ -201,7 +233,7 @@ export function EditarEstabelecimento() {
 
       {Object.keys(erros).length > 0 && (
         <Alert variant="error">
-          <strong>Por favor, corrija os erros abaixo:</strong>
+          <strong>{erros.submit ?? 'Por favor, corrija os erros abaixo:'}</strong>
         </Alert>
       )}
 
@@ -249,18 +281,18 @@ export function EditarEstabelecimento() {
         <TextField
           label="Latitude"
           name="latitude"
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder="-19.920382"
-          value={String(campos.latitude)}
+          value={campos.latitude}
           onChange={aoAlterar('latitude')}
           error={erros.latitude}
         />
         <TextField
           label="Longitude"
           name="longitude"
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder="-43.938004"
-          value={String(campos.longitude)}
+          value={campos.longitude}
           onChange={aoAlterar('longitude')}
           error={erros.longitude}
         />

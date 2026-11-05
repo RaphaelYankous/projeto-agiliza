@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { Model } from 'mongoose';
 import type { Repository } from 'typeorm';
 import { EstabelecimentosService } from './estabelecimentos.service.js';
@@ -53,9 +53,17 @@ describe('EstabelecimentosService', () => {
 
   it('busca pelo ID e preserva campos na atualização parcial', async () => {
     const { service, repository } = montar();
-    const resultado = await service.update(ESTABELECIMENTO_ID, { telefone: '3133334444' });
+    const resultado = await service.update(ESTABELECIMENTO_ID, ID, {
+      telefone: '3133334444',
+    });
     expect(resultado).toMatchObject({ ...dadosEstabelecimento, telefone: '3133334444' });
     expect(repository.findOne).toHaveBeenCalledWith({ where: { id: ESTABELECIMENTO_ID } });
+  });
+
+  it('ignora o gestorId enviado no corpo da atualização', async () => {
+    const { service, registro } = montar();
+    await service.update(ESTABELECIMENTO_ID, ID, { gestorId: 'outro-gestor' });
+    expect(registro.gestorId).toBe(ID);
   });
 
   it.each(['findOne', 'update', 'remove'] as const)(
@@ -63,9 +71,12 @@ describe('EstabelecimentosService', () => {
     async (metodo) => {
       const { service, repository } = montar();
       repository.findOne.mockResolvedValueOnce(null);
-      await expect(service[metodo](ESTABELECIMENTO_ID, {})).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      const chamada = {
+        findOne: () => service.findOne(ESTABELECIMENTO_ID),
+        update: () => service.update(ESTABELECIMENTO_ID, ID, {}),
+        remove: () => service.remove(ESTABELECIMENTO_ID, ID),
+      }[metodo];
+      await expect(chamada()).rejects.toBeInstanceOf(NotFoundException);
       expect(repository.save).not.toHaveBeenCalled();
       expect(repository.remove).not.toHaveBeenCalled();
     },
@@ -73,8 +84,24 @@ describe('EstabelecimentosService', () => {
 
   it('remove o registro encontrado', async () => {
     const { service, repository, registro } = montar();
-    await expect(service.remove(ESTABELECIMENTO_ID)).resolves.toBeUndefined();
+    await expect(service.remove(ESTABELECIMENTO_ID, ID)).resolves.toBeUndefined();
     expect(repository.remove).toHaveBeenCalledWith(registro);
+  });
+
+  it('recusa atualização de estabelecimento de outro gestor', async () => {
+    const { service, repository } = montar();
+    await expect(
+      service.update(ESTABELECIMENTO_ID, 'gestor-de-outro', { telefone: '3133334444' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('recusa remoção de estabelecimento de outro gestor', async () => {
+    const { service, repository } = montar();
+    await expect(service.remove(ESTABELECIMENTO_ID, 'gestor-de-outro')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(repository.remove).not.toHaveBeenCalled();
   });
 
   it('propaga falhas de persistência sem classificá-las como 404', async () => {

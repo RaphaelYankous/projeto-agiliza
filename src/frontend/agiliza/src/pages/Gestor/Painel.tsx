@@ -270,7 +270,8 @@ export function PainelGestor() {
 
                   {caminho ? (
                     <Link
-                      to={estado ? { pathname: caminho, state: estado } : caminho}
+                      to={caminho}
+                      state={estado}
                       className={styles.gestaoLink}
                     >
                       <span className={styles.oculto}>Abrir {item.rotulo}</span>

@@ -67,18 +67,21 @@ export class EstabelecimentosController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Atualiza dados de um estabelecimento' })
+  @Roles(Role.GESTOR)
+  @ApiOperation({ summary: 'Atualiza dados de um estabelecimento do gestor logado' })
   update(
+    @CurrentUser() user: JwtPayload,
     @Param('id') id: string,
     @Body() updateDto: UpdateEstabelecimentoDto,
   ) {
-    return this.estabelecimentosService.update(id, updateDto);
+    return this.estabelecimentosService.update(id, user.sub, updateDto);
   }
 
   @Delete(':id')
+  @Roles(Role.GESTOR)
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Remove um estabelecimento' })
-  remove(@Param('id') id: string) {
-    return this.estabelecimentosService.remove(id);
+  @ApiOperation({ summary: 'Remove um estabelecimento do gestor logado' })
+  remove(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.estabelecimentosService.remove(id, user.sub);
   }
 }

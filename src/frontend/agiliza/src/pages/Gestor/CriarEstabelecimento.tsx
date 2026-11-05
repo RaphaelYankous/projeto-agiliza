@@ -4,6 +4,7 @@ import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { TextField } from '../../components/TextField'
 import { cadastrarEstabelecimento } from '../../services/estabelecimentoService'
+import { validarEmail, validarTelefone } from '../../utils/validacao'
 import styles from './CriarEstabelecimento.module.css'
 
 const DIAS_SEMANA = [
@@ -44,18 +45,49 @@ const CAMPOS_OBRIGATORIOS: Campos = {
   diasFuncionamento: [],
 }
 
-function validar(campos: Campos): string | null {
-  if (!campos.nome) return 'Nome é obrigatório'
-  if (!campos.razaoSocial) return 'Razão social é obrigatória'
-  if (!campos.cnpj) return 'CNPJ é obrigatório'
-  if (!campos.email) return 'E-mail é obrigatório'
-  if (!campos.endereco) return 'Endereço é obrigatório'
-  if (!campos.latitude) return 'Latitude é obrigatória'
-  if (!campos.longitude) return 'Longitude é obrigatória'
-  if (!campos.telefone) return 'Telefone é obrigatório'
-  if (!campos.horarioAbertura) return 'Horário de abertura é obrigatório'
-  if (!campos.horarioFechamento) return 'Horário de fechamento é obrigatório'
-  return null
+type Erros = Partial<Record<keyof Campos, string>>
+
+function validarCoordenada(
+  valor: string,
+  rotulo: string,
+  minimo: number,
+  maximo: number,
+): string | undefined {
+  if (!valor.trim()) return `${rotulo} é obrigatória`
+
+  const numero = Number(valor)
+  if (!Number.isFinite(numero) || numero < minimo || numero > maximo) {
+    return `${rotulo} deve estar entre ${minimo} e ${maximo}`
+  }
+
+  return undefined
+}
+
+function validar(campos: Campos): Erros {
+  const erros: Erros = {}
+
+  if (!campos.nome.trim()) erros.nome = 'Nome é obrigatório'
+  if (!campos.razaoSocial.trim()) erros.razaoSocial = 'Razão social é obrigatória'
+  if (!campos.cnpj) erros.cnpj = 'CNPJ é obrigatório'
+
+  const email = validarEmail(campos.email)
+  if (email) erros.email = email
+
+  if (!campos.endereco.trim()) erros.endereco = 'Endereço é obrigatório'
+
+  const latitude = validarCoordenada(campos.latitude, 'Latitude', -90, 90)
+  if (latitude) erros.latitude = latitude
+
+  const longitude = validarCoordenada(campos.longitude, 'Longitude', -180, 180)
+  if (longitude) erros.longitude = longitude
+
+  const telefone = validarTelefone(campos.telefone)
+  if (telefone) erros.telefone = telefone
+
+  if (!campos.horarioAbertura) erros.horarioAbertura = 'Horário de abertura é obrigatório'
+  if (!campos.horarioFechamento) erros.horarioFechamento = 'Horário de fechamento é obrigatório'
+
+  return erros
 }
 
 export function CriarEstabelecimento() {
@@ -101,9 +133,9 @@ export function CriarEstabelecimento() {
     evento.preventDefault()
     setErros({})
 
-    const erroValidacao = validar(campos)
-    if (erroValidacao) {
-      setErros({ [erroValidacao]: erroValidacao })
+    const errosValidacao = validar(campos)
+    if (Object.keys(errosValidacao).length > 0) {
+      setErros(errosValidacao)
       return
     }
 
@@ -117,7 +149,7 @@ export function CriarEstabelecimento() {
       setSucesso(true)
       navigate('/gestor')
     } catch {
-      setErros({ cnpj: 'Erro ao cadastrar estabelecimento. Tente novamente.' })
+      setErros({ submit: 'Não foi possível salvar o estabelecimento. Tente novamente.' })
     } finally {
       setEnviando(false)
     }
@@ -139,7 +171,7 @@ export function CriarEstabelecimento() {
 
       {Object.keys(erros).length > 0 && (
         <Alert variant="error">
-          <strong>Por favor, corrija os erros abaixo:</strong>
+          <strong>{erros.submit ?? 'Por favor, corrija os erros abaixo:'}</strong>
         </Alert>
       )}
 
@@ -187,7 +219,7 @@ export function CriarEstabelecimento() {
         <TextField
           label="Latitude"
           name="latitude"
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder="-19.920382"
           value={campos.latitude}
           onChange={aoAlterar('latitude')}
@@ -196,7 +228,7 @@ export function CriarEstabelecimento() {
         <TextField
           label="Longitude"
           name="longitude"
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder="-43.938004"
           value={campos.longitude}
           onChange={aoAlterar('longitude')}
