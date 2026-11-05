@@ -3,6 +3,7 @@ import request from 'supertest';
 import { EstabelecimentosController } from '../src/estabelecimentos/estabelecimentos.controller.js';
 import { EstabelecimentosService } from '../src/estabelecimentos/estabelecimentos.service.js';
 import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
+import { Role } from '../src/usuarios/entities/usuario.entity.js';
 import { ProfissionaisController } from '../src/profissionais/profissionais.controller.js';
 import { ProfissionaisService } from '../src/profissionais/profissionais.service.js';
 import { Profissional } from '../src/profissionais/entities/profissional.entity.js';
@@ -38,6 +39,7 @@ describe('Estabelecimentos — HTTP', () => {
       { metodo: 'post', caminho: rota },
       { metodo: 'get', caminho: rota },
       { metodo: 'get', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
+      { metodo: 'get', caminho: `${rota}/meus` },
       { metodo: 'get', caminho: `${rota}/gestor/${ID}` },
       { metodo: 'patch', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
       { metodo: 'delete', caminho: `${rota}/${ESTABELECIMENTO_ID}` },
@@ -92,6 +94,35 @@ describe('Estabelecimentos — HTTP', () => {
     expect(resposta.body).toEqual([]);
     expect(repository.find).toHaveBeenCalledWith({ where: { gestorId: ID } });
   });
+
+  it('GET /meus lista os estabelecimentos do gestor do token', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/meus`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual([{ ...dadosEstabelecimento, id: ESTABELECIMENTO_ID }]);
+    expect(repository.find).toHaveBeenCalledWith({ where: { gestorId: ID } });
+  });
+
+  it('GET /meus devolve [] quando o gestor não tem estabelecimentos', async () => {
+    repository.find.mockResolvedValueOnce([]);
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(`${rota}/meus`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual([]);
+  });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])(
+    'GET /meus retorna 403 para o perfil %s',
+    async (perfil) => {
+      await request(contexto.app.getHttpServer())
+        .get(`${rota}/meus`)
+        .auth(contexto.token(perfil), { type: 'bearer' })
+        .expect(403);
+      expect(repository.find).not.toHaveBeenCalled();
+    },
+  );
 
   it('GET /:id retorna detalhes', async () => {
     const resposta = await request(contexto.app.getHttpServer())

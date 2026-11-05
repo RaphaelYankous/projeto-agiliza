@@ -16,8 +16,8 @@ export type EstabelecimentoGestor = {
 
 export type ResumoEstabelecimento = {
   estabelecimento: EstabelecimentoGestor
-  servicos: number
-  profissionais: number
+  servicos: number | null
+  profissionais: number | null
 }
 
 export async function carregarMeusEstabelecimentos(): Promise<EstabelecimentoGestor[]> {
@@ -44,8 +44,8 @@ export async function carregarPainelGestor(): Promise<ResumoEstabelecimento[]> {
   return Promise.all(
     estabelecimentos.map(async (estabelecimento) => {
       const [servicos, profissionais] = await Promise.all([
-        contarServicos(estabelecimento.id).catch(() => 0),
-        contarProfissionais(estabelecimento.id).catch(() => 0),
+        contarServicos(estabelecimento.id).catch(() => null),
+        contarProfissionais(estabelecimento.id).catch(() => null),
       ])
 
       return { estabelecimento, servicos, profissionais }

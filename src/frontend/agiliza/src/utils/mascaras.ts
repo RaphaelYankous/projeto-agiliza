@@ -22,3 +22,12 @@ export function mascararTelefone(valor: string): string {
   if (numero.length <= tamanhoPrimeiraParte) return `(${ddd}) ${numero}`
   return `(${ddd}) ${numero.slice(0, tamanhoPrimeiraParte)}-${numero.slice(tamanhoPrimeiraParte)}`
 }
+
+export function mascararCnpj(valor: string): string {
+  const digitos = somenteDigitos(valor)
+  return digitos
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d{1,2})$/, '$1-$2')
+}

@@ -23,7 +23,7 @@ function estadoInicial(): EstadoSessao {
 
   const dados = decodificarToken(token)
   return {
-    usuario: dados && { id: dados.id, email: dados.email, perfil: dados.perfil },
+    usuario: dados && { email: dados.email, perfil: dados.perfil },
     sessaoExpirada: false,
   }
 }
@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!dados) return
     salvarToken(token)
     setEstado({
-      usuario: { id: dados.id, email: dados.email, perfil: dados.perfil },
+      usuario: { email: dados.email, perfil: dados.perfil },
       sessaoExpirada: false,
     })
   }, [])

@@ -1,14 +1,40 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Icone } from '../../components/Icone'
-import { useAuth } from '../../contexts/AuthContext'
 import {
   carregarPainelGestor,
   type ResumoEstabelecimento,
 } from '../../services/gestorService'
+import { mascararCnpj, mascararTelefone } from '../../utils/mascaras'
 import styles from './Painel.module.css'
 
 type StatusFuncionamento = 'aberto' | 'fechado' | 'indefinido'
+
+type ItemGestao = {
+  rotulo: string
+  descricao: string
+  caminho?: string
+}
+
+const ITENS_GESTAO: ItemGestao[] = [
+  {
+    rotulo: 'Dados do estabelecimento',
+    descricao: 'Endereço, horários e dados gerais',
+  },
+  {
+    rotulo: 'Profissionais',
+    descricao: 'Equipe, agenda e permissões',
+  },
+  {
+    rotulo: 'Serviços e combos',
+    descricao: 'Catálogo, duração e preços',
+  },
+  {
+    rotulo: 'Métricas completas',
+    descricao: 'Desempenho, faturamento e avaliações',
+  },
+]
 
 function minutosDoHorario(horario: string): number | null {
   const [hora, minuto] = horario.split(':').map(Number)
@@ -37,28 +63,6 @@ function formatarHora(horario: string) {
   return horario.slice(0, 5)
 }
 
-function formatarTelefone(telefone: string) {
-  const digitos = telefone.replace(/\D/g, '')
-
-  if (digitos.length === 11) {
-    return digitos.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3')
-  }
-
-  if (digitos.length === 10) {
-    return digitos.replace(/^(\d{2})(\d{4})(\d{4})$/, '($1) $2-$3')
-  }
-
-  return telefone
-}
-
-function formatarCnpj(cnpj: string) {
-  const digitos = cnpj.replace(/\D/g, '')
-
-  if (digitos.length !== 14) return cnpj
-
-  return digitos.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')
-}
-
 function rotuloStatus(status: StatusFuncionamento) {
   if (status === 'aberto') return 'Aberto agora'
   if (status === 'fechado') return 'Fechado agora'
@@ -66,7 +70,6 @@ function rotuloStatus(status: StatusFuncionamento) {
 }
 
 export function PainelGestor() {
-  const { usuario } = useAuth()
   const [resumos, setResumos] = useState<ResumoEstabelecimento[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
@@ -99,25 +102,17 @@ export function PainelGestor() {
     setTentativa((atual) => atual + 1)
   }
 
+  const titulo =
+    resumos.length === 1 ? `Painel · ${resumos[0].estabelecimento.nome}` : 'Painel do Gestor'
+
   return (
     <section className={styles.pagina}>
       <header className={styles.cabecalho}>
         <div>
-          <p className={styles.sobrescrito}>Área do gestor</p>
-          <h1 className={styles.titulo}>Painel do Gestor</h1>
+          <h1 className={styles.titulo}>{titulo}</h1>
           <p className={styles.subtitulo}>
             Acompanhe os dados do seu estabelecimento e acesse a gestão.
           </p>
-        </div>
-
-        <div className={styles.identificacao}>
-          <span className={styles.avatar} aria-hidden="true">
-            <Icone nome="pessoa" tamanho={22} />
-          </span>
-          <div className={styles.dadosUsuario}>
-            <strong>{usuario?.email}</strong>
-            <span>Gestor</span>
-          </div>
         </div>
       </header>
 
@@ -146,8 +141,8 @@ export function PainelGestor() {
           </span>
           <h2>Nenhum estabelecimento vinculado</h2>
           <p>
-            Seu usuário gestor ainda não possui um estabelecimento cadastrado. Fale com o
-            administrador do sistema para concluir essa configuração.
+            Você ainda não cadastrou um estabelecimento. Cadastre o seu para começar a receber
+            agendamentos.
           </p>
         </div>
       )}
@@ -192,7 +187,7 @@ export function PainelGestor() {
                 </div>
                 <div className={styles.info}>
                   <dt>Telefone</dt>
-                  <dd>{formatarTelefone(estabelecimento.telefone)}</dd>
+                  <dd>{mascararTelefone(estabelecimento.telefone)}</dd>
                 </div>
                 <div className={styles.info}>
                   <dt>E-mail</dt>
@@ -207,7 +202,7 @@ export function PainelGestor() {
                 </div>
                 <div className={styles.info}>
                   <dt>CNPJ</dt>
-                  <dd>{formatarCnpj(estabelecimento.cnpj)}</dd>
+                  <dd>{mascararCnpj(estabelecimento.cnpj)}</dd>
                 </div>
                 <div className={styles.info}>
                   <dt>Fidelidade</dt>
@@ -217,33 +212,55 @@ export function PainelGestor() {
 
               <div className={styles.estatisticas}>
                 <div className={styles.estatistica}>
-                  <span className={styles.numero}>{servicos}</span>
+                  <span className={styles.numero}>{servicos ?? '—'}</span>
                   <span className={styles.rotulo}>Serviços cadastrados</span>
                 </div>
                 <div className={styles.estatistica}>
-                  <span className={styles.numero}>{profissionais}</span>
+                  <span className={styles.numero}>{profissionais ?? '—'}</span>
                   <span className={styles.rotulo}>Profissionais na equipe</span>
                 </div>
-              </div>
-
-              <div className={styles.acoes}>
-                <ActionButton variant="secondary" disabled>
-                  <Icone nome="painel" tamanho={18} />
-                  Dados do estabelecimento
-                </ActionButton>
-                <ActionButton variant="secondary" disabled>
-                  <Icone nome="pessoa" tamanho={18} />
-                  Profissionais
-                </ActionButton>
-                <ActionButton variant="secondary" disabled>
-                  <Icone nome="tesoura" tamanho={18} />
-                  Serviços
-                </ActionButton>
-                <span className={styles.emBreve}>Em breve</span>
               </div>
             </article>
           )
         })}
+
+      {!carregando && !erro && (
+        <section className={styles.gestao} aria-labelledby="titulo-gestao">
+          <h2 id="titulo-gestao" className={styles.gestaoTitulo}>
+            Gestão
+          </h2>
+          <ul className={styles.gestaoLista}>
+            {ITENS_GESTAO.map((item) => (
+              <li key={item.rotulo} className={styles.gestaoItem}>
+                <div className={styles.gestaoTexto}>
+                  <span className={styles.gestaoRotulo}>{item.rotulo}</span>
+                  <span className={styles.gestaoDescricao}>{item.descricao}</span>
+                </div>
+
+                {item.caminho ? (
+                  <Link to={item.caminho} className={styles.gestaoLink}>
+                    <span className={styles.oculto}>Abrir {item.rotulo}</span>
+                    <svg
+                      className={styles.seta}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </Link>
+                ) : (
+                  <span className={styles.emBreve}>Em breve</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </section>
   )
 }

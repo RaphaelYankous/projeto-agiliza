@@ -5,7 +5,7 @@ import { Cadastro } from './pages/Cadastro'
 import { PainelGestor } from './pages/Gestor/Painel'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
-import { RotaGestor } from './routes/RotaGestor'
+import { RotaPorPerfil } from './routes/RotaPorPerfil'
 import { RotaProtegida } from './routes/RotaProtegida'
 import { RotaPublica } from './routes/RotaPublica'
 import './styles/global.css'
@@ -18,7 +18,7 @@ function App() {
           <Route element={<RotaProtegida />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<Home />} />
-              <Route element={<RotaGestor />}>
+              <Route element={<RotaPorPerfil perfis={['gestor']} />}>
                 <Route path="/gestor" element={<PainelGestor />} />
               </Route>
             </Route>
