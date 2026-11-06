@@ -63,4 +63,10 @@ export class FidelidadeService {
       where: { clienteId, estabelecimentoId },
     });
   }
+
+  // Soma os pontos do cliente em todos os estabelecimentos.
+  async totalDePontos(clienteId: string): Promise<number> {
+    const total = await this.clienteEstabelecimentoRepository.sum('pontos', { clienteId });
+    return total ?? 0;
+  }
 }
