@@ -50,14 +50,17 @@ export class ProfissionaisController {
   }
 
   @Get()
+  @Roles(Role.GESTOR)
   @ApiOperation({
-    summary: 'Lista todos os profissionais de um estabelecimento',
+    summary: 'Lista, em ordem alfabética, os profissionais do estabelecimento do gestor logado',
   })
   findAll(
     @Param('estabelecimentoId') estabelecimentoId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
     return this.profissionaisService.findAllByEstabelecimento(
       estabelecimentoId,
+      user.sub,
     );
   }
 

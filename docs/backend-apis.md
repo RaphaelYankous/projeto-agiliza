@@ -278,7 +278,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/avaliacoes/{id}` | Detalhes de uma avaliação | Sim | Kelven Rodrigues da Silva |
 | `PATCH` | `/api/avaliacoes/{id}` | Edição da nota/comentário de uma avaliação | Sim | Kelven Rodrigues da Silva |
 | `DELETE` | `/api/avaliacoes/{id}` | Exclusão de uma avaliação | Sim | Kelven Rodrigues da Silva |
-| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento (só o gestor dono) | Sim | [Nome do Aluno] |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional | Sim | [Nome do Aluno] |
 | `PUT` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional | Sim | [Nome do Aluno] |
@@ -503,7 +503,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "updatedAt": "2026-09-16T18:00:00.000Z"
   }
   ```
-  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e `/api/estabelecimentos/{id}/profissionais`).
+  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e, só para o gestor dono, `/api/estabelecimentos/{id}/profissionais`).
 - **Erro (`404 Not Found`)**:
   ```json
   {
@@ -613,23 +613,25 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Lista de profissionais do estabelecimento)
 - **Método**: `GET`
-- **Autenticação**: Sim
-- **Parâmetros de Consulta**:
-  - `servico` (string, opcional)
+- **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
+- **Funcionamento**: devolve os profissionais do estabelecimento em ordem alfabética (nome, depois sobrenome), cada um com os serviços que realiza. A resposta é um resumo montado em [`profissional-resumo.ts`](../src/backend/agiliza-api/src/profissionais/profissional-resumo.ts): não inclui CPF, telefone nem senha. A foto vem como data URL (`data:image/png;base64,...`), no mesmo formato de `GET /api/meu-perfil-profissional`, ou `null` quando o profissional não tem foto.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
-  {
-    "total": 2,
-    "profissionais": [
-      {
-        "id": 1,
-        "nome": "Kelven Rodrigues",
-        "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
-        "servicos": [{ "id": 1, "nome": "Corte Clássico" }]
-      }
-    ]
-  }
+  [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000000",
+      "nome": "Mariana",
+      "sobrenome": "Costa",
+      "email": "mariana.costa@email.com",
+      "foto": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
+      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
+    }
+  ]
   ```
+- **Respostas de Erro**:
+  - `401 Unauthorized`: sem token ou token inválido.
+  - `403 Forbidden`: perfil diferente de `gestor`, ou estabelecimento de outro gestor (`"Este estabelecimento não pertence ao gestor."`).
+  - `404 Not Found`: estabelecimento inexistente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
 - **Método**: `POST`

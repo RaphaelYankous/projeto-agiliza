@@ -13,6 +13,7 @@ import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.en
 import { Profissional } from './entities/profissional.entity.js';
 import { CreateProfissionalDto } from './dto/create-profissional.dto.js';
 import { UpdateProfissionalDto } from './dto/update-profissional.dto.js';
+import { resumirProfissional, type ProfissionalResumo } from './profissional-resumo.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 
@@ -40,11 +41,10 @@ export class ProfissionaisService {
     }
   }
 
-  async create(
+  private async garantirEstabelecimentoDoGestor(
     estabelecimentoId: string,
     gestorId: string,
-    dto: CreateProfissionalDto,
-  ): Promise<Profissional> {
+  ): Promise<void> {
     const estabelecimento = await this.estabelecimentoRepository.findOneBy({
       id: estabelecimentoId,
     });
@@ -56,6 +56,14 @@ export class ProfissionaisService {
     if (estabelecimento.gestorId !== gestorId) {
       throw new ForbiddenException('Este estabelecimento não pertence ao gestor.');
     }
+  }
+
+  async create(
+    estabelecimentoId: string,
+    gestorId: string,
+    dto: CreateProfissionalDto,
+  ): Promise<Profissional> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
 
     const { servicoIds, senha, nome, sobrenome, email, cpf, telefone } = dto;
     const dadosPessoa = { nome, sobrenome, email, cpf, telefone };
@@ -113,10 +121,15 @@ export class ProfissionaisService {
 
   async findAllByEstabelecimento(
     estabelecimentoId: string,
-  ): Promise<Profissional[]> {
-    return this.profissionalRepository.find({
+    gestorId: string,
+  ): Promise<ProfissionalResumo[]> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    const profissionais = await this.profissionalRepository.find({
       where: { estabelecimentoId },
+      relations: { servicos: true },
+      order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
     });
+    return profissionais.map(resumirProfissional);
   }
 
   async findOne(id: string): Promise<Profissional> {

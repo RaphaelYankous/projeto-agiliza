@@ -156,14 +156,63 @@ describe('ProfissionaisService', () => {
     });
   });
 
-  it('lista apenas profissionais do estabelecimento e retorna [] sem resultados', async () => {
-    const { service, repository, registro } = montar();
-    await expect(service.findAllByEstabelecimento(ESTABELECIMENTO_ID)).resolves.toEqual([registro]);
-    expect(repository.find).toHaveBeenCalledWith({
-      where: { estabelecimentoId: ESTABELECIMENTO_ID },
+  describe('findAllByEstabelecimento', () => {
+    const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2]);
+
+    it('consulta o estabelecimento da URL em ordem alfabética, com os serviços', async () => {
+      const { service, repository } = montar();
+      await service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID);
+      expect(repository.find).toHaveBeenCalledWith({
+        where: { estabelecimentoId: ESTABELECIMENTO_ID },
+        relations: { servicos: true },
+        order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
+      });
     });
-    repository.find.mockResolvedValueOnce([]);
-    await expect(service.findAllByEstabelecimento(ESTABELECIMENTO_ID)).resolves.toEqual([]);
+
+    it('devolve o resumo sem CPF, telefone nem senha', async () => {
+      const { service, repository, registro } = montar();
+      Object.assign(registro, { fotoPerfil: PNG, servicos: [servico()] });
+      repository.find.mockResolvedValueOnce([registro]);
+      const [resumo] = await service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID);
+      expect(resumo).toEqual({
+        id: ID,
+        nome: dadosPessoa.nome,
+        sobrenome: dadosPessoa.sobrenome,
+        email: dadosPessoa.email,
+        foto: `data:image/png;base64,${PNG.toString('base64')}`,
+        servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+      });
+      expect(JSON.stringify(resumo)).not.toMatch(/cpf|telefone|senha/);
+    });
+
+    it('devolve foto nula e serviços vazios quando o profissional não tem', async () => {
+      const { service } = montar();
+      const [resumo] = await service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID);
+      expect(resumo).toMatchObject({ foto: null, servicos: [] });
+    });
+
+    it('retorna [] quando o estabelecimento não tem profissionais', async () => {
+      const { service, repository } = montar();
+      repository.find.mockResolvedValueOnce([]);
+      await expect(service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID)).resolves.toEqual([]);
+    });
+
+    it('rejeita estabelecimento de outro gestor com 403 sem consultar profissionais', async () => {
+      const { service, repository } = montar();
+      await expect(
+        service.findAllByEstabelecimento(ESTABELECIMENTO_ID, 'outro-gestor'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(repository.find).not.toHaveBeenCalled();
+    });
+
+    it('rejeita estabelecimento inexistente com 404', async () => {
+      const { service, estabelecimentos, repository } = montar();
+      estabelecimentos.findOneBy.mockResolvedValueOnce(null);
+      await expect(
+        service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.find).not.toHaveBeenCalled();
+    });
   });
 
   it('atualiza parcialmente sem apagar o usuário vinculado', async () => {

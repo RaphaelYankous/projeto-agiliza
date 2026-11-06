@@ -25,6 +25,7 @@ const ITENS_GESTAO: ItemGestao[] = [
   {
     rotulo: 'Profissionais',
     descricao: 'Equipe, agenda e permissões',
+    caminho: '/gestor/profissionais',
   },
   {
     rotulo: 'Serviços e combos',

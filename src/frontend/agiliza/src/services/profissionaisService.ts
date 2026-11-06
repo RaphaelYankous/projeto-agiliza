@@ -12,6 +12,15 @@ export type ServicoDoEstabelecimento = {
   nome: string
 }
 
+export type ProfissionalDaLista = {
+  id: string
+  nome: string
+  sobrenome: string
+  email: string
+  foto: string | null
+  servicos: ServicoDoEstabelecimento[]
+}
+
 export type DadosNovoProfissional = {
   nome: string
   sobrenome: string
@@ -44,6 +53,14 @@ export async function listarServicos(estabelecimentoId: string): Promise<Servico
   )
 
   return data.map((servico) => ({ id: servico.id, nome: servico.nome }))
+}
+
+export async function listarProfissionais(estabelecimentoId: string): Promise<ProfissionalDaLista[]> {
+  const { data } = await api.get<ProfissionalDaLista[]>(
+    `/estabelecimentos/${estabelecimentoId}/profissionais`,
+  )
+
+  return data
 }
 
 export async function cadastrarProfissional(

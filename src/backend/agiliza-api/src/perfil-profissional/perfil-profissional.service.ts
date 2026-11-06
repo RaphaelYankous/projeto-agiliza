@@ -8,23 +8,9 @@ import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { AtualizarPerfilDto } from './dto/atualizar-perfil.dto.js';
+import { fotoPerfil, tipoFoto } from '../common/utils/foto-perfil.js';
 
 const TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024;
-
-function tipoFoto(foto: Buffer): string | null {
-  return foto.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-    ? 'image/png'
-    : foto.subarray(0, 3).equals(Buffer.from([255, 216, 255]))
-      ? 'image/jpeg'
-      : foto.subarray(0, 4).toString() === 'RIFF' && foto.subarray(8, 12).toString() === 'WEBP'
-        ? 'image/webp' : null;
-}
-
-function fotoPerfil(foto?: Buffer): string | null {
-  if (!foto) return null;
-  const tipo = tipoFoto(foto);
-  return tipo ? `data:${tipo};base64,${foto.toString('base64')}` : null;
-}
 
 @Injectable()
 export class PerfilProfissionalService {

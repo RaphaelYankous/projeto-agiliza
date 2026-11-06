@@ -337,25 +337,52 @@ describe('Profissionais — HTTP', () => {
     expect(dataSource.transaction).not.toHaveBeenCalled();
   });
 
-  it('GET filtra pelo estabelecimento e não expõe senha do usuário', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(rota)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toHaveLength(1);
-    expect(resposta.body[0].usuario).not.toHaveProperty('senha');
+  const listar = (token = contexto.token(Role.GESTOR, ID)) =>
+    request(contexto.app.getHttpServer()).get(rota).auth(token, { type: 'bearer' });
+
+  it('GET do gestor dono devolve o resumo em ordem, sem CPF, telefone nem senha', async () => {
+    repository.find.mockResolvedValueOnce([
+      Object.assign(profissional(), { servicos: [{ id: SERVICO_ID, nome: 'Corte' }] }),
+    ]);
+    const resposta = await listar().expect(200);
+    expect(resposta.body).toEqual([
+      {
+        id: ID,
+        nome: dadosPessoa.nome,
+        sobrenome: dadosPessoa.sobrenome,
+        email: dadosPessoa.email,
+        foto: null,
+        servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+      },
+    ]);
     expect(repository.find).toHaveBeenCalledWith({
       where: { estabelecimentoId: ESTABELECIMENTO_ID },
+      relations: { servicos: true },
+      order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
     });
   });
 
   it('GET retorna lista vazia', async () => {
     repository.find.mockResolvedValueOnce([]);
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(rota)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
+    const resposta = await listar().expect(200);
     expect(resposta.body).toEqual([]);
+  });
+
+  it('GET retorna 403 para estabelecimento de outro gestor', async () => {
+    const resposta = await listar(contexto.token(Role.GESTOR, 'outro-gestor')).expect(403);
+    expect(resposta.body.message).toBe('Este estabelecimento não pertence ao gestor.');
+    expect(repository.find).not.toHaveBeenCalled();
+  });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])('GET retorna 403 para o perfil %s', async (perfil) => {
+    await listar(contexto.token(perfil, ID)).expect(403);
+    expect(repository.find).not.toHaveBeenCalled();
+  });
+
+  it('GET retorna 404 para estabelecimento inexistente', async () => {
+    estabelecimentos.findOneBy.mockResolvedValueOnce(null);
+    await listar().expect(404);
+    expect(repository.find).not.toHaveBeenCalled();
   });
 
   it('GET /:id retorna relação com usuário sem senha', async () => {
