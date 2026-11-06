@@ -119,6 +119,7 @@ export class EstabelecimentosService {
     });
     const profissionais = await this.profissionalRepository.find({
       where: { estabelecimentoId: In(ids) },
+      withDeleted: true,
     });
     const avaliacoes = await this.carregarAvaliacoes(profissionais);
 

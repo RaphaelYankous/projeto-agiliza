@@ -1,6 +1,6 @@
 import { CreateProfissionalDto } from './create-profissional.dto.js';
 import { UpdateProfissionalDto } from './update-profissional.dto.js';
-import { ID, ESTABELECIMENTO_ID, dadosPessoa } from '../../../test/helpers/fixtures.js';
+import { dadosPessoa } from '../../../test/helpers/fixtures.js';
 import { testarDto } from '../../../test/helpers/validation.js';
 
 const SERVICO_ID = 'c1d2e3f4-0000-4000-8000-000000000000';
@@ -31,10 +31,19 @@ testarDto({
 testarDto({
   nome: 'DTO de atualização de Profissional',
   criar: UpdateProfissionalDto,
-  dados: { usuarioId: ID, estabelecimentoId: ESTABELECIMENTO_ID },
+  dados: {
+    nome: dadosPessoa.nome,
+    sobrenome: dadosPessoa.sobrenome,
+    email: dadosPessoa.email,
+    telefone: dadosPessoa.telefone,
+    servicoIds: [SERVICO_ID],
+  },
   obrigatorios: [],
   invalidos: [
-    ['usuarioId', 123],
-    ['estabelecimentoId', 123],
+    ['nome', ''],
+    ['email', 'invalido'],
+    ['telefone', '1234567'],
+    ['servicoIds', []],
+    ['servicoIds', ['nao-e-uuid']],
   ],
 });

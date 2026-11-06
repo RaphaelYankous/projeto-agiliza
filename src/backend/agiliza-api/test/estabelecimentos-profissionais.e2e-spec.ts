@@ -9,6 +9,7 @@ import { ProfissionaisController } from '../src/profissionais/profissionais.cont
 import { ProfissionaisService } from '../src/profissionais/profissionais.service.js';
 import { Profissional } from '../src/profissionais/entities/profissional.entity.js';
 import { Servico } from '../src/servicos/entities/servico.entity.js';
+import { Agendamento } from '../src/agendamentos/entities/agendamento.entity.js';
 import { DataSource } from 'typeorm';
 import { Role, Usuario } from '../src/usuarios/entities/usuario.entity.js';
 import {
@@ -229,10 +230,12 @@ describe('Profissionais — HTTP', () => {
   const SERVICO_ID = 'c1d2e3f4-0000-4000-8000-000000000000';
   const servicos = { findBy: vi.fn() };
   const usuarios = { existsBy: vi.fn() };
-  const manager = { create: vi.fn(), save: vi.fn() };
+  const agendamentos = { count: vi.fn() };
+  const manager = { create: vi.fn(), save: vi.fn(), update: vi.fn(), delete: vi.fn(), softDelete: vi.fn() };
   const dataSource = {
     transaction: vi.fn(),
-    getRepository: (entidade: unknown) => (entidade === Servico ? servicos : usuarios),
+    getRepository: (entidade: unknown) =>
+      entidade === Servico ? servicos : entidade === Agendamento ? agendamentos : usuarios,
   };
   const cadastro = { ...dadosPessoa, servicoIds: [SERVICO_ID] };
   beforeAll(async () => {
@@ -258,6 +261,10 @@ describe('Profissionais — HTTP', () => {
     servicos.findBy.mockReset().mockResolvedValue([{ id: SERVICO_ID, estabelecimentoId: ESTABELECIMENTO_ID }]);
     usuarios.existsBy.mockReset().mockResolvedValue(false);
     manager.create.mockReset().mockImplementation((_entidade: unknown, dados: object) => ({ ...dados }));
+    manager.update.mockReset().mockResolvedValue({ affected: 1 });
+    manager.delete.mockReset().mockResolvedValue({ affected: 1 });
+    manager.softDelete.mockReset().mockResolvedValue({ affected: 1 });
+    agendamentos.count.mockReset().mockResolvedValue(0);
     manager.save.mockReset().mockImplementation(async (_entidade: unknown, dados: object) => ({ ...dados, id: ID }));
     dataSource.transaction
       .mockReset()
@@ -337,75 +344,233 @@ describe('Profissionais — HTTP', () => {
     expect(dataSource.transaction).not.toHaveBeenCalled();
   });
 
-  it('GET filtra pelo estabelecimento e não expõe senha do usuário', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(rota)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toHaveLength(1);
-    expect(resposta.body[0].usuario).not.toHaveProperty('senha');
+  const listar = (token = contexto.token(Role.GESTOR, ID)) =>
+    request(contexto.app.getHttpServer()).get(rota).auth(token, { type: 'bearer' });
+
+  it('GET do gestor dono devolve o resumo em ordem, sem CPF, telefone nem senha', async () => {
+    repository.find.mockResolvedValueOnce([
+      Object.assign(profissional(), { servicos: [{ id: SERVICO_ID, nome: 'Corte' }] }),
+    ]);
+    const resposta = await listar().expect(200);
+    expect(resposta.body).toEqual([
+      {
+        id: ID,
+        nome: dadosPessoa.nome,
+        sobrenome: dadosPessoa.sobrenome,
+        email: dadosPessoa.email,
+        foto: null,
+        servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+      },
+    ]);
     expect(repository.find).toHaveBeenCalledWith({
       where: { estabelecimentoId: ESTABELECIMENTO_ID },
+      relations: { servicos: true },
+      order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
     });
   });
 
   it('GET retorna lista vazia', async () => {
     repository.find.mockResolvedValueOnce([]);
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(rota)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
+    const resposta = await listar().expect(200);
     expect(resposta.body).toEqual([]);
   });
 
-  it('GET /:id retorna relação com usuário sem senha', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toMatchObject({ id: ID, usuarioId: ID });
-    expect(resposta.body.usuario).not.toHaveProperty('senha');
+  it('GET retorna 403 para estabelecimento de outro gestor', async () => {
+    const resposta = await listar(contexto.token(Role.GESTOR, 'outro-gestor')).expect(403);
+    expect(resposta.body.message).toBe('Este estabelecimento não pertence ao gestor.');
+    expect(repository.find).not.toHaveBeenCalled();
   });
 
-  it('PATCH altera vínculo e preserva usuário', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .patch(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
-      .send({ estabelecimentoId: 'outro' })
-      .expect(200);
-    expect(resposta.body).toMatchObject({ usuarioId: ID, estabelecimentoId: 'outro' });
-    expect(resposta.body.usuario).not.toHaveProperty('senha');
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])('GET retorna 403 para o perfil %s', async (perfil) => {
+    await listar(contexto.token(perfil, ID)).expect(403);
+    expect(repository.find).not.toHaveBeenCalled();
   });
 
-  it('PATCH rejeita identificador não textual', async () => {
+  it('GET retorna 404 para estabelecimento inexistente', async () => {
+    estabelecimentos.findOneBy.mockResolvedValueOnce(null);
+    await listar().expect(404);
+    expect(repository.find).not.toHaveBeenCalled();
+  });
+
+  const rotaProfissional = `${rota}/${ID}`;
+  const detalhar = (token = contexto.token(Role.GESTOR, ID)) =>
+    request(contexto.app.getHttpServer()).get(rotaProfissional).auth(token, { type: 'bearer' });
+  const editar = (corpo: object, token = contexto.token(Role.GESTOR, ID)) =>
+    request(contexto.app.getHttpServer()).patch(rotaProfissional).auth(token, { type: 'bearer' }).send(corpo);
+
+  it('GET /:id do gestor dono devolve o detalhe sem senha', async () => {
+    const resposta = await detalhar().expect(200);
+    expect(resposta.body).toEqual({
+      id: ID,
+      nome: dadosPessoa.nome,
+      sobrenome: dadosPessoa.sobrenome,
+      email: dadosPessoa.email,
+      cpf: dadosPessoa.cpf,
+      telefone: dadosPessoa.telefone,
+      foto: null,
+      servicos: [],
+    });
+    expect(repository.findOne).toHaveBeenCalledWith({
+      where: { id: ID, estabelecimentoId: ESTABELECIMENTO_ID },
+      relations: { servicos: true },
+    });
+  });
+
+  it('PATCH do gestor dono altera os dados pessoais e os serviços', async () => {
+    const resposta = await editar({ nome: 'Bia', telefone: '31988887777', servicoIds: [SERVICO_ID] }).expect(200);
+    expect(resposta.body).not.toHaveProperty('senha');
+    expect(manager.update).toHaveBeenCalledWith(Usuario, { id: ID }, { nome: 'Bia', telefone: '31988887777' });
+    expect(manager.save).toHaveBeenCalledWith(Profissional, expect.objectContaining({ id: ID }));
+  });
+
+  it('PATCH descarta cpf, senha, usuarioId e estabelecimentoId', async () => {
+    await editar({ nome: 'Bia', cpf: '98765432100', senha: 'nova-senha', usuarioId: 'outro', estabelecimentoId: 'outro' }).expect(200);
+    expect(manager.update).toHaveBeenCalledWith(Usuario, { id: ID }, { nome: 'Bia' });
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('PATCH retorna 409 para e-mail de outra pessoa sem gravar', async () => {
+    usuarios.existsBy.mockResolvedValueOnce(true);
+    const resposta = await editar({ email: 'outra@example.com' }).expect(409);
+    expect(resposta.body.message).toBe('Email já cadastrado.');
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { email: 'invalido' },
+    { telefone: '123' },
+    { servicoIds: [] },
+    { nome: '' },
+  ])('PATCH rejeita %o com 400 sem gravar', async (corpo) => {
+    await editar(corpo).expect(400);
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it.each(['get', 'patch'] as const)('%s /:id retorna 403 para estabelecimento de outro gestor', async (metodo) => {
     await request(contexto.app.getHttpServer())
-      .patch(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
-      .send({ usuarioId: 123 })
-      .expect(400);
-    expect(repository.save).not.toHaveBeenCalled();
+      [metodo](rotaProfissional)
+      .auth(contexto.token(Role.GESTOR, 'outro-gestor'), { type: 'bearer' })
+      .send({ nome: 'Bia' })
+      .expect(403);
+    expect(repository.findOne).not.toHaveBeenCalled();
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['get', Role.CLIENTE],
+    ['get', Role.PROFISSIONAL],
+    ['patch', Role.CLIENTE],
+    ['patch', Role.PROFISSIONAL],
+  ] as const)('%s /:id retorna 403 para o perfil %s', async (metodo, perfil) => {
+    await request(contexto.app.getHttpServer())
+      [metodo](rotaProfissional)
+      .auth(contexto.token(perfil, ID), { type: 'bearer' })
+      .send({ nome: 'Bia' })
+      .expect(403);
+    expect(dataSource.transaction).not.toHaveBeenCalled();
   });
 
   it.each(['get', 'patch', 'delete'] as const)(
-    '%s retorna 404 para profissional ausente',
+    '%s retorna 404 para profissional ausente ou de outro estabelecimento',
     async (metodo) => {
       repository.findOne.mockResolvedValueOnce(null);
       await request(contexto.app.getHttpServer())
-        [metodo](`${rota}/${ID}`)
+        [metodo](rotaProfissional)
         .auth(contexto.token(), { type: 'bearer' })
-        .send({})
+        .send({ nome: 'Bia' })
         .expect(404);
-      expect(repository.save).not.toHaveBeenCalled();
+      expect(dataSource.transaction).not.toHaveBeenCalled();
       expect(repository.remove).not.toHaveBeenCalled();
     },
   );
 
-  it('DELETE retorna 204 sem body', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .delete(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(204);
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const enviarFoto = (
+    conteudo: Buffer = png,
+    token = contexto.token(Role.GESTOR, ID),
+    contentType = 'image/png',
+  ) =>
+    request(contexto.app.getHttpServer())
+      .patch(`${rotaProfissional}/foto`)
+      .auth(token, { type: 'bearer' })
+      .attach('foto', conteudo, { filename: 'foto.png', contentType });
+
+  it('PATCH /:id/foto do gestor dono grava e devolve a data URL', async () => {
+    const resposta = await enviarFoto().expect(200);
+    expect(resposta.body.foto).toMatch(/^data:image\/png;base64,/);
+    expect(repository.update).toHaveBeenCalledWith({ id: ID }, { fotoPerfil: png });
+  });
+
+  it('PATCH /:id/foto recusa arquivo que não é imagem com 400', async () => {
+    const resposta = await enviarFoto(Buffer.from('não sou uma imagem')).expect(400);
+    expect(resposta.body.message).toBe('A foto deve ser um arquivo JPG, PNG ou WebP válido.');
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /:id/foto recusa arquivo acima de 2 MB', async () => {
+    await enviarFoto(Buffer.alloc(2 * 1024 * 1024 + 1)).expect((resposta) => {
+      expect([400, 413]).toContain(resposta.status);
+    });
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /:id/foto retorna 403 para estabelecimento de outro gestor', async () => {
+    await enviarFoto(png, contexto.token(Role.GESTOR, 'outro-gestor')).expect(403);
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])('PATCH /:id/foto retorna 403 para o perfil %s', async (perfil) => {
+    await enviarFoto(png, contexto.token(perfil, ID)).expect(403);
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /:id/foto retorna 404 para profissional de outro estabelecimento', async () => {
+    repository.findOne.mockResolvedValueOnce(null);
+    await enviarFoto().expect(404);
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /:id/foto retorna 401 sem token', async () => {
+    await request(contexto.app.getHttpServer())
+      .patch(`${rotaProfissional}/foto`)
+      .attach('foto', png, { filename: 'foto.png', contentType: 'image/png' })
+      .expect(401);
+  });
+
+  const excluir = (token = contexto.token(Role.GESTOR, ID)) =>
+    request(contexto.app.getHttpServer()).delete(rotaProfissional).auth(token, { type: 'bearer' });
+
+  it('DELETE do gestor dono responde 204 e faz exclusão lógica liberando a conta', async () => {
+    const resposta = await excluir().expect(204);
     expect(resposta.text).toBe('');
-    expect(repository.remove).toHaveBeenCalledTimes(1);
+    expect(manager.softDelete).toHaveBeenCalledWith(Profissional, { id: ID });
+    expect(manager.update).toHaveBeenCalledWith(
+      Usuario,
+      { id: ID },
+      expect.objectContaining({ email: `excluido+${ID}@agiliza.invalid`, cpf: `excluido:${ID}` }),
+    );
+    expect(repository.remove).not.toHaveBeenCalled();
+  });
+
+  it('DELETE retorna 409 com agendamento futuro em aberto, sem gravar', async () => {
+    agendamentos.count.mockResolvedValueOnce(2);
+    const resposta = await excluir().expect(409);
+    expect(resposta.body.message).toBe(
+      'O profissional tem agendamentos pendentes ou confirmados. Cancele ou conclua esses agendamentos antes de excluir.',
+    );
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it('DELETE retorna 403 para estabelecimento de outro gestor', async () => {
+    await excluir(contexto.token(Role.GESTOR, 'outro-gestor')).expect(403);
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])('DELETE retorna 403 para o perfil %s', async (perfil) => {
+    await excluir(contexto.token(perfil, ID)).expect(403);
+    expect(dataSource.transaction).not.toHaveBeenCalled();
   });
 });

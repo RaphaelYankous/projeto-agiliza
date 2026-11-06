@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import styles from './AvisoSemEstabelecimento.module.css'
 
 export function AvisoSemEstabelecimento() {
@@ -7,9 +8,9 @@ export function AvisoSemEstabelecimento() {
         Você ainda não possui um estabelecimento. Cadastre um estabelecimento antes de cadastrar
         profissionais.
       </p>
-      <span className={styles.link} aria-disabled="true">
+      <Link to="/gestor/criar-estabelecimento" className={styles.link}>
         Cadastrar estabelecimento
-      </span>
+      </Link>
     </div>
   )
 }

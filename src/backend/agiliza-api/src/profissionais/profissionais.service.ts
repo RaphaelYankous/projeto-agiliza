@@ -7,12 +7,19 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcrypt';
-import { DataSource, In, Repository } from 'typeorm';
+import { randomUUID } from 'node:crypto';
+import { fotoPerfil, validarFoto, type ArquivoFoto } from '../common/utils/foto-perfil.js';
+import { DataSource, In, MoreThan, Not, Repository } from 'typeorm';
 
+import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
+import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
+import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from './entities/profissional.entity.js';
 import { CreateProfissionalDto } from './dto/create-profissional.dto.js';
 import { UpdateProfissionalDto } from './dto/update-profissional.dto.js';
+import { resumirProfissional, type ProfissionalResumo } from './profissional-resumo.js';
+import { detalharProfissional, type ProfissionalDetalhe } from './profissional-detalhe.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 
@@ -28,23 +35,10 @@ export class ProfissionaisService {
     private readonly estabelecimentoRepository: Repository<Estabelecimento>,
   ) {}
 
-  private async validarEstabelecimento(estabelecimentoId: string): Promise<void> {
-    const existe = await this.estabelecimentoRepository.existsBy({
-      id: estabelecimentoId,
-    });
-
-    if (!existe) {
-      throw new NotFoundException(
-        `Estabelecimento com ID ${estabelecimentoId} não encontrado.`,
-      );
-    }
-  }
-
-  async create(
+  private async garantirEstabelecimentoDoGestor(
     estabelecimentoId: string,
     gestorId: string,
-    dto: CreateProfissionalDto,
-  ): Promise<Profissional> {
+  ): Promise<void> {
     const estabelecimento = await this.estabelecimentoRepository.findOneBy({
       id: estabelecimentoId,
     });
@@ -56,9 +50,12 @@ export class ProfissionaisService {
     if (estabelecimento.gestorId !== gestorId) {
       throw new ForbiddenException('Este estabelecimento não pertence ao gestor.');
     }
+  }
 
-    const { servicoIds, senha, nome, sobrenome, email, cpf, telefone } = dto;
-    const dadosPessoa = { nome, sobrenome, email, cpf, telefone };
+  private async buscarServicosDoEstabelecimento(
+    estabelecimentoId: string,
+    servicoIds: string[],
+  ): Promise<Servico[]> {
     const servicos = await this.dataSource.getRepository(Servico).findBy({
       id: In(servicoIds),
       estabelecimentoId,
@@ -68,6 +65,33 @@ export class ProfissionaisService {
         'Algum serviço informado não pertence ao estabelecimento.',
       );
     }
+    return servicos;
+  }
+
+  private async buscarDoEstabelecimento(
+    estabelecimentoId: string,
+    id: string,
+  ): Promise<Profissional> {
+    const profissional = await this.profissionalRepository.findOne({
+      where: { id, estabelecimentoId },
+      relations: { servicos: true },
+    });
+    if (!profissional) {
+      throw new NotFoundException(`Profissional com ID ${id} não encontrado.`);
+    }
+    return profissional;
+  }
+
+  async create(
+    estabelecimentoId: string,
+    gestorId: string,
+    dto: CreateProfissionalDto,
+  ): Promise<Profissional> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+
+    const { servicoIds, senha, nome, sobrenome, email, cpf, telefone } = dto;
+    const dadosPessoa = { nome, sobrenome, email, cpf, telefone };
+    const servicos = await this.buscarServicosDoEstabelecimento(estabelecimentoId, servicoIds);
 
     const usuarios = this.dataSource.getRepository(Usuario);
     if (await usuarios.existsBy({ email: dadosPessoa.email })) {
@@ -113,46 +137,114 @@ export class ProfissionaisService {
 
   async findAllByEstabelecimento(
     estabelecimentoId: string,
-  ): Promise<Profissional[]> {
-    return this.profissionalRepository.find({
+    gestorId: string,
+  ): Promise<ProfissionalResumo[]> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    const profissionais = await this.profissionalRepository.find({
       where: { estabelecimentoId },
+      relations: { servicos: true },
+      order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
     });
+    return profissionais.map(resumirProfissional);
   }
 
-  async findOne(id: string): Promise<Profissional> {
-    const profissional = await this.profissionalRepository.findOne({
-      where: { id },
-    });
+  async findOne(
+    estabelecimentoId: string,
+    gestorId: string,
+    id: string,
+  ): Promise<ProfissionalDetalhe> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    return detalharProfissional(await this.buscarDoEstabelecimento(estabelecimentoId, id));
+  }
 
-    if (!profissional) {
-      throw new NotFoundException(
-        `Profissional com ID ${id} não encontrado.`,
+  async update(
+    estabelecimentoId: string,
+    gestorId: string,
+    id: string,
+    dto: UpdateProfissionalDto,
+  ): Promise<ProfissionalDetalhe> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    const profissional = await this.buscarDoEstabelecimento(estabelecimentoId, id);
+    const { servicoIds, nome, sobrenome, email, telefone } = dto;
+
+    if (
+      email !== undefined &&
+      (await this.dataSource
+        .getRepository(Usuario)
+        .existsBy({ email, id: Not(profissional.usuarioId) }))
+    ) {
+      throw new ConflictException('Email já cadastrado.');
+    }
+    const servicos =
+      servicoIds === undefined
+        ? undefined
+        : await this.buscarServicosDoEstabelecimento(estabelecimentoId, servicoIds);
+    const dadosPessoa = Object.fromEntries(
+      Object.entries({ nome, sobrenome, email, telefone }).filter(
+        ([, valor]) => valor !== undefined,
+      ),
+    );
+
+    try {
+      await this.dataSource.transaction(async (manager) => {
+        if (Object.keys(dadosPessoa).length > 0) {
+          await manager.update(Usuario, { id: profissional.usuarioId }, dadosPessoa);
+        }
+        if (servicos) {
+          profissional.servicos = servicos;
+          await manager.save(Profissional, profissional);
+        }
+      });
+    } catch (error: any) {
+      if (error?.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('Email já cadastrado.');
+      }
+      throw error;
+    }
+
+    return detalharProfissional(await this.buscarDoEstabelecimento(estabelecimentoId, id));
+  }
+
+  async atualizarFoto(
+    estabelecimentoId: string,
+    gestorId: string,
+    id: string,
+    arquivo?: ArquivoFoto,
+  ): Promise<{ foto: string | null }> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    await this.buscarDoEstabelecimento(estabelecimentoId, id);
+    const foto = validarFoto(arquivo);
+    await this.profissionalRepository.update({ id }, { fotoPerfil: foto });
+    return { foto: fotoPerfil(foto) };
+  }
+
+  async remove(estabelecimentoId: string, gestorId: string, id: string): Promise<void> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    const profissional = await this.buscarDoEstabelecimento(estabelecimentoId, id);
+
+    const agendamentosEmAberto = await this.dataSource.getRepository(Agendamento).count({
+      where: {
+        profissionalId: id,
+        status: In([StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO]),
+        dataHoraInicio: MoreThan(new Date()),
+      },
+    });
+    if (agendamentosEmAberto > 0) {
+      throw new ConflictException(
+        'O profissional tem agendamentos pendentes ou confirmados. Cancele ou conclua esses agendamentos antes de excluir.',
       );
     }
 
-    return profissional;
-  }
-
- async update(
-  id: string,
-  updateProfissionalDto: UpdateProfissionalDto,
-): Promise<Profissional> {
-  await this.findOne(id);
-  if (updateProfissionalDto.estabelecimentoId !== undefined) {
-    await this.validarEstabelecimento(
-      updateProfissionalDto.estabelecimentoId,
-    );
-  }
-  await this.profissionalRepository.update(
-    { id },
-    updateProfissionalDto,
-  );
-  return this.findOne(id);
-}
-
-  async remove(id: string): Promise<void> {
-    const profissional = await this.findOne(id);
-
-    await this.profissionalRepository.remove(profissional);
+    const senha = await bcrypt.hash(randomUUID(), SALT_ROUNDS);
+    await this.dataSource.transaction(async (manager) => {
+      await manager.delete(DisponibilidadeProfissional, { profissionalId: id });
+      await manager.delete(BloqueioAgenda, { profissionalId: id });
+      await manager.update(
+        Usuario,
+        { id: profissional.usuarioId },
+        { email: `excluido+${id}@agiliza.invalid`, cpf: `excluido:${id}`, senha },
+      );
+      await manager.softDelete(Profissional, { id });
+    });
   }
 }

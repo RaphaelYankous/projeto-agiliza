@@ -8,6 +8,7 @@ import {
   type PerfilProfissional as DadosPerfil, type AvaliacoesProfissional,
 } from '../../services/perfilProfissionalService'
 import { Modal } from '../../components/Modal'
+import { validarArquivoFoto } from '../../utils/validacao'
 import styles from './PerfilProfissional.module.css'
 
 type Secao = 'servicos' | 'avaliacoes' | null
@@ -66,8 +67,9 @@ export function PerfilProfissional() {
     evento.target.value = ''
     if (!arquivo) return
     setErroFoto('')
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type) || arquivo.size > 2 * 1024 * 1024) {
-      setErroFoto('Escolha uma imagem JPG, PNG ou WebP de até 2 MB.')
+    const erroArquivo = validarArquivoFoto(arquivo)
+    if (erroArquivo) {
+      setErroFoto(erroArquivo)
       return
     }
     setEnviandoFoto(true)

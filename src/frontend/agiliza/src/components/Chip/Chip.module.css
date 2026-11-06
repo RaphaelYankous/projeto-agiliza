@@ -24,3 +24,16 @@
   border-color: var(--color-navy);
   color: #ffffff;
 }
+
+.chipEstatico {
+  display: inline-block;
+  padding: 4px 12px;
+  border-color: var(--color-coral-light);
+  background-color: var(--color-coral-light);
+  font-size: 13px;
+  cursor: default;
+}
+
+.chipEstatico:hover {
+  border-color: var(--color-coral-light);
+}

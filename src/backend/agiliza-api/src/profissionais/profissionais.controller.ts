@@ -8,14 +8,21 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  ParseFilePipe,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 
+import { TAMANHO_MAXIMO_FOTO, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
@@ -50,49 +57,80 @@ export class ProfissionaisController {
   }
 
   @Get()
+  @Roles(Role.GESTOR)
   @ApiOperation({
-    summary: 'Lista todos os profissionais de um estabelecimento',
+    summary: 'Lista, em ordem alfabética, os profissionais do estabelecimento do gestor logado',
   })
   findAll(
     @Param('estabelecimentoId') estabelecimentoId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
     return this.profissionaisService.findAllByEstabelecimento(
       estabelecimentoId,
+      user.sub,
     );
   }
 
   @Get(':id')
+  @Roles(Role.GESTOR)
   @ApiOperation({
-    summary: 'Recupera os detalhes de um profissional por ID',
+    summary: 'Recupera os dados de um profissional do estabelecimento do gestor logado',
   })
-  findOne(@Param('id') id: string) {
-    return this.profissionaisService.findOne(id);
+  findOne(
+    @Param('estabelecimentoId') estabelecimentoId: string,
+    @Param('id') id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.profissionaisService.findOne(estabelecimentoId, user.sub, id);
   }
 
   @Patch(':id')
+  @Roles(Role.GESTOR)
   @ApiOperation({
-    summary: 'Atualiza dados de um profissional',
+    summary: 'Atualiza nome, sobrenome, e-mail, telefone e serviços de um profissional do estabelecimento do gestor logado',
   })
   update(
     @Param('estabelecimentoId') estabelecimentoId: string,
     @Param('id') id: string,
+    @CurrentUser() user: JwtPayload,
     @Body() updateProfissionalDto: UpdateProfissionalDto,
   ) {
     return this.profissionaisService.update(
+      estabelecimentoId,
+      user.sub,
       id,
       updateProfissionalDto,
     );
   }
 
+  @Patch(':id/foto')
+  @Roles(Role.GESTOR)
+  @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: TAMANHO_MAXIMO_FOTO, files: 1 } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', required: ['foto'], properties: { foto: { type: 'string', format: 'binary' } } } })
+  @ApiOperation({
+    summary: 'Substitui a foto de um profissional do estabelecimento do gestor logado (JPG, PNG ou WebP; até 2 MB)',
+  })
+  atualizarFoto(
+    @Param('estabelecimentoId') estabelecimentoId: string,
+    @Param('id') id: string,
+    @CurrentUser() user: JwtPayload,
+    @UploadedFile(new ParseFilePipe({ fileIsRequired: true })) arquivo: ArquivoFoto,
+  ) {
+    return this.profissionaisService.atualizarFoto(estabelecimentoId, user.sub, id, arquivo);
+  }
+
   @Delete(':id')
+  @Roles(Role.GESTOR)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: 'Remove um profissional',
+    summary: 'Exclui um profissional do estabelecimento do gestor logado, preservando o histórico',
   })
   remove(
     @Param('estabelecimentoId') estabelecimentoId: string,
     @Param('id') id: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.profissionaisService.remove(id);
+    return this.profissionaisService.remove(estabelecimentoId, user.sub, id);
   }
 }

@@ -129,6 +129,7 @@ erDiagram
         longblob foto_perfil
         datetime created_at
         datetime updated_at
+        datetime deleted_at
     }
     ESTABELECIMENTOS {
         varchar id PK
@@ -212,7 +213,7 @@ erDiagram
 | `usuarios` | Identidade e credenciais de todos os perfis (login e JWT). | PK `id`; `email` e `cpf` únicos. | RF-001 | Implementada |
 | `gestores` | Marca que o usuário é dono/gerente (gestor). | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
 | `clientes` | Dados específicos do cliente (foto). | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
-| `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK. | RF-003 | Implementada |
+| `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK; `deleted_at` marca a exclusão lógica (*migration* `1791400000000-AdicionarDeletedAtProfissionais`). | RF-003 | Implementada |
 | `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
 | `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam (*migration* `1791300000000-CreateProfissionalServicosTable`). | PK composta (`profissional_id`, `servico_id`); FKs para `profissionais` e `servicos` (removem em cascata); índice em `servico_id`. | RF-003 | Implementada |
@@ -278,11 +279,12 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/avaliacoes/{id}` | Detalhes de uma avaliação | Sim | Kelven Rodrigues da Silva |
 | `PATCH` | `/api/avaliacoes/{id}` | Edição da nota/comentário de uma avaliação | Sim | Kelven Rodrigues da Silva |
 | `DELETE` | `/api/avaliacoes/{id}` | Exclusão de uma avaliação | Sim | Kelven Rodrigues da Silva |
-| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento (só o gestor dono) | Sim | [Nome do Aluno] |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
-| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional | Sim | [Nome do Aluno] |
-| `PUT` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão de um profissional | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
+| `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
+| `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/foto` | Troca da foto de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
+| `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão lógica de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Sim | Julio de Oliveira Nascimento |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Criação de serviço no estabelecimento | Sim | Julio de Oliveira Nascimento |
@@ -505,7 +507,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "updatedAt": "2026-09-16T18:00:00.000Z"
   }
   ```
-  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e `/api/estabelecimentos/{id}/profissionais`).
+  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e, só para o gestor dono, `/api/estabelecimentos/{id}/profissionais`).
 - **Erro (`404 Not Found`)**:
   ```json
   {
@@ -615,23 +617,25 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Lista de profissionais do estabelecimento)
 - **Método**: `GET`
-- **Autenticação**: Sim
-- **Parâmetros de Consulta**:
-  - `servico` (string, opcional)
+- **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
+- **Funcionamento**: devolve os profissionais do estabelecimento em ordem alfabética (nome, depois sobrenome), cada um com os serviços que realiza. A resposta é um resumo montado em [`profissional-resumo.ts`](../src/backend/agiliza-api/src/profissionais/profissional-resumo.ts): não inclui CPF, telefone nem senha. A foto vem como data URL (`data:image/png;base64,...`), no mesmo formato de `GET /api/meu-perfil-profissional`, ou `null` quando o profissional não tem foto.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
-  {
-    "total": 2,
-    "profissionais": [
-      {
-        "id": 1,
-        "nome": "Kelven Rodrigues",
-        "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
-        "servicos": [{ "id": 1, "nome": "Corte Clássico" }]
-      }
-    ]
-  }
+  [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000000",
+      "nome": "Mariana",
+      "sobrenome": "Costa",
+      "email": "mariana.costa@email.com",
+      "foto": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
+      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
+    }
+  ]
   ```
+- **Respostas de Erro**:
+  - `401 Unauthorized`: sem token ou token inválido.
+  - `403 Forbidden`: perfil diferente de `gestor`, ou estabelecimento de outro gestor (`"Este estabelecimento não pertence ao gestor."`).
+  - `404 Not Found`: estabelecimento inexistente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
 - **Método**: `POST`
@@ -714,74 +718,72 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Detalhes do profissional)
 - **Método**: `GET`
-- **Autenticação**: Sim
+- **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
+- **Funcionamento**: busca o profissional pelo `id` **dentro do estabelecimento da URL**. Um profissional de outro estabelecimento responde `404`, como se não existisse. A resposta é montada em [`profissional-detalhe.ts`](../src/backend/agiliza-api/src/profissionais/profissional-detalhe.ts) e não inclui a senha. A foto vem como data URL, ou `null`. É usada pela tela de edição do frontend.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-    "id": 1,
-    "cpf": "123.456.789-00",
-    "nome": "Kelven Rodrigues",
-    "email": "kelven@clasica.com.br",
-    "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
-    "telefone": "(31) 99888-1122",
-    "estabelecimento": { "id": 1, "nome": "Barbearia Clássica" },
-    "horarios": [
-      { "dia_semana": 2, "inicio": "09:00", "fim": "18:00" }
-    ],
-    "servicos": [
-      { "id": 1, "nome": "Corte Clássico", "preco": 45.0, "duracao": 40 }
-    ]
+    "id": "a1b2c3d4-0000-4000-8000-000000000000",
+    "nome": "Mariana",
+    "sobrenome": "Costa",
+    "email": "mariana.costa@email.com",
+    "cpf": "12345678909",
+    "telefone": "31999998888",
+    "foto": "data:image/png;base64,iVBORw0KGgo...",
+    "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
   }
   ```
-- **Erro (`404 Not Found`)**:
-  ```json
-  {
-    "status": 404,
-    "error": "Profissional não encontrado.",
-    "message": "Not Found"
-  }
-  ```
+- **Respostas de Erro**:
+  - `401 Unauthorized`: sem token ou token inválido.
+  - `403 Forbidden`: perfil diferente de `gestor`, ou estabelecimento de outro gestor.
+  - `404 Not Found`: estabelecimento inexistente, ou profissional inexistente ou de outro estabelecimento (`"Profissional com ID {id} não encontrado."`).
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Edição de profissional)
-- **Método**: `PUT`
-- **Autenticação**: Sim
-- **Payload de Requisição**: mesmo formato do `POST`, com campos atualizáveis.
+- **Método**: `PATCH`
+- **Autenticação**: Sim, com as mesmas regras do `GET` acima.
+- **Funcionamento**: altera só os campos enviados. Nome, sobrenome, e-mail e telefone mudam no usuário do profissional, e `servicoIds` substitui a lista de serviços. Tudo é gravado numa única transação. CPF, senha, estabelecimento e usuário **não** são editáveis: esses campos são descartados pela validação global (`whitelist`). A senha não muda, então o profissional continua entrando com a mesma senha (e com o e-mail novo, se ele mudou).
+- **Payload de Requisição** (todos os campos são opcionais e seguem as mesmas validações do `POST`):
+  ```json
+  {
+    "nome": "Mariana",
+    "sobrenome": "Costa Lima",
+    "email": "mariana.lima@email.com",
+    "telefone": "31988887777",
+    "servicoIds": ["c1d2e3f4-0000-4000-8000-000000000000"]
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**: o detalhe atualizado, no mesmo formato do `GET`.
+- **Respostas de Erro**:
+  - `400 Bad Request`: campo inválido, lista de serviços vazia ou serviço de outro estabelecimento (`"Algum serviço informado não pertence ao estabelecimento."`).
+  - `401`, `403` e `404`: como no `GET`.
+  - `409 Conflict`: e-mail já usado por outra pessoa (`"Email já cadastrado."`).
+
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/foto` (Troca da foto do profissional)
+- **Método**: `PATCH`
+- **Autenticação**: Sim, com as mesmas regras do `GET` de detalhes.
+- **Funcionamento**: recebe `multipart/form-data` com o arquivo no campo `foto` e substitui `profissionais.foto_perfil`. A validação é a mesma de `PATCH /api/meu-perfil-profissional/foto` (função `validarFoto` em [`common/utils/foto-perfil.ts`](../src/backend/agiliza-api/src/common/utils/foto-perfil.ts)): até 2 MB, e o tipo é conferido pelos bytes do arquivo (JPG, PNG ou WebP) e precisa bater com o tipo declarado. Gestor e profissional gravam na mesma coluna, então vale a última troca, e a foto aparece na lista do gestor, na edição e em "Meu perfil". O frontend usa esta rota depois do `POST` de cadastro e depois do `PATCH` de edição, quando o gestor escolhe uma foto.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
-  { "id": 1, "nome": "Kelven Rodrigues", "estabelecimento_id": 1 }
+  { "foto": "data:image/png;base64,iVBORw0KGgo..." }
   ```
-- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
-  ```json
-  {
-    "status": 400,
-    "errors": [
-      "CPF não pode ficar em branco",
-      "..."
-    ],
-    "message": "Bad Request"
-  }
-  ```
-- **Erro (`404 Not Found`)**:
-  ```json
-  {
-    "status": 404,
-    "error": "Profissional não encontrado.",
-    "message": "Not Found"
-  }
-  ```
+- **Respostas de Erro**:
+  - `400 Bad Request`: arquivo ausente (`"Selecione uma foto."`), acima de 2 MB (`"A foto deve ter no máximo 2 MB."`) ou que não é JPG, PNG ou WebP válido (`"A foto deve ser um arquivo JPG, PNG ou WebP válido."`). Arquivos muito acima do limite são cortados pelo próprio upload (`413`).
+  - `401`, `403` e `404`: como no `GET` de detalhes.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Exclusão do profissional)
 - **Método**: `DELETE`
-- **Autenticação**: Sim
+- **Autenticação**: Sim, com as mesmas regras do `GET` de detalhes (só o gestor dono, e só profissionais do estabelecimento da URL).
+- **Funcionamento**: a exclusão é **lógica**, para preservar o histórico. Numa única transação:
+  - as disponibilidades e os bloqueios de agenda do profissional são apagados;
+  - o usuário do profissional tem o e-mail trocado por `excluido+{id}@agiliza.invalid`, o CPF por `excluido:{id}` e a senha por um hash aleatório. O nome e o sobrenome ficam. Com isso o login deixa de funcionar, e o e-mail e o CPF ficam livres para um novo cadastro, inclusive em outro estabelecimento;
+  - `profissionais.deleted_at` é preenchido (`softDelete` do TypeORM).
+
+  Agendamentos e avaliações não são alterados. O profissional excluído deixa de aparecer em todas as consultas do TypeORM (lista, detalhes, criação de agendamento, "Meu perfil", "Minha agenda"). A busca de estabelecimentos usa `withDeleted: true` para continuar contando as avaliações dele na nota do estabelecimento. **Consultas de histórico** (por exemplo, futuras telas de agendamentos passados) também precisam de `withDeleted: true` para carregar o profissional excluído.
+- **Bloqueio**: a exclusão é recusada se o profissional tiver agendamento `pendente` ou `confirmado` com início no futuro. Agendamentos passados, concluídos ou cancelados não bloqueiam.
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
-- **Erro (`404 Not Found`)**:
-  ```json
-  {
-    "status": 404,
-    "error": "Profissional não encontrado.",
-    "message": "Not Found"
-  }
-  ```
+- **Respostas de Erro**:
+  - `401`, `403` e `404`: como no `GET` de detalhes.
+  - `409 Conflict`: `"O profissional tem agendamentos pendentes ou confirmados. Cancele ou conclua esses agendamentos antes de excluir."`
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` (Lista de agendamentos do profissional)
 - **Método**: `GET`

@@ -18,7 +18,10 @@
 .link {
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-text-muted);
+  color: var(--color-coral);
+  text-decoration: none;
+}
+
+.link:hover {
   text-decoration: underline;
-  cursor: not-allowed;
 }
