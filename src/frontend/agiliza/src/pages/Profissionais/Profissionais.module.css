@@ -134,6 +134,18 @@
   padding-top: 12px;
 }
 
+.confirmacao {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.acoesModal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 @media (max-width: 480px) {
   .acoes > * {
     flex: 1;

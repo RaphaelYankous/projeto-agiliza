@@ -46,7 +46,7 @@ export type DadosNovoProfissional = {
   servicoIds: string[]
 }
 
-type AcaoProfissional = 'cadastrar' | 'carregar' | 'salvar'
+type AcaoProfissional = 'cadastrar' | 'carregar' | 'salvar' | 'excluir'
 
 export class ProfissionalError extends Error {
   readonly campo?: 'email' | 'cpf'
@@ -131,6 +131,14 @@ export async function atualizarProfissional(
   }
 }
 
+export async function excluirProfissional(estabelecimentoId: string, id: string): Promise<void> {
+  try {
+    await api.delete(`/estabelecimentos/${estabelecimentoId}/profissionais/${id}`)
+  } catch (erro) {
+    throw erroDeProfissional(erro, 'excluir')
+  }
+}
+
 function erroDeProfissional(erro: unknown, acao: AcaoProfissional): ProfissionalError {
   if (!isAxiosError(erro) || !erro.response) {
     return new ProfissionalError(
@@ -141,6 +149,9 @@ function erroDeProfissional(erro: unknown, acao: AcaoProfissional): Profissional
   const { status, data } = erro.response
   const mensagem = typeof data?.message === 'string' ? data.message : ''
 
+  if (status === 409 && acao === 'excluir') {
+    return new ProfissionalError(mensagem || 'Não é possível excluir este profissional agora.')
+  }
   if (status === 409 && mensagem.startsWith('Email ')) {
     return new ProfissionalError('Este e-mail já está cadastrado.', 'email')
   }

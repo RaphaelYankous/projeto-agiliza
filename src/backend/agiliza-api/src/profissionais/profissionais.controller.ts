@@ -97,14 +97,16 @@ export class ProfissionaisController {
   }
 
   @Delete(':id')
+  @Roles(Role.GESTOR)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: 'Remove um profissional',
+    summary: 'Exclui um profissional do estabelecimento do gestor logado, preservando o histórico',
   })
   remove(
     @Param('estabelecimentoId') estabelecimentoId: string,
     @Param('id') id: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.profissionaisService.remove(id);
+    return this.profissionaisService.remove(estabelecimentoId, user.sub, id);
   }
 }

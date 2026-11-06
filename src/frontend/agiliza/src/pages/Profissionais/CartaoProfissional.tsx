@@ -9,9 +9,10 @@ const SERVICOS_VISIVEIS = 3
 
 type CartaoProfissionalProps = {
   profissional: ProfissionalDaLista
+  aoExcluir: (profissional: ProfissionalDaLista) => void
 }
 
-export function CartaoProfissional({ profissional }: CartaoProfissionalProps) {
+export function CartaoProfissional({ profissional, aoExcluir }: CartaoProfissionalProps) {
   const navigate = useNavigate()
   const nomeCompleto = `${profissional.nome} ${profissional.sobrenome}`
   const visiveis = profissional.servicos.slice(0, SERVICOS_VISIVEIS)
@@ -51,12 +52,20 @@ export function CartaoProfissional({ profissional }: CartaoProfissionalProps) {
       )}
       <div className={styles.rodape}>
         <ActionButton
-          variant="secondary"
+          variant="outline"
           fullWidth
           aria-label={`Editar ${nomeCompleto}`}
           onClick={() => navigate(`/gestor/profissionais/${profissional.id}/editar`)}
         >
           Editar
+        </ActionButton>
+        <ActionButton
+          variant="dangerOutline"
+          fullWidth
+          aria-label={`Excluir ${nomeCompleto}`}
+          onClick={() => aoExcluir(profissional)}
+        >
+          Excluir
         </ActionButton>
       </div>
     </article>

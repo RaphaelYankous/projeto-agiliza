@@ -9,6 +9,7 @@ import { ProfissionaisController } from '../src/profissionais/profissionais.cont
 import { ProfissionaisService } from '../src/profissionais/profissionais.service.js';
 import { Profissional } from '../src/profissionais/entities/profissional.entity.js';
 import { Servico } from '../src/servicos/entities/servico.entity.js';
+import { Agendamento } from '../src/agendamentos/entities/agendamento.entity.js';
 import { DataSource } from 'typeorm';
 import { Role, Usuario } from '../src/usuarios/entities/usuario.entity.js';
 import {
@@ -229,10 +230,12 @@ describe('Profissionais — HTTP', () => {
   const SERVICO_ID = 'c1d2e3f4-0000-4000-8000-000000000000';
   const servicos = { findBy: vi.fn() };
   const usuarios = { existsBy: vi.fn() };
-  const manager = { create: vi.fn(), save: vi.fn(), update: vi.fn() };
+  const agendamentos = { count: vi.fn() };
+  const manager = { create: vi.fn(), save: vi.fn(), update: vi.fn(), delete: vi.fn(), softDelete: vi.fn() };
   const dataSource = {
     transaction: vi.fn(),
-    getRepository: (entidade: unknown) => (entidade === Servico ? servicos : usuarios),
+    getRepository: (entidade: unknown) =>
+      entidade === Servico ? servicos : entidade === Agendamento ? agendamentos : usuarios,
   };
   const cadastro = { ...dadosPessoa, servicoIds: [SERVICO_ID] };
   beforeAll(async () => {
@@ -259,6 +262,9 @@ describe('Profissionais — HTTP', () => {
     usuarios.existsBy.mockReset().mockResolvedValue(false);
     manager.create.mockReset().mockImplementation((_entidade: unknown, dados: object) => ({ ...dados }));
     manager.update.mockReset().mockResolvedValue({ affected: 1 });
+    manager.delete.mockReset().mockResolvedValue({ affected: 1 });
+    manager.softDelete.mockReset().mockResolvedValue({ affected: 1 });
+    agendamentos.count.mockReset().mockResolvedValue(0);
     manager.save.mockReset().mockImplementation(async (_entidade: unknown, dados: object) => ({ ...dados, id: ID }));
     dataSource.transaction
       .mockReset()
@@ -477,12 +483,37 @@ describe('Profissionais — HTTP', () => {
     },
   );
 
-  it('DELETE retorna 204 sem body', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .delete(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(204);
+  const excluir = (token = contexto.token(Role.GESTOR, ID)) =>
+    request(contexto.app.getHttpServer()).delete(rotaProfissional).auth(token, { type: 'bearer' });
+
+  it('DELETE do gestor dono responde 204 e faz exclusão lógica liberando a conta', async () => {
+    const resposta = await excluir().expect(204);
     expect(resposta.text).toBe('');
-    expect(repository.remove).toHaveBeenCalledTimes(1);
+    expect(manager.softDelete).toHaveBeenCalledWith(Profissional, { id: ID });
+    expect(manager.update).toHaveBeenCalledWith(
+      Usuario,
+      { id: ID },
+      expect.objectContaining({ email: `excluido+${ID}@agiliza.invalid`, cpf: `excluido:${ID}` }),
+    );
+    expect(repository.remove).not.toHaveBeenCalled();
+  });
+
+  it('DELETE retorna 409 com agendamento futuro em aberto, sem gravar', async () => {
+    agendamentos.count.mockResolvedValueOnce(2);
+    const resposta = await excluir().expect(409);
+    expect(resposta.body.message).toBe(
+      'O profissional tem agendamentos pendentes ou confirmados. Cancele ou conclua esses agendamentos antes de excluir.',
+    );
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it('DELETE retorna 403 para estabelecimento de outro gestor', async () => {
+    await excluir(contexto.token(Role.GESTOR, 'outro-gestor')).expect(403);
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])('DELETE retorna 403 para o perfil %s', async (perfil) => {
+    await excluir(contexto.token(perfil, ID)).expect(403);
+    expect(dataSource.transaction).not.toHaveBeenCalled();
   });
 });

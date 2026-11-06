@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { listarProfissionais, type ProfissionalDaLista } from '../services/profissionaisService'
 
 export type EstadoProfissionais =
@@ -6,7 +6,7 @@ export type EstadoProfissionais =
   | { status: 'erro' }
   | { status: 'pronto'; profissionais: ProfissionalDaLista[] }
 
-export function useProfissionaisDoEstabelecimento(estabelecimentoId?: string): EstadoProfissionais {
+export function useProfissionaisDoEstabelecimento(estabelecimentoId?: string) {
   const [estado, setEstado] = useState<EstadoProfissionais>({ status: 'carregando' })
 
   useEffect(() => {
@@ -26,5 +26,13 @@ export function useProfissionaisDoEstabelecimento(estabelecimentoId?: string): E
     }
   }, [estabelecimentoId])
 
-  return estado
+  const remover = useCallback((id: string) => {
+    setEstado((atual) =>
+      atual.status === 'pronto'
+        ? { status: 'pronto', profissionais: atual.profissionais.filter((profissional) => profissional.id !== id) }
+        : atual,
+    )
+  }, [])
+
+  return { estado, remover }
 }

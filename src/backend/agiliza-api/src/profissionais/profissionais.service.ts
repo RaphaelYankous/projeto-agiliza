@@ -7,8 +7,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcrypt';
-import { DataSource, In, Not, Repository } from 'typeorm';
+import { randomUUID } from 'node:crypto';
+import { DataSource, In, MoreThan, Not, Repository } from 'typeorm';
 
+import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
+import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
+import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from './entities/profissional.entity.js';
 import { CreateProfissionalDto } from './dto/create-profissional.dto.js';
@@ -200,23 +204,33 @@ export class ProfissionaisService {
     return detalharProfissional(await this.buscarDoEstabelecimento(estabelecimentoId, id));
   }
 
-  private async buscar(id: string): Promise<Profissional> {
-    const profissional = await this.profissionalRepository.findOne({
-      where: { id },
-    });
+  async remove(estabelecimentoId: string, gestorId: string, id: string): Promise<void> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    const profissional = await this.buscarDoEstabelecimento(estabelecimentoId, id);
 
-    if (!profissional) {
-      throw new NotFoundException(
-        `Profissional com ID ${id} não encontrado.`,
+    const agendamentosEmAberto = await this.dataSource.getRepository(Agendamento).count({
+      where: {
+        profissionalId: id,
+        status: In([StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO]),
+        dataHoraInicio: MoreThan(new Date()),
+      },
+    });
+    if (agendamentosEmAberto > 0) {
+      throw new ConflictException(
+        'O profissional tem agendamentos pendentes ou confirmados. Cancele ou conclua esses agendamentos antes de excluir.',
       );
     }
 
-    return profissional;
-  }
-
-  async remove(id: string): Promise<void> {
-    const profissional = await this.buscar(id);
-
-    await this.profissionalRepository.remove(profissional);
+    const senha = await bcrypt.hash(randomUUID(), SALT_ROUNDS);
+    await this.dataSource.transaction(async (manager) => {
+      await manager.delete(DisponibilidadeProfissional, { profissionalId: id });
+      await manager.delete(BloqueioAgenda, { profissionalId: id });
+      await manager.update(
+        Usuario,
+        { id: profissional.usuarioId },
+        { email: `excluido+${id}@agiliza.invalid`, cpf: `excluido:${id}`, senha },
+      );
+      await manager.softDelete(Profissional, { id });
+    });
   }
 }

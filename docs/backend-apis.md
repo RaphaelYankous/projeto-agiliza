@@ -129,6 +129,7 @@ erDiagram
         longblob foto_perfil
         datetime created_at
         datetime updated_at
+        datetime deleted_at
     }
     ESTABELECIMENTOS {
         varchar id PK
@@ -212,7 +213,7 @@ erDiagram
 | `usuarios` | Identidade e credenciais de todos os perfis (login e JWT). | PK `id`; `email` e `cpf` únicos. | RF-001 | Implementada |
 | `gestores` | Marca que o usuário é dono/gerente (gestor). | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
 | `clientes` | Dados específicos do cliente (foto). | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
-| `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK. | RF-003 | Implementada |
+| `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK; `deleted_at` marca a exclusão lógica (*migration* `1791400000000-AdicionarDeletedAtProfissionais`). | RF-003 | Implementada |
 | `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
 | `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam (*migration* `1791300000000-CreateProfissionalServicosTable`). | PK composta (`profissional_id`, `servico_id`); FKs para `profissionais` e `servicos` (removem em cascata); índice em `servico_id`. | RF-003 | Implementada |
@@ -282,7 +283,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
-| `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão de um profissional | Sim | [Nome do Aluno] |
+| `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão lógica de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Sim | Julio de Oliveira Nascimento |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Criação de serviço no estabelecimento | Sim | Julio de Oliveira Nascimento |
@@ -755,16 +756,18 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Exclusão do profissional)
 - **Método**: `DELETE`
-- **Autenticação**: Sim
+- **Autenticação**: Sim, com as mesmas regras do `GET` de detalhes (só o gestor dono, e só profissionais do estabelecimento da URL).
+- **Funcionamento**: a exclusão é **lógica**, para preservar o histórico. Numa única transação:
+  - as disponibilidades e os bloqueios de agenda do profissional são apagados;
+  - o usuário do profissional tem o e-mail trocado por `excluido+{id}@agiliza.invalid`, o CPF por `excluido:{id}` e a senha por um hash aleatório. O nome e o sobrenome ficam. Com isso o login deixa de funcionar, e o e-mail e o CPF ficam livres para um novo cadastro, inclusive em outro estabelecimento;
+  - `profissionais.deleted_at` é preenchido (`softDelete` do TypeORM).
+
+  Agendamentos e avaliações não são alterados. O profissional excluído deixa de aparecer em todas as consultas do TypeORM (lista, detalhes, criação de agendamento, "Meu perfil", "Minha agenda"). A busca de estabelecimentos usa `withDeleted: true` para continuar contando as avaliações dele na nota do estabelecimento. **Consultas de histórico** (por exemplo, futuras telas de agendamentos passados) também precisam de `withDeleted: true` para carregar o profissional excluído.
+- **Bloqueio**: a exclusão é recusada se o profissional tiver agendamento `pendente` ou `confirmado` com início no futuro. Agendamentos passados, concluídos ou cancelados não bloqueiam.
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
-- **Erro (`404 Not Found`)**:
-  ```json
-  {
-    "status": 404,
-    "error": "Profissional não encontrado.",
-    "message": "Not Found"
-  }
-  ```
+- **Respostas de Erro**:
+  - `401`, `403` e `404`: como no `GET` de detalhes.
+  - `409 Conflict`: `"O profissional tem agendamentos pendentes ou confirmados. Cancele ou conclua esses agendamentos antes de excluir."`
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` (Lista de agendamentos do profissional)
 - **Método**: `GET`

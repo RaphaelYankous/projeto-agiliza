@@ -11,6 +11,9 @@ import { ProfissionaisService } from './profissionais.service.js';
 import { Profissional } from './entities/profissional.entity.js';
 import type { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
+import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
+import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
+import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 import {
   dadosPessoa,
@@ -37,8 +40,11 @@ function montar() {
   const estabelecimentos = repositoryMock(estabelecimento());
   const servicos = { findBy: vi.fn(async () => [servico()]) };
   const usuarios = { existsBy: vi.fn(async (_criterio: Record<string, unknown>) => false) };
+  const agendamentos = { count: vi.fn(async (_opcoes: unknown) => 0) };
   const manager = {
-    update: vi.fn(async () => ({ affected: 1 })),
+    delete: vi.fn(async () => ({ affected: 1 })),
+    softDelete: vi.fn(async () => ({ affected: 1 })),
+    update: vi.fn(async (..._args: unknown[]) => ({ affected: 1 })),
     create: vi.fn((_entidade: unknown, dados: object) => ({ ...dados })),
     save: vi.fn(async (entidade: unknown, dados: object) => ({
       ...dados,
@@ -47,14 +53,16 @@ function montar() {
   };
   const dataSource = {
     transaction: vi.fn(async (trabalho: (m: typeof manager) => Promise<unknown>) => trabalho(manager)),
-    getRepository: vi.fn((entidade: unknown) => (entidade === Servico ? servicos : usuarios)),
+    getRepository: vi.fn((entidade: unknown) =>
+      entidade === Servico ? servicos : entidade === Agendamento ? agendamentos : usuarios,
+    ),
   };
   const service = new ProfissionaisService(
     dataSource as unknown as DataSource,
     repository as unknown as Repository<Profissional>,
     estabelecimentos as unknown as Repository<Estabelecimento>,
   );
-  return { service, repository, estabelecimentos, servicos, usuarios, manager, dataSource, registro };
+  return { service, repository, estabelecimentos, servicos, usuarios, agendamentos, manager, dataSource, registro };
 }
 
 const dto = { ...dadosPessoa, servicoIds: [SERVICO_ID] };
@@ -329,23 +337,60 @@ describe('ProfissionaisService', () => {
     });
   });
 
-  it('remove rejeita profissional ausente', async () => {
-    const { service, repository } = montar();
-    repository.findOne.mockResolvedValueOnce(null);
-    await expect(service.remove(ID)).rejects.toBeInstanceOf(NotFoundException);
-    expect(repository.remove).not.toHaveBeenCalled();
-  });
+  describe('remove', () => {
+    it('bloqueia com 409 quando há agendamento futuro pendente ou confirmado, sem gravar', async () => {
+      const { service, agendamentos, dataSource } = montar();
+      agendamentos.count.mockResolvedValueOnce(1);
+      await expect(service.remove(ESTABELECIMENTO_ID, GESTOR_ID, ID)).rejects.toBeInstanceOf(ConflictException);
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
 
-  it('remove o profissional encontrado', async () => {
-    const { service, repository, registro } = montar();
-    await expect(service.remove(ID)).resolves.toBeUndefined();
-    expect(repository.remove).toHaveBeenCalledWith(registro);
-  });
+    it('conta só agendamentos pendentes ou confirmados com início no futuro', async () => {
+      const { service, agendamentos } = montar();
+      const antes = Date.now();
+      await service.remove(ESTABELECIMENTO_ID, GESTOR_ID, ID);
+      const [{ where }] = agendamentos.count.mock.calls[0] as [{ where: Record<string, { value: unknown }> }];
+      expect(where.profissionalId).toBe(ID);
+      expect(where.status.value).toEqual([StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO]);
+      expect((where.dataHoraInicio.value as Date).getTime()).toBeGreaterThanOrEqual(antes);
+    });
 
-  it('propaga restrições de exclusão do banco', async () => {
-    const { service, repository } = montar();
-    const erro = new Error('Profissional possui agendamentos');
-    repository.remove.mockRejectedValueOnce(erro);
-    await expect(service.remove(ID)).rejects.toBe(erro);
+    it('apaga agenda, libera e-mail, CPF e senha mantendo o nome e faz exclusão lógica', async () => {
+      const { service, manager } = montar();
+      await service.remove(ESTABELECIMENTO_ID, GESTOR_ID, ID);
+      expect(manager.delete).toHaveBeenCalledWith(DisponibilidadeProfissional, { profissionalId: ID });
+      expect(manager.delete).toHaveBeenCalledWith(BloqueioAgenda, { profissionalId: ID });
+      const [entidade, criterio, dados] = manager.update.mock.calls[0] as [unknown, unknown, Record<string, string>];
+      expect(entidade).toBe(Usuario);
+      expect(criterio).toEqual({ id: ID });
+      expect(dados).toEqual({
+        email: `excluido+${ID}@agiliza.invalid`,
+        cpf: `excluido:${ID}`,
+        senha: expect.any(String),
+      });
+      expect(dados).not.toHaveProperty('nome');
+      expect(await bcrypt.compare(dadosPessoa.senha, dados.senha)).toBe(false);
+      expect(manager.softDelete).toHaveBeenCalledWith(Profissional, { id: ID });
+    });
+
+    it('rejeita estabelecimento de outro gestor com 403 sem gravar', async () => {
+      const { service, dataSource } = montar();
+      await expect(service.remove(ESTABELECIMENTO_ID, 'outro-gestor', ID)).rejects.toBeInstanceOf(ForbiddenException);
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it('rejeita profissional de outro estabelecimento com 404 sem gravar', async () => {
+      const { service, repository, dataSource } = montar();
+      repository.findOne.mockResolvedValueOnce(null);
+      await expect(service.remove(ESTABELECIMENTO_ID, GESTOR_ID, ID)).rejects.toBeInstanceOf(NotFoundException);
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it('propaga falhas da transação', async () => {
+      const { service, dataSource } = montar();
+      const erro = new Error('falha no banco');
+      dataSource.transaction.mockRejectedValueOnce(erro);
+      await expect(service.remove(ESTABELECIMENTO_ID, GESTOR_ID, ID)).rejects.toBe(erro);
+    });
   });
 });

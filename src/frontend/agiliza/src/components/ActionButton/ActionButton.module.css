@@ -47,6 +47,35 @@
   background-color: var(--color-bg);
 }
 
+.outline {
+  background-color: var(--color-surface);
+  color: var(--color-navy);
+  border-color: var(--color-navy);
+}
+
+.outline:hover:not(:disabled) {
+  background-color: var(--color-info-bg);
+}
+
+.danger {
+  background-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.danger:hover:not(:disabled) {
+  filter: brightness(0.93);
+}
+
+.dangerOutline {
+  background-color: var(--color-surface);
+  color: var(--color-danger);
+  border-color: var(--color-border);
+}
+
+.dangerOutline:hover:not(:disabled) {
+  background-color: var(--color-danger-bg);
+}
+
 .fullWidth {
   width: 100%;
 }
