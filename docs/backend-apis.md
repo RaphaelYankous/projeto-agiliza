@@ -317,6 +317,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `PATCH` | `/api/meu-perfil-profissional` | Atualização do nome e sobrenome do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `PATCH` | `/api/meu-perfil-profissional/foto` | Substituição da foto do profissional autenticado (`multipart/form-data`) | Sim | Vinícius Claret Nunes |
 | `GET` | `/api/meu-perfil-profissional/avaliacoes` | Avaliações recebidas e nota média do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `GET` | `/api/meu-perfil-cliente` | Dados do perfil (nome, sobrenome e e-mail) do cliente autenticado | Sim |  |
+| `GET` | `/api/meu-perfil-cliente/fidelidade` | Pontos de fidelidade e meta do próximo resgate do cliente autenticado | Sim |  |
 
 O `PATCH /api/agendamentos/{id}` recebe um status inteiro: `0` (pendente), `1`
 (confirmado), `2` (concluído) ou `3` (cancelado). Ao concluir, a API credita os pontos
@@ -1828,6 +1830,67 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 </details>
 
 ---
+
+<details>
+<summary><b>3.2.10. Perfil do cliente e pontos de fidelidade</b></summary>
+ 
+> **Implementação real:** controller em [`src/backend/agiliza-api/src/perfil-cliente/perfil-cliente.controller.ts`](../src/backend/agiliza-api/src/perfil-cliente/perfil-cliente.controller.ts). Os dados do perfil e o saldo de pontos ficam no **MySQL** (TypeORM); o saldo é guardado por cliente e por estabelecimento na tabela `cliente_estabelecimentos`. O prefixo global da API é `api`, então as rotas começam em `/api/...`.
+>
+> **Autorização:** estes endpoints usam `@Roles(Role.CLIENTE)`. Um profissional ou gestor autenticado recebe `403 Forbidden`; sem token válido, a resposta é `401 Unauthorized`.
+>
+> **Identificação do titular:** o `id` do cliente **não** vai na URL. O vínculo é resolvido pelo `sub` (usuário) do JWT, o que impede um cliente de consultar o perfil ou os pontos de outro.
+>
+> **Formato dos erros:** padrão do NestJS (`statusCode`, `message` e `error`).
+ 
+#### Endpoint: `/api/meu-perfil-cliente` (Perfil do cliente)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `cliente`)
+- **Resposta Sucesso (`200 OK`)**:
+```json
+  {
+    "nome": "Camila",
+    "sobrenome": "Ferreira",
+    "email": "camila.ferreira@email.com"
+  }
+```
+  - A resposta não inclui senha, CPF, telefone nem a foto de perfil.
+- **Erro (`404 Not Found` - usuário sem vínculo de cliente)**:
+```json
+  {
+    "statusCode": 404,
+    "message": "Cliente não encontrado.",
+    "error": "Not Found"
+  }
+```
+ 
+#### Endpoint: `/api/meu-perfil-cliente/fidelidade` (Pontos de fidelidade)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `cliente`)
+- **Resposta Sucesso (`200 OK`)**:
+```json
+  {
+    "pontos": 320,
+    "meta": 400
+  }
+```
+  - `pontos`: soma do saldo do cliente em **todos** os estabelecimentos. Os pontos são creditados quando um agendamento é concluído (`PATCH /api/agendamentos/{id}` com o status de concluído), desde que o serviço tenha `pontoFidelidade` maior que zero e o estabelecimento tenha a fidelidade ativa.
+  - `meta`: pontos necessários para o próximo resgate. Hoje é um valor **fixo** (`400`), definido na constante `META_RESGATE_PONTOS`, em `src/fidelidade/fidelidade.constants.ts`, até a regra de resgate ser definida.
+  - O quanto falta para o resgate (`meta - pontos`) é calculado pela interface.
+  - Cliente sem pontos recebe `{ "pontos": 0, "meta": 400 }` (`200 OK`).
+  - Ainda não existe resgate: o saldo apenas acumula.
+- **Erro (`404 Not Found` - usuário sem vínculo de cliente)**:
+```json
+  {
+    "statusCode": 404,
+    "message": "Cliente não encontrado.",
+    "error": "Not Found"
+  }
+```
+ 
+</details>
+
+---
+ 
 
 ### 3.3. Segurança e Autorização
 

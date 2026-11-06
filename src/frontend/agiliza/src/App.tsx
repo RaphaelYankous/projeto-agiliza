@@ -11,6 +11,7 @@ import { Profissionais } from './pages/Profissionais'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { AgendaProfissional } from './pages/AgendaProfissional/AgendaProfissional'
+import { PerfilCliente } from './pages/PerfilCliente/PerfilCliente'
 import { PerfilProfissional } from './pages/PerfilProfissional/PerfilProfissional'
 import { Bloqueios } from './pages/Bloqueios/Bloqueios'
 import { RotaPorPerfil } from './routes/RotaPorPerfil'
@@ -32,6 +33,9 @@ function App() {
                 <Route path="/gestor" element={<PainelGestor />} />
                 <Route path="/gestor/profissionais" element={<Profissionais />} />
                 <Route path="/gestor/profissionais/novo" element={<NovoProfissional />} />
+              </Route>
+              <Route element={<RotaPorPerfil perfis={['cliente']} />}>
+                <Route path="/cliente/perfil" element={<PerfilCliente />} />
               </Route>
               <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
 

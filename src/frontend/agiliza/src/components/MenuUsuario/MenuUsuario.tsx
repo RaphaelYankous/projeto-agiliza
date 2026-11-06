@@ -3,8 +3,15 @@ import { Link } from 'react-router'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
+import type { Perfil } from '../../services/sessao'
 import { Icone } from '../Icone'
 import styles from './MenuUsuario.module.css'
+
+// Perfis sem tela de perfil ficam com o item "Perfil" desabilitado.
+const CAMINHO_PERFIL: Partial<Record<Perfil, string>> = {
+  profissional: '/perfil',
+  cliente: '/cliente/perfil',
+}
 
 export function MenuUsuario() {
   const { usuario, sair } = useAuth()
@@ -17,6 +24,8 @@ export function MenuUsuario() {
   useFecharAoInteragirFora(containerRef, aberto, fechar)
 
   if (!usuario) return null
+
+  const caminhoPerfil = CAMINHO_PERFIL[usuario.perfil]
 
   const aoSair = () => {
     fechar()
@@ -42,8 +51,8 @@ export function MenuUsuario() {
           <p className={styles.email} title={usuario.email}>
             {usuario.email}
           </p>
-          {usuario.perfil === 'profissional' ? (
-            <Link to="/perfil" role="menuitem" className={styles.item} onClick={fechar}>
+          {caminhoPerfil ? (
+            <Link to={caminhoPerfil} role="menuitem" className={styles.item} onClick={fechar}>
               <Icone nome="pessoa" tamanho={18} />
               Perfil
             </Link>
