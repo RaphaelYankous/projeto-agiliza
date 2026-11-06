@@ -47,6 +47,20 @@
   color: var(--color-text-muted);
 }
 
+.inputWrapper:has(.input:read-only) {
+  background-color: var(--color-neutral-100);
+}
+
+.inputWrapper:has(.input:read-only):focus-within {
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+.input:read-only {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
 .toggle {
   display: flex;
   align-items: center;

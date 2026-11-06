@@ -21,6 +21,21 @@ export type ProfissionalDaLista = {
   servicos: ServicoDoEstabelecimento[]
 }
 
+export type ProfissionalDetalhe = {
+  id: string
+  nome: string
+  sobrenome: string
+  email: string
+  cpf: string
+  telefone: string
+  servicos: ServicoDoEstabelecimento[]
+}
+
+export type DadosEdicaoProfissional = Pick<
+  DadosNovoProfissional,
+  'nome' | 'sobrenome' | 'email' | 'telefone' | 'servicoIds'
+>
+
 export type DadosNovoProfissional = {
   nome: string
   sobrenome: string
@@ -31,7 +46,9 @@ export type DadosNovoProfissional = {
   servicoIds: string[]
 }
 
-export class CadastroProfissionalError extends Error {
+type AcaoProfissional = 'cadastrar' | 'carregar' | 'salvar'
+
+export class ProfissionalError extends Error {
   readonly campo?: 'email' | 'cpf'
 
   constructor(message: string, campo?: 'email' | 'cpf') {
@@ -63,6 +80,20 @@ export async function listarProfissionais(estabelecimentoId: string): Promise<Pr
   return data
 }
 
+export async function buscarProfissional(
+  estabelecimentoId: string,
+  id: string,
+): Promise<ProfissionalDetalhe> {
+  try {
+    const { data } = await api.get<ProfissionalDetalhe>(
+      `/estabelecimentos/${estabelecimentoId}/profissionais/${id}`,
+    )
+    return data
+  } catch (erro) {
+    throw erroDeProfissional(erro, 'carregar')
+  }
+}
+
 export async function cadastrarProfissional(
   estabelecimentoId: string,
   dados: DadosNovoProfissional,
@@ -78,14 +109,32 @@ export async function cadastrarProfissional(
       servicoIds: dados.servicoIds,
     })
   } catch (erro) {
-    throw erroDeCadastro(erro)
+    throw erroDeProfissional(erro, 'cadastrar')
   }
 }
 
-function erroDeCadastro(erro: unknown): CadastroProfissionalError {
+export async function atualizarProfissional(
+  estabelecimentoId: string,
+  id: string,
+  dados: DadosEdicaoProfissional,
+): Promise<void> {
+  try {
+    await api.patch(`/estabelecimentos/${estabelecimentoId}/profissionais/${id}`, {
+      nome: dados.nome.trim(),
+      sobrenome: dados.sobrenome.trim(),
+      email: dados.email.trim(),
+      telefone: somenteDigitos(dados.telefone),
+      servicoIds: dados.servicoIds,
+    })
+  } catch (erro) {
+    throw erroDeProfissional(erro, 'salvar')
+  }
+}
+
+function erroDeProfissional(erro: unknown, acao: AcaoProfissional): ProfissionalError {
   if (!isAxiosError(erro) || !erro.response) {
-    return new CadastroProfissionalError(
-      'Não foi possível cadastrar o profissional. Verifique sua conexão e tente novamente.',
+    return new ProfissionalError(
+      `Não foi possível ${acao} o profissional. Verifique sua conexão e tente novamente.`,
     )
   }
 
@@ -93,17 +142,22 @@ function erroDeCadastro(erro: unknown): CadastroProfissionalError {
   const mensagem = typeof data?.message === 'string' ? data.message : ''
 
   if (status === 409 && mensagem.startsWith('Email ')) {
-    return new CadastroProfissionalError('Este e-mail já está cadastrado.', 'email')
+    return new ProfissionalError('Este e-mail já está cadastrado.', 'email')
   }
   if (status === 409 && mensagem.startsWith('CPF ')) {
-    return new CadastroProfissionalError('Este CPF já está cadastrado.', 'cpf')
+    return new ProfissionalError('Este CPF já está cadastrado.', 'cpf')
   }
-  if (status === 409) return new CadastroProfissionalError('E-mail ou CPF já cadastrado.')
+  if (status === 409) return new ProfissionalError('E-mail ou CPF já cadastrado.')
+  if (status === 404) return new ProfissionalError('Profissional não encontrado.')
   if (status === 403) {
-    return new CadastroProfissionalError('Você não tem permissão para cadastrar profissionais neste estabelecimento.')
+    return new ProfissionalError(
+      acao === 'cadastrar'
+        ? 'Você não tem permissão para cadastrar profissionais neste estabelecimento.'
+        : 'Você não tem permissão para acessar este profissional.',
+    )
   }
   if (status === 400) {
-    return new CadastroProfissionalError('Alguns dados foram recusados pelo servidor. Revise os campos e tente novamente.')
+    return new ProfissionalError('Alguns dados foram recusados pelo servidor. Revise os campos e tente novamente.')
   }
-  return new CadastroProfissionalError('Não foi possível cadastrar o profissional agora. Tente novamente em instantes.')
+  return new ProfissionalError(`Não foi possível ${acao} o profissional agora. Tente novamente em instantes.`)
 }

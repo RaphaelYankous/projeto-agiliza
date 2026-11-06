@@ -126,6 +126,14 @@
   list-style: none;
 }
 
+.rodape {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
 @media (max-width: 480px) {
   .acoes > * {
     flex: 1;

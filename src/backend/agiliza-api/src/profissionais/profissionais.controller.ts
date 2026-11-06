@@ -65,23 +65,32 @@ export class ProfissionaisController {
   }
 
   @Get(':id')
+  @Roles(Role.GESTOR)
   @ApiOperation({
-    summary: 'Recupera os detalhes de um profissional por ID',
+    summary: 'Recupera os dados de um profissional do estabelecimento do gestor logado',
   })
-  findOne(@Param('id') id: string) {
-    return this.profissionaisService.findOne(id);
+  findOne(
+    @Param('estabelecimentoId') estabelecimentoId: string,
+    @Param('id') id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.profissionaisService.findOne(estabelecimentoId, user.sub, id);
   }
 
   @Patch(':id')
+  @Roles(Role.GESTOR)
   @ApiOperation({
-    summary: 'Atualiza dados de um profissional',
+    summary: 'Atualiza nome, sobrenome, e-mail, telefone e serviços de um profissional do estabelecimento do gestor logado',
   })
   update(
     @Param('estabelecimentoId') estabelecimentoId: string,
     @Param('id') id: string,
+    @CurrentUser() user: JwtPayload,
     @Body() updateProfissionalDto: UpdateProfissionalDto,
   ) {
     return this.profissionaisService.update(
+      estabelecimentoId,
+      user.sub,
       id,
       updateProfissionalDto,
     );

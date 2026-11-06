@@ -280,8 +280,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `DELETE` | `/api/avaliacoes/{id}` | Exclusão de uma avaliação | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento (só o gestor dono) | Sim | [Nome do Aluno] |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
-| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional | Sim | [Nome do Aluno] |
-| `PUT` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
+| `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão de um profissional | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Sim | Julio de Oliveira Nascimento |
@@ -714,61 +714,44 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Detalhes do profissional)
 - **Método**: `GET`
-- **Autenticação**: Sim
+- **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
+- **Funcionamento**: busca o profissional pelo `id` **dentro do estabelecimento da URL**. Um profissional de outro estabelecimento responde `404`, como se não existisse. A resposta é montada em [`profissional-detalhe.ts`](../src/backend/agiliza-api/src/profissionais/profissional-detalhe.ts) e não inclui senha nem foto. É usada pela tela de edição do frontend.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-    "id": 1,
-    "cpf": "123.456.789-00",
-    "nome": "Kelven Rodrigues",
-    "email": "kelven@clasica.com.br",
-    "foto_perfil": "https://cdn.agiliza.com.br/profissionais/1/perfil.jpg",
-    "telefone": "(31) 99888-1122",
-    "estabelecimento": { "id": 1, "nome": "Barbearia Clássica" },
-    "horarios": [
-      { "dia_semana": 2, "inicio": "09:00", "fim": "18:00" }
-    ],
-    "servicos": [
-      { "id": 1, "nome": "Corte Clássico", "preco": 45.0, "duracao": 40 }
-    ]
+    "id": "a1b2c3d4-0000-4000-8000-000000000000",
+    "nome": "Mariana",
+    "sobrenome": "Costa",
+    "email": "mariana.costa@email.com",
+    "cpf": "12345678909",
+    "telefone": "31999998888",
+    "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
   }
   ```
-- **Erro (`404 Not Found`)**:
-  ```json
-  {
-    "status": 404,
-    "error": "Profissional não encontrado.",
-    "message": "Not Found"
-  }
-  ```
+- **Respostas de Erro**:
+  - `401 Unauthorized`: sem token ou token inválido.
+  - `403 Forbidden`: perfil diferente de `gestor`, ou estabelecimento de outro gestor.
+  - `404 Not Found`: estabelecimento inexistente, ou profissional inexistente ou de outro estabelecimento (`"Profissional com ID {id} não encontrado."`).
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Edição de profissional)
-- **Método**: `PUT`
-- **Autenticação**: Sim
-- **Payload de Requisição**: mesmo formato do `POST`, com campos atualizáveis.
-- **Resposta Sucesso (`200 OK`)**:
-  ```json
-  { "id": 1, "nome": "Kelven Rodrigues", "estabelecimento_id": 1 }
-  ```
-- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+- **Método**: `PATCH`
+- **Autenticação**: Sim, com as mesmas regras do `GET` acima.
+- **Funcionamento**: altera só os campos enviados. Nome, sobrenome, e-mail e telefone mudam no usuário do profissional, e `servicoIds` substitui a lista de serviços. Tudo é gravado numa única transação. CPF, senha, estabelecimento e usuário **não** são editáveis: esses campos são descartados pela validação global (`whitelist`). A senha não muda, então o profissional continua entrando com a mesma senha (e com o e-mail novo, se ele mudou).
+- **Payload de Requisição** (todos os campos são opcionais e seguem as mesmas validações do `POST`):
   ```json
   {
-    "status": 400,
-    "errors": [
-      "CPF não pode ficar em branco",
-      "..."
-    ],
-    "message": "Bad Request"
+    "nome": "Mariana",
+    "sobrenome": "Costa Lima",
+    "email": "mariana.lima@email.com",
+    "telefone": "31988887777",
+    "servicoIds": ["c1d2e3f4-0000-4000-8000-000000000000"]
   }
   ```
-- **Erro (`404 Not Found`)**:
-  ```json
-  {
-    "status": 404,
-    "error": "Profissional não encontrado.",
-    "message": "Not Found"
-  }
-  ```
+- **Resposta Sucesso (`200 OK`)**: o detalhe atualizado, no mesmo formato do `GET`.
+- **Respostas de Erro**:
+  - `400 Bad Request`: campo inválido, lista de serviços vazia ou serviço de outro estabelecimento (`"Algum serviço informado não pertence ao estabelecimento."`).
+  - `401`, `403` e `404`: como no `GET`.
+  - `409 Conflict`: e-mail já usado por outra pessoa (`"Email já cadastrado."`).
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Exclusão do profissional)
 - **Método**: `DELETE`

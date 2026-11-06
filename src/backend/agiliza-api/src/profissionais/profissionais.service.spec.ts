@@ -38,6 +38,7 @@ function montar() {
   const servicos = { findBy: vi.fn(async () => [servico()]) };
   const usuarios = { existsBy: vi.fn(async (_criterio: Record<string, unknown>) => false) };
   const manager = {
+    update: vi.fn(async () => ({ affected: 1 })),
     create: vi.fn((_entidade: unknown, dados: object) => ({ ...dados })),
     save: vi.fn(async (entidade: unknown, dados: object) => ({
       ...dados,
@@ -215,32 +216,125 @@ describe('ProfissionaisService', () => {
     });
   });
 
-  it('atualiza parcialmente sem apagar o usuário vinculado', async () => {
-    const { service } = montar();
-    await expect(
-      service.update(ID, { estabelecimentoId: 'outro-estabelecimento' }),
-    ).resolves.toMatchObject({ usuarioId: ID, estabelecimentoId: 'outro-estabelecimento' });
-  });
+  describe('findOne', () => {
+    it('busca no estabelecimento da URL e devolve o detalhe sem senha', async () => {
+      const { service, repository, registro } = montar();
+      Object.assign(registro, { servicos: [servico()] });
+      const detalhe = await service.findOne(ESTABELECIMENTO_ID, GESTOR_ID, ID);
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: { id: ID, estabelecimentoId: ESTABELECIMENTO_ID },
+        relations: { servicos: true },
+      });
+      expect(detalhe).toEqual({
+        id: ID,
+        nome: dadosPessoa.nome,
+        sobrenome: dadosPessoa.sobrenome,
+        email: dadosPessoa.email,
+        cpf: dadosPessoa.cpf,
+        telefone: dadosPessoa.telefone,
+        servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+      });
+    });
 
-  it('rejeita troca para estabelecimento inexistente sem gravar', async () => {
-    const { service, repository, estabelecimentos } = montar();
-    estabelecimentos.existsBy.mockResolvedValueOnce(false);
-    await expect(
-      service.update(ID, { estabelecimentoId: 'estabelecimento-inexistente' }),
-    ).rejects.toBeInstanceOf(NotFoundException);
-    expect(repository.update).not.toHaveBeenCalled();
-  });
+    it('rejeita estabelecimento de outro gestor com 403', async () => {
+      const { service, repository } = montar();
+      await expect(service.findOne(ESTABELECIMENTO_ID, 'outro-gestor', ID)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      expect(repository.findOne).not.toHaveBeenCalled();
+    });
 
-  it.each(['findOne', 'update', 'remove'] as const)(
-    '%s rejeita profissional ausente',
-    async (metodo) => {
+    it('rejeita profissional de outro estabelecimento com 404', async () => {
       const { service, repository } = montar();
       repository.findOne.mockResolvedValueOnce(null);
-      await expect(service[metodo](ID, {})).rejects.toBeInstanceOf(NotFoundException);
-      expect(repository.save).not.toHaveBeenCalled();
-      expect(repository.remove).not.toHaveBeenCalled();
-    },
-  );
+      await expect(service.findOne(ESTABELECIMENTO_ID, GESTOR_ID, ID)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('update', () => {
+    it('altera só os campos enviados do usuário, sem tocar na senha nem nos serviços', async () => {
+      const { service, manager } = montar();
+      await service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { nome: 'Bia', telefone: '31988887777' });
+      expect(manager.update).toHaveBeenCalledWith(Usuario, { id: ID }, { nome: 'Bia', telefone: '31988887777' });
+      expect(manager.save).not.toHaveBeenCalled();
+    });
+
+    it('troca os serviços na mesma transação', async () => {
+      const { service, manager, servicos, registro } = montar();
+      await service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { servicoIds: [SERVICO_ID] });
+      expect(servicos.findBy).toHaveBeenCalledWith({ id: expect.anything(), estabelecimentoId: ESTABELECIMENTO_ID });
+      expect(manager.save).toHaveBeenCalledWith(Profissional, expect.objectContaining({ id: ID, servicos: [servico()] }));
+      expect(registro.servicos).toEqual([servico()]);
+      expect(manager.update).not.toHaveBeenCalled();
+    });
+
+    it('devolve o detalhe atualizado', async () => {
+      const { service } = montar();
+      await expect(service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { nome: 'Bia' })).resolves.toMatchObject({
+        id: ID,
+        cpf: dadosPessoa.cpf,
+      });
+    });
+
+    it('rejeita e-mail de outra pessoa com 409 sem gravar', async () => {
+      const { service, usuarios, dataSource } = montar();
+      usuarios.existsBy.mockResolvedValueOnce(true);
+      await expect(
+        service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { email: 'outra@example.com' }),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(usuarios.existsBy).toHaveBeenCalledWith({ email: 'outra@example.com', id: expect.anything() });
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it('aceita o próprio e-mail do profissional', async () => {
+      const { service, manager } = montar();
+      await service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { email: dadosPessoa.email });
+      expect(manager.update).toHaveBeenCalledWith(Usuario, { id: ID }, { email: dadosPessoa.email });
+    });
+
+    it('converte duplicidade detectada pelo banco em 409', async () => {
+      const { service, dataSource } = montar();
+      dataSource.transaction.mockRejectedValueOnce({ code: 'ER_DUP_ENTRY' });
+      await expect(
+        service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { email: 'nova@example.com' }),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('rejeita serviço de outro estabelecimento com 400 sem gravar', async () => {
+      const { service, servicos, dataSource } = montar();
+      servicos.findBy.mockResolvedValueOnce([]);
+      await expect(
+        service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { servicoIds: [SERVICO_ID] }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it('rejeita estabelecimento de outro gestor com 403 sem gravar', async () => {
+      const { service, dataSource } = montar();
+      await expect(
+        service.update(ESTABELECIMENTO_ID, 'outro-gestor', ID, { nome: 'Bia' }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    it('rejeita profissional de outro estabelecimento com 404 sem gravar', async () => {
+      const { service, repository, dataSource } = montar();
+      repository.findOne.mockResolvedValueOnce(null);
+      await expect(
+        service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { nome: 'Bia' }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+  });
+
+  it('remove rejeita profissional ausente', async () => {
+    const { service, repository } = montar();
+    repository.findOne.mockResolvedValueOnce(null);
+    await expect(service.remove(ID)).rejects.toBeInstanceOf(NotFoundException);
+    expect(repository.remove).not.toHaveBeenCalled();
+  });
 
   it('remove o profissional encontrado', async () => {
     const { service, repository, registro } = montar();

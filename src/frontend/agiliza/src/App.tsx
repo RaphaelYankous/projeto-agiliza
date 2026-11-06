@@ -9,6 +9,7 @@ import { EditarEstabelecimento } from './pages/Gestor/EditarEstabelecimento'
 import { Estabelecimento } from './pages/Estabelecimento'
 import { PainelGestor } from './pages/Gestor/Painel'
 import { NovoProfissional } from './pages/NovoProfissional'
+import { EditarProfissional } from './pages/EditarProfissional'
 import { Profissionais } from './pages/Profissionais'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
@@ -36,6 +37,7 @@ function App() {
                 <Route path="/gestor/editar-estabelecimento" element={<EditarEstabelecimento />} />
                 <Route path="/gestor/profissionais" element={<Profissionais />} />
                 <Route path="/gestor/profissionais/novo" element={<NovoProfissional />} />
+                <Route path="/gestor/profissionais/:id/editar" element={<EditarProfissional />} />
               </Route>
               <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
 

@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router'
+import { ActionButton } from '../../components/ActionButton'
 import { Chip } from '../../components/Chip'
 import { Icone } from '../../components/Icone'
 import type { ProfissionalDaLista } from '../../services/profissionaisService'
@@ -10,6 +12,7 @@ type CartaoProfissionalProps = {
 }
 
 export function CartaoProfissional({ profissional }: CartaoProfissionalProps) {
+  const navigate = useNavigate()
   const nomeCompleto = `${profissional.nome} ${profissional.sobrenome}`
   const visiveis = profissional.servicos.slice(0, SERVICOS_VISIVEIS)
   const restantes = profissional.servicos.slice(SERVICOS_VISIVEIS)
@@ -46,6 +49,16 @@ export function CartaoProfissional({ profissional }: CartaoProfissionalProps) {
           )}
         </ul>
       )}
+      <div className={styles.rodape}>
+        <ActionButton
+          variant="secondary"
+          fullWidth
+          aria-label={`Editar ${nomeCompleto}`}
+          onClick={() => navigate(`/gestor/profissionais/${profissional.id}/editar`)}
+        >
+          Editar
+        </ActionButton>
+      </div>
     </article>
   )
 }
