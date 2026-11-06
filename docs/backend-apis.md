@@ -1968,7 +1968,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **527 testes unitários em 34 arquivos e 372 testes HTTP em 9 arquivos**.
+Na verificação passaram **572 testes unitários em 37 arquivos e 416 testes HTTP em 11 arquivos**.
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -1993,6 +1993,8 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de notificação após o commit | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
 | E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |
+| Perfil do cliente | Unitário + contrato HTTP | Consulta do perfil sem dados sensíveis (apenas nome, sobrenome e e-mail), pontos de fidelidade somados pelo cliente do token com a meta de resgate, saldo zero, titular resolvido pelo token com id enviado na requisição ignorado, 401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Fidelidade | Unitário + fluxo HTTP de agendamentos e do perfil do cliente | Primeiro crédito, incremento e consulta do saldo no service, soma do total de pontos do cliente (com e sem saldo), pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito e de consulta aprovados; integração com banco pendente |
 
 Os testes seguem o contrato atualmente implementado. A persistência simulada verifica as chamadas e a ordem das operações transacionais, mas não comprova rollback, constraints ou concorrência em bancos reais.
 
