@@ -7,10 +7,13 @@ export type EstabelecimentoGestor = {
   cnpj: string
   email: string
   endereco: string
+  latitude: number
+  longitude: number
   telefone: string
   descricao?: string
   horarioAbertura: string
   horarioFechamento: string
+  diasFuncionamento?: string[]
   fidelidade: boolean
 }
 

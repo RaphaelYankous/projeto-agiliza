@@ -1920,6 +1920,15 @@ A verificação de papéis segue o padrão de **decorators e guards** do NestJS:
 - Decorator `@Roles('gestor')` aplicado a controllers/rotas, gravando os papéis permitidos como metadados via `Reflector`;
 - Um `RolesGuard` que lê esses metadados e compara com `request.user.perfil` (extraído do JWT), devolvendo `403 Forbidden` em caso de perfil não autorizado;
 
+#### Validação de entrada
+
+O `I18nValidationPipe` global (`src/app.setup.ts`) valida o corpo e os parâmetros de consulta de todas as rotas pelos DTOs, com duas opções:
+
+- **`whitelist: true`**: campos que não estão declarados no DTO são descartados antes de chegar ao controller. Assim, um `id`, `gestorId` ou qualquer outra coluna enviada no corpo não é copiada para a entidade. Sem isso, um `PATCH` ou `POST` com o `id` de outro registro fazia o `save` do TypeORM sobrescrever esse registro. Os campos descartados são ignorados em silêncio: a API não responde `400` por causa deles.
+- **`transformOptions: { exposeUnsetFields: false }`**: campos opcionais que não vieram na requisição não aparecem no DTO como `undefined`. Sem isso, um `PATCH` parcial apagaria os campos omitidos ao fazer `Object.assign` na entidade.
+
+Ao criar um DTO, todo campo aceito precisa ter ao menos um decorator do `class-validator` (por exemplo, `@IsOptional()` ou `@IsString()`). Um campo só com `@ApiProperty()` é descartado.
+
 ---
 
 # 4. Estratégia e Relatório de Testes Automatizados

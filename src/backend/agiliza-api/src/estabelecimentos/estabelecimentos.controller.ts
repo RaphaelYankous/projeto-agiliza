@@ -27,9 +27,10 @@ export class EstabelecimentosController {
   constructor(private readonly estabelecimentosService: EstabelecimentosService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Cadastra um novo estabelecimento' })
-  create(@Body() createDto: CreateEstabelecimentoDto) {
-    return this.estabelecimentosService.create(createDto);
+  @Roles(Role.GESTOR)
+  @ApiOperation({ summary: 'Cadastra um novo estabelecimento para o gestor logado' })
+  create(@CurrentUser() user: JwtPayload, @Body() createDto: CreateEstabelecimentoDto) {
+    return this.estabelecimentosService.create({ ...createDto, gestorId: user.sub });
   }
 
   @Get()
@@ -66,18 +67,21 @@ export class EstabelecimentosController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Atualiza dados de um estabelecimento' })
+  @Roles(Role.GESTOR)
+  @ApiOperation({ summary: 'Atualiza dados de um estabelecimento do gestor logado' })
   update(
+    @CurrentUser() user: JwtPayload,
     @Param('id') id: string,
     @Body() updateDto: UpdateEstabelecimentoDto,
   ) {
-    return this.estabelecimentosService.update(id, updateDto);
+    return this.estabelecimentosService.update(id, user.sub, updateDto);
   }
 
   @Delete(':id')
+  @Roles(Role.GESTOR)
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Remove um estabelecimento' })
-  remove(@Param('id') id: string) {
-    return this.estabelecimentosService.remove(id);
+  @ApiOperation({ summary: 'Remove um estabelecimento do gestor logado' })
+  remove(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.estabelecimentosService.remove(id, user.sub);
   }
 }

@@ -4,6 +4,8 @@ import { AuthProvider } from './contexts/AuthProvider'
 import { FotoPerfilProvider } from './contexts/FotoPerfilProvider'
 import { Buscar } from './pages/Busca'
 import { Cadastro } from './pages/Cadastro'
+import { CriarEstabelecimento } from './pages/Gestor/CriarEstabelecimento'
+import { EditarEstabelecimento } from './pages/Gestor/EditarEstabelecimento'
 import { Estabelecimento } from './pages/Estabelecimento'
 import { PainelGestor } from './pages/Gestor/Painel'
 import { NovoProfissional } from './pages/NovoProfissional'
@@ -31,6 +33,8 @@ function App() {
               <Route path="/buscar" element={<Buscar />} />
               <Route element={<RotaPorPerfil perfis={['gestor']} />}>
                 <Route path="/gestor" element={<PainelGestor />} />
+                <Route path="/gestor/criar-estabelecimento" element={<CriarEstabelecimento />} />
+                <Route path="/gestor/editar-estabelecimento" element={<EditarEstabelecimento />} />
                 <Route path="/gestor/profissionais" element={<Profissionais />} />
                 <Route path="/gestor/profissionais/novo" element={<NovoProfissional />} />
               </Route>
