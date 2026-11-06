@@ -283,6 +283,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
+| `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/foto` | Troca da foto de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão lógica de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Sim | Julio de Oliveira Nascimento |
@@ -716,7 +717,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Detalhes do profissional)
 - **Método**: `GET`
 - **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
-- **Funcionamento**: busca o profissional pelo `id` **dentro do estabelecimento da URL**. Um profissional de outro estabelecimento responde `404`, como se não existisse. A resposta é montada em [`profissional-detalhe.ts`](../src/backend/agiliza-api/src/profissionais/profissional-detalhe.ts) e não inclui senha nem foto. É usada pela tela de edição do frontend.
+- **Funcionamento**: busca o profissional pelo `id` **dentro do estabelecimento da URL**. Um profissional de outro estabelecimento responde `404`, como se não existisse. A resposta é montada em [`profissional-detalhe.ts`](../src/backend/agiliza-api/src/profissionais/profissional-detalhe.ts) e não inclui a senha. A foto vem como data URL, ou `null`. É usada pela tela de edição do frontend.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
@@ -726,6 +727,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "email": "mariana.costa@email.com",
     "cpf": "12345678909",
     "telefone": "31999998888",
+    "foto": "data:image/png;base64,iVBORw0KGgo...",
     "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
   }
   ```
@@ -753,6 +755,18 @@ Cada tópico abaixo pode ser expandido individualmente.
   - `400 Bad Request`: campo inválido, lista de serviços vazia ou serviço de outro estabelecimento (`"Algum serviço informado não pertence ao estabelecimento."`).
   - `401`, `403` e `404`: como no `GET`.
   - `409 Conflict`: e-mail já usado por outra pessoa (`"Email já cadastrado."`).
+
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/foto` (Troca da foto do profissional)
+- **Método**: `PATCH`
+- **Autenticação**: Sim, com as mesmas regras do `GET` de detalhes.
+- **Funcionamento**: recebe `multipart/form-data` com o arquivo no campo `foto` e substitui `profissionais.foto_perfil`. A validação é a mesma de `PATCH /api/meu-perfil-profissional/foto` (função `validarFoto` em [`common/utils/foto-perfil.ts`](../src/backend/agiliza-api/src/common/utils/foto-perfil.ts)): até 2 MB, e o tipo é conferido pelos bytes do arquivo (JPG, PNG ou WebP) e precisa bater com o tipo declarado. Gestor e profissional gravam na mesma coluna, então vale a última troca, e a foto aparece na lista do gestor, na edição e em "Meu perfil". O frontend usa esta rota depois do `POST` de cadastro e depois do `PATCH` de edição, quando o gestor escolhe uma foto.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "foto": "data:image/png;base64,iVBORw0KGgo..." }
+  ```
+- **Respostas de Erro**:
+  - `400 Bad Request`: arquivo ausente (`"Selecione uma foto."`), acima de 2 MB (`"A foto deve ter no máximo 2 MB."`) ou que não é JPG, PNG ou WebP válido (`"A foto deve ser um arquivo JPG, PNG ou WebP válido."`). Arquivos muito acima do limite são cortados pelo próprio upload (`413`).
+  - `401`, `403` e `404`: como no `GET` de detalhes.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` (Exclusão do profissional)
 - **Método**: `DELETE`

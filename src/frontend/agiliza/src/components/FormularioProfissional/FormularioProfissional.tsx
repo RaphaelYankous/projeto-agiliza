@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ActionButton } from '../ActionButton'
 import { Alert } from '../Alert'
+import { CampoFoto } from '../CampoFoto'
 import { SelecaoChips, type OpcaoChip } from '../SelecaoChips'
 import { TextField } from '../TextField'
 import {
@@ -14,14 +15,15 @@ import {
   validarEmail,
   validarObrigatorio,
   validarSenha,
+  validarArquivoFoto,
   validarTelefone,
 } from '../../utils/validacao'
 import styles from './FormularioProfissional.module.css'
 
-export type ValoresProfissional = DadosNovoProfissional
+export type ValoresProfissional = DadosNovoProfissional & { foto?: File }
 
-type Campos = Omit<ValoresProfissional, 'servicoIds'>
-type Erros = Partial<Record<keyof Campos | 'servicoIds', string>>
+type Campos = Omit<ValoresProfissional, 'servicoIds' | 'foto'>
+type Erros = Partial<Record<keyof Campos | 'servicoIds' | 'foto', string>>
 
 type EstadoServicos =
   | { status: 'carregando' }
@@ -32,6 +34,7 @@ type FormularioProfissionalProps = {
   modo: 'cadastro' | 'edicao'
   estabelecimentoId: string
   valoresIniciais?: ValoresProfissional
+  fotoAtual?: string | null
   textoEnviar: string
   textoEnviando: string
   aoEnviar: (valores: ValoresProfissional) => Promise<void>
@@ -65,6 +68,7 @@ export function FormularioProfissional({
   modo,
   estabelecimentoId,
   valoresIniciais = VALORES_VAZIOS,
+  fotoAtual = null,
   textoEnviar,
   textoEnviando,
   aoEnviar,
@@ -79,6 +83,7 @@ export function FormularioProfissional({
     senha: valoresIniciais.senha,
   }))
   const [servicoIds, setServicoIds] = useState<string[]>(valoresIniciais.servicoIds)
+  const [foto, setFoto] = useState<File>()
   const [servicos, setServicos] = useState<EstadoServicos>({ status: 'carregando' })
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
@@ -104,6 +109,8 @@ export function FormularioProfissional({
     }
   }, [estabelecimentoId])
 
+  const edicao = modo === 'edicao'
+
   const aoAlterar = (campo: keyof Campos) => (evento: ChangeEvent<HTMLInputElement>) => {
     let valor = evento.target.value
     if (campo === 'cpf') valor = mascararCpf(valor)
@@ -111,6 +118,12 @@ export function FormularioProfissional({
 
     setCampos((atuais) => ({ ...atuais, [campo]: valor }))
     if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
+  }
+
+  const aoEscolherFoto = (arquivo: File) => {
+    const erro = validarArquivoFoto(arquivo)
+    setErros((atuais) => ({ ...atuais, foto: erro }))
+    if (!erro) setFoto(arquivo)
   }
 
   const aoSelecionarServicos = (selecionados: string[]) => {
@@ -128,7 +141,7 @@ export function FormularioProfissional({
 
     setEnviando(true)
     try {
-      await aoEnviar({ ...campos, servicoIds })
+      await aoEnviar({ ...campos, servicoIds, foto })
     } catch (erro) {
       if (erro instanceof ProfissionalError && erro.campo) {
         const campo = erro.campo
@@ -143,11 +156,19 @@ export function FormularioProfissional({
   }
 
   const semServicos = servicos.status === 'pronto' && servicos.opcoes.length === 0
-  const edicao = modo === 'edicao'
 
   return (
     <form className={styles.cartao} onSubmit={aoSubmeter} noValidate>
       {erroServidor && <Alert variant="error">{erroServidor}</Alert>}
+
+      <CampoFoto
+        rotulo={edicao ? 'Trocar foto' : 'Escolher foto'}
+        descricao={edicao ? 'Foto do profissional' : 'Prévia da foto do profissional'}
+        fotoAtual={fotoAtual}
+        arquivo={foto}
+        aoEscolher={aoEscolherFoto}
+        erro={erros.foto}
+      />
 
       <div className={styles.linha}>
         <TextField

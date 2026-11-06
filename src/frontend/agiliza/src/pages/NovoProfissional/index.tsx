@@ -4,7 +4,7 @@ import type { AvisoNavegacao } from '../../components/AppLayout'
 import { AvisoSemEstabelecimento } from '../../components/AvisoSemEstabelecimento'
 import { FormularioProfissional, type ValoresProfissional } from '../../components/FormularioProfissional'
 import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGestor'
-import { cadastrarProfissional } from '../../services/profissionaisService'
+import { cadastrarProfissional, enviarFotoProfissional } from '../../services/profissionaisService'
 import styles from './NovoProfissional.module.css'
 
 export function NovoProfissional() {
@@ -12,10 +12,20 @@ export function NovoProfissional() {
   const estado = useEstabelecimentoDoGestor()
 
   const cadastrar = (estabelecimentoId: string) => async (valores: ValoresProfissional) => {
-    await cadastrarProfissional(estabelecimentoId, valores)
+    const id = await cadastrarProfissional(estabelecimentoId, valores)
+    const nome = `${valores.nome.trim()} ${valores.sobrenome.trim()}`
+    let fotoSalva = true
+    if (valores.foto) {
+      fotoSalva = await enviarFotoProfissional(estabelecimentoId, id, valores.foto).then(
+        () => true,
+        () => false,
+      )
+    }
     const aviso: AvisoNavegacao = {
       tipo: 'success',
-      mensagem: `Profissional ${valores.nome.trim()} ${valores.sobrenome.trim()} cadastrado com sucesso.`,
+      mensagem: fotoSalva
+        ? `Profissional ${nome} cadastrado com sucesso.`
+        : `Profissional ${nome} cadastrado com sucesso, mas a foto não foi salva. Envie a foto pela edição do profissional.`,
     }
     navigate('/', { state: { aviso } })
   }

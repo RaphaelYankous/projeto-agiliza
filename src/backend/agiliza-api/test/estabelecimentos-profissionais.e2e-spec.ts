@@ -407,6 +407,7 @@ describe('Profissionais — HTTP', () => {
       email: dadosPessoa.email,
       cpf: dadosPessoa.cpf,
       telefone: dadosPessoa.telefone,
+      foto: null,
       servicos: [],
     });
     expect(repository.findOne).toHaveBeenCalledWith({
@@ -482,6 +483,62 @@ describe('Profissionais — HTTP', () => {
       expect(repository.remove).not.toHaveBeenCalled();
     },
   );
+
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const enviarFoto = (
+    conteudo: Buffer = png,
+    token = contexto.token(Role.GESTOR, ID),
+    contentType = 'image/png',
+  ) =>
+    request(contexto.app.getHttpServer())
+      .patch(`${rotaProfissional}/foto`)
+      .auth(token, { type: 'bearer' })
+      .attach('foto', conteudo, { filename: 'foto.png', contentType });
+
+  it('PATCH /:id/foto do gestor dono grava e devolve a data URL', async () => {
+    const resposta = await enviarFoto().expect(200);
+    expect(resposta.body.foto).toMatch(/^data:image\/png;base64,/);
+    expect(repository.update).toHaveBeenCalledWith({ id: ID }, { fotoPerfil: png });
+  });
+
+  it('PATCH /:id/foto recusa arquivo que não é imagem com 400', async () => {
+    const resposta = await enviarFoto(Buffer.from('não sou uma imagem')).expect(400);
+    expect(resposta.body.message).toBe('A foto deve ser um arquivo JPG, PNG ou WebP válido.');
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /:id/foto recusa arquivo acima de 2 MB', async () => {
+    await enviarFoto(Buffer.alloc(2 * 1024 * 1024 + 1)).expect((resposta) => {
+      expect([400, 413]).toContain(resposta.status);
+    });
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /:id/foto retorna 403 para estabelecimento de outro gestor', async () => {
+    await enviarFoto(png, contexto.token(Role.GESTOR, 'outro-gestor')).expect(403);
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])('PATCH /:id/foto retorna 403 para o perfil %s', async (perfil) => {
+    await enviarFoto(png, contexto.token(perfil, ID)).expect(403);
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /:id/foto retorna 404 para profissional de outro estabelecimento', async () => {
+    repository.findOne.mockResolvedValueOnce(null);
+    await enviarFoto().expect(404);
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /:id/foto retorna 401 sem token', async () => {
+    await request(contexto.app.getHttpServer())
+      .patch(`${rotaProfissional}/foto`)
+      .attach('foto', png, { filename: 'foto.png', contentType: 'image/png' })
+      .expect(401);
+  });
 
   const excluir = (token = contexto.token(Role.GESTOR, ID)) =>
     request(contexto.app.getHttpServer()).delete(rotaProfissional).auth(token, { type: 'bearer' });

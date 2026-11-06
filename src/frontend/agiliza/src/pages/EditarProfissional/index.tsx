@@ -9,6 +9,7 @@ import {
   ProfissionalError,
   atualizarProfissional,
   buscarProfissional,
+  enviarFotoProfissional,
   type ProfissionalDetalhe,
 } from '../../services/profissionaisService'
 import styles from './EditarProfissional.module.css'
@@ -59,9 +60,19 @@ function Edicao({ estabelecimentoId, id }: { estabelecimentoId: string; id: stri
 
   const salvar = async (valores: ValoresProfissional) => {
     await atualizarProfissional(estabelecimentoId, id, valores)
+    const nome = `${valores.nome.trim()} ${valores.sobrenome.trim()}`
+    let fotoSalva = true
+    if (valores.foto) {
+      fotoSalva = await enviarFotoProfissional(estabelecimentoId, id, valores.foto).then(
+        () => true,
+        () => false,
+      )
+    }
     const aviso: AvisoNavegacao = {
       tipo: 'success',
-      mensagem: `Profissional ${valores.nome.trim()} ${valores.sobrenome.trim()} atualizado com sucesso.`,
+      mensagem: fotoSalva
+        ? `Profissional ${nome} atualizado com sucesso.`
+        : `Dados de ${nome} salvos, mas a foto não foi salva. Tente enviar a foto de novo.`,
     }
     navigate('/gestor/profissionais', { state: { aviso } })
   }
@@ -74,6 +85,7 @@ function Edicao({ estabelecimentoId, id }: { estabelecimentoId: string; id: stri
       modo="edicao"
       estabelecimentoId={estabelecimentoId}
       valoresIniciais={valoresIniciais(estado.profissional)}
+      fotoAtual={estado.profissional.foto}
       textoEnviar="Salvar alterações"
       textoEnviando="Salvando…"
       aoEnviar={salvar}

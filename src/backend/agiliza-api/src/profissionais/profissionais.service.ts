@@ -8,6 +8,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcrypt';
 import { randomUUID } from 'node:crypto';
+import { fotoPerfil, validarFoto, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { DataSource, In, MoreThan, Not, Repository } from 'typeorm';
 
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
@@ -202,6 +203,19 @@ export class ProfissionaisService {
     }
 
     return detalharProfissional(await this.buscarDoEstabelecimento(estabelecimentoId, id));
+  }
+
+  async atualizarFoto(
+    estabelecimentoId: string,
+    gestorId: string,
+    id: string,
+    arquivo?: ArquivoFoto,
+  ): Promise<{ foto: string | null }> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    await this.buscarDoEstabelecimento(estabelecimentoId, id);
+    const foto = validarFoto(arquivo);
+    await this.profissionalRepository.update({ id }, { fotoPerfil: foto });
+    return { foto: fotoPerfil(foto) };
   }
 
   async remove(estabelecimentoId: string, gestorId: string, id: string): Promise<void> {

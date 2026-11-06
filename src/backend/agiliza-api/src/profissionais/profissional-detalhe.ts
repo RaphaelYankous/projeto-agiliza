@@ -1,3 +1,4 @@
+import { fotoPerfil } from '../common/utils/foto-perfil.js';
 import { Profissional } from './entities/profissional.entity.js';
 
 export type ProfissionalDetalhe = {
@@ -7,6 +8,7 @@ export type ProfissionalDetalhe = {
   email: string;
   cpf: string;
   telefone: string;
+  foto: string | null;
   servicos: { id: string; nome: string }[];
 };
 
@@ -19,6 +21,7 @@ export function detalharProfissional(profissional: Profissional): ProfissionalDe
     email,
     cpf,
     telefone,
+    foto: fotoPerfil(profissional.fotoPerfil),
     servicos: (profissional.servicos ?? []).map(({ id, nome: nomeServico }) => ({ id, nome: nomeServico })),
   };
 }

@@ -8,9 +8,8 @@ import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { AtualizarPerfilDto } from './dto/atualizar-perfil.dto.js';
-import { fotoPerfil, tipoFoto } from '../common/utils/foto-perfil.js';
+import { fotoPerfil, validarFoto, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 
-const TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024;
 
 @Injectable()
 export class PerfilProfissionalService {
@@ -60,19 +59,14 @@ export class PerfilProfissionalService {
     return { nome: dto.nome.trim(), sobrenome: dto.sobrenome.trim() };
   }
 
-  async atualizarFoto(usuarioId: string, arquivo?: { buffer: Buffer; mimetype: string; size: number }) {
-    if (!arquivo?.buffer?.length) throw new BadRequestException('Selecione uma foto.');
-    if (arquivo.size > TAMANHO_MAXIMO_FOTO) throw new BadRequestException('A foto deve ter no máximo 2 MB.');
-    const tipo = tipoFoto(arquivo.buffer);
-    if (!tipo || tipo !== arquivo.mimetype) {
-      throw new BadRequestException('A foto deve ser um arquivo JPG, PNG ou WebP válido.');
-    }
+  async atualizarFoto(usuarioId: string, arquivo?: ArquivoFoto) {
+    const foto = validarFoto(arquivo);
     const profissional = await this.profissional(usuarioId);
     const resultado = await this.dataSource.manager.update(Profissional, { id: profissional.id, usuarioId }, {
-      fotoPerfil: arquivo.buffer,
+      fotoPerfil: foto,
     });
     if (!resultado.affected) throw new NotFoundException('Perfil profissional não encontrado.');
-    return { foto: fotoPerfil(arquivo.buffer) };
+    return { foto: fotoPerfil(foto) };
   }
 
   async avaliacoes(usuarioId: string) {

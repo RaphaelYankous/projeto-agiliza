@@ -54,3 +54,12 @@ export function validarConfirmacaoSenha(senha: string, confirmacao: string): str
   if (confirmacao === '') return 'Campo obrigatório.'
   return senha === confirmacao ? undefined : 'As senhas não coincidem.'
 }
+
+const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
+const TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024
+
+export function validarArquivoFoto(arquivo: File): string | undefined {
+  return TIPOS_FOTO.includes(arquivo.type) && arquivo.size <= TAMANHO_MAXIMO_FOTO
+    ? undefined
+    : 'Escolha uma imagem JPG, PNG ou WebP de até 2 MB.'
+}

@@ -240,6 +240,7 @@ describe('ProfissionaisService', () => {
         email: dadosPessoa.email,
         cpf: dadosPessoa.cpf,
         telefone: dadosPessoa.telefone,
+        foto: null,
         servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
       });
     });
@@ -334,6 +335,65 @@ describe('ProfissionaisService', () => {
         service.update(ESTABELECIMENTO_ID, GESTOR_ID, ID, { nome: 'Bia' }),
       ).rejects.toBeInstanceOf(NotFoundException);
       expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('atualizarFoto', () => {
+    const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2]);
+    const arquivo = (dados: Partial<{ buffer: Buffer; mimetype: string; size: number }> = {}) => ({
+      buffer: PNG,
+      mimetype: 'image/png',
+      size: PNG.length,
+      ...dados,
+    });
+
+    it('grava a foto do profissional do estabelecimento e devolve a data URL', async () => {
+      const { service, repository } = montar();
+      await expect(service.atualizarFoto(ESTABELECIMENTO_ID, GESTOR_ID, ID, arquivo())).resolves.toEqual({
+        foto: `data:image/png;base64,${PNG.toString('base64')}`,
+      });
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: { id: ID, estabelecimentoId: ESTABELECIMENTO_ID },
+        relations: { servicos: true },
+      });
+      expect(repository.update).toHaveBeenCalledWith({ id: ID }, { fotoPerfil: PNG });
+    });
+
+    it.each([
+      ['conteúdo que não é imagem', { buffer: Buffer.from('texto qualquer'), mimetype: 'image/png' }],
+      ['tipo declarado diferente do conteúdo', { mimetype: 'image/jpeg' }],
+      ['arquivo acima de 2 MB', { size: 2 * 1024 * 1024 + 1 }],
+    ])('rejeita %s com 400 sem gravar', async (_caso, dados) => {
+      const { service, repository } = montar();
+      await expect(
+        service.atualizarFoto(ESTABELECIMENTO_ID, GESTOR_ID, ID, arquivo(dados)),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('rejeita estabelecimento de outro gestor com 403 sem gravar', async () => {
+      const { service, repository } = montar();
+      await expect(
+        service.atualizarFoto(ESTABELECIMENTO_ID, 'outro-gestor', ID, arquivo()),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('rejeita profissional de outro estabelecimento com 404 sem gravar', async () => {
+      const { service, repository } = montar();
+      repository.findOne.mockResolvedValueOnce(null);
+      await expect(
+        service.atualizarFoto(ESTABELECIMENTO_ID, GESTOR_ID, ID, arquivo()),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('o detalhe traz a foto gravada', async () => {
+      const { service, registro } = montar();
+      Object.assign(registro, { fotoPerfil: PNG });
+      await expect(service.findOne(ESTABELECIMENTO_ID, GESTOR_ID, ID)).resolves.toMatchObject({
+        foto: `data:image/png;base64,${PNG.toString('base64')}`,
+      });
     });
   });
 

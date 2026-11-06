@@ -28,6 +28,7 @@ export type ProfissionalDetalhe = {
   email: string
   cpf: string
   telefone: string
+  foto: string | null
   servicos: ServicoDoEstabelecimento[]
 }
 
@@ -97,9 +98,9 @@ export async function buscarProfissional(
 export async function cadastrarProfissional(
   estabelecimentoId: string,
   dados: DadosNovoProfissional,
-): Promise<void> {
+): Promise<string> {
   try {
-    await api.post(`/estabelecimentos/${estabelecimentoId}/profissionais`, {
+    const { data } = await api.post<{ id: string }>(`/estabelecimentos/${estabelecimentoId}/profissionais`, {
       nome: dados.nome.trim(),
       sobrenome: dados.sobrenome.trim(),
       email: dados.email.trim(),
@@ -108,6 +109,7 @@ export async function cadastrarProfissional(
       senha: dados.senha,
       servicoIds: dados.servicoIds,
     })
+    return data.id
   } catch (erro) {
     throw erroDeProfissional(erro, 'cadastrar')
   }
@@ -125,6 +127,22 @@ export async function atualizarProfissional(
       email: dados.email.trim(),
       telefone: somenteDigitos(dados.telefone),
       servicoIds: dados.servicoIds,
+    })
+  } catch (erro) {
+    throw erroDeProfissional(erro, 'salvar')
+  }
+}
+
+export async function enviarFotoProfissional(
+  estabelecimentoId: string,
+  id: string,
+  arquivo: File,
+): Promise<void> {
+  const formulario = new FormData()
+  formulario.append('foto', arquivo)
+  try {
+    await api.patch(`/estabelecimentos/${estabelecimentoId}/profissionais/${id}/foto`, formulario, {
+      headers: { 'Content-Type': 'multipart/form-data' },
     })
   } catch (erro) {
     throw erroDeProfissional(erro, 'salvar')
