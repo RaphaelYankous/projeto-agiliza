@@ -91,7 +91,8 @@ export function Estabelecimento() {
   return (
     <section className={styles.pagina}>
       <Link to="/buscar" className={styles.voltar}>
-        ← Voltar para a busca
+        <Icone nome="voltar" tamanho={16} />
+        Voltar para a busca
       </Link>
 
       <FotoEstabelecimento
