@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
+import { Alert } from '../../components/Alert'
+import type { AvisoNavegacao } from '../../components/AppLayout'
 import { Icone } from '../../components/Icone'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import {
@@ -9,9 +12,7 @@ import {
 } from '../../services/perfilClienteService'
 import styles from './PerfilCliente.module.css'
 
-// Ainda sem telas: as linhas aparecem como no layout, mas não têm clique.
-const OPCOES_CONTA = [
-  'Meus dados',
+const OPCOES_SEM_LINK = [
   'Formas de pagamento',
   'Notificações',
   'Convidar amigos',
@@ -19,6 +20,10 @@ const OPCOES_CONTA = [
 ]
 
 export function PerfilCliente() {
+  const location = useLocation()
+  const avisoInicial = (location.state as { aviso?: AvisoNavegacao } | null)?.aviso
+  const [aviso] = useState<AvisoNavegacao | undefined>(avisoInicial)
+
   const { foto } = useFotoPerfil()
   const [perfil, setPerfil] = useState<DadosPerfil | null>(null)
   const [fidelidade, setFidelidade] = useState<Fidelidade | null>(null)
@@ -65,6 +70,8 @@ export function PerfilCliente() {
   return (
     <section className={styles.perfil}>
       <h1 className={styles.titulo}>Perfil</h1>
+
+      {aviso && <Alert variant={aviso.tipo}>{aviso.mensagem}</Alert>}
 
       {carregando && (
         <p role="status" className={styles.aviso}>
@@ -147,7 +154,17 @@ export function PerfilCliente() {
           Configurações da conta
         </h2>
         <ul className={styles.opcoes}>
-          {OPCOES_CONTA.map((opcao) => (
+          <li>
+            <Link
+              to="/cliente/meus-dados"
+              className={styles.opcao}
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
+              <span>Meus dados</span>
+              <Icone nome="seta-direita" tamanho={18} />
+            </Link>
+          </li>
+          {OPCOES_SEM_LINK.map((opcao) => (
             <li key={opcao} className={styles.opcao}>
               <span>{opcao}</span>
               <Icone nome="seta-direita" tamanho={18} />

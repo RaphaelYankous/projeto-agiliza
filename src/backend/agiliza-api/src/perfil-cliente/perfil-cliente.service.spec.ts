@@ -30,10 +30,11 @@ describe('PerfilClienteService', () => {
     fidelidade.totalDePontos.mockResolvedValue(320);
   });
 
-  it('busca o cliente pelo usuário do token e devolve só nome, sobrenome e e-mail', async () => {
+  it('busca o cliente pelo usuário do token e devolve id, nome, sobrenome e e-mail', async () => {
     const resultado = await service.consultar('usuario-1');
     expect(clienteRepository.findOne).toHaveBeenCalledWith({ where: { usuarioId: 'usuario-1' } });
     expect(resultado).toEqual({
+      id: 'cliente-1',
       nome: 'Camila',
       sobrenome: 'Ferreira',
       email: 'camila@example.com',
