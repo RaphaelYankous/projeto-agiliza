@@ -16,6 +16,7 @@ import { NovoServico } from './pages/NovoServico'
 import { Servicos } from './pages/Servicos'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
+import { MeusAgendamentos } from './pages/MeusAgendamentos'
 import { AgendaProfissional } from './pages/AgendaProfissional/AgendaProfissional'
 import { PerfilCliente } from './pages/PerfilCliente/PerfilCliente'
 import { PerfilProfissional } from './pages/PerfilProfissional/PerfilProfissional'
@@ -48,6 +49,7 @@ function App() {
               </Route>
               <Route element={<RotaPorPerfil perfis={['cliente']} />}>
                 <Route path="/cliente/perfil" element={<PerfilCliente />} />
+                <Route path="/cliente/agendamentos" element={<MeusAgendamentos />} />
               </Route>
               <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
 

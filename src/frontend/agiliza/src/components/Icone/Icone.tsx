@@ -105,6 +105,12 @@ const DESENHOS = {
     </>
   ),
   'seta-direita': <polyline points="9 6 15 12 9 18" />,
+  relogio: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="12 7 12 12 15 14" />
+    </>
+  ),
   'seta-baixo': <polyline points="6 9 12 15 18 9" />,
 } satisfies Record<string, ReactNode>
 
