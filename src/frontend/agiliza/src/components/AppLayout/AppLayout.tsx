@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import logoEscuro from '../../assets/logo-agiliza-escuro.png'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
@@ -23,11 +23,32 @@ function ehCelular() {
 export function AppLayout() {
   const { usuario } = useAuth()
   const location = useLocation()
-  const aviso = (location.state as { aviso?: AvisoNavegacao } | null)?.aviso
+  const navigate = useNavigate()
   const [celular, setCelular] = useState(ehCelular)
   const [painelAberto, setPainelAberto] = useState(() => !ehCelular())
   const painelRef = useRef<HTMLElement>(null)
   const painelId = useId()
+
+  const [avisoVisivel, setAvisoVisivel] = useState<AvisoNavegacao | null>(null)
+  const avisoProcessado = useRef<string | null>(null)
+
+  useEffect(() => {
+    const estado = location.state as { aviso?: AvisoNavegacao } | null
+    const avisoAtual = estado?.aviso
+
+    if (avisoAtual && avisoProcessado.current !== avisoAtual.mensagem) {
+      avisoProcessado.current = avisoAtual.mensagem
+      setAvisoVisivel(avisoAtual)
+
+      const timer = setTimeout(() => {
+        setAvisoVisivel(null)
+        avisoProcessado.current = null
+        navigate(location.pathname, { replace: true, state: {} })
+      }, 3000)
+
+      return () => clearTimeout(timer)
+    }
+  }, [location.pathname, location.state, navigate])
 
   useEffect(() => {
     const consulta = window.matchMedia(CONSULTA_CELULAR)
@@ -90,8 +111,8 @@ export function AppLayout() {
           >
             <Icone nome="menu" tamanho={24} />
           </button>
-                    <div className={styles.acoes}>
-                     <button
+          <div className={styles.acoes}>
+            <button
               type="button"
               className={styles.botaoIcone}
               aria-label="Notificações"
@@ -105,9 +126,9 @@ export function AppLayout() {
         </header>
 
         <main className={styles.conteudo}>
-          {aviso && (
+          {avisoVisivel && (
             <div className={styles.alerta}>
-              <Alert variant={aviso.tipo}>{aviso.mensagem}</Alert>
+              <Alert variant={avisoVisivel.tipo}>{avisoVisivel.mensagem}</Alert>
             </div>
           )}
           <Outlet />

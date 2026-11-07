@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
-import { Alert } from '../../components/Alert'
-import type { AvisoNavegacao } from '../../components/AppLayout'
+import { Link } from 'react-router'
 import { Icone } from '../../components/Icone'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import {
@@ -20,10 +18,6 @@ const OPCOES_SEM_LINK = [
 ]
 
 export function PerfilCliente() {
-  const location = useLocation()
-  const avisoInicial = (location.state as { aviso?: AvisoNavegacao } | null)?.aviso
-  const [aviso] = useState<AvisoNavegacao | undefined>(avisoInicial)
-
   const { foto } = useFotoPerfil()
   const [perfil, setPerfil] = useState<DadosPerfil | null>(null)
   const [fidelidade, setFidelidade] = useState<Fidelidade | null>(null)
@@ -70,8 +64,6 @@ export function PerfilCliente() {
   return (
     <section className={styles.perfil}>
       <h1 className={styles.titulo}>Perfil</h1>
-
-      {aviso && <Alert variant={aviso.tipo}>{aviso.mensagem}</Alert>}
 
       {carregando && (
         <p role="status" className={styles.aviso}>

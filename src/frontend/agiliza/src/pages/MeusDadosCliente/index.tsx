@@ -60,9 +60,10 @@ export function MeusDadosCliente() {
       definirFoto(urlTemporaria)
     }
 
+    const nomeCompleto = `${valores.nome.trim()} ${valores.sobrenome.trim()}`
     const aviso: AvisoNavegacao = {
       tipo: 'success',
-      mensagem: 'Seus dados foram atualizados com sucesso.',
+      mensagem: `Dados de ${nomeCompleto} atualizados com sucesso.`,
     }
     navigate('/cliente/perfil', { state: { aviso } })
   }
