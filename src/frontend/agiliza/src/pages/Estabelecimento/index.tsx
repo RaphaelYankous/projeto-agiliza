@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Alert } from '../../components/Alert'
+import { FotoEstabelecimento } from '../../components/FotoEstabelecimento'
 import { Icone } from '../../components/Icone'
 import {
   buscarEstabelecimentoPorId,
@@ -71,6 +72,14 @@ export function Estabelecimento() {
       <Link to="/buscar" className={styles.voltar}>
         ← Voltar para a busca
       </Link>
+
+      <FotoEstabelecimento
+        className={styles.capa}
+        id={estabelecimento.id}
+        nome={estabelecimento.nome}
+        fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
+        tamanhoIcone={56}
+      />
 
       <header className={styles.cabecalho}>
         <div className={styles.tituloLinha}>

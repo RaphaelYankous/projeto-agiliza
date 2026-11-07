@@ -509,7 +509,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "updatedAt": "2026-09-16T18:00:00.000Z"
   }
   ```
-  > O arquivo da foto principal **não** vem nesta resposta nem nas listas (`GET /api/estabelecimentos`, `/meus` e `/gestor/{gestorId}`): a coluna `foto_perfil` não é lida nessas consultas (`select: false`). O campo `fotoAtualizadaEm` é `null` quando não há foto e, quando há, é a data do último envio. O frontend monta a URL `GET /api/estabelecimentos/{id}/foto?v=<timestamp de fotoAtualizadaEm>`, que muda a cada troca e evita mostrar a foto antiga guardada em cache.
+  > O arquivo da foto principal **não** vem nesta resposta nem nas listas (`GET /api/estabelecimentos`, `/meus` e `/gestor/{gestorId}`): a coluna `foto_perfil` não é lida nessas consultas (`select: false`). O campo `fotoAtualizadaEm` é `null` quando não há foto e, quando há, é a data do último envio. O frontend monta a URL `GET /api/estabelecimentos/{id}/foto?v=<timestamp de fotoAtualizadaEm>`, que muda a cada troca e evita mostrar a foto antiga guardada em cache. A busca (`GET /api/estabelecimentos/busca`) e `GET /api/agendamentos/meus` também devolvem `fotoAtualizadaEm`, para os cards mostrarem a foto.
   >
   > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e, só para o gestor dono, `/api/estabelecimentos/{id}/profissionais`).
 - **Erro (`404 Not Found`)**:
@@ -1228,7 +1228,11 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
       "clienteId": "a1b2c3d4-0000-0000-0000-000000000123",
       "servico": { "id": "a1b2c3d4-0000-0000-0000-000000000001", "nome": "Corte Clássico" },
       "profissional": { "id": "a1b2c3d4-0000-0000-0000-000000000002", "nome": "Carlos", "sobrenome": "Souza" },
-      "estabelecimento": { "id": "a1b2c3d4-0000-0000-0000-000000000003", "nome": "Barbearia Silva" }
+      "estabelecimento": {
+        "id": "a1b2c3d4-0000-0000-0000-000000000003",
+        "nome": "Barbearia Silva",
+        "fotoAtualizadaEm": "2026-11-07T18:54:49.000Z"
+      }
     }
   ]
   ```
@@ -1236,6 +1240,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 - **Observações**:
   - Usa `withDeleted: true`: o agendamento antigo continua mostrando o profissional que já foi excluído, como a doc exige para consultas de histórico.
   - Busca só os campos acima (`select`), sem carregar as fotos (`longblob`/`mediumblob`) do profissional e do estabelecimento.
+  - `estabelecimento.fotoAtualizadaEm` é `null` quando o estabelecimento não tem foto principal. O frontend usa o campo para montar a URL da foto no card do agendamento.
   - Não altera tabelas nem entidades, então **não há migration** para este endpoint.
   - A rota é declarada antes de qualquer futura rota `GET /api/agendamentos/{id}`, para `meus` não ser lido como um ID.
   - Consumido pela tela "Meus agendamentos" do front web (`/cliente/agendamentos`).
@@ -2049,7 +2054,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **643 testes unitários em 39 arquivos e 479 de 494 testes HTTP em 12 arquivos**. Os 15 que falham estão em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202).
+Na verificação passaram **645 testes unitários em 39 arquivos e 479 de 494 testes HTTP em 12 arquivos**. Os 15 que falham estão em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 

@@ -1,4 +1,5 @@
 import { ActionButton } from '../../components/ActionButton'
+import { FotoEstabelecimento } from '../../components/FotoEstabelecimento'
 import { Icone } from '../../components/Icone'
 import {
   STATUS_AGENDAMENTO,
@@ -33,7 +34,14 @@ export function CartaoAgendamento({ agendamento, cancelavel, aoCancelar }: Carta
 
   return (
     <article className={styles.cartao}>
-      <span className={styles.imagem} aria-hidden="true" />
+      <FotoEstabelecimento
+        className={styles.imagem}
+        id={estabelecimento.id}
+        nome={estabelecimento.nome}
+        fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
+        alt=""
+        carregamento="lazy"
+      />
       <div className={styles.info}>
         <h2 className={styles.estabelecimento}>{estabelecimento.nome}</h2>
         <p className={styles.dataHora}>

@@ -31,8 +31,10 @@ function agendamentoDoCliente(dados: Partial<Agendamento> & { estabelecimentoId?
   });
 }
 
-function estabelecimentoNomeado(id: string, nome: string) {
-  return Object.assign(new Estabelecimento(), { id, nome });
+const FOTO_ATUALIZADA_EM = new Date('2030-10-01T12:00:00');
+
+function estabelecimentoNomeado(id: string, nome: string, fotoAtualizadaEm: Date | null = null) {
+  return Object.assign(new Estabelecimento(), { id, nome, fotoAtualizadaEm });
 }
 
 function montar(agendamentos: Agendamento[], estabelecimentos: Estabelecimento[] = []) {
@@ -78,7 +80,7 @@ describe('AgendamentosService — listagem do cliente logado', () => {
   it('devolve serviço, profissional e estabelecimento no formato que a tela consome', async () => {
     const { service } = montar(
       [agendamentoDoCliente()],
-      [estabelecimentoNomeado(ESTABELECIMENTO_ID, 'Barbearia Central')],
+      [estabelecimentoNomeado(ESTABELECIMENTO_ID, 'Barbearia Central', FOTO_ATUALIZADA_EM)],
     );
 
     const lista = await service.listarDoCliente(ID);
@@ -92,9 +94,28 @@ describe('AgendamentosService — listagem do cliente logado', () => {
         clienteId: ID,
         servico: { id: 'serv-1', nome: 'Corte' },
         profissional: { id: 'prof-1', nome: 'Carlos', sobrenome: 'Souza' },
-        estabelecimento: { id: ESTABELECIMENTO_ID, nome: 'Barbearia Central' },
+        estabelecimento: {
+          id: ESTABELECIMENTO_ID,
+          nome: 'Barbearia Central',
+          fotoAtualizadaEm: FOTO_ATUALIZADA_EM,
+        },
       },
     ]);
+  });
+
+  it('busca só id, nome e data da foto do estabelecimento, sem o arquivo da foto', async () => {
+    const { service, manager } = montar(
+      [agendamentoDoCliente()],
+      [estabelecimentoNomeado(ESTABELECIMENTO_ID, 'Barbearia Central')],
+    );
+
+    const [item] = await service.listarDoCliente(ID);
+
+    expect(manager.find).toHaveBeenCalledWith(
+      Estabelecimento,
+      expect.objectContaining({ select: { id: true, nome: true, fotoAtualizadaEm: true } }),
+    );
+    expect(item.estabelecimento.fotoAtualizadaEm).toBeNull();
   });
 
   it('não expõe dados que a tela não usa (senha, foto, CPF)', async () => {
@@ -116,6 +137,7 @@ describe('AgendamentosService — listagem do cliente logado', () => {
       'status',
     ]);
     expect(Object.keys(item.profissional).sort()).toEqual(['id', 'nome', 'sobrenome']);
+    expect(Object.keys(item.estabelecimento).sort()).toEqual(['fotoAtualizadaEm', 'id', 'nome']);
   });
 
   it('consulta os estabelecimentos uma única vez, sem IDs repetidos', async () => {
@@ -163,6 +185,7 @@ describe('AgendamentosService — listagem do cliente logado', () => {
     expect(item.estabelecimento).toEqual({
       id: ESTABELECIMENTO_ID,
       nome: 'Estabelecimento indisponível',
+      fotoAtualizadaEm: null,
     });
   });
 

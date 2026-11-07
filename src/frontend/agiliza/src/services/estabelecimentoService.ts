@@ -20,6 +20,7 @@ export type EstabelecimentoBusca = {
   avaliacaoMedia: number | null
   totalAvaliacoes: number
   precoMinimo: number | null
+  fotoAtualizadaEm?: string | null
 }
 
 export type FiltrosBusca = {
@@ -54,6 +55,7 @@ export type Estabelecimento = {
   endereco: string
   latitude: number
   longitude: number
+  fotoAtualizadaEm?: string | null
 }
 
 type DadosCriacaoEstabelecimento = {
@@ -114,6 +116,7 @@ export async function listarEstabelecimentos(): Promise<Estabelecimento[]> {
       endereco: e.endereco,
       latitude: Number(e.latitude),
       longitude: Number(e.longitude),
+      fotoAtualizadaEm: e.fotoAtualizadaEm ?? null,
     }))
     .filter((e) => Number.isFinite(e.latitude) && Number.isFinite(e.longitude))
 }

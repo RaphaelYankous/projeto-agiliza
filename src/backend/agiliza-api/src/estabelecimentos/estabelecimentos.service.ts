@@ -44,6 +44,7 @@ export type EstabelecimentoBusca = {
   avaliacaoMedia: number | null;
   totalAvaliacoes: number;
   precoMinimo: number | null;
+  fotoAtualizadaEm: Date | null;
 };
 
 type NotasEstabelecimento = {
@@ -148,6 +149,7 @@ export class EstabelecimentosService {
         horarioFechamento: estabelecimento.horarioFechamento,
         fidelidade: estabelecimento.fidelidade,
         redeSocial: estabelecimento.redeSocial,
+        fotoAtualizadaEm: estabelecimento.fotoAtualizadaEm ?? null,
         distanciaKm: origem
           ? this.arredondar(
               distanciaEmKm(

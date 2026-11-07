@@ -93,6 +93,22 @@ describe('EstabelecimentosService.buscar', () => {
     expect(resultado[1].distanciaKm).toBeGreaterThan(5);
   });
 
+  it('devolve a data da foto principal, ou null quando não há foto', async () => {
+    const comFoto = Object.assign(criarEstabelecimento('a', 'Alpha', -19.9, -43.9), {
+      fotoAtualizadaEm: new Date('2030-10-01T12:00:00'),
+    });
+    const semFoto = criarEstabelecimento('b', 'Beta', -19.95, -43.9);
+    const { service, repository } = montar([], [], []);
+    repository.find.mockResolvedValueOnce([comFoto, semFoto]);
+
+    const resultado = await service.buscar();
+
+    expect(resultado.map((item) => item.fotoAtualizadaEm)).toEqual([
+      new Date('2030-10-01T12:00:00'),
+      null,
+    ]);
+  });
+
   it('filtra pelo nome sem diferenciar maiúsculas de minúsculas', async () => {
     const { service, repository } = montar([], [], []);
     repository.find.mockResolvedValueOnce([]);

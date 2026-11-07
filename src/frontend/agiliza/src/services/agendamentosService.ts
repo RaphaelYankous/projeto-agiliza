@@ -19,7 +19,7 @@ export type AgendamentoDoCliente = {
   clienteId: string
   servico: { id: string; nome: string }
   profissional: { id: string; nome: string; sobrenome: string }
-  estabelecimento: { id: string; nome: string }
+  estabelecimento: { id: string; nome: string; fotoAtualizadaEm?: string | null }
 }
 
 export function podeCancelar(status: StatusAgendamento): boolean {
