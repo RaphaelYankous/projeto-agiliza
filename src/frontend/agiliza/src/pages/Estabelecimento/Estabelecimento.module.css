@@ -105,6 +105,19 @@
   text-decoration: underline;
 }
 
+.galeria {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.tituloGaleria {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
 @media (max-width: 480px) {
   .capa {
     height: 160px;
