@@ -8,6 +8,7 @@ import {
   type ResumoEstabelecimento,
   type ResumoMensalEstabelecimento,
 } from '../../services/gestorService'
+import { formatarPreco } from '../../utils/formatacao'
 import { mascararCnpj, mascararTelefone } from '../../utils/mascaras'
 import styles from './Painel.module.css'
 
@@ -232,10 +233,7 @@ export function PainelGestor() {
                     <div className={styles.resumoCard}>
                       <span className={styles.resumoIcone}><Icone nome="painel" tamanho={20} /></span>
                       <span className={styles.resumoNumero}>
-                        {resumosMensais[estabelecimento.id]?.faturamentoEstimado.toLocaleString('pt-BR', {
-                          style: 'currency',
-                          currency: 'BRL',
-                        })}
+                        {formatarPreco(resumosMensais[estabelecimento.id]?.faturamentoEstimado ?? 0)}
                       </span>
                       <span className={styles.resumoRotulo}>Faturamento estimado no mês</span>
                     </div>
