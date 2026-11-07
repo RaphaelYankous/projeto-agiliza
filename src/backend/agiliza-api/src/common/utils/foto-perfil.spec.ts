@@ -1,5 +1,13 @@
 import { BadRequestException } from '@nestjs/common';
-import { TAMANHO_MAXIMO_FOTO, fotoPerfil, tipoFoto, validarFoto } from './foto-perfil.js';
+import type { EntityManager } from 'typeorm';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
+import {
+  TAMANHO_MAXIMO_FOTO,
+  fotoPerfil,
+  preencherFotos,
+  tipoFoto,
+  validarFoto,
+} from './foto-perfil.js';
 
 const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
 const JPEG = Buffer.from([255, 216, 255, 0]);
@@ -31,5 +39,25 @@ describe('foto-perfil', () => {
     ['tipo declarado diferente', { buffer: PNG, mimetype: 'image/webp', size: PNG.length }, 'A foto deve ser um arquivo JPG, PNG ou WebP válido.'],
   ])('recusa %s', (_caso, arquivo, mensagem) => {
     expect(() => validarFoto(arquivo)).toThrow(new BadRequestException(mensagem));
+  });
+
+  describe('preencherFotos', () => {
+    it('lê as fotos de todos os usuários numa só consulta e preenche cada um', async () => {
+      const manager = { find: vi.fn(async () => [{ id: 'u1', fotoPerfil: PNG }]) };
+      const usuarios = [{ id: 'u1' }, { id: 'u2' }] as Usuario[];
+      await preencherFotos(manager as unknown as EntityManager, usuarios);
+      expect(manager.find).toHaveBeenCalledTimes(1);
+      expect(manager.find).toHaveBeenCalledWith(Usuario, {
+        where: { id: expect.objectContaining({ value: ['u1', 'u2'] }) },
+        select: { id: true, fotoPerfil: true },
+      });
+      expect(usuarios.map((usuario) => usuario.fotoPerfil)).toEqual([PNG, null]);
+    });
+
+    it('não consulta o banco quando a lista está vazia', async () => {
+      const manager = { find: vi.fn() };
+      await preencherFotos(manager as unknown as EntityManager, []);
+      expect(manager.find).not.toHaveBeenCalled();
+    });
   });
 });

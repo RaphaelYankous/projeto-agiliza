@@ -16,7 +16,7 @@ export function resumirProfissional(profissional: Profissional): ProfissionalRes
     nome: profissional.usuario.nome,
     sobrenome: profissional.usuario.sobrenome,
     email: profissional.usuario.email,
-    foto: fotoPerfil(profissional.fotoPerfil),
+    foto: fotoPerfil(profissional.usuario.fotoPerfil),
     servicos: (profissional.servicos ?? []).map(({ id, nome }) => ({ id, nome })),
   };
 }

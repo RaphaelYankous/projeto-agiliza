@@ -1,4 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
+import { In, type EntityManager } from 'typeorm';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 
 export const TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024;
 
@@ -13,7 +15,7 @@ export function tipoFoto(foto: Buffer): string | null {
         ? 'image/webp' : null;
 }
 
-export function fotoPerfil(foto?: Buffer): string | null {
+export function fotoPerfil(foto?: Buffer | null): string | null {
   if (!foto) return null;
   const tipo = tipoFoto(foto);
   return tipo ? `data:${tipo};base64,${foto.toString('base64')}` : null;
@@ -27,4 +29,14 @@ export function validarFoto(arquivo?: ArquivoFoto): Buffer {
     throw new BadRequestException('A foto deve ser um arquivo JPG, PNG ou WebP válido.');
   }
   return arquivo.buffer;
+}
+
+export async function preencherFotos(manager: EntityManager, usuarios: Usuario[]): Promise<void> {
+  if (usuarios.length === 0) return;
+  const fotos = await manager.find(Usuario, {
+    where: { id: In(usuarios.map((usuario) => usuario.id)) },
+    select: { id: true, fotoPerfil: true },
+  });
+  const porId = new Map(fotos.map((usuario) => [usuario.id, usuario.fotoPerfil ?? null]));
+  for (const usuario of usuarios) usuario.fotoPerfil = porId.get(usuario.id) ?? null;
 }

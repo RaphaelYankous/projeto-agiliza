@@ -19,9 +19,6 @@ export class Cliente {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'longblob', nullable: true, name: 'foto_perfil' })
-  fotoPerfil?: Buffer;
-
   @Column({ type: 'varchar', length: 36, name: 'usuario_id' })
   usuarioId: string;
 

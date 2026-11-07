@@ -6,6 +6,7 @@ import { UsuarioCreateDto } from './dtos/usuario-create.dto.js';
 import { UsuarioResponseDto } from './dtos/usuario-response.dto.js';
 import bcrypt from 'bcrypt';
 import { UsuarioDto } from './dtos/usuario.dto.js';
+import { fotoPerfil } from '../common/utils/foto-perfil.js';
 
 const SALT_ROUNDS = 10;
 
@@ -53,6 +54,14 @@ export class UsuariosService {
   //     }),
   //   );
   // }
+
+  async fotoDe(usuarioId: string): Promise<{ foto: string | null }> {
+    const usuario = await this.usuarioRepository.findOne({
+      where: { id: usuarioId },
+      select: { id: true, fotoPerfil: true },
+    });
+    return { foto: fotoPerfil(usuario?.fotoPerfil) };
+  }
 
   async findByEmail(email: string): Promise<Usuario | null> {
     return this.usuarioRepository.findOneBy({ email });

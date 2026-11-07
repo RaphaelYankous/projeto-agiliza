@@ -55,7 +55,8 @@ describe('ClientesService — atualização adicional', () => {
   it('desfaz a transação se a gravação da foto falha depois da atualização do usuário', async () => {
     const { service, manager, registro, runner } = montar();
     const erro = new Error('Falha ao salvar foto');
-    manager.save.mockResolvedValueOnce(registro.usuario).mockRejectedValueOnce(erro);
+    manager.save.mockResolvedValueOnce(registro.usuario);
+    manager.update.mockRejectedValueOnce(erro);
     await expect(service.update(ID, { nome: 'Maria', fotoPerfil: 'Zm90bw==' })).rejects.toBe(erro);
     expect(runner.rollbackTransaction).toHaveBeenCalledTimes(1);
     expect(runner.release).toHaveBeenCalledTimes(1);

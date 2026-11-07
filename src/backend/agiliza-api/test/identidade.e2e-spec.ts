@@ -40,7 +40,36 @@ describe('Autenticação e usuários — HTTP', () => {
   });
   afterAll(async () => contexto?.app.close());
 
-  testarRotasProtegidas(() => contexto, [{ metodo: 'get', caminho: '/api/usuarios' }]);
+  testarRotasProtegidas(() => contexto, [
+    { metodo: 'get', caminho: '/api/usuarios' },
+    { metodo: 'get', caminho: '/api/usuarios/me/foto' },
+  ]);
+
+  it.each([Role.CLIENTE, Role.GESTOR, Role.PROFISSIONAL])(
+    'GET /usuarios/me/foto devolve a foto do usuário do token para o perfil %s',
+    async (perfil) => {
+      const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
+      repository.findOne.mockResolvedValueOnce(Object.assign(usuario(perfil), { fotoPerfil: png }));
+      const resposta = await request(contexto.app.getHttpServer())
+        .get('/api/usuarios/me/foto')
+        .auth(contexto.token(perfil, 'usuario-2'), { type: 'bearer' })
+        .expect(200);
+      expect(resposta.body).toEqual({ foto: `data:image/png;base64,${png.toString('base64')}` });
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: { id: 'usuario-2' },
+        select: { id: true, fotoPerfil: true },
+      });
+    },
+  );
+
+  it('GET /usuarios/me/foto devolve foto nula para usuário sem foto', async () => {
+    repository.findOne.mockResolvedValueOnce(Object.assign(usuario(), { fotoPerfil: null }));
+    const resposta = await request(contexto.app.getHttpServer())
+      .get('/api/usuarios/me/foto')
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual({ foto: null });
+  });
 
   it('login público retorna apenas access_token com JWT válido e expiração de oito horas', async () => {
     const resposta = await request(contexto.app.getHttpServer())
@@ -118,12 +147,16 @@ describe('Autenticação e usuários — HTTP', () => {
   });
 
   it('GET /usuarios retorna lista sem senhas', async () => {
+    repository.find.mockResolvedValueOnce([
+      Object.assign(usuario(), { fotoPerfil: Buffer.from([137, 80, 78, 71]) }),
+    ]);
     const resposta = await request(contexto.app.getHttpServer())
       .get('/api/usuarios')
       .auth(contexto.token(Role.CLIENTE), { type: 'bearer' })
       .expect(200);
     expect(resposta.body).toHaveLength(1);
     expect(resposta.body[0]).not.toHaveProperty('senha');
+    expect(resposta.body[0]).not.toHaveProperty('fotoPerfil');
   });
 
   it('GET /usuarios retorna lista vazia', async () => {

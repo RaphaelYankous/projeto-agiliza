@@ -19,6 +19,7 @@ export function perfisMock(tipo: 'cliente' | 'gestor') {
       if (instancia instanceof Usuario) return Object.assign(usuario, instancia, { id: ID });
       return Object.assign(registro, instancia, instancia instanceof Cliente ? { id: ID } : {});
     }),
+    update: vi.fn(async () => ({ affected: 1 })),
     findOne: vi.fn(async (): Promise<Usuario | null> => usuario),
     findOneByOrFail: vi.fn(async () => usuario),
     findOneOrFail: vi.fn(async () => registro),

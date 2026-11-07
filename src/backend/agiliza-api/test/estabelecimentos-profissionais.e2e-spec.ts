@@ -224,7 +224,17 @@ describe('Estabelecimentos — HTTP', () => {
 
 describe('Profissionais — HTTP', () => {
   let contexto: AppTeste;
-  const repository = repositoryMock(profissional());
+  const fotos = new Map<string, Buffer | null>();
+  const fotosDosUsuarios = {
+    find: vi.fn(async (_entidade: unknown, opcoes: { where: { id: { value: string[] } } }) =>
+      opcoes.where.id.value.map((id) => ({ id, fotoPerfil: fotos.get(id) ?? null })),
+    ),
+    update: vi.fn(async (_entidade: unknown, criterio: { id: string }, dados: { fotoPerfil: Buffer }) => {
+      fotos.set(criterio.id, dados.fotoPerfil);
+      return { affected: 1 };
+    }),
+  };
+  const repository = Object.assign(repositoryMock(profissional()), { manager: fotosDosUsuarios });
   const estabelecimentos = repositoryMock(estabelecimento());
   const rota = `/api/estabelecimentos/${ESTABELECIMENTO_ID}/profissionais`;
   const SERVICO_ID = 'c1d2e3f4-0000-4000-8000-000000000000';
@@ -250,6 +260,9 @@ describe('Profissionais — HTTP', () => {
     });
   });
   beforeEach(() => {
+    fotos.clear();
+    fotosDosUsuarios.find.mockClear();
+    fotosDosUsuarios.update.mockClear();
     Object.assign(repository, repositoryMock(profissional()));
     Object.assign(estabelecimentos, repositoryMock(estabelecimento()));
   });
@@ -501,36 +514,36 @@ describe('Profissionais — HTTP', () => {
   it('PATCH /:id/foto do gestor dono grava e devolve a data URL', async () => {
     const resposta = await enviarFoto().expect(200);
     expect(resposta.body.foto).toMatch(/^data:image\/png;base64,/);
-    expect(repository.update).toHaveBeenCalledWith({ id: ID }, { fotoPerfil: png });
+    expect(fotosDosUsuarios.update).toHaveBeenCalledWith(Usuario, { id: ID }, { fotoPerfil: png });
   });
 
   it('PATCH /:id/foto recusa arquivo que não é imagem com 400', async () => {
     const resposta = await enviarFoto(Buffer.from('não sou uma imagem')).expect(400);
     expect(resposta.body.message).toBe('A foto deve ser um arquivo JPG, PNG ou WebP válido.');
-    expect(repository.update).not.toHaveBeenCalled();
+    expect(fotosDosUsuarios.update).not.toHaveBeenCalled();
   });
 
   it('PATCH /:id/foto recusa arquivo acima de 2 MB', async () => {
     await enviarFoto(Buffer.alloc(2 * 1024 * 1024 + 1)).expect((resposta) => {
       expect([400, 413]).toContain(resposta.status);
     });
-    expect(repository.update).not.toHaveBeenCalled();
+    expect(fotosDosUsuarios.update).not.toHaveBeenCalled();
   });
 
   it('PATCH /:id/foto retorna 403 para estabelecimento de outro gestor', async () => {
     await enviarFoto(png, contexto.token(Role.GESTOR, 'outro-gestor')).expect(403);
-    expect(repository.update).not.toHaveBeenCalled();
+    expect(fotosDosUsuarios.update).not.toHaveBeenCalled();
   });
 
   it.each([Role.CLIENTE, Role.PROFISSIONAL])('PATCH /:id/foto retorna 403 para o perfil %s', async (perfil) => {
     await enviarFoto(png, contexto.token(perfil, ID)).expect(403);
-    expect(repository.update).not.toHaveBeenCalled();
+    expect(fotosDosUsuarios.update).not.toHaveBeenCalled();
   });
 
   it('PATCH /:id/foto retorna 404 para profissional de outro estabelecimento', async () => {
     repository.findOne.mockResolvedValueOnce(null);
     await enviarFoto().expect(404);
-    expect(repository.update).not.toHaveBeenCalled();
+    expect(fotosDosUsuarios.update).not.toHaveBeenCalled();
   });
 
   it('PATCH /:id/foto retorna 401 sem token', async () => {

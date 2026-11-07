@@ -51,16 +51,11 @@ export class ClientesService {
         cpf,
         telefone,
         perfil: Role.CLIENTE,
+        fotoPerfil: fotoPerfil ? Buffer.from(fotoPerfil, 'base64') : null,
       });
       const usuarioSalvo = await queryRunner.manager.save(novoUsuario);
 
-      let bufferFoto: Buffer | undefined;
-      if (fotoPerfil) {
-        bufferFoto = Buffer.from(fotoPerfil, 'base64');
-      }
-
       const novoCliente = queryRunner.manager.create(Cliente, {
-        fotoPerfil: bufferFoto,
         usuarioId: usuarioSalvo.id,
       });
       const clienteSalvo = await queryRunner.manager.save(novoCliente);
@@ -149,8 +144,11 @@ export class ClientesService {
       }
 
       if (fotoPerfil !== undefined) {
-        cliente.fotoPerfil = fotoPerfil ? Buffer.from(fotoPerfil, 'base64') : undefined;
-        await queryRunner.manager.save(cliente);
+        await queryRunner.manager.update(
+          Usuario,
+          { id: cliente.usuarioId },
+          { fotoPerfil: fotoPerfil ? Buffer.from(fotoPerfil, 'base64') : null },
+        );
       }
 
       await queryRunner.commitTransaction();

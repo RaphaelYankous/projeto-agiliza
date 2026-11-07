@@ -44,6 +44,10 @@ export class Usuario {
   @Exclude()
   senha: string;
 
+  @Column({ type: 'longblob', nullable: true, name: 'foto_perfil', select: false })
+  @Exclude()
+  fotoPerfil?: Buffer | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

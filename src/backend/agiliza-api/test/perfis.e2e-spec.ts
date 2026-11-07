@@ -234,8 +234,10 @@ describe.each([
         .auth(contexto.token(), { type: 'bearer' })
         .send({ fotoPerfil: null })
         .expect(200);
-      expect(mocks.manager.save).toHaveBeenCalledWith(
-        expect.objectContaining({ fotoPerfil: undefined }),
+      expect(mocks.manager.update).toHaveBeenCalledWith(
+        Usuario,
+        { id: ID },
+        { fotoPerfil: null },
       );
     });
   }

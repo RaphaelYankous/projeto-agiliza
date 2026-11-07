@@ -21,7 +21,7 @@ export function detalharProfissional(profissional: Profissional): ProfissionalDe
     email,
     cpf,
     telefone,
-    foto: fotoPerfil(profissional.fotoPerfil),
+    foto: fotoPerfil(profissional.usuario.fotoPerfil),
     servicos: (profissional.servicos ?? []).map(({ id, nome: nomeServico }) => ({ id, nome: nomeServico })),
   };
 }

@@ -60,6 +60,7 @@ function montarServico(
       if (opcoes.erroNoSave) throw new Error('falha no banco');
       return { id: 'novo-id', ...dados };
     }),
+    update: vi.fn(async () => ({ affected: 1 })),
     findOne: vi.fn(async () =>
       opcoes.usuarioVinculado === null ? null : ({ id: 'usuario-1', ...opcoes.usuarioVinculado } as Usuario),
     ),
@@ -98,11 +99,9 @@ describe('ClientesService.create', () => {
       cpf: '123.456.789-00',
       telefone: '(31) 98765-4321',
       perfil: Role.CLIENTE,
+      fotoPerfil: null,
     });
-    expect(manager.create).toHaveBeenCalledWith(Cliente, {
-      fotoPerfil: undefined,
-      usuarioId: 'novo-id',
-    });
+    expect(manager.create).toHaveBeenCalledWith(Cliente, { usuarioId: 'novo-id' });
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
     expect(queryRunner.release).toHaveBeenCalled();
     expect(resultado.usuario).toBeDefined();
@@ -123,10 +122,11 @@ describe('ClientesService.create', () => {
 
     await service.create({ ...dtoBase, fotoPerfil: FOTO_BASE64 });
 
-    expect(manager.create).toHaveBeenCalledWith(Cliente, {
-      fotoPerfil: Buffer.from(FOTO_BASE64, 'base64'),
-      usuarioId: 'novo-id',
-    });
+    expect(manager.create).toHaveBeenCalledWith(
+      Usuario,
+      expect.objectContaining({ fotoPerfil: Buffer.from(FOTO_BASE64, 'base64') }),
+    );
+    expect(manager.create).toHaveBeenCalledWith(Cliente, { usuarioId: 'novo-id' });
   });
 
   it('retorna 409 quando o e-mail já está cadastrado', async () => {
@@ -198,10 +198,10 @@ describe('ClientesService.update', () => {
         senha: 'hash(NovaSenha123)',
       }),
     );
-    expect(manager.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        fotoPerfil: Buffer.from(FOTO_BASE64, 'base64'),
-      }),
+    expect(manager.update).toHaveBeenCalledWith(
+      Usuario,
+      { id: 'usuario-1' },
+      { fotoPerfil: Buffer.from(FOTO_BASE64, 'base64') },
     );
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
   });
@@ -211,7 +211,7 @@ describe('ClientesService.update', () => {
 
     await service.update('cliente-1', { fotoPerfil: null as unknown as string });
 
-    expect(manager.save).toHaveBeenCalledWith(expect.objectContaining({ fotoPerfil: undefined }));
+    expect(manager.update).toHaveBeenCalledWith(Usuario, { id: 'usuario-1' }, { fotoPerfil: null });
   });
 
   it('retorna 409 quando o e-mail pertence a outro usuário', async () => {

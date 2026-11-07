@@ -109,6 +109,7 @@ erDiagram
         varchar cpf UK
         varchar telefone
         varchar senha "hash bcrypt"
+        longblob foto_perfil "opcional, dos tres perfis"
         datetime created_at
         datetime updated_at
     }
@@ -118,7 +119,6 @@ erDiagram
     CLIENTES {
         varchar id PK
         varchar usuario_id FK,UK
-        longblob foto_perfil
         datetime created_at
         datetime updated_at
     }
@@ -126,7 +126,6 @@ erDiagram
         varchar id PK
         varchar usuario_id FK,UK
         varchar estabelecimento_id FK
-        longblob foto_perfil
         datetime created_at
         datetime updated_at
         datetime deleted_at
@@ -210,9 +209,9 @@ erDiagram
 
 | Tabela | Finalidade | Chaves e restrições principais | Requisito | Situação |
 | :--- | :--- | :--- | :---: | :---: |
-| `usuarios` | Identidade e credenciais de todos os perfis (login e JWT). | PK `id`; `email` e `cpf` únicos. | RF-001 | Implementada |
+| `usuarios` | Identidade, credenciais e foto de perfil de todos os perfis (login e JWT). | PK `id`; `email` e `cpf` únicos; `foto_perfil` opcional (*migration* `1791500000000-MoverFotoPerfilParaUsuarios`). | RF-001 | Implementada |
 | `gestores` | Marca que o usuário é dono/gerente (gestor). | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
-| `clientes` | Dados específicos do cliente (foto). | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
+| `clientes` | Marca que o usuário é cliente e liga agendamentos e fidelidade a ele. | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
 | `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK; `deleted_at` marca a exclusão lógica (*migration* `1791400000000-AdicionarDeletedAtProfissionais`). | RF-003 | Implementada |
 | `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
@@ -227,7 +226,7 @@ erDiagram
 
 - **Um único cadastro de credenciais:** `usuarios` guarda e-mail, CPF, nome e senha de qualquer perfil. `gestores`, `clientes` e `profissionais` guardam só o que é específico de cada perfil, ligados 1:1 a `usuarios`. Isso evita repetir a senha em três tabelas e mantém o login atual (`api/auth/login`) funcionando com uma tabela só.
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
-- **Fotos:** as fotos de perfil ficam no próprio banco (tipo blob) e a lista de fotos do estabelecimento fica em uma coluna JSON.
+- **Fotos:** a foto de perfil fica no próprio banco (tipo blob), numa única coluna de `usuarios` usada pelos três perfis. A coluna não é lida nas consultas comuns (`select: false` na entidade), para que agenda, busca, listas e login não carreguem imagens: só a rota de foto, o perfil do profissional e a lista e o detalhe de profissionais do gestor pedem a foto explicitamente. A lista de fotos do estabelecimento fica em uma coluna JSON.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
 - **Fidelidade como saldo:** a tabela `cliente_estabelecimentos` guarda um saldo (`pontos`) por par cliente + estabelecimento. O crédito e o saldo estão implementados; o extrato de movimentos, incluindo histórico e resgate, permanece previsto.
 - **MongoDB:** logs, artefatos e as avaliações da coleção `avaliacoes` (RF-013) ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
@@ -321,6 +320,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/meu-perfil-profissional/avaliacoes` | Avaliações recebidas e nota média do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `GET` | `/api/meu-perfil-cliente` | Dados do perfil (nome, sobrenome e e-mail) do cliente autenticado | Sim | João Pedro Lopes  |
 | `GET` | `/api/meu-perfil-cliente/fidelidade` | Pontos de fidelidade e meta do próximo resgate do cliente autenticado | Sim | João Pedro Lopes |
+| `GET` | `/api/usuarios/me/foto` | Foto de perfil do usuário autenticado, de qualquer perfil | Sim | Pedro Dias |
 
 O `PATCH /api/agendamentos/{id}` recebe um status inteiro: `0` (pendente), `1`
 (confirmado), `2` (concluído) ou `3` (cancelado). Ao concluir, a API credita os pontos
@@ -662,7 +662,6 @@ Cada tópico abaixo pode ser expandido individualmente.
     "id": "5b0c2f7e-0000-4000-8000-000000000000",
     "usuarioId": "9a8b7c6d-0000-4000-8000-000000000000",
     "estabelecimentoId": "a1b2c3d4-0000-0000-0000-000000000000",
-    "fotoPerfil": null,
     "createdAt": "2026-11-05T12:00:00.000Z",
     "updatedAt": "2026-11-05T12:00:00.000Z",
     "usuario": {
@@ -761,7 +760,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/foto` (Troca da foto do profissional)
 - **Método**: `PATCH`
 - **Autenticação**: Sim, com as mesmas regras do `GET` de detalhes.
-- **Funcionamento**: recebe `multipart/form-data` com o arquivo no campo `foto` e substitui `profissionais.foto_perfil`. A validação é a mesma de `PATCH /api/meu-perfil-profissional/foto` (função `validarFoto` em [`common/utils/foto-perfil.ts`](../src/backend/agiliza-api/src/common/utils/foto-perfil.ts)): até 2 MB, e o tipo é conferido pelos bytes do arquivo (JPG, PNG ou WebP) e precisa bater com o tipo declarado. Gestor e profissional gravam na mesma coluna, então vale a última troca, e a foto aparece na lista do gestor, na edição e em "Meu perfil". O frontend usa esta rota depois do `POST` de cadastro e depois do `PATCH` de edição, quando o gestor escolhe uma foto.
+- **Funcionamento**: recebe `multipart/form-data` com o arquivo no campo `foto` e substitui a foto do usuário do profissional (`usuarios.foto_perfil`). A validação é a mesma de `PATCH /api/meu-perfil-profissional/foto` (função `validarFoto` em [`common/utils/foto-perfil.ts`](../src/backend/agiliza-api/src/common/utils/foto-perfil.ts)): até 2 MB, e o tipo é conferido pelos bytes do arquivo (JPG, PNG ou WebP) e precisa bater com o tipo declarado. Gestor e profissional gravam na mesma coluna, então vale a última troca, e a foto aparece na lista do gestor, na edição e em "Meu perfil". O frontend usa esta rota depois do `POST` de cadastro e depois do `PATCH` de edição, quando o gestor escolhe uma foto.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   { "foto": "data:image/png;base64,iVBORw0KGgo..." }
@@ -993,7 +992,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 
 > **Implementação real:** módulo em [`src/backend/agiliza-api/src/clientes/`](../src/backend/agiliza-api/src/clientes/), persistido no **MySQL** via TypeORM (tabelas `clientes` + `usuarios`, *migration* `1790256300000-CreateClientesTable`) — atende ao **RF-001**. O prefixo global da API é `api` (ver `main.ts`), então as rotas reais começam em `/api/clientes`. Os campos do payload seguem **camelCase**, conforme o `CreateClienteDto`.
 >
-> **Modelagem:** `usuarios` guarda e-mail, CPF, nome, sobrenome, telefone e a senha (hash `bcrypt`) de qualquer perfil; `clientes` guarda apenas o que é específico do perfil (`foto_perfil` como `longblob`), ligado 1:1 a `usuarios` via `usuario_id`. O cadastro cria as duas entidades na mesma transação (QueryRunner) e o retorno aninha o objeto `usuario` dentro do `cliente`.
+> **Modelagem:** `usuarios` guarda e-mail, CPF, nome, sobrenome, telefone e a senha (hash `bcrypt`) de qualquer perfil; `clientes` marca o perfil e é ligado 1:1 a `usuarios` via `usuario_id`. A foto fica em `usuarios.foto_perfil`, como nos outros perfis. O cadastro cria as duas entidades na mesma transação (QueryRunner) e o retorno aninha o objeto `usuario` dentro do `cliente`.
 >
 > **Autorização:** somente o `POST` é `@Public()` (cadastro de conta). As demais rotas exigem token JWT, mas **não possuem restrição de perfil** (`@Roles`), ou seja, qualquer usuário autenticado (cliente, profissional ou gestor) pode executá-las.
 
@@ -1012,13 +1011,12 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
     "fotoPerfil": "aGVsbG8gd29ybGQ="
   }
   ```
-  - `nome`, `sobrenome`, `email`, `senha`, `cpf` e `telefone` são **obrigatórios**; `fotoPerfil` é **opcional** e recebe a imagem em **base64** (persistida como binário).
+  - `nome`, `sobrenome`, `email`, `senha`, `cpf` e `telefone` são **obrigatórios**; `fotoPerfil` é **opcional** e recebe a imagem em **base64**, gravada como binário em `usuarios.foto_perfil`.
   - `senha` deve ter no mínimo 6 caracteres; no banco fica apenas o hash `bcrypt`.
 - **Resposta Sucesso (`201 Created`)**:
   ```json
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "fotoPerfil": { "type": "Buffer", "data": [104, 101, 108, 108, 111] },
     "usuarioId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
     "usuario": {
       "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
@@ -1036,7 +1034,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
   }
   ```
   - O campo `senha` nunca aparece na resposta (`@Exclude()`).
-  - `fotoPerfil` é devolvida como binário (`Buffer`); quando não enviada, o campo vem `null`.
+  - A foto não aparece na resposta (nem nas consultas de clientes). Ela é exibida pela rota `GET /api/usuarios/me/foto`.
 - **Erro (`400 Bad Request` - dados inválidos)**:
   ```json
   {
@@ -1062,7 +1060,6 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
   [
     {
       "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-      "fotoPerfil": null,
       "usuarioId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
       "usuario": {
         "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
@@ -1891,6 +1888,23 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
  
 </details>
 
+<details>
+<summary><b>3.2.11. Foto de perfil do usuário autenticado</b></summary>
+
+> **Implementação real:** rota em [`src/backend/agiliza-api/src/usuarios/usuarios.controller.ts`](../src/backend/agiliza-api/src/usuarios/usuarios.controller.ts). A foto de qualquer perfil fica em `usuarios.foto_perfil` (*migration* `1791500000000-MoverFotoPerfilParaUsuarios`, que também removeu as antigas colunas `foto_perfil` de `clientes` e `profissionais`). O menu do usuário, no topo do frontend, usa esta rota para os três perfis.
+
+#### Endpoint: `/api/usuarios/me/foto` (Foto do usuário autenticado)
+- **Método**: `GET`
+- **Autenticação**: Sim (qualquer perfil). O usuário é o `sub` do JWT; não há id na URL.
+- **Resposta Sucesso (`200 OK`)**:
+```json
+  { "foto": "data:image/png;base64,iVBORw0KGgo..." }
+```
+  - `foto` é `null` quando o usuário não tem foto.
+- **Erro (`401 Unauthorized`)**: sem token ou com token inválido.
+
+</details>
+
 ---
  
 
@@ -1979,7 +1993,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **572 testes unitários em 37 arquivos e 416 testes HTTP em 11 arquivos**.
+Na verificação passaram **616 testes unitários em 38 arquivos e 453 testes HTTP em 11 arquivos**.
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2004,6 +2018,7 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de notificação após o commit | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
 | E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |
+| Foto do usuário | Unitário + contrato HTTP | Foto do usuário do token para os três perfis, foto nula, 401, leitura só da coluna de foto e das fotos da lista de profissionais numa só consulta, foto fora da resposta de `GET /usuarios` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Perfil do cliente | Unitário + contrato HTTP | Consulta do perfil sem dados sensíveis (apenas nome, sobrenome e e-mail), pontos de fidelidade somados pelo cliente do token com a meta de resgate, saldo zero, titular resolvido pelo token com id enviado na requisição ignorado, 401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Fidelidade | Unitário + fluxo HTTP de agendamentos e do perfil do cliente | Primeiro crédito, incremento e consulta do saldo no service, soma do total de pontos do cliente (com e sem saldo), pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito e de consulta aprovados; integração com banco pendente |
 

@@ -60,4 +60,26 @@ describe('UsuariosService', () => {
     repository.findOneBy.mockResolvedValueOnce(null);
     await expect(service.findByEmail('ausente@example.com')).resolves.toBeNull();
   });
+
+  it('devolve a foto do usuário do token como data URL, lendo só a foto', async () => {
+    const { service, repository } = montar();
+    const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
+    repository.findOne.mockResolvedValueOnce(Object.assign(usuario(), { fotoPerfil: png }));
+    await expect(service.fotoDe('usuario-1')).resolves.toEqual({
+      foto: `data:image/png;base64,${png.toString('base64')}`,
+    });
+    expect(repository.findOne).toHaveBeenCalledWith({
+      where: { id: 'usuario-1' },
+      select: { id: true, fotoPerfil: true },
+    });
+  });
+
+  it.each([
+    ['sem foto', Object.assign(usuario(), { fotoPerfil: null })],
+    ['inexistente', null],
+  ])('devolve foto nula para usuário %s', async (_caso, encontrado) => {
+    const { service, repository } = montar();
+    repository.findOne.mockResolvedValueOnce(encontrado);
+    await expect(service.fotoDe('usuario-1')).resolves.toEqual({ foto: null });
+  });
 });
