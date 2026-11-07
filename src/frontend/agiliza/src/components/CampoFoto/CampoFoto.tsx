@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, type ChangeEvent } from 'react'
-import { Icone } from '../Icone'
+import { Icone, type NomeIcone } from '../Icone'
 import styles from './CampoFoto.module.css'
 
 type CampoFotoProps = {
@@ -10,11 +10,26 @@ type CampoFotoProps = {
   aoEscolher: (arquivo: File) => void
   aoRemover: () => void
   erro?: string
+  dica?: string
+  legenda?: string
+  icone?: NomeIcone
 }
 
-export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, aoRemover, erro }: CampoFotoProps) {
+export function CampoFoto({
+  rotulo,
+  descricao,
+  fotoAtual,
+  arquivo,
+  aoEscolher,
+  aoRemover,
+  erro,
+  dica,
+  legenda = 'Foto (opcional)',
+  icone = 'pessoa',
+}: CampoFotoProps) {
   const entradaRef = useRef<HTMLInputElement>(null)
   const erroId = useId()
+  const dicaId = useId()
   const previa = useMemo(() => (arquivo ? URL.createObjectURL(arquivo) : undefined), [arquivo])
 
   useEffect(() => {
@@ -30,6 +45,7 @@ export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, a
 
   const imagem = previa ?? fotoAtual
   const rotuloRemover = fotoAtual ? 'Manter foto atual' : 'Remover foto'
+  const descritores = [erro && erroId, dica && dicaId].filter(Boolean).join(' ') || undefined
 
   return (
     <div className={styles.campo}>
@@ -37,7 +53,7 @@ export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, a
         <img className={styles.foto} src={imagem} alt={descricao} />
       ) : (
         <span className={styles.semFoto} aria-hidden="true">
-          <Icone nome="pessoa" tamanho={36} />
+          <Icone nome={icone} tamanho={36} />
         </span>
       )}
       <div className={styles.acoes}>
@@ -46,7 +62,7 @@ export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, a
           className={styles.icone}
           aria-label={rotulo}
           title={rotulo}
-          aria-describedby={erro ? erroId : undefined}
+          aria-describedby={descritores}
           onClick={() => entradaRef.current?.click()}
         >
           <Icone nome="lapis" tamanho={18} />
@@ -63,7 +79,12 @@ export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, a
           </button>
         )}
       </div>
-      {!imagem && <span className={styles.legenda}>Foto (opcional)</span>}
+      {!imagem && <span className={styles.legenda}>{legenda}</span>}
+      {dica && (
+        <span id={dicaId} className={styles.dica}>
+          {dica}
+        </span>
+      )}
       <input
         ref={entradaRef}
         className={styles.entrada}

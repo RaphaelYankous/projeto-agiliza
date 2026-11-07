@@ -259,6 +259,10 @@ export function PainelGestor() {
                   <Icone nome="painel" tamanho={18} />
                   Dados do estabelecimento
                 </ActionButton>
+                <ActionButton variant="secondary" onClick={() => navigate('/gestor/galeria')}>
+                  <Icone nome="loja" tamanho={18} />
+                  Fotos do estabelecimento
+                </ActionButton>
               </div>
             </article>
           )

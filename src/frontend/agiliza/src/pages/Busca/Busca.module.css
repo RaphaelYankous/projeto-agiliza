@@ -173,17 +173,9 @@
 }
 
 .avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  background-color: var(--color-coral-light);
-  color: var(--color-coral);
-  font-size: 18px;
-  font-weight: 700;
 }
 
 .conteudo {

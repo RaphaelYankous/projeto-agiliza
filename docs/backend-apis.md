@@ -90,6 +90,7 @@ erDiagram
     GESTORES ||--o{ ESTABELECIMENTOS : gerencia
     ESTABELECIMENTOS ||--o{ PROFISSIONAIS : emprega
     ESTABELECIMENTOS ||--o{ SERVICOS : oferece
+    ESTABELECIMENTOS ||--o{ ESTABELECIMENTO_FOTOS : "exibe na galeria"
     PROFISSIONAIS ||--o{ PROFISSIONAL_SERVICOS : realiza
     SERVICOS ||--o{ PROFISSIONAL_SERVICOS : "e realizado em"
     PROFISSIONAIS ||--o{ DISPONIBILIDADES_PROFISSIONAL : define
@@ -142,14 +143,20 @@ erDiagram
         decimal latitude
         decimal longitude
         text descricao
-        mediumblob foto_perfil
-        json fotos
+        mediumblob foto_perfil "foto principal"
+        datetime foto_atualizada_em
         json rede_social
         boolean fidelidade
         time horario_abertura
         time horario_fechamento
         datetime created_at
         datetime updated_at
+    }
+    ESTABELECIMENTO_FOTOS {
+        varchar id PK
+        varchar estabelecimento_id FK
+        mediumblob conteudo
+        datetime created_at
     }
     SERVICOS {
         varchar id PK
@@ -213,7 +220,8 @@ erDiagram
 | `gestores` | Marca que o usuário é dono/gerente (gestor). | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
 | `clientes` | Marca que o usuário é cliente e liga agendamentos e fidelidade a ele. | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
 | `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK; `deleted_at` marca a exclusão lógica (*migration* `1791400000000-AdicionarDeletedAtProfissionais`). | RF-003 | Implementada |
-| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
+| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos; `foto_perfil` (foto principal) e `foto_atualizada_em` opcionais (*migration* `1791600000000-AdicionarFotoAtualizadaEmEstabelecimentos`). A antiga coluna JSON `fotos`, nunca usada, foi removida pela *migration* `1791700000000-CriarEstabelecimentoFotos`. | RF-002, RF-011 | Implementada |
+| `estabelecimento_fotos` | Galeria do estabelecimento: até 10 fotos além da foto principal, uma linha por foto (*migration* `1791700000000-CriarEstabelecimentoFotos`). | `estabelecimento_id` FK (remove em cascata junto com o estabelecimento); `conteudo` mediumblob fora das consultas comuns (`select: false`); índice (`estabelecimento_id`, `created_at`), que dá a ordem de envio. | RF-002 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
 | `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam (*migration* `1791300000000-CreateProfissionalServicosTable`). | PK composta (`profissional_id`, `servico_id`); FKs para `profissionais` e `servicos` (removem em cascata); índice em `servico_id`. | RF-003 | Implementada |
 | `disponibilidades_profissional` | Expediente semanal de cada profissional (dia da semana, hora de início e fim, ativo ou não). | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `dia_semana`). | RF-003, RF-005 | Implementada |
@@ -226,7 +234,7 @@ erDiagram
 
 - **Um único cadastro de credenciais:** `usuarios` guarda e-mail, CPF, nome e senha de qualquer perfil. `gestores`, `clientes` e `profissionais` guardam só o que é específico de cada perfil, ligados 1:1 a `usuarios`. Isso evita repetir a senha em três tabelas e mantém o login atual (`api/auth/login`) funcionando com uma tabela só.
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
-- **Fotos:** a foto de perfil fica no próprio banco (tipo blob), numa única coluna de `usuarios` usada pelos três perfis. A coluna não é lida nas consultas comuns (`select: false` na entidade), para que agenda, busca, listas e login não carreguem imagens: só a rota de foto, o perfil do profissional e a lista e o detalhe de profissionais do gestor pedem a foto explicitamente. A lista de fotos do estabelecimento fica em uma coluna JSON.
+- **Fotos:** a foto de perfil fica no próprio banco (tipo blob), numa única coluna de `usuarios` usada pelos três perfis. A coluna não é lida nas consultas comuns (`select: false` na entidade), para que agenda, busca, listas e login não carreguem imagens: só a rota de foto, o perfil do profissional e a lista e o detalhe de profissionais do gestor pedem a foto explicitamente. A foto principal do estabelecimento segue o mesmo modelo, em `estabelecimentos.foto_perfil`. A galeria, que é uma lista, fica na tabela `estabelecimento_fotos`, com uma linha por foto: cada foto tem id próprio para ser removida e servida sozinha, a ordem vem de `created_at` e o limite de 10 é um `COUNT`. A busca e a Home não leem essa tabela.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
 - **Fidelidade como saldo:** a tabela `cliente_estabelecimentos` guarda um saldo (`pontos`) por par cliente + estabelecimento. O crédito e o saldo estão implementados; o extrato de movimentos, incluindo histórico e resgate, permanece previsto.
 - **MongoDB:** logs, artefatos e as avaliações da coleção `avaliacoes` (RF-013) ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
@@ -273,6 +281,12 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/estabelecimentos/gestor/{gestorId}` | Lista de estabelecimentos de um gestor | Sim | Kelven Rodrigues da Silva |
 | `PATCH` | `/api/estabelecimentos/{id}` | Edição parcial de um estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `DELETE` | `/api/estabelecimentos/{id}` | Exclusão de um estabelecimento | Sim | Kelven Rodrigues da Silva |
+| `PATCH` | `/api/estabelecimentos/{id}/foto` | Envio ou troca da foto principal (só o gestor dono, `multipart/form-data`) | Sim | Pedro Dias |
+| `GET` | `/api/estabelecimentos/{id}/foto` | Imagem da foto principal | Não | Pedro Dias |
+| `GET` | `/api/estabelecimentos/{id}/fotos` | Lista das fotos da galeria, em ordem de envio | Não | Pedro Dias |
+| `POST` | `/api/estabelecimentos/{id}/fotos` | Envio de uma ou mais fotos para a galeria (só o gestor dono, `multipart/form-data`) | Sim | Pedro Dias |
+| `GET` | `/api/estabelecimentos/{id}/fotos/{fotoId}` | Imagem de uma foto da galeria | Não | Pedro Dias |
+| `DELETE` | `/api/estabelecimentos/{id}/fotos/{fotoId}` | Remoção de uma foto da galeria (só o gestor dono) | Sim | Pedro Dias |
 | `POST` | `/api/avaliacoes` | Criação de uma avaliação pós-atendimento (RF-013) | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/avaliacoes` | Listagem de avaliações (mais recentes primeiro) | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/avaliacoes/{id}` | Detalhes de uma avaliação | Sim | Kelven Rodrigues da Silva |
@@ -464,7 +478,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
   - `endereco` é um **texto único** (a rua/número/cidade num campo só) e `latitude`/`longitude` são campos separados — é o que permite a busca por proximidade (RF-011).
   - `redeSocial` é uma **lista** de URLs (máximo 5).
-  - `fotoPerfil` (blob) e `fotos` (JSON) existem na tabela, mas ainda **não fazem parte do DTO**: hoje não é possível enviá-los pela API.
+  - A foto principal não vai neste payload: ela é enviada depois, em `PATCH /api/estabelecimentos/{id}/foto` (abaixo). As fotos da galeria também ficam fora deste payload: elas têm rotas próprias (`/api/estabelecimentos/{id}/fotos`, abaixo).
 - **Resposta Sucesso (`201 Created`)**: retorna o registro criado, no mesmo formato do `GET /api/estabelecimentos/{id}` abaixo.
 - **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json
@@ -503,10 +517,13 @@ Cada tópico abaixo pode ser expandido individualmente.
     "horarioAbertura": "09:00:00",
     "horarioFechamento": "20:00:00",
     "gestorId": "b2c3d4e5-0000-0000-0000-000000000000",
+    "fotoAtualizadaEm": "2026-11-07T18:54:49.000Z",
     "createdAt": "2026-09-16T18:00:00.000Z",
     "updatedAt": "2026-09-16T18:00:00.000Z"
   }
   ```
+  > O arquivo da foto principal **não** vem nesta resposta nem nas listas (`GET /api/estabelecimentos`, `/meus` e `/gestor/{gestorId}`): a coluna `foto_perfil` não é lida nessas consultas (`select: false`). O campo `fotoAtualizadaEm` é `null` quando não há foto e, quando há, é a data do último envio. O frontend monta a URL `GET /api/estabelecimentos/{id}/foto?v=<timestamp de fotoAtualizadaEm>`, que muda a cada troca e evita mostrar a foto antiga guardada em cache. A busca (`GET /api/estabelecimentos/busca`) e `GET /api/agendamentos/meus` também devolvem `fotoAtualizadaEm`, para os cards mostrarem a foto.
+  >
   > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e, só para o gestor dono, `/api/estabelecimentos/{id}/profissionais`).
 - **Erro (`404 Not Found`)**:
   ```json
@@ -604,6 +621,67 @@ Cada tópico abaixo pode ser expandido individualmente.
     "message": "Estabelecimento com ID a1b2c3d4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
+
+#### Endpoint: `/api/estabelecimentos/{id}/foto` (Envio ou troca da foto principal)
+- **Método**: `PATCH`
+- **Autenticação**: Sim
+- **Autorização**: somente o perfil `gestor` **dono** do estabelecimento. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden`.
+- **Funcionamento**: recebe `multipart/form-data` com o arquivo no campo `foto` e grava a foto principal em `estabelecimentos.foto_perfil`, junto com a data do envio em `foto_atualizada_em`. A validação é a mesma das fotos de perfil (`validarFoto` em [`common/utils/foto-perfil.ts`](../src/backend/agiliza-api/src/common/utils/foto-perfil.ts)): JPG, PNG ou WebP, conferido pelos bytes do arquivo e igual ao tipo declarado, com até 2 MB. O upload aceita até 5 MB (`LIMITE_UPLOAD_FOTO`) para que arquivos entre 2 e 5 MB recebam a mensagem de tamanho. Não há rota para remover a foto principal, só para trocá-la. O frontend usa esta rota na criação (logo depois do `POST`) e na edição (antes do `PATCH` dos dados).
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "fotoAtualizadaEm": "2026-11-07T18:54:49.885Z" }
+  ```
+- **Respostas de Erro**:
+  - `400 Bad Request`: arquivo ausente (`"Selecione uma foto."`), acima de 2 MB (`"A foto deve ter no máximo 2 MB."`) ou que não é JPG, PNG ou WebP válido (`"A foto deve ser um arquivo JPG, PNG ou WebP válido."`). Nada é gravado.
+  - `401 Unauthorized`: token ausente, inválido ou expirado.
+  - `403 Forbidden`: perfil diferente de `gestor` ou estabelecimento de outro gestor (`"Você só pode alterar os seus estabelecimentos."`).
+  - `404 Not Found`: estabelecimento inexistente.
+  - `413 Payload Too Large`: arquivo acima de 5 MB.
+
+#### Endpoint: `/api/estabelecimentos/{id}/foto` (Foto principal)
+- **Método**: `GET`
+- **Autenticação**: Não (rota pública, `@Public()`). A tag `<img>` não envia o token, e a foto do estabelecimento é conteúdo público.
+- **Resposta Sucesso (`200 OK`)**: o próprio arquivo da imagem, com `Content-Type` igual ao tipo detectado pelos bytes (`image/jpeg`, `image/png` ou `image/webp`) e `Cache-Control: public, max-age=31536000, immutable`. O cache longo é seguro porque a URL usada pelo frontend leva a versão `?v=<timestamp>`.
+- **Erro (`404 Not Found`)**: estabelecimento inexistente ou sem foto (`"Foto do estabelecimento não encontrada."`).
+
+#### Endpoint: `/api/estabelecimentos/{id}/fotos` (Lista da galeria)
+- **Método**: `GET`
+- **Autenticação**: Não (rota pública, `@Public()`).
+- **Funcionamento**: devolve as fotos da galeria na ordem de envio (`created_at`), só com o id e a data. O arquivo não é lido nesta consulta. Implementado em [`estabelecimento-galeria.service.ts`](../src/backend/agiliza-api/src/estabelecimentos/galeria/estabelecimento-galeria.service.ts), num controller próprio ([`estabelecimento-galeria.controller.ts`](../src/backend/agiliza-api/src/estabelecimentos/galeria/estabelecimento-galeria.controller.ts)).
+- **Resposta Sucesso (`200 OK`)**: lista vazia (`[]`) quando a galeria não tem fotos.
+  ```json
+  [
+    { "id": "3b9a1f0e-7c2d-4e8a-9f61-2d5c8b7a4e10", "criadaEm": "2026-11-07T20:31:12.418Z" },
+    { "id": "8d0e2c55-1a4b-4f0e-b7c3-6e9f2a1d5b77", "criadaEm": "2026-11-07T20:31:12.431Z" }
+  ]
+  ```
+
+#### Endpoint: `/api/estabelecimentos/{id}/fotos` (Envio para a galeria)
+- **Método**: `POST`
+- **Autenticação**: Sim
+- **Autorização**: somente o perfil `gestor` **dono** do estabelecimento. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden`.
+- **Funcionamento**: recebe `multipart/form-data` com um ou mais arquivos no campo `fotos` (o mesmo nome repetido). O envio é validado por inteiro antes de gravar: cada arquivo passa pelo `validarFoto` (JPG, PNG ou WebP conferido pelos bytes, até 2 MB) e a galeria não pode passar de 10 fotos somando as já gravadas. Se qualquer arquivo falhar, nada é gravado. A gravação acontece numa transação que trava a linha do estabelecimento (`pessimistic_write`) antes de contar as fotos, para que dois envios ao mesmo tempo não passem do limite.
+- **Resposta Sucesso (`201 Created`)**: a lista atualizada da galeria, no mesmo formato do `GET`.
+- **Respostas de Erro**:
+  - `400 Bad Request`: nenhum arquivo (`"Selecione ao menos uma foto."`); arquivo inválido ou acima de 2 MB, com as mesmas mensagens da foto principal e, quando o envio tem mais de um arquivo, o nome dele na frente (`"animacao.gif: A foto deve ser um arquivo JPG, PNG ou WebP válido."`); envio que passaria de 10 fotos (`"A galeria aceita no máximo 10 fotos. Você pode adicionar mais 3."` ou `"A galeria já tem 10 fotos. Remova uma para adicionar outra."`); mais de 10 arquivos numa requisição (`"A galeria aceita no máximo 10 fotos."`; o multer para de ler no 11º arquivo e um filtro da rota troca a mensagem padrão "Too many files").
+  - `401 Unauthorized`: token ausente, inválido ou expirado.
+  - `403 Forbidden`: perfil diferente de `gestor` ou estabelecimento de outro gestor (`"Você só pode alterar os seus estabelecimentos."`).
+  - `404 Not Found`: estabelecimento inexistente.
+  - `413 Payload Too Large`: algum arquivo acima de 5 MB.
+
+#### Endpoint: `/api/estabelecimentos/{id}/fotos/{fotoId}` (Foto da galeria)
+- **Método**: `GET`
+- **Autenticação**: Não (rota pública, `@Public()`).
+- **Resposta Sucesso (`200 OK`)**: o arquivo da imagem, com `Content-Type` detectado pelos bytes e `Cache-Control: public, max-age=31536000, immutable`. Uma foto da galeria nunca muda depois de enviada, então a URL com o id já basta para o cache, sem versão.
+- **Erro (`404 Not Found`)**: foto inexistente ou de outro estabelecimento (`"Foto da galeria não encontrada."`).
+
+#### Endpoint: `/api/estabelecimentos/{id}/fotos/{fotoId}` (Remoção da galeria)
+- **Método**: `DELETE`
+- **Autenticação**: Sim
+- **Autorização**: somente o perfil `gestor` **dono** do estabelecimento.
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Respostas de Erro**: `401` sem token; `403` para outro perfil ou gestor de outro estabelecimento; `404` para estabelecimento inexistente ou foto que não é daquele estabelecimento (`"Foto da galeria não encontrada."`).
+- **Observação**: ao excluir o estabelecimento, as fotos da galeria são apagadas junto (`ON DELETE CASCADE`).
 
 </details>
 
@@ -1206,7 +1284,11 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
       "clienteId": "a1b2c3d4-0000-0000-0000-000000000123",
       "servico": { "id": "a1b2c3d4-0000-0000-0000-000000000001", "nome": "Corte Clássico" },
       "profissional": { "id": "a1b2c3d4-0000-0000-0000-000000000002", "nome": "Carlos", "sobrenome": "Souza" },
-      "estabelecimento": { "id": "a1b2c3d4-0000-0000-0000-000000000003", "nome": "Barbearia Silva" }
+      "estabelecimento": {
+        "id": "a1b2c3d4-0000-0000-0000-000000000003",
+        "nome": "Barbearia Silva",
+        "fotoAtualizadaEm": "2026-11-07T18:54:49.000Z"
+      }
     }
   ]
   ```
@@ -1214,6 +1296,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 - **Observações**:
   - Usa `withDeleted: true`: o agendamento antigo continua mostrando o profissional que já foi excluído, como a doc exige para consultas de histórico.
   - Busca só os campos acima (`select`), sem carregar as fotos (`longblob`/`mediumblob`) do profissional e do estabelecimento.
+  - `estabelecimento.fotoAtualizadaEm` é `null` quando o estabelecimento não tem foto principal. O frontend usa o campo para montar a URL da foto no card do agendamento.
   - Não altera tabelas nem entidades, então **não há migration** para este endpoint.
   - A rota é declarada antes de qualquer futura rota `GET /api/agendamentos/{id}`, para `meus` não ser lido como um ID.
   - Consumido pela tela "Meus agendamentos" do front web (`/cliente/agendamentos`).
@@ -2027,7 +2110,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **626 testes unitários em 38 arquivos e 470 testes HTTP em 11 arquivos**.
+Na verificação passaram **660 testes unitários em 40 arquivos e 506 de 521 testes HTTP em 13 arquivos**. Os 15 que falham estão em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2053,6 +2136,7 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
 | E-mail | Unitário | Templates, escape HTML, SendGrid com fetch simulado, configuração ausente, falhas HTTP/rede e proteção da chave nos logs | ✔️ Suítes existentes revisadas |
 | Foto do usuário | Unitário + contrato HTTP | Foto do usuário do token para os três perfis, foto nula, 401, leitura só da coluna de foto e das fotos da lista de profissionais numa só consulta, foto fora da resposta de `GET /usuarios` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Galeria do estabelecimento | Unitário + contrato HTTP | Lista em ordem de envio sem ler o arquivo, imagem pública com cache imutável, envio de várias fotos numa transação com trava, recusa do envio inteiro por arquivo inválido, tamanho ou limite de 10 (inclusive 11 arquivos numa requisição), 403 para outro perfil ou gestor, 404 da foto de outro estabelecimento e remoção | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Perfil do cliente | Unitário + contrato HTTP | Consulta do perfil sem dados sensíveis (apenas nome, sobrenome e e-mail), pontos de fidelidade somados pelo cliente do token com a meta de resgate, saldo zero, titular resolvido pelo token com id enviado na requisição ignorado, 401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Fidelidade | Unitário + fluxo HTTP de agendamentos e do perfil do cliente | Primeiro crédito, incremento e consulta do saldo no service, soma do total de pontos do cliente (com e sem saldo), pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito e de consulta aprovados; integração com banco pendente |
 

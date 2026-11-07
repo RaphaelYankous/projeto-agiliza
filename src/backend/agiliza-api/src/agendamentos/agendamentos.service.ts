@@ -29,7 +29,7 @@ export type AgendamentoDoClienteResposta = {
   clienteId: string;
   servico: { id: string; nome: string };
   profissional: { id: string; nome: string; sobrenome: string };
-  estabelecimento: { id: string; nome: string };
+  estabelecimento: { id: string; nome: string; fotoAtualizadaEm: Date | null };
 };
 
 export type ResumoMensalEstabelecimento = {
@@ -109,15 +109,16 @@ export class AgendamentosService {
     ];
     const estabelecimentos = await manager.find(Estabelecimento, {
       where: { id: In(estabelecimentoIds) },
-      select: { id: true, nome: true },
+      select: { id: true, nome: true, fotoAtualizadaEm: true },
       loadEagerRelations: false,
     });
-    const nomes = new Map(
-      estabelecimentos.map((estabelecimento) => [estabelecimento.id, estabelecimento.nome]),
+    const porId = new Map(
+      estabelecimentos.map((estabelecimento) => [estabelecimento.id, estabelecimento]),
     );
 
     return agendamentos.map((agendamento) => {
       const { servico, profissional } = agendamento;
+      const estabelecimento = porId.get(profissional.estabelecimentoId);
       return {
         id: agendamento.id,
         status: agendamento.status,
@@ -132,7 +133,8 @@ export class AgendamentosService {
         },
         estabelecimento: {
           id: profissional.estabelecimentoId,
-          nome: nomes.get(profissional.estabelecimentoId) ?? 'Estabelecimento indisponível',
+          nome: estabelecimento?.nome ?? 'Estabelecimento indisponível',
+          fotoAtualizadaEm: estabelecimento?.fotoAtualizadaEm ?? null,
         },
       };
     });

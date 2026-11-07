@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Model } from 'mongoose';
 import { In, Like, Repository } from 'typeorm';
 import { Avaliacao, AvaliacaoDocument } from '../avaliacoes/schemas/avaliacao.schema.js';
+import { tipoFoto, validarFoto, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { CreateEstabelecimentoDto } from './dto/create-estabelecimento.dto.js';
@@ -43,6 +44,7 @@ export type EstabelecimentoBusca = {
   avaliacaoMedia: number | null;
   totalAvaliacoes: number;
   precoMinimo: number | null;
+  fotoAtualizadaEm: Date | null;
 };
 
 type NotasEstabelecimento = {
@@ -147,6 +149,7 @@ export class EstabelecimentosService {
         horarioFechamento: estabelecimento.horarioFechamento,
         fidelidade: estabelecimento.fidelidade,
         redeSocial: estabelecimento.redeSocial,
+        fotoAtualizadaEm: estabelecimento.fotoAtualizadaEm ?? null,
         distanciaKm: origem
           ? this.arredondar(
               distanciaEmKm(
@@ -213,6 +216,33 @@ export class EstabelecimentosService {
 
       throw error;
     }
+  }
+
+  async atualizarFoto(
+    id: string,
+    gestorId: string,
+    arquivo?: ArquivoFoto,
+  ): Promise<{ fotoAtualizadaEm: Date }> {
+    await this.somenteDoGestor(id, gestorId);
+    const fotoPerfil = validarFoto(arquivo);
+    const fotoAtualizadaEm = new Date();
+    await this.estabelecimentoRepository.update({ id }, { fotoPerfil, fotoAtualizadaEm });
+    return { fotoAtualizadaEm };
+  }
+
+  async foto(id: string): Promise<{ conteudo: Buffer; tipo: string }> {
+    const estabelecimento = await this.estabelecimentoRepository.findOne({
+      where: { id },
+      select: { id: true, fotoPerfil: true },
+    });
+    const conteudo = estabelecimento?.fotoPerfil;
+    const tipo = conteudo ? tipoFoto(conteudo) : null;
+
+    if (!conteudo || !tipo) {
+      throw new NotFoundException('Foto do estabelecimento não encontrada.');
+    }
+
+    return { conteudo, tipo };
   }
 
   async remove(id: string, gestorId: string): Promise<void> {
