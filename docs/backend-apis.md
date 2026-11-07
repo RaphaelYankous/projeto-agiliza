@@ -824,9 +824,13 @@ Cada tópico abaixo pode ser expandido individualmente.
 >
 > **Modelagem:** `preco` é um inteiro em **centavos** (`4500` = R$ 45,00 — evita ponto flutuante), `duracao` é um inteiro em **minutos** e `pontoFidelidade` tem `DEFAULT 0` no banco. Existe relação `1:N` com `agendamentos` (`FK_agendamentos_servico ... ON DELETE RESTRICT`). O vínculo com `estabelecimentos` é apenas lógico (`estabelecimento_id varchar(36)` **sem chave estrangeira**).
 >
-> **Autorização:** o `AuthGuard` é global (`APP_GUARD` em [`auth.module.ts`](../src/backend/agiliza-api/src/auth/auth.module.ts)) e **nenhuma rota deste controller usa `@Public()` nem `@Roles()`**. Ou seja, **as cinco rotas exigem token JWT** e podem ser executadas por qualquer perfil autenticado (gestor, profissional ou cliente). Sem token:
+> **Autorização:** o `AuthGuard` é global (`APP_GUARD` em [`auth.module.ts`](../src/backend/agiliza-api/src/auth/auth.module.ts)) e todas as cinco rotas usam `@Roles(Role.GESTOR)`. Além do token JWT, o controller recebe `@CurrentUser() user: JwtPayload` e repassa `user.sub` para o serviço, que confere se o `estabelecimentoId` da URL pertence ao gestor logado (`garantirEstabelecimentoDoGestor`). Sem token ou com perfil diferente de gestor:
 > ```json
-> { "statusCode": 401, "message": "Usuário não autenticado" }
+> { "statusCode": 403, "message": "Você não tem permissão para acessar este recurso." }
+> ```
+> ou
+> ```json
+> { "statusCode": 403, "message": "Este estabelecimento não pertence ao gestor." }
 > ```
 >
 > **Validação:** `I18nValidationPipe` + `I18nValidationExceptionFilter({ detailedErrors: false })` configurados globalmente em `main.ts`. ⚠️ O `I18nModule` está instalado **sem `resolvers`**, então hoje as mensagens saem no idioma padrão do `class-validator` (**inglês**); as traduções em português já existem em [`i18n/pt-BR/validation.json`](../src/backend/agiliza-api/src/i18n/pt-BR/validation.json) e passam a valer assim que um resolver (ex.: `AcceptLanguageResolver`) for adicionado.
@@ -910,7 +914,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "message": "Serviço com ID c1d2e3f4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
-  > A consulta usa **apenas o `id`** (`ServicosService.findOne`): a rota **não confere** se o serviço pertence ao `{estabelecimentoId}` da URL. Como o `id` é UUID, isso não permite enumeração trivial, mas a checagem de pertencimento é uma *melhoria pendente*.
+  > A consulta confere que o serviço pertence ao `{estabelecimentoId}` da URL e que esse estabelecimento é do gestor logado (`findOne` filtra por `estabelecimentoId` e chama `garantirEstabelecimentoDoGestor`). Um serviço de outro estabelecimento responde `404`, como se não existisse.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` (Edição de serviço)
 - **Método**: `PATCH` (atualização parcial — a rota `PUT` prevista inicialmente não foi implementada)
@@ -954,7 +958,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "message": "Serviço com ID c1d2e3f4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
-- **Observação:** o `agendamentos.servico_id` tem `ON DELETE RESTRICT`, então um serviço já referenciado em agendamentos **não pode** ser excluído: o MySQL recusa e a API devolve `500`. *Melhoria pendente: bloquear antes com `409 Conflict` e mensagem clara.*
+- **Observação:** o `agendamentos.servico_id` tem `ON DELETE RESTRICT`, então um serviço já referenciado em agendamentos **não pode** ser excluído: o MySQL recusa e a API devolve `409 Conflict` com mensagem clara.
 
 #### Testes automatizados deste CRUD
 
