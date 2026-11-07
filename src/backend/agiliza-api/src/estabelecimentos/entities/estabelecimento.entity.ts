@@ -68,9 +68,6 @@ export class Estabelecimento {
   @Column({ type: 'datetime', nullable: true, name: 'foto_atualizada_em' })
   fotoAtualizadaEm?: Date | null;
 
-  @Column({ type: 'json', nullable: true })
-  fotos?: string[];
-
   @Column({ type: 'boolean', default: false })
   fidelidade: boolean;
 
