@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AgendamentosService } from './agendamentos.service.js';
 import { CreateAgendamentoDto } from './dto/create-agendamento.dto.js';
@@ -23,6 +33,19 @@ export class AgendamentosController {
   @ApiResponse({ status: 409, description: 'O horário selecionado não está mais disponível.' })
   create(@CurrentUser() user: JwtPayload, @Body() createAgendamentoDto: CreateAgendamentoDto) {
     return this.agendamentosService.create(user.sub, createAgendamentoDto);
+  }
+
+  // Precisa ficar antes de qualquer rota GET com ':id', senão "meus" seria lido como um ID.
+  @Get('meus')
+  @Roles(Role.CLIENTE)
+  @ApiOperation({ summary: 'Lista os agendamentos do cliente logado' })
+  @ApiResponse({
+    status: 200,
+    description: 'Agendamentos do cliente, do mais recente ao mais antigo.',
+  })
+  @ApiResponse({ status: 404, description: 'Cliente não encontrado.' })
+  listarMeus(@CurrentUser() user: JwtPayload) {
+    return this.agendamentosService.listarDoCliente(user.sub);
   }
 
   @Delete(':id')

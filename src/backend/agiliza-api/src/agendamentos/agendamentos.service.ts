@@ -6,7 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { DataSource, LessThan, MoreThan, Not } from 'typeorm';
+import { DataSource, In, LessThan, MoreThan, Not } from 'typeorm';
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
@@ -20,6 +20,17 @@ import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import { UpdateAgendamentoStatusDto } from './dto/update-agendamento-status.dto.js';
 
 const MS_POR_MINUTO = 60_000;
+
+export type AgendamentoDoClienteResposta = {
+  id: string;
+  status: StatusAgendamento;
+  dataHoraInicio: Date;
+  dataHoraFim: Date;
+  clienteId: string;
+  servico: { id: string; nome: string };
+  profissional: { id: string; nome: string; sobrenome: string };
+  estabelecimento: { id: string; nome: string };
+};
 
 // "09:30:00" -> 570 (minutos desde a meia-noite)
 function horarioParaMinutos(horario: string): number {
@@ -47,6 +58,78 @@ export class AgendamentosService {
     private readonly emailService: EmailService,
     private readonly fidelidadeService: FidelidadeService,
   ) {}
+
+  // Lista os agendamentos do cliente do token, do mais recente ao mais antigo.
+  // O cliente é sempre achado pelo usuário do token, nunca por um ID vindo da URL.
+  async listarDoCliente(usuarioId: string): Promise<AgendamentoDoClienteResposta[]> {
+    const manager = this.dataSource.manager;
+
+    const cliente = await manager.findOne(Cliente, {
+      where: { usuarioId },
+      loadEagerRelations: false,
+    });
+    if (!cliente) {
+      throw new NotFoundException('Cliente não encontrado.');
+    }
+
+    // withDeleted: o histórico mantém o profissional que já foi excluído.
+    // select: não carrega as fotos (blob) do profissional nem os campos que a tela não usa.
+    const agendamentos = await manager.find(Agendamento, {
+      where: { clienteId: cliente.id },
+      relations: { servico: true, profissional: { usuario: true } },
+      select: {
+        id: true,
+        status: true,
+        dataHoraInicio: true,
+        dataHoraFim: true,
+        clienteId: true,
+        servico: { id: true, nome: true },
+        profissional: {
+          id: true,
+          estabelecimentoId: true,
+          usuario: { id: true, nome: true, sobrenome: true },
+        },
+      },
+      withDeleted: true,
+      loadEagerRelations: false,
+      order: { dataHoraInicio: 'DESC' },
+    });
+    if (agendamentos.length === 0) return [];
+
+    // O profissional só guarda o ID do estabelecimento, então o nome vem de uma segunda consulta.
+    const estabelecimentoIds = [
+      ...new Set(agendamentos.map((agendamento) => agendamento.profissional.estabelecimentoId)),
+    ];
+    const estabelecimentos = await manager.find(Estabelecimento, {
+      where: { id: In(estabelecimentoIds) },
+      select: { id: true, nome: true },
+      loadEagerRelations: false,
+    });
+    const nomes = new Map(
+      estabelecimentos.map((estabelecimento) => [estabelecimento.id, estabelecimento.nome]),
+    );
+
+    return agendamentos.map((agendamento) => {
+      const { servico, profissional } = agendamento;
+      return {
+        id: agendamento.id,
+        status: agendamento.status,
+        dataHoraInicio: agendamento.dataHoraInicio,
+        dataHoraFim: agendamento.dataHoraFim,
+        clienteId: agendamento.clienteId,
+        servico: { id: servico.id, nome: servico.nome },
+        profissional: {
+          id: profissional.id,
+          nome: profissional.usuario.nome,
+          sobrenome: profissional.usuario.sobrenome,
+        },
+        estabelecimento: {
+          id: profissional.estabelecimentoId,
+          nome: nomes.get(profissional.estabelecimentoId) ?? 'Estabelecimento indisponível',
+        },
+      };
+    });
+  }
 
   // Só muda o status para cancelado; o horário volta a ficar livre.
   async cancel(usuarioId: string, id: string): Promise<void> {

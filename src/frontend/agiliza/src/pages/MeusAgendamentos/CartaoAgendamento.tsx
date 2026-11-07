@@ -1,0 +1,59 @@
+import { ActionButton } from '../../components/ActionButton'
+import { Icone } from '../../components/Icone'
+import {
+  STATUS_AGENDAMENTO,
+  type AgendamentoDoCliente,
+  type StatusAgendamento,
+} from '../../services/agendamentosService'
+import { formatarDataHora } from '../../utils/formatacao'
+import styles from './MeusAgendamentos.module.css'
+
+const ROTULO_STATUS: Record<StatusAgendamento, string> = {
+  [STATUS_AGENDAMENTO.PENDENTE]: 'pendente',
+  [STATUS_AGENDAMENTO.CONFIRMADO]: 'confirmado',
+  [STATUS_AGENDAMENTO.CONCLUIDO]: 'concluído',
+  [STATUS_AGENDAMENTO.CANCELADO]: 'cancelado',
+}
+
+const CLASSE_STATUS: Record<StatusAgendamento, string> = {
+  [STATUS_AGENDAMENTO.PENDENTE]: styles.statusPendente,
+  [STATUS_AGENDAMENTO.CONFIRMADO]: styles.statusConfirmado,
+  [STATUS_AGENDAMENTO.CONCLUIDO]: styles.statusConcluido,
+  [STATUS_AGENDAMENTO.CANCELADO]: styles.statusCancelado,
+}
+
+type CartaoAgendamentoProps = {
+  agendamento: AgendamentoDoCliente
+  cancelavel: boolean
+  aoCancelar: (agendamento: AgendamentoDoCliente) => void
+}
+
+export function CartaoAgendamento({ agendamento, cancelavel, aoCancelar }: CartaoAgendamentoProps) {
+  const { estabelecimento, servico, status, dataHoraInicio } = agendamento
+
+  return (
+    <article className={styles.cartao}>
+      <span className={styles.imagem} aria-hidden="true" />
+      <div className={styles.info}>
+        <h2 className={styles.estabelecimento}>{estabelecimento.nome}</h2>
+        <p className={styles.dataHora}>
+          <Icone nome="relogio" tamanho={16} />
+          {formatarDataHora(dataHoraInicio)}
+        </p>
+        <p className={styles.servico}>{servico.nome}</p>
+      </div>
+      <div className={styles.lateral}>
+        <span className={`${styles.status} ${CLASSE_STATUS[status]}`}>{ROTULO_STATUS[status]}</span>
+        {cancelavel && (
+          <ActionButton
+            variant="dangerOutline"
+            aria-label={`Cancelar agendamento de ${servico.nome} em ${estabelecimento.nome}`}
+            onClick={() => aoCancelar(agendamento)}
+          >
+            Cancelar
+          </ActionButton>
+        )}
+      </div>
+    </article>
+  )
+}

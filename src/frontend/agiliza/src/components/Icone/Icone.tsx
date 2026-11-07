@@ -105,6 +105,12 @@ const DESENHOS = {
     </>
   ),
   'seta-direita': <polyline points="9 6 15 12 9 18" />,
+  relogio: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="12 7 12 12 15 14" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type NomeIcone = keyof typeof DESENHOS
