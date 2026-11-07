@@ -116,13 +116,13 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
 
 *Screenshots funcionais das telas de Serviços:*
 
-![Home de Serviços](https://github.com/user-attachments/assets/ebe48a8a-d913-4b7e-934a-2edde46d4a56)
+![Home de Serviços](img/servicos-home.png)
 
-![Cadastro de Serviço](https://github.com/user-attachments/assets/b3c925f7-3866-4835-96ca-30110aa04872)
+![Cadastro de Serviço](img/servicos-cadastro.png)
 
-![Listagem de Serviços](https://github.com/user-attachments/assets/546217de-c2ed-4e1a-88fd-fa64de0aefc3)
+![Listagem de Serviços](img/servicos-listagem.png)
 
-![Exclusão de Serviço](https://github.com/user-attachments/assets/f6b28962-5411-48db-bb10-693921128829)
+![Exclusão de Serviço](img/servicos-exclusao.png)
 
 ## 2.2. Rotas e Estado de Autenticação
 
