@@ -62,8 +62,11 @@ export class Estabelecimento {
   descricao?: string;
 
   // mediumblob suporta até 16MB (blob comum estoura com mais de 64KB)
-  @Column({ type: 'mediumblob', nullable: true, name: 'foto_perfil' })
-  fotoPerfil?: Buffer;
+  @Column({ type: 'mediumblob', nullable: true, name: 'foto_perfil', select: false })
+  fotoPerfil?: Buffer | null;
+
+  @Column({ type: 'datetime', nullable: true, name: 'foto_atualizada_em' })
+  fotoAtualizadaEm?: Date | null;
 
   @Column({ type: 'json', nullable: true })
   fotos?: string[];

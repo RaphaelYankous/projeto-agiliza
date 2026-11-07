@@ -142,7 +142,8 @@ erDiagram
         decimal latitude
         decimal longitude
         text descricao
-        mediumblob foto_perfil
+        mediumblob foto_perfil "foto principal"
+        datetime foto_atualizada_em
         json fotos
         json rede_social
         boolean fidelidade
@@ -213,7 +214,7 @@ erDiagram
 | `gestores` | Marca que o usuário é dono/gerente (gestor). | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
 | `clientes` | Marca que o usuário é cliente e liga agendamentos e fidelidade a ele. | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
 | `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK; `deleted_at` marca a exclusão lógica (*migration* `1791400000000-AdicionarDeletedAtProfissionais`). | RF-003 | Implementada |
-| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos. | RF-002, RF-011 | Implementada |
+| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos; `foto_perfil` (foto principal) e `foto_atualizada_em` opcionais (*migration* `1791600000000-AdicionarFotoAtualizadaEmEstabelecimentos`). | RF-002, RF-011 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
 | `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam (*migration* `1791300000000-CreateProfissionalServicosTable`). | PK composta (`profissional_id`, `servico_id`); FKs para `profissionais` e `servicos` (removem em cascata); índice em `servico_id`. | RF-003 | Implementada |
 | `disponibilidades_profissional` | Expediente semanal de cada profissional (dia da semana, hora de início e fim, ativo ou não). | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `dia_semana`). | RF-003, RF-005 | Implementada |
@@ -464,7 +465,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
   - `endereco` é um **texto único** (a rua/número/cidade num campo só) e `latitude`/`longitude` são campos separados — é o que permite a busca por proximidade (RF-011).
   - `redeSocial` é uma **lista** de URLs (máximo 5).
-  - `fotoPerfil` (blob) e `fotos` (JSON) existem na tabela, mas ainda **não fazem parte do DTO**: hoje não é possível enviá-los pela API.
+  - A foto principal não vai neste payload: ela é enviada depois, em `PATCH /api/estabelecimentos/{id}/foto` (abaixo). A coluna `fotos` (JSON, galeria) ainda não faz parte da API.
 - **Resposta Sucesso (`201 Created`)**: retorna o registro criado, no mesmo formato do `GET /api/estabelecimentos/{id}` abaixo.
 - **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
   ```json
@@ -503,10 +504,13 @@ Cada tópico abaixo pode ser expandido individualmente.
     "horarioAbertura": "09:00:00",
     "horarioFechamento": "20:00:00",
     "gestorId": "b2c3d4e5-0000-0000-0000-000000000000",
+    "fotoAtualizadaEm": "2026-11-07T18:54:49.000Z",
     "createdAt": "2026-09-16T18:00:00.000Z",
     "updatedAt": "2026-09-16T18:00:00.000Z"
   }
   ```
+  > O arquivo da foto principal **não** vem nesta resposta nem nas listas (`GET /api/estabelecimentos`, `/meus` e `/gestor/{gestorId}`): a coluna `foto_perfil` não é lida nessas consultas (`select: false`). O campo `fotoAtualizadaEm` é `null` quando não há foto e, quando há, é a data do último envio. O frontend monta a URL `GET /api/estabelecimentos/{id}/foto?v=<timestamp de fotoAtualizadaEm>`, que muda a cada troca e evita mostrar a foto antiga guardada em cache.
+  >
   > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e, só para o gestor dono, `/api/estabelecimentos/{id}/profissionais`).
 - **Erro (`404 Not Found`)**:
   ```json
@@ -604,6 +608,28 @@ Cada tópico abaixo pode ser expandido individualmente.
     "message": "Estabelecimento com ID a1b2c3d4-0000-0000-0000-000000000000 não encontrado."
   }
   ```
+
+#### Endpoint: `/api/estabelecimentos/{id}/foto` (Envio ou troca da foto principal)
+- **Método**: `PATCH`
+- **Autenticação**: Sim
+- **Autorização**: somente o perfil `gestor` **dono** do estabelecimento. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden`.
+- **Funcionamento**: recebe `multipart/form-data` com o arquivo no campo `foto` e grava a foto principal em `estabelecimentos.foto_perfil`, junto com a data do envio em `foto_atualizada_em`. A validação é a mesma das fotos de perfil (`validarFoto` em [`common/utils/foto-perfil.ts`](../src/backend/agiliza-api/src/common/utils/foto-perfil.ts)): JPG, PNG ou WebP, conferido pelos bytes do arquivo e igual ao tipo declarado, com até 2 MB. O upload aceita até 5 MB (`LIMITE_UPLOAD_FOTO`) para que arquivos entre 2 e 5 MB recebam a mensagem de tamanho. Não há rota para remover a foto principal, só para trocá-la. O frontend usa esta rota na criação (logo depois do `POST`) e na edição (antes do `PATCH` dos dados).
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  { "fotoAtualizadaEm": "2026-11-07T18:54:49.885Z" }
+  ```
+- **Respostas de Erro**:
+  - `400 Bad Request`: arquivo ausente (`"Selecione uma foto."`), acima de 2 MB (`"A foto deve ter no máximo 2 MB."`) ou que não é JPG, PNG ou WebP válido (`"A foto deve ser um arquivo JPG, PNG ou WebP válido."`). Nada é gravado.
+  - `401 Unauthorized`: token ausente, inválido ou expirado.
+  - `403 Forbidden`: perfil diferente de `gestor` ou estabelecimento de outro gestor (`"Você só pode alterar os seus estabelecimentos."`).
+  - `404 Not Found`: estabelecimento inexistente.
+  - `413 Payload Too Large`: arquivo acima de 5 MB.
+
+#### Endpoint: `/api/estabelecimentos/{id}/foto` (Foto principal)
+- **Método**: `GET`
+- **Autenticação**: Não (rota pública, `@Public()`). A tag `<img>` não envia o token, e a foto do estabelecimento é conteúdo público.
+- **Resposta Sucesso (`200 OK`)**: o próprio arquivo da imagem, com `Content-Type` igual ao tipo detectado pelos bytes (`image/jpeg`, `image/png` ou `image/webp`) e `Cache-Control: public, max-age=31536000, immutable`. O cache longo é seguro porque a URL usada pelo frontend leva a versão `?v=<timestamp>`.
+- **Erro (`404 Not Found`)**: estabelecimento inexistente ou sem foto (`"Foto do estabelecimento não encontrada."`).
 
 </details>
 
@@ -2023,7 +2049,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **626 testes unitários em 38 arquivos e 470 testes HTTP em 11 arquivos**.
+Na verificação passaram **643 testes unitários em 39 arquivos e 479 de 494 testes HTTP em 12 arquivos**. Os 15 que falham estão em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 

@@ -1,4 +1,5 @@
 import { isAxiosError } from 'axios'
+import { MENSAGEM_TAMANHO_FOTO } from '../utils/validacao'
 import { api } from './api'
 
 export type OrdenacaoBusca = 'distancia' | 'preco' | 'avaliacao' | 'nome'
@@ -44,6 +45,7 @@ export type EstabelecimentoDetalhe = {
   redeSocial?: string[]
   horarioAbertura: string
   horarioFechamento: string
+  fotoAtualizadaEm?: string | null
 }
 
 export type Estabelecimento = {
@@ -124,6 +126,50 @@ export async function cadastrarEstabelecimento(dados: DadosCriacaoEstabeleciment
 export async function atualizarEstabelecimento(id: string, dados: Partial<DadosCriacaoEstabelecimento>) {
   const { data } = await api.patch<Estabelecimento>(`/estabelecimentos/${id}`, dados)
   return data
+}
+
+export class FotoEstabelecimentoError extends Error {}
+
+export function urlFotoEstabelecimento(id: string, fotoAtualizadaEm?: string | null): string | null {
+  if (!fotoAtualizadaEm) return null
+  return `${api.defaults.baseURL}/estabelecimentos/${id}/foto?v=${new Date(fotoAtualizadaEm).getTime()}`
+}
+
+export async function enviarFotoEstabelecimento(id: string, arquivo: File): Promise<string> {
+  const formulario = new FormData()
+  formulario.append('foto', arquivo)
+  try {
+    const { data } = await api.patch<{ fotoAtualizadaEm: string }>(
+      `/estabelecimentos/${id}/foto`,
+      formulario,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    )
+    return data.fotoAtualizadaEm
+  } catch (erro) {
+    throw new FotoEstabelecimentoError(mensagemDeErroDaFoto(erro))
+  }
+}
+
+export const AVISO_FOTO_NAO_SALVA =
+  'Estabelecimento cadastrado, mas a foto não foi salva. Envie a foto pela edição do estabelecimento.'
+
+export async function enviarFotoDoNovoEstabelecimento(id: string, arquivo?: File): Promise<boolean> {
+  if (!arquivo) return true
+  return enviarFotoEstabelecimento(id, arquivo).then(
+    () => true,
+    () => false,
+  )
+}
+
+function mensagemDeErroDaFoto(erro: unknown): string {
+  if (!isAxiosError(erro) || !erro.response) {
+    return 'Não foi possível enviar a foto. Verifique sua conexão e tente novamente.'
+  }
+  const { status, data } = erro.response
+  if (status === 413) return MENSAGEM_TAMANHO_FOTO
+  if (status === 400 && typeof data?.message === 'string') return data.message
+  if (status === 403) return 'Você só pode alterar a foto do seu estabelecimento.'
+  return 'Não foi possível enviar a foto agora. Tente novamente em instantes.'
 }
 
 export async function listarNomesDosServicos(estabelecimentoId: string): Promise<string[]> {
