@@ -98,6 +98,30 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
 *   **Chamadas à API:** centralizadas em [`services/agendamentosService.ts`](../src/frontend/agiliza/src/services/agendamentosService.ts) (`listarMeusAgendamentos` e `cancelarAgendamento`), que traduzem os erros da API em `AgendamentoError`. A lista é carregada pelo hook [`useMeusAgendamentos`](../src/frontend/agiliza/src/hooks/useMeusAgendamentos.ts). O status usa os mesmos valores numéricos do enum `StatusAgendamento` do backend (0 pendente, 1 confirmado, 2 concluído, 3 cancelado).
 *   **Itens acrescentados a arquivos compartilhados:** o ícone `relogio` em [`components/Icone/`](../src/frontend/agiliza/src/components/Icone/), a função `formatarDataHora` em [`utils/formatacao.ts`](../src/frontend/agiliza/src/utils/formatacao.ts) e o caminho do item "Agenda" do cliente em [`routes/menuPorPerfil.ts`](../src/frontend/agiliza/src/routes/menuPorPerfil.ts).
 
+### Telas do gestor: Serviços
+
+*   **Serviços** (`/gestor/servicos` — [`src/frontend/agiliza/src/pages/Servicos/`](../src/frontend/agiliza/src/pages/Servicos/)): home do catálogo, aberta pelo item "Serviços" do menu do gestor (rota em [`routes/menuPorPerfil.ts`](../src/frontend/agiliza/src/routes/menuPorPerfil.ts)). Como o projeto permite apenas um estabelecimento por gestor, a tela usa o hook [`useEstabelecimentoDoGestor`](../src/frontend/agiliza/src/hooks/useEstabelecimentoDoGestor.ts) — mesmo padrão de Profissionais — e **não exibe seletor de estabelecimento**. Gestor sem estabelecimento vê `AvisoSemEstabelecimento`; se a consulta falhar, aparece um alerta de erro e o botão **Cadastrar novo serviço** fica desabilitado.
+    *   **Lista:** os serviços vêm de `GET /api/estabelecimentos/{id}/servicos` e aparecem em cartões ([`CartaoServico.tsx`](../src/frontend/agiliza/src/pages/Servicos/CartaoServico.tsx)) com ícone de tesoura, nome, preço formatado por `formatarPreco` e duração (ex.: "R$ 45,00 • 35 minutos"). Estados: "Carregando serviços…", "Nenhum serviço cadastrado" e alerta de erro. O hook [`useServicosDoEstabelecimento`](../src/frontend/agiliza/src/hooks/useServicosDoEstabelecimento.ts) guarda a lista por estabelecimento e remove o item localmente após a exclusão, sem recarregar a página.
+    *   **Exclusão:** **Excluir** abre uma confirmação (`Modal`) que avisa que serviços com agendamentos vinculados não podem ser excluídos. Confirmada, a tela chama `DELETE /api/estabelecimentos/{id}/servicos/{servicoId}`; se existir qualquer agendamento vinculado, a API responde 409 e a mensagem aparece dentro da confirmação. No sucesso, o serviço sai da lista e aparece "Serviço {nome} excluído com sucesso.".
+*   **Novo serviço** (`/gestor/servicos/novo` — [`src/frontend/agiliza/src/pages/NovoServico/`](../src/frontend/agiliza/src/pages/NovoServico/)): formulário de cadastro de serviço no catálogo.
+    *   **Campos:** Nome, Preço em reais (máscara `mascararMoeda`, enviado em centavos), Duração em minutos (`mascararInteiro`), Descrição e Pontos de fidelidade. Os campos e a validação ficam no componente compartilhado [`FormularioServico`](../src/frontend/agiliza/src/components/FormularioServico/), usado também pela edição.
+    *   **Validação no envio:** nome e descrição obrigatórios; preço e duração maiores que zero; nada é enviado enquanto houver erro, e as mensagens aparecem junto a cada campo.
+    *   **Envio:** `POST /api/estabelecimentos/{id}/servicos`. No sucesso, o gestor volta à home, que exibe "Serviço {nome} cadastrado com sucesso." via aviso de navegação no `state` da rota. Erros de permissão (403), dados recusados (400) e falha de conexão aparecem num alerta acima do formulário, traduzidos pela `ServicoError`. **Cancelar** volta à home sem gravar nada.
+*   **Editar serviço** (`/gestor/servicos/:id/editar` — [`src/frontend/agiliza/src/pages/EditarServico/`](../src/frontend/agiliza/src/pages/EditarServico/)): carrega o serviço em `GET /api/estabelecimentos/{id}/servicos/{servicoId}` e mostra o mesmo formulário do cadastro, preenchido.
+    *   **Envio:** **Salvar alterações** chama `PATCH /api/estabelecimentos/{id}/servicos/{servicoId}`. No sucesso, o gestor volta à home com "Serviço {nome} atualizado com sucesso.". Serviço inexistente mostra "Serviço não encontrado."; **Cancelar** volta à lista sem gravar.
+*   **Controle de acesso:** as três rotas ficam dentro de `RotaPorPerfil perfis={['gestor']}` ([`routes/RotaPorPerfil.tsx`](../src/frontend/agiliza/src/routes/RotaPorPerfil.tsx)), com os mesmos comportamentos descritos em Profissionais (cliente/profissional são redirecionados com aviso; sem login, vão para `/login`).
+*   **Chamadas à API:** centralizadas em [`services/servicosService.ts`](../src/frontend/agiliza/src/services/servicosService.ts) (`listarServicos`, `buscarServico`, `cadastrarServico`, `atualizarServico` e `excluirServico`), que traduzem os erros da API em `ServicoError` — inclusive o 409 de serviço com agendamentos vinculados.
+
+*Screenshots funcionais das telas de Serviços:*
+
+![Home de Serviços](https://github.com/user-attachments/assets/ebe48a8a-d913-4b7e-934a-2edde46d4a56)
+
+![Cadastro de Serviço](https://github.com/user-attachments/assets/b3c925f7-3866-4835-96ca-30110aa04872)
+
+![Listagem de Serviços](https://github.com/user-attachments/assets/546217de-c2ed-4e1a-88fd-fa64de0aefc3)
+
+![Exclusão de Serviço](https://github.com/user-attachments/assets/f6b28962-5411-48db-bb10-693921128829)
+
 ## 2.2. Rotas e Estado de Autenticação
 
 [Descreva como o aplicativo lida com autenticação. Explique se há um contexto de autenticação global para guardar o JWT gerado no backend, como o guardião de rotas (Route Guards) protege as páginas privadas de usuários sem login e como os dados são retidos no navegador (ex: localStorage, sessionStorage).]
