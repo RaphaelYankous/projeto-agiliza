@@ -4,6 +4,7 @@ import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { Icone } from '../../components/Icone'
 import { Chip } from '../../components/Chip'
+import { FotoEstabelecimento } from '../../components/FotoEstabelecimento'
 import {
   buscarEstabelecimentos,
   BuscaError,
@@ -24,15 +25,6 @@ const ORDENACOES: { value: OrdenacaoBusca; label: string }[] = [
   { value: 'preco', label: 'Preço' },
   { value: 'nome', label: 'Nome' },
 ]
-
-function iniciais(nome: string): string {
-  return nome
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase() ?? '')
-    .join('')
-}
 
 export function Buscar() {
   const [nome, setNome] = useState('')
@@ -239,9 +231,14 @@ export function Buscar() {
       <ul className={styles.lista}>
         {resultados.map((estabelecimento) => (
           <li key={estabelecimento.id} className={styles.cartao}>
-            <div className={styles.avatar} aria-hidden="true">
-              {iniciais(estabelecimento.nome)}
-            </div>
+            <FotoEstabelecimento
+              className={styles.avatar}
+              id={estabelecimento.id}
+              nome={estabelecimento.nome}
+              fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
+              alt=""
+              carregamento="lazy"
+            />
 
             <div className={styles.conteudo}>
               <div className={styles.linhaTitulo}>

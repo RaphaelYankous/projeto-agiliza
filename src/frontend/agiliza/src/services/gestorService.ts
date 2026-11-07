@@ -22,6 +22,7 @@ export type EstabelecimentoGestor = {
   horarioFechamento: string
   diasFuncionamento?: string[]
   fidelidade: boolean
+  fotoAtualizadaEm?: string | null
 }
 
 export type ResumoEstabelecimento = {

@@ -6,6 +6,7 @@ import { Buscar } from './pages/Busca'
 import { Cadastro } from './pages/Cadastro'
 import { CriarEstabelecimento } from './pages/Gestor/CriarEstabelecimento'
 import { EditarEstabelecimento } from './pages/Gestor/EditarEstabelecimento'
+import { Galeria } from './pages/Gestor/Galeria'
 import { Estabelecimento } from './pages/Estabelecimento'
 import { PainelGestor } from './pages/Gestor/Painel'
 import { NovoProfissional } from './pages/NovoProfissional'
@@ -40,6 +41,7 @@ function App() {
                 <Route path="/gestor" element={<PainelGestor />} />
                 <Route path="/gestor/criar-estabelecimento" element={<CriarEstabelecimento />} />
                 <Route path="/gestor/editar-estabelecimento" element={<EditarEstabelecimento />} />
+                <Route path="/gestor/galeria" element={<Galeria />} />
                 <Route path="/gestor/profissionais" element={<Profissionais />} />
                 <Route path="/gestor/profissionais/novo" element={<NovoProfissional />} />
                 <Route path="/gestor/profissionais/:id/editar" element={<EditarProfissional />} />

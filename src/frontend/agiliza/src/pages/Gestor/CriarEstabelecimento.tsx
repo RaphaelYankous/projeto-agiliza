@@ -2,9 +2,15 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
+import type { AvisoNavegacao } from '../../components/AppLayout'
+import { CampoFoto } from '../../components/CampoFoto'
 import { TextField } from '../../components/TextField'
-import { cadastrarEstabelecimento } from '../../services/estabelecimentoService'
-import { validarEmail, validarTelefone } from '../../utils/validacao'
+import {
+  AVISO_FOTO_NAO_SALVA,
+  cadastrarEstabelecimento,
+  enviarFotoDoNovoEstabelecimento,
+} from '../../services/estabelecimentoService'
+import { validarArquivoFoto, validarEmail, validarTelefone } from '../../utils/validacao'
 import styles from './CriarEstabelecimento.module.css'
 
 const DIAS_SEMANA = [
@@ -96,6 +102,19 @@ export function CriarEstabelecimento() {
   const [erros, setErros] = useState<Record<string, string>>({})
   const [sucesso, setSucesso] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [foto, setFoto] = useState<File>()
+  const [erroFoto, setErroFoto] = useState<string>()
+
+  const escolherFoto = (arquivo: File) => {
+    const erro = validarArquivoFoto(arquivo)
+    setErroFoto(erro)
+    if (!erro) setFoto(arquivo)
+  }
+
+  const descartarFoto = () => {
+    setFoto(undefined)
+    setErroFoto(undefined)
+  }
 
   const aoAlterar = (campo: keyof Campos) => (evento: ChangeEvent<HTMLInputElement>) => {
     let valor = evento.target.value
@@ -141,11 +160,17 @@ export function CriarEstabelecimento() {
 
     setEnviando(true)
     try {
-      await cadastrarEstabelecimento({
+      const criado = await cadastrarEstabelecimento({
         ...campos,
         latitude: Number(campos.latitude),
         longitude: Number(campos.longitude),
       })
+      const fotoSalva = await enviarFotoDoNovoEstabelecimento(criado.id, foto)
+      if (!fotoSalva) {
+        const aviso: AvisoNavegacao = { tipo: 'success', mensagem: AVISO_FOTO_NAO_SALVA }
+        navigate('/gestor', { state: { aviso } })
+        return
+      }
       setSucesso(true)
       navigate('/gestor')
     } catch {
@@ -176,6 +201,17 @@ export function CriarEstabelecimento() {
       )}
 
       <form className={styles.form} onSubmit={aoEnviar} noValidate>
+        <CampoFoto
+          rotulo={foto ? 'Trocar foto principal' : 'Escolher foto principal (opcional)'}
+          descricao="Prévia da foto principal do estabelecimento"
+          legenda="Foto principal (opcional)"
+          dica="Aparece nos cards e no topo da página do estabelecimento."
+          icone="loja"
+          arquivo={foto}
+          aoEscolher={escolherFoto}
+          aoRemover={descartarFoto}
+          erro={erroFoto}
+        />
         <TextField
           label="Nome fantasia"
           name="nome"

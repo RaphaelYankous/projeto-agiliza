@@ -6,12 +6,20 @@ import {
   Patch,
   Param,
   Delete,
+  Header,
   HttpCode,
   HttpStatus,
+  ParseFilePipe,
   Query,
+  StreamableFile,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { Public } from '../common/decorators/public.decorator.js';
+import { LIMITE_UPLOAD_FOTO, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
 import type { JwtPayload } from '../auth/types/jwt-payload.js';
@@ -52,6 +60,34 @@ export class EstabelecimentosController {
   })
   buscar(@Query() filtros: BuscarEstabelecimentosDto) {
     return this.estabelecimentosService.buscar(filtros);
+  }
+
+  @Get(':id/foto')
+  @Public()
+  @Header('Cache-Control', 'public, max-age=31536000, immutable')
+  @ApiOperation({ summary: 'Obtém a foto principal do estabelecimento (imagem pública)' })
+  async foto(@Param('id') id: string): Promise<StreamableFile> {
+    const { conteudo, tipo } = await this.estabelecimentosService.foto(id);
+    return new StreamableFile(conteudo, {
+      type: tipo,
+      length: conteudo.length,
+    });
+  }
+
+  @Patch(':id/foto')
+  @Roles(Role.GESTOR)
+  @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: LIMITE_UPLOAD_FOTO, files: 1 } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', required: ['foto'], properties: { foto: { type: 'string', format: 'binary' } } } })
+  @ApiOperation({
+    summary: 'Envia ou troca a foto principal de um estabelecimento do gestor logado (JPG, PNG ou WebP; até 2 MB)',
+  })
+  atualizarFoto(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @UploadedFile(new ParseFilePipe({ fileIsRequired: false })) arquivo?: ArquivoFoto,
+  ) {
+    return this.estabelecimentosService.atualizarFoto(id, user.sub, arquivo);
   }
 
   @Get(':id')
