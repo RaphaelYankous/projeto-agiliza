@@ -48,6 +48,16 @@ export class AgendamentosController {
     return this.agendamentosService.listarDoCliente(user.sub);
   }
 
+  @Get('resumo/:estabelecimentoId')
+  @Roles(Role.GESTOR)
+  @ApiOperation({ summary: 'Consulta o resumo mensal de um estabelecimento do gestor' })
+  resumoMensal(
+    @CurrentUser() user: JwtPayload,
+    @Param('estabelecimentoId') estabelecimentoId: string,
+  ) {
+    return this.agendamentosService.resumoMensalDoEstabelecimento(user.sub, estabelecimentoId);
+  }
+
   @Delete(':id')
   @Roles(Role.CLIENTE)
   @HttpCode(HttpStatus.NO_CONTENT)
