@@ -20,7 +20,12 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
   cliente: [
     INICIO,
     BUSCAR,
-    { rotulo: 'Agenda', icone: 'agenda', descricao: 'Acompanhe seus agendamentos.' },
+    {
+      rotulo: 'Agenda',
+      icone: 'agenda',
+      caminho: '/cliente/agendamentos',
+      descricao: 'Acompanhe seus agendamentos.',
+    },
   ],
   profissional: [
     INICIO,
