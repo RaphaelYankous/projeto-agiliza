@@ -47,6 +47,7 @@ export function CartaoAgendamento({ agendamento, cancelavel, aoCancelar }: Carta
         {cancelavel && (
           <ActionButton
             variant="dangerOutline"
+            className={styles.cancelar}
             aria-label={`Cancelar agendamento de ${servico.nome} em ${estabelecimento.nome}`}
             onClick={() => aoCancelar(agendamento)}
           >

@@ -82,6 +82,21 @@
   gap: 8px;
 }
 
+/* Texto coral sem caixa, como no wireframe. O seletor com .lateral garante que vença o estilo do ActionButton. */
+.lateral .cancelar {
+  min-height: 36px;
+  padding: 0 8px;
+  border-color: transparent;
+  background-color: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-coral);
+}
+
+.lateral .cancelar:hover:not(:disabled) {
+  background-color: var(--color-coral-light);
+}
+
 .estabelecimento {
   min-width: 0;
   font-size: 18px;
