@@ -8,8 +8,13 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  ParseFilePipe,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { LIMITE_UPLOAD_FOTO, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { ClientesService } from './clientes.service.js';
 import { CreateClienteDto } from './dto/create-cliente.dto.js';
 import { UpdateClienteDto } from './dto/update-cliente.dto.js';
@@ -22,12 +27,19 @@ export class ClientesController {
 
   @Public()
   @Post()
-  @ApiOperation({ summary: 'Cadastra um novo cliente com suas credenciais de usuário' })
+  @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: LIMITE_UPLOAD_FOTO, files: 1 } }))
+  @ApiConsumes('multipart/form-data', 'application/json')
+  @ApiOperation({
+    summary: 'Cadastra um novo cliente com suas credenciais de usuário e, opcionalmente, a foto (JPG, PNG ou WebP; até 2 MB)',
+  })
   @ApiResponse({ status: 201, description: 'Cliente criado com sucesso.' })
-  @ApiResponse({ status: 400, description: 'Dados inválidos.' })
+  @ApiResponse({ status: 400, description: 'Dados ou foto inválidos.' })
   @ApiResponse({ status: 409, description: 'Email ou CPF já cadastrado.' })
-  create(@Body() createClienteDto: CreateClienteDto) {
-    return this.clientesService.create(createClienteDto);
+  create(
+    @Body() createClienteDto: CreateClienteDto,
+    @UploadedFile(new ParseFilePipe({ fileIsRequired: false })) foto?: ArquivoFoto,
+  ) {
+    return this.clientesService.create(createClienteDto, foto);
   }
 
   @Get()
@@ -43,9 +55,15 @@ export class ClientesController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Atualiza os dados de um cliente' })
-  update(@Param('id') id: string, @Body() updateClienteDto: UpdateClienteDto) {
-    return this.clientesService.update(id, updateClienteDto);
+  @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: LIMITE_UPLOAD_FOTO, files: 1 } }))
+  @ApiConsumes('multipart/form-data', 'application/json')
+  @ApiOperation({ summary: 'Atualiza os dados de um cliente e, opcionalmente, a foto (JPG, PNG ou WebP; até 2 MB)' })
+  update(
+    @Param('id') id: string,
+    @Body() updateClienteDto: UpdateClienteDto,
+    @UploadedFile(new ParseFilePipe({ fileIsRequired: false })) foto?: ArquivoFoto,
+  ) {
+    return this.clientesService.update(id, updateClienteDto, foto);
   }
 
   @Delete(':id')

@@ -106,6 +106,26 @@ const DESENHOS = {
   ),
   'seta-direita': <polyline points="9 6 15 12 9 18" />,
   'seta-baixo': <polyline points="6 9 12 15 18 9" />,
+  lapis: (
+    <>
+      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      <path d="m15 5 4 4" />
+    </>
+  ),
+  lixeira: (
+    <>
+      <path d="M3 6h18" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6M14 11v6" />
+      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+    </>
+  ),
+  desfazer: (
+    <>
+      <path d="M3 7v6h6" />
+      <path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type NomeIcone = keyof typeof DESENHOS

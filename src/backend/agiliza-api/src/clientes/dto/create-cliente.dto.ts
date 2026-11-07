@@ -1,5 +1,5 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
 export class CreateClienteDto {
   @ApiProperty({ example: 'João' })
@@ -30,8 +30,4 @@ export class CreateClienteDto {
   @IsString()
   @IsNotEmpty()
   telefone: string;
-
-  @ApiPropertyOptional({ description: 'Foto de perfil em base64 ou binário' })
-  @IsOptional()
-  fotoPerfil?: string;
 }

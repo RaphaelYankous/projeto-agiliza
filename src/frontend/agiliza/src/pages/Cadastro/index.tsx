@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { AuthLayout } from '../../components/AuthLayout'
+import { CampoFoto } from '../../components/CampoFoto'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { TextField } from '../../components/TextField'
 import {
@@ -18,12 +19,13 @@ import {
   validarEmail,
   validarObrigatorio,
   validarSenha,
+  validarArquivoFoto,
   validarTelefone,
 } from '../../utils/validacao'
 import styles from './Cadastro.module.css'
 
-type Campos = DadosCadastro & { confirmacaoSenha: string }
-type Erros = Partial<Record<keyof Campos, string>>
+type Campos = Omit<DadosCadastro, 'foto'> & { confirmacaoSenha: string }
+type Erros = Partial<Record<keyof Campos | 'foto', string>>
 
 const CAMPOS_VAZIOS: Campos = {
   nome: '',
@@ -57,6 +59,7 @@ export function Cadastro() {
   const navigate = useNavigate()
   const [perfil, setPerfil] = useState<PerfilCadastro>('cliente')
   const [campos, setCampos] = useState<Campos>(CAMPOS_VAZIOS)
+  const [foto, setFoto] = useState<File>()
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
   const [enviando, setEnviando] = useState(false)
@@ -70,19 +73,36 @@ export function Cadastro() {
     if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
   }
 
+  const aoEscolherFoto = (arquivo: File) => {
+    const erro = validarArquivoFoto(arquivo)
+    setErros((atuais) => ({ ...atuais, foto: erro }))
+    if (!erro) setFoto(arquivo)
+  }
+
+  const aoRemoverFoto = () => {
+    setFoto(undefined)
+    setErros((atuais) => ({ ...atuais, foto: undefined }))
+  }
+
   const aoEnviar = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault()
     setErroServidor(undefined)
 
     const novosErros = validar(campos)
+    if (erros.foto) novosErros.foto = erros.foto
     setErros(novosErros)
     if (Object.keys(novosErros).length > 0) return
 
     setEnviando(true)
     try {
-      await cadastrarUsuario(perfil, campos)
+      await cadastrarUsuario(perfil, { ...campos, foto })
       navigate('/login', { state: { cadastroOk: true } })
     } catch (erro) {
+      if (erro instanceof CadastroError && erro.campo === 'foto') {
+        setFoto(undefined)
+        setErros((atuais) => ({ ...atuais, foto: erro.message }))
+        return
+      }
       setErroServidor(
         erro instanceof CadastroError ? erro.message : 'Ocorreu um erro inesperado. Tente novamente.',
       )
@@ -102,6 +122,15 @@ export function Cadastro() {
         />
 
         {erroServidor && <Alert variant="error">{erroServidor}</Alert>}
+
+        <CampoFoto
+          rotulo={foto ? 'Trocar foto' : 'Escolher foto'}
+          descricao="Prévia da sua foto"
+          arquivo={foto}
+          aoEscolher={aoEscolherFoto}
+          aoRemover={aoRemoverFoto}
+          erro={erros.foto}
+        />
 
         <div className={styles.row}>
           <TextField

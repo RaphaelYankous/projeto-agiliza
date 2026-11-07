@@ -11,6 +11,7 @@ import { CreateClienteDto } from './dto/create-cliente.dto.js';
 import { UpdateClienteDto } from './dto/update-cliente.dto.js';
 import { Cliente } from './entities/cliente.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
+import { validarFotoOpcional, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 
 @Injectable()
 export class ClientesService {
@@ -22,8 +23,9 @@ export class ClientesService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async create(createClienteDto: CreateClienteDto): Promise<Cliente> {
-    const { email, senha, nome, sobrenome, cpf, telefone, fotoPerfil } = createClienteDto;
+  async create(createClienteDto: CreateClienteDto, arquivo?: ArquivoFoto): Promise<Cliente> {
+    const { email, senha, nome, sobrenome, cpf, telefone } = createClienteDto;
+    const fotoPerfil = validarFotoOpcional(arquivo);
 
     const emailExistente = await this.usuarioRepository.findOne({ where: { email } });
     if (emailExistente) {
@@ -51,7 +53,7 @@ export class ClientesService {
         cpf,
         telefone,
         perfil: Role.CLIENTE,
-        fotoPerfil: fotoPerfil ? Buffer.from(fotoPerfil, 'base64') : null,
+        fotoPerfil,
       });
       const usuarioSalvo = await queryRunner.manager.save(novoUsuario);
 
@@ -96,10 +98,15 @@ export class ClientesService {
     return cliente;
   }
 
-  async update(id: string, updateClienteDto: UpdateClienteDto): Promise<Cliente> {
+  async update(
+    id: string,
+    updateClienteDto: UpdateClienteDto,
+    arquivo?: ArquivoFoto,
+  ): Promise<Cliente> {
+    const fotoPerfil = validarFotoOpcional(arquivo);
     const cliente = await this.findOne(id);
 
-    const { nome, sobrenome, email, senha, cpf, telefone, fotoPerfil } = updateClienteDto;
+    const { nome, sobrenome, email, senha, cpf, telefone } = updateClienteDto;
 
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -143,12 +150,8 @@ export class ClientesService {
         await queryRunner.manager.save(usuario);
       }
 
-      if (fotoPerfil !== undefined) {
-        await queryRunner.manager.update(
-          Usuario,
-          { id: cliente.usuarioId },
-          { fotoPerfil: fotoPerfil ? Buffer.from(fotoPerfil, 'base64') : null },
-        );
+      if (fotoPerfil) {
+        await queryRunner.manager.update(Usuario, { id: cliente.usuarioId }, { fotoPerfil });
       }
 
       await queryRunner.commitTransaction();

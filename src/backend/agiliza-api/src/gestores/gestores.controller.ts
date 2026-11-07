@@ -6,10 +6,15 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseFilePipe,
   Patch,
   Post,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { LIMITE_UPLOAD_FOTO, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
@@ -27,9 +32,14 @@ export class GestoresController {
 
   @Post()
   @Public()
-  @ApiOperation({ summary: 'Cadastra um gestor' })
-  create(@Body() dto: GestorCreateDto): Promise<Gestor> {
-    return this.gestoresService.create(dto);
+  @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: LIMITE_UPLOAD_FOTO, files: 1 } }))
+  @ApiConsumes('multipart/form-data', 'application/json')
+  @ApiOperation({ summary: 'Cadastra um gestor e, opcionalmente, a foto (JPG, PNG ou WebP; até 2 MB)' })
+  create(
+    @Body() dto: GestorCreateDto,
+    @UploadedFile(new ParseFilePipe({ fileIsRequired: false })) foto?: ArquivoFoto,
+  ): Promise<Gestor> {
+    return this.gestoresService.create(dto, foto);
   }
 
   @Get()

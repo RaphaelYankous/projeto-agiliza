@@ -57,7 +57,10 @@ describe('ClientesService — atualização adicional', () => {
     const erro = new Error('Falha ao salvar foto');
     manager.save.mockResolvedValueOnce(registro.usuario);
     manager.update.mockRejectedValueOnce(erro);
-    await expect(service.update(ID, { nome: 'Maria', fotoPerfil: 'Zm90bw==' })).rejects.toBe(erro);
+    const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
+    await expect(
+      service.update(ID, { nome: 'Maria' }, { buffer: png, mimetype: 'image/png', size: png.length }),
+    ).rejects.toBe(erro);
     expect(runner.rollbackTransaction).toHaveBeenCalledTimes(1);
     expect(runner.release).toHaveBeenCalledTimes(1);
     expect(runner.commitTransaction).not.toHaveBeenCalled();

@@ -8,10 +8,11 @@ type CampoFotoProps = {
   fotoAtual?: string | null
   arquivo?: File
   aoEscolher: (arquivo: File) => void
+  aoRemover: () => void
   erro?: string
 }
 
-export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, erro }: CampoFotoProps) {
+export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, aoRemover, erro }: CampoFotoProps) {
   const entradaRef = useRef<HTMLInputElement>(null)
   const erroId = useId()
   const previa = useMemo(() => (arquivo ? URL.createObjectURL(arquivo) : undefined), [arquivo])
@@ -28,6 +29,7 @@ export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, e
   }
 
   const imagem = previa ?? fotoAtual
+  const rotuloRemover = fotoAtual ? 'Manter foto atual' : 'Remover foto'
 
   return (
     <div className={styles.campo}>
@@ -38,14 +40,30 @@ export function CampoFoto({ rotulo, descricao, fotoAtual, arquivo, aoEscolher, e
           <Icone nome="pessoa" tamanho={36} />
         </span>
       )}
-      <button
-        type="button"
-        className={styles.botao}
-        aria-describedby={erro ? erroId : undefined}
-        onClick={() => entradaRef.current?.click()}
-      >
-        {rotulo}
-      </button>
+      <div className={styles.acoes}>
+        <button
+          type="button"
+          className={styles.icone}
+          aria-label={rotulo}
+          title={rotulo}
+          aria-describedby={erro ? erroId : undefined}
+          onClick={() => entradaRef.current?.click()}
+        >
+          <Icone nome="lapis" tamanho={18} />
+        </button>
+        {arquivo && (
+          <button
+            type="button"
+            className={fotoAtual ? styles.icone : `${styles.icone} ${styles.perigo}`}
+            aria-label={rotuloRemover}
+            title={rotuloRemover}
+            onClick={aoRemover}
+          >
+            <Icone nome={fotoAtual ? 'desfazer' : 'lixeira'} tamanho={18} />
+          </button>
+        )}
+      </div>
+      {!imagem && <span className={styles.legenda}>Foto (opcional)</span>}
       <input
         ref={entradaRef}
         className={styles.entrada}

@@ -3,6 +3,7 @@ import { In, type EntityManager } from 'typeorm';
 import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 
 export const TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024;
+export const LIMITE_UPLOAD_FOTO = 5 * 1024 * 1024;
 
 export type ArquivoFoto = { buffer: Buffer; mimetype: string; size: number };
 
@@ -29,6 +30,10 @@ export function validarFoto(arquivo?: ArquivoFoto): Buffer {
     throw new BadRequestException('A foto deve ser um arquivo JPG, PNG ou WebP válido.');
   }
   return arquivo.buffer;
+}
+
+export function validarFotoOpcional(arquivo?: ArquivoFoto): Buffer | null {
+  return arquivo ? validarFoto(arquivo) : null;
 }
 
 export async function preencherFotos(manager: EntityManager, usuarios: Usuario[]): Promise<void> {

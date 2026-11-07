@@ -58,8 +58,11 @@ export function validarConfirmacaoSenha(senha: string, confirmacao: string): str
 const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
 const TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024
 
+export const MENSAGEM_TIPO_FOTO = 'A foto deve ser um arquivo JPG, PNG ou WebP válido.'
+export const MENSAGEM_TAMANHO_FOTO = 'A foto deve ter no máximo 2 MB.'
+
 export function validarArquivoFoto(arquivo: File): string | undefined {
-  return TIPOS_FOTO.includes(arquivo.type) && arquivo.size <= TAMANHO_MAXIMO_FOTO
-    ? undefined
-    : 'Escolha uma imagem JPG, PNG ou WebP de até 2 MB.'
+  if (!TIPOS_FOTO.includes(arquivo.type)) return MENSAGEM_TIPO_FOTO
+  if (arquivo.size > TAMANHO_MAXIMO_FOTO) return MENSAGEM_TAMANHO_FOTO
+  return undefined
 }

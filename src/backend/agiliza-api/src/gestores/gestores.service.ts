@@ -10,6 +10,7 @@ import { GestorCreateDto } from './dtos/gestor-create.dto.js';
 import { GestorUpdateDto } from './dtos/gestor-update.dto.js';
 import { Gestor } from './entities/gestor.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
+import { validarFotoOpcional, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 
 const SALT_ROUNDS = 10;
 
@@ -40,7 +41,8 @@ export class GestoresService {
     return gestor;
   }
 
-  async create(dto: GestorCreateDto): Promise<Gestor> {
+  async create(dto: GestorCreateDto, arquivo?: ArquivoFoto): Promise<Gestor> {
+    const fotoPerfil = validarFotoOpcional(arquivo);
     try {
       return await this.dataSource.transaction(async (manager) => {
         const usuario = await manager.save(
@@ -49,6 +51,7 @@ export class GestoresService {
             ...dto,
             senha: await bcrypt.hash(dto.senha, SALT_ROUNDS),
             perfil: Role.GESTOR,
+            fotoPerfil,
           }),
         );
 

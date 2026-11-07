@@ -1007,11 +1007,12 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
     "email": "joao.silva@exemplo.com",
     "senha": "SenhaForte123@",
     "cpf": "123.456.789-00",
-    "telefone": "(31) 98765-4321",
-    "fotoPerfil": "aGVsbG8gd29ybGQ="
+    "telefone": "(31) 98765-4321"
   }
   ```
-  - `nome`, `sobrenome`, `email`, `senha`, `cpf` e `telefone` são **obrigatórios**; `fotoPerfil` é **opcional** e recebe a imagem em **base64**, gravada como binário em `usuarios.foto_perfil`.
+  - `nome`, `sobrenome`, `email`, `senha`, `cpf` e `telefone` são **obrigatórios**.
+  - **Foto (opcional):** para enviar a foto, a requisição vai como `multipart/form-data`, com os mesmos campos de texto e o arquivo no campo `foto`. Sem foto, o JSON acima continua aceito. A foto passa pela mesma validação das fotos de profissional (`validarFoto`): JPG, PNG ou WebP conferido pelos bytes do arquivo e igual ao tipo declarado, até 2 MB. Ela é validada **antes** de qualquer gravação: se for recusada, a conta não é criada. A foto aprovada fica em `usuarios.foto_perfil`. O antigo campo `fotoPerfil` em base64 não existe mais e é descartado se enviado.
+  - **Gestor:** `POST /api/gestores` (público) recebe os mesmos campos e a mesma foto opcional, com as mesmas regras e respostas de erro.
   - `senha` deve ter no mínimo 6 caracteres; no banco fica apenas o hash `bcrypt`.
 - **Resposta Sucesso (`201 Created`)**:
   ```json
@@ -1043,6 +1044,8 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
     "error": "Bad Request"
   }
   ```
+- **Erro (`400 Bad Request` - foto inválida)**: `"A foto deve ser um arquivo JPG, PNG ou WebP válido."` ou `"A foto deve ter no máximo 2 MB."`.
+- **Erro (`413 Payload Too Large`)**: arquivo acima de 5 MB, cortado pelo próprio upload antes da validação.
 - **Erro (`409 Conflict` - e-mail ou CPF já cadastrados)**:
   ```json
   {
@@ -1092,7 +1095,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 #### Endpoint: `/api/clientes/{id}` (Edição de cliente)
 - **Método**: `PATCH`
 - **Autenticação**: Sim
-- **Payload de Requisição**: todos os campos são **opcionais** (`PartialType(CreateClienteDto)`): `nome`, `sobrenome`, `email`, `senha`, `cpf`, `telefone` e `fotoPerfil`. Enviando `fotoPerfil: null` a imagem é removida.
+- **Payload de Requisição**: todos os campos são **opcionais** (`PartialType(CreateClienteDto)`): `nome`, `sobrenome`, `email`, `senha`, `cpf` e `telefone`. Para trocar a foto, a requisição vai como `multipart/form-data` com o arquivo no campo `foto`, com as mesmas regras e erros do cadastro (400 para foto inválida, 413 acima de 5 MB). Remover a foto pela API não está disponível.
 - **Resposta Sucesso (`200 OK`)**: objeto cliente atualizado, com o `usuario` aninhado já refletindo as alterações.
 - **Erro (`400 Bad Request` - campos inválidos)**: mesmo formato do cadastro.
 - **Erro (`404 Not Found`)**:
@@ -1993,7 +1996,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **616 testes unitários em 38 arquivos e 453 testes HTTP em 11 arquivos**.
+Na verificação passaram **626 testes unitários em 38 arquivos e 470 testes HTTP em 11 arquivos**.
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
