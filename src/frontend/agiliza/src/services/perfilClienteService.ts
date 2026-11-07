@@ -1,6 +1,7 @@
 import { api } from './api'
 
 export type PerfilCliente = {
+  id: string
   nome: string
   sobrenome: string
   email: string
