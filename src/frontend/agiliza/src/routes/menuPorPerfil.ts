@@ -33,7 +33,6 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
     { rotulo: 'Bloqueios', icone: 'bloqueio', caminho: '/bloqueios', descricao: 'Registre folgas e pausas na agenda.' },
   ],
   gestor: [
-    INICIO,
     {
       rotulo: 'Painel',
       icone: 'painel',
