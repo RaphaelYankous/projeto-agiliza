@@ -1,0 +1,1 @@
+export { SelecaoEstabelecimento } from './SelecaoEstabelecimento'

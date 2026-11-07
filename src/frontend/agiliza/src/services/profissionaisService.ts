@@ -58,11 +58,16 @@ export class ProfissionalError extends Error {
   }
 }
 
-export async function carregarEstabelecimentoDoGestor(): Promise<EstabelecimentoDoGestor | null> {
+export async function listarEstabelecimentosDoGestor(): Promise<EstabelecimentoDoGestor[]> {
   const { data } = await api.get<EstabelecimentoDoGestor[]>('/estabelecimentos/meus')
-  const [estabelecimento] = data
 
-  return estabelecimento ? { id: estabelecimento.id, nome: estabelecimento.nome } : null
+  return data.map((estabelecimento) => ({ id: estabelecimento.id, nome: estabelecimento.nome }))
+}
+
+export async function carregarEstabelecimentoDoGestor(): Promise<EstabelecimentoDoGestor | null> {
+  const [estabelecimento] = await listarEstabelecimentosDoGestor()
+
+  return estabelecimento ?? null
 }
 
 export async function listarServicos(estabelecimentoId: string): Promise<ServicoDoEstabelecimento[]> {

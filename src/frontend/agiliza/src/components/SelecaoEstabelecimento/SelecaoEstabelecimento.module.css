@@ -1,0 +1,60 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rotulo {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.caixa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.caixa:focus-within {
+  border-color: var(--color-navy);
+  box-shadow: 0 0 0 3px rgba(7, 47, 59, 0.12);
+}
+
+.caixaComErro,
+.caixaComErro:focus-within {
+  border-color: var(--color-danger);
+}
+
+.selecao {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 44px 0 16px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--color-text);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.seta {
+  position: absolute;
+  right: 14px;
+  display: flex;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.erro {
+  font-size: 13px;
+  color: var(--color-danger);
+}
