@@ -111,6 +111,7 @@ const DESENHOS = {
       <polyline points="12 7 12 12 15 14" />
     </>
   ),
+  'seta-baixo': <polyline points="6 9 12 15 18 9" />,
 } satisfies Record<string, ReactNode>
 
 export type NomeIcone = keyof typeof DESENHOS

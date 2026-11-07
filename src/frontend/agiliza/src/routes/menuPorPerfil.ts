@@ -46,6 +46,11 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
       caminho: '/gestor/profissionais',
       descricao: 'Gerencie a equipe.',
     },
-    { rotulo: 'Serviços', icone: 'tesoura', descricao: 'Catálogo, duração e preços.' },
+    {
+      rotulo: 'Serviços',
+      icone: 'tesoura',
+      caminho: '/gestor/servicos',
+      descricao: 'Catálogo, duração e preços.',
+    },
   ],
 }
