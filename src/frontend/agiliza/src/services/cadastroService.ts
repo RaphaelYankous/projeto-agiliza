@@ -1,6 +1,7 @@
 import { isAxiosError } from 'axios'
 import { api } from './api'
 import { somenteDigitos } from '../utils/mascaras'
+import { MENSAGEM_TAMANHO_FOTO, MENSAGEM_TIPO_FOTO } from '../utils/validacao'
 
 export type PerfilCadastro = 'cliente' | 'gestor'
 
@@ -11,6 +12,7 @@ export type DadosCadastro = {
   cpf: string
   telefone: string
   senha: string
+  foto?: File
 }
 
 const ENDPOINT_POR_PERFIL: Record<PerfilCadastro, string> = {
@@ -18,19 +20,36 @@ const ENDPOINT_POR_PERFIL: Record<PerfilCadastro, string> = {
   gestor: '/gestores',
 }
 
-export class CadastroError extends Error {}
+export class CadastroError extends Error {
+  readonly campo?: 'foto'
+
+  constructor(message: string, campo?: 'foto') {
+    super(message)
+    this.campo = campo
+  }
+}
+
+const MENSAGENS_FOTO = [MENSAGEM_TIPO_FOTO, MENSAGEM_TAMANHO_FOTO]
 
 export async function cadastrarUsuario(perfil: PerfilCadastro, dados: DadosCadastro): Promise<void> {
+  const formulario = new FormData()
+  formulario.append('nome', dados.nome.trim())
+  formulario.append('sobrenome', dados.sobrenome.trim())
+  formulario.append('email', dados.email.trim())
+  formulario.append('cpf', somenteDigitos(dados.cpf))
+  formulario.append('telefone', somenteDigitos(dados.telefone))
+  formulario.append('senha', dados.senha)
+  if (dados.foto) formulario.append('foto', dados.foto)
+
   try {
-    await api.post(ENDPOINT_POR_PERFIL[perfil], {
-      nome: dados.nome.trim(),
-      sobrenome: dados.sobrenome.trim(),
-      email: dados.email.trim(),
-      cpf: somenteDigitos(dados.cpf),
-      telefone: somenteDigitos(dados.telefone),
-      senha: dados.senha,
+    await api.post(ENDPOINT_POR_PERFIL[perfil], formulario, {
+      headers: { 'Content-Type': 'multipart/form-data' },
     })
   } catch (erro) {
+    const mensagemFoto = isAxiosError(erro) ? erro.response?.data?.message : undefined
+    if (MENSAGENS_FOTO.includes(mensagemFoto)) {
+      throw new CadastroError(mensagemFoto, 'foto')
+    }
     throw new CadastroError(mensagemDeErro(erro))
   }
 }

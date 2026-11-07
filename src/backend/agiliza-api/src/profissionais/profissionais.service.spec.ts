@@ -34,8 +34,18 @@ function servico() {
 
 function montar() {
   const registro = profissional();
+  const fotos = new Map<string, Buffer | null>();
   const repository = Object.assign(repositoryMock(registro), {
     findOneOrFail: vi.fn(async () => registro),
+    manager: {
+      find: vi.fn(async (_entidade: unknown, opcoes: { where: { id: { value: string[] } } }) =>
+        opcoes.where.id.value.map((id) => ({ id, fotoPerfil: fotos.get(id) ?? null })),
+      ),
+      update: vi.fn(async (_entidade: unknown, criterio: { id: string }, dados: { fotoPerfil: Buffer }) => {
+        fotos.set(criterio.id, dados.fotoPerfil);
+        return { affected: 1 };
+      }),
+    },
   });
   const estabelecimentos = repositoryMock(estabelecimento());
   const servicos = { findBy: vi.fn(async () => [servico()]) };
@@ -62,7 +72,7 @@ function montar() {
     repository as unknown as Repository<Profissional>,
     estabelecimentos as unknown as Repository<Estabelecimento>,
   );
-  return { service, repository, estabelecimentos, servicos, usuarios, agendamentos, manager, dataSource, registro };
+  return { service, repository, estabelecimentos, servicos, usuarios, agendamentos, manager, dataSource, registro, fotos };
 }
 
 const dto = { ...dadosPessoa, servicoIds: [SERVICO_ID] };
@@ -179,8 +189,9 @@ describe('ProfissionaisService', () => {
     });
 
     it('devolve o resumo sem CPF, telefone nem senha', async () => {
-      const { service, repository, registro } = montar();
-      Object.assign(registro, { fotoPerfil: PNG, servicos: [servico()] });
+      const { service, repository, registro, fotos } = montar();
+      Object.assign(registro, { servicos: [servico()] });
+      fotos.set(registro.usuarioId, PNG);
       repository.find.mockResolvedValueOnce([registro]);
       const [resumo] = await service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID);
       expect(resumo).toEqual({
@@ -192,6 +203,22 @@ describe('ProfissionaisService', () => {
         servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
       });
       expect(JSON.stringify(resumo)).not.toMatch(/cpf|telefone|senha/);
+    });
+
+    it('lê as fotos de todos os profissionais da lista numa só consulta', async () => {
+      const { service, repository, registro } = montar();
+      const outro = Object.assign(profissional(), {
+        id: 'outro',
+        usuarioId: 'usuario-2',
+        usuario: Object.assign(profissional().usuario, { id: 'usuario-2' }),
+      });
+      repository.find.mockResolvedValueOnce([registro, outro]);
+      await service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID);
+      expect(repository.manager.find).toHaveBeenCalledTimes(1);
+      expect(repository.manager.find).toHaveBeenCalledWith(Usuario, {
+        where: { id: expect.objectContaining({ value: [ID, 'usuario-2'] }) },
+        select: { id: true, fotoPerfil: true },
+      });
     });
 
     it('devolve foto nula e serviços vazios quando o profissional não tem', async () => {
@@ -356,7 +383,7 @@ describe('ProfissionaisService', () => {
         where: { id: ID, estabelecimentoId: ESTABELECIMENTO_ID },
         relations: { servicos: true },
       });
-      expect(repository.update).toHaveBeenCalledWith({ id: ID }, { fotoPerfil: PNG });
+      expect(repository.manager.update).toHaveBeenCalledWith(Usuario, { id: ID }, { fotoPerfil: PNG });
     });
 
     it.each([
@@ -368,7 +395,7 @@ describe('ProfissionaisService', () => {
       await expect(
         service.atualizarFoto(ESTABELECIMENTO_ID, GESTOR_ID, ID, arquivo(dados)),
       ).rejects.toBeInstanceOf(BadRequestException);
-      expect(repository.update).not.toHaveBeenCalled();
+      expect(repository.manager.update).not.toHaveBeenCalled();
     });
 
     it('rejeita estabelecimento de outro gestor com 403 sem gravar', async () => {
@@ -376,7 +403,7 @@ describe('ProfissionaisService', () => {
       await expect(
         service.atualizarFoto(ESTABELECIMENTO_ID, 'outro-gestor', ID, arquivo()),
       ).rejects.toBeInstanceOf(ForbiddenException);
-      expect(repository.update).not.toHaveBeenCalled();
+      expect(repository.manager.update).not.toHaveBeenCalled();
     });
 
     it('rejeita profissional de outro estabelecimento com 404 sem gravar', async () => {
@@ -385,12 +412,12 @@ describe('ProfissionaisService', () => {
       await expect(
         service.atualizarFoto(ESTABELECIMENTO_ID, GESTOR_ID, ID, arquivo()),
       ).rejects.toBeInstanceOf(NotFoundException);
-      expect(repository.update).not.toHaveBeenCalled();
+      expect(repository.manager.update).not.toHaveBeenCalled();
     });
 
     it('o detalhe traz a foto gravada', async () => {
-      const { service, registro } = montar();
-      Object.assign(registro, { fotoPerfil: PNG });
+      const { service, fotos } = montar();
+      fotos.set(ID, PNG);
       await expect(service.findOne(ESTABELECIMENTO_ID, GESTOR_ID, ID)).resolves.toMatchObject({
         foto: `data:image/png;base64,${PNG.toString('base64')}`,
       });

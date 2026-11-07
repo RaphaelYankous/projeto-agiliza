@@ -43,9 +43,25 @@ describe('GestoresService', () => {
       ...dadosPessoa,
       perfil: Role.GESTOR,
       senha: 'hash-seguro',
+      fotoPerfil: null,
     });
     expect(manager.create).toHaveBeenCalledWith(Gestor, expect.objectContaining({ usuarioId: ID }));
     expect(manager.save).toHaveBeenCalledTimes(2);
+  });
+
+  it('grava a foto enviada no usuário do gestor', async () => {
+    const { service, manager } = montar();
+    const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
+    await service.create(dadosPessoa, { buffer: png, mimetype: 'image/png', size: png.length });
+    expect(manager.create).toHaveBeenCalledWith(Usuario, expect.objectContaining({ fotoPerfil: png }));
+  });
+
+  it('recusa foto inválida sem abrir a transação', async () => {
+    const { service, transaction } = montar();
+    await expect(
+      service.create(dadosPessoa, { buffer: Buffer.from('texto'), mimetype: 'image/png', size: 5 }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(transaction).not.toHaveBeenCalled();
   });
 
   it('lista com usuário relacionado e aceita lista vazia', async () => {

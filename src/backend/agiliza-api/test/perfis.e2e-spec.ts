@@ -77,6 +77,48 @@ describe.each([
     expect(mocks.manager.save).toHaveBeenCalledTimes(2);
   });
 
+  const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
+  const cadastroMultipart = (foto?: Buffer, contentType = 'image/png') => {
+    const requisicao = request(contexto.app.getHttpServer()).post(rota);
+    for (const [campo, valor] of Object.entries(dadosPessoa)) requisicao.field(campo, valor);
+    return foto ? requisicao.attach('foto', foto, { filename: 'foto.png', contentType }) : requisicao;
+  };
+
+  it('POST multipart com foto válida cria o perfil e grava a foto no usuário', async () => {
+    await cadastroMultipart(png).expect(201);
+    expect(mocks.manager.create).toHaveBeenCalledWith(Usuario, expect.objectContaining({ fotoPerfil: png }));
+  });
+
+  it('POST multipart sem foto cria o perfil sem foto', async () => {
+    await cadastroMultipart().expect(201);
+    expect(mocks.manager.create).toHaveBeenCalledWith(Usuario, expect.objectContaining({ fotoPerfil: null }));
+  });
+
+  it('POST JSON sem foto continua criando o perfil sem foto', async () => {
+    await request(contexto.app.getHttpServer()).post(rota).send(dadosPessoa).expect(201);
+    expect(mocks.manager.create).toHaveBeenCalledWith(Usuario, expect.objectContaining({ fotoPerfil: null }));
+  });
+
+  it.each([
+    ['conteúdo que não é imagem', Buffer.from('não sou uma imagem'), 'image/png', 'A foto deve ser um arquivo JPG, PNG ou WebP válido.'],
+    ['tipo declarado diferente do conteúdo', png, 'image/jpeg', 'A foto deve ser um arquivo JPG, PNG ou WebP válido.'],
+    [
+      'foto acima de 2 MB',
+      Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024 + 1 - png.length)]),
+      'image/png',
+      'A foto deve ter no máximo 2 MB.',
+    ],
+  ])('POST recusa %s com 400 sem criar a conta', async (_caso, foto, contentType, mensagem) => {
+    const resposta = await cadastroMultipart(foto, contentType).expect(400);
+    expect(resposta.body.message).toBe(mensagem);
+    expect(mocks.manager.save).not.toHaveBeenCalled();
+  });
+
+  it('POST recusa foto acima de 5 MB no próprio upload (413) sem criar a conta', async () => {
+    await cadastroMultipart(Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024)])).expect(413);
+    expect(mocks.manager.save).not.toHaveBeenCalled();
+  });
+
   it('POST rejeita email inválido antes da persistência', async () => {
     const resposta = await request(contexto.app.getHttpServer())
       .post(rota)
@@ -228,15 +270,35 @@ describe.each([
         .expect(404);
     });
 
-    it('PATCH com foto null remove a foto', async () => {
+    const edicaoComFoto = (foto: Buffer, contentType = 'image/png') =>
+      request(contexto.app.getHttpServer())
+        .patch(`${rota}/${ID}`)
+        .auth(contexto.token(), { type: 'bearer' })
+        .field('nome', 'Maria')
+        .attach('foto', foto, { filename: 'foto.png', contentType });
+
+    it('PATCH multipart com foto válida grava a foto no usuário', async () => {
+      await edicaoComFoto(png).expect(200);
+      expect(mocks.manager.update).toHaveBeenCalledWith(Usuario, { id: ID }, { fotoPerfil: png });
+    });
+
+    it.each([
+      ['conteúdo que não é imagem', Buffer.from('não sou uma imagem'), 'A foto deve ser um arquivo JPG, PNG ou WebP válido.'],
+      ['foto acima de 2 MB', Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]), 'A foto deve ter no máximo 2 MB.'],
+    ])('PATCH recusa %s com 400 sem gravar', async (_caso, foto, mensagem) => {
+      const resposta = await edicaoComFoto(foto).expect(400);
+      expect(resposta.body.message).toBe(mensagem);
+      expect(mocks.manager.update).not.toHaveBeenCalled();
+      expect(mocks.manager.save).not.toHaveBeenCalled();
+    });
+
+    it('PATCH ignora o antigo fotoPerfil em base64', async () => {
       await request(contexto.app.getHttpServer())
         .patch(`${rota}/${ID}`)
         .auth(contexto.token(), { type: 'bearer' })
-        .send({ fotoPerfil: null })
+        .send({ fotoPerfil: 'Zm90bw==' })
         .expect(200);
-      expect(mocks.manager.save).toHaveBeenCalledWith(
-        expect.objectContaining({ fotoPerfil: undefined }),
-      );
+      expect(mocks.manager.update).not.toHaveBeenCalled();
     });
   }
 });

@@ -12,7 +12,13 @@ vi.mock('bcrypt', () => ({
   hash: vi.fn(async (valor: string) => `hash(${valor})`),
 }));
 
-const FOTO_BASE64 = Buffer.from('foto-de-perfil').toString('base64');
+const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
+const foto = (dados: Partial<{ buffer: Buffer; mimetype: string; size: number }> = {}) => ({
+  buffer: PNG,
+  mimetype: 'image/png',
+  size: PNG.length,
+  ...dados,
+});
 
 const dtoBase: CreateClienteDto = {
   nome: 'João',
@@ -60,6 +66,7 @@ function montarServico(
       if (opcoes.erroNoSave) throw new Error('falha no banco');
       return { id: 'novo-id', ...dados };
     }),
+    update: vi.fn(async () => ({ affected: 1 })),
     findOne: vi.fn(async () =>
       opcoes.usuarioVinculado === null ? null : ({ id: 'usuario-1', ...opcoes.usuarioVinculado } as Usuario),
     ),
@@ -98,11 +105,9 @@ describe('ClientesService.create', () => {
       cpf: '123.456.789-00',
       telefone: '(31) 98765-4321',
       perfil: Role.CLIENTE,
+      fotoPerfil: null,
     });
-    expect(manager.create).toHaveBeenCalledWith(Cliente, {
-      fotoPerfil: undefined,
-      usuarioId: 'novo-id',
-    });
+    expect(manager.create).toHaveBeenCalledWith(Cliente, { usuarioId: 'novo-id' });
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
     expect(queryRunner.release).toHaveBeenCalled();
     expect(resultado.usuario).toBeDefined();
@@ -118,15 +123,25 @@ describe('ClientesService.create', () => {
     expect(usuarioRepository.delete).not.toHaveBeenCalled();
   });
 
-  it('converte a foto de perfil de base64 para binário', async () => {
+  it('grava a foto enviada no usuário', async () => {
     const { service, manager } = montarServico();
 
-    await service.create({ ...dtoBase, fotoPerfil: FOTO_BASE64 });
+    await service.create(dtoBase, foto());
 
-    expect(manager.create).toHaveBeenCalledWith(Cliente, {
-      fotoPerfil: Buffer.from(FOTO_BASE64, 'base64'),
-      usuarioId: 'novo-id',
-    });
+    expect(manager.create).toHaveBeenCalledWith(Usuario, expect.objectContaining({ fotoPerfil: PNG }));
+    expect(manager.create).toHaveBeenCalledWith(Cliente, { usuarioId: 'novo-id' });
+  });
+
+  it.each([
+    ['conteúdo que não é imagem', foto({ buffer: Buffer.from('texto') })],
+    ['tipo declarado diferente do conteúdo', foto({ mimetype: 'image/jpeg' })],
+    ['foto acima de 2 MB', foto({ size: 2 * 1024 * 1024 + 1 })],
+  ])('recusa %s antes de consultar duplicidade ou abrir a transação', async (_caso, arquivo) => {
+    const { service, usuarioRepository, queryRunner } = montarServico();
+
+    await expect(service.create(dtoBase, arquivo)).rejects.toBeInstanceOf(BadRequestException);
+    expect(usuarioRepository.findOne).not.toHaveBeenCalled();
+    expect(queryRunner.startTransaction).not.toHaveBeenCalled();
   });
 
   it('retorna 409 quando o e-mail já está cadastrado', async () => {
@@ -185,11 +200,7 @@ describe('ClientesService.update', () => {
   it('atualiza os dados do usuário vinculado, a senha (hash) e a foto', async () => {
     const { service, manager, queryRunner } = montarServico();
 
-    await service.update('cliente-1', {
-      nome: 'Maria',
-      senha: 'NovaSenha123',
-      fotoPerfil: FOTO_BASE64,
-    });
+    await service.update('cliente-1', { nome: 'Maria', senha: 'NovaSenha123' }, foto());
 
     expect(manager.save).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -198,20 +209,30 @@ describe('ClientesService.update', () => {
         senha: 'hash(NovaSenha123)',
       }),
     );
-    expect(manager.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        fotoPerfil: Buffer.from(FOTO_BASE64, 'base64'),
-      }),
+    expect(manager.update).toHaveBeenCalledWith(
+      Usuario,
+      { id: 'usuario-1' },
+      { fotoPerfil: PNG },
     );
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
   });
 
-  it('remove a foto quando fotoPerfil é enviado como null', async () => {
+  it('não mexe na foto quando nenhuma é enviada', async () => {
     const { service, manager } = montarServico();
 
-    await service.update('cliente-1', { fotoPerfil: null as unknown as string });
+    await service.update('cliente-1', { nome: 'Maria' });
 
-    expect(manager.save).toHaveBeenCalledWith(expect.objectContaining({ fotoPerfil: undefined }));
+    expect(manager.update).not.toHaveBeenCalled();
+  });
+
+  it('recusa foto inválida na edição antes de abrir a transação', async () => {
+    const { service, queryRunner, manager } = montarServico();
+
+    await expect(
+      service.update('cliente-1', { nome: 'Maria' }, foto({ buffer: Buffer.from('texto') })),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(queryRunner.startTransaction).not.toHaveBeenCalled();
+    expect(manager.update).not.toHaveBeenCalled();
   });
 
   it('retorna 409 quando o e-mail pertence a outro usuário', async () => {

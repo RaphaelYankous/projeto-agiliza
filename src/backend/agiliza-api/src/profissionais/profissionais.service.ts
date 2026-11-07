@@ -8,7 +8,12 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcrypt';
 import { randomUUID } from 'node:crypto';
-import { fotoPerfil, validarFoto, type ArquivoFoto } from '../common/utils/foto-perfil.js';
+import {
+  fotoPerfil,
+  preencherFotos,
+  validarFoto,
+  type ArquivoFoto,
+} from '../common/utils/foto-perfil.js';
 import { DataSource, In, MoreThan, Not, Repository } from 'typeorm';
 
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
@@ -66,6 +71,12 @@ export class ProfissionaisService {
       );
     }
     return servicos;
+  }
+
+  private async detalhar(estabelecimentoId: string, id: string): Promise<ProfissionalDetalhe> {
+    const profissional = await this.buscarDoEstabelecimento(estabelecimentoId, id);
+    await preencherFotos(this.profissionalRepository.manager, [profissional.usuario]);
+    return detalharProfissional(profissional);
   }
 
   private async buscarDoEstabelecimento(
@@ -145,6 +156,10 @@ export class ProfissionaisService {
       relations: { servicos: true },
       order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
     });
+    await preencherFotos(
+      this.profissionalRepository.manager,
+      profissionais.map((profissional) => profissional.usuario),
+    );
     return profissionais.map(resumirProfissional);
   }
 
@@ -154,7 +169,7 @@ export class ProfissionaisService {
     id: string,
   ): Promise<ProfissionalDetalhe> {
     await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
-    return detalharProfissional(await this.buscarDoEstabelecimento(estabelecimentoId, id));
+    return this.detalhar(estabelecimentoId, id);
   }
 
   async update(
@@ -202,7 +217,7 @@ export class ProfissionaisService {
       throw error;
     }
 
-    return detalharProfissional(await this.buscarDoEstabelecimento(estabelecimentoId, id));
+    return this.detalhar(estabelecimentoId, id);
   }
 
   async atualizarFoto(
@@ -212,9 +227,13 @@ export class ProfissionaisService {
     arquivo?: ArquivoFoto,
   ): Promise<{ foto: string | null }> {
     await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
-    await this.buscarDoEstabelecimento(estabelecimentoId, id);
+    const profissional = await this.buscarDoEstabelecimento(estabelecimentoId, id);
     const foto = validarFoto(arquivo);
-    await this.profissionalRepository.update({ id }, { fotoPerfil: foto });
+    await this.profissionalRepository.manager.update(
+      Usuario,
+      { id: profissional.usuarioId },
+      { fotoPerfil: foto },
+    );
     return { foto: fotoPerfil(foto) };
   }
 

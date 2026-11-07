@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icone } from '../../components/Icone'
+import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import {
   consultarFidelidade,
   consultarPerfil,
@@ -18,6 +19,7 @@ const OPCOES_CONTA = [
 ]
 
 export function PerfilCliente() {
+  const { foto } = useFotoPerfil()
   const [perfil, setPerfil] = useState<DadosPerfil | null>(null)
   const [fidelidade, setFidelidade] = useState<Fidelidade | null>(null)
   const [carregando, setCarregando] = useState(true)
@@ -78,7 +80,13 @@ export function PerfilCliente() {
 
       {perfil && (
         <div className={styles.resumo}>
-          <span className={styles.avatar} aria-hidden="true" />
+          {foto ? (
+            <img className={styles.avatar} src={foto} alt="Sua foto de perfil" />
+          ) : (
+            <span className={styles.avatar} aria-hidden="true">
+              <Icone nome="pessoa" tamanho={32} />
+            </span>
+          )}
           <div className={styles.dados}>
             <h2 className={styles.nome}>
               {perfil.nome} {perfil.sobrenome}

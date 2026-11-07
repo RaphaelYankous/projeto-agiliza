@@ -16,7 +16,7 @@ describe('PerfilProfissionalService', () => {
   );
   const profissional = {
     id: 'prof-1', usuarioId: 'usuario-1', estabelecimentoId: 'est-1',
-    usuario: { nome: 'Roberto', sobrenome: 'Silva', senha: 'privado', email: 'privado@example.com' },
+    usuario: { id: 'usuario-1', nome: 'Roberto', sobrenome: 'Silva', senha: 'privado', email: 'privado@example.com' },
   };
 
   beforeEach(() => {
@@ -26,7 +26,9 @@ describe('PerfilProfissionalService', () => {
       if (entidade === Estabelecimento) return { nome: 'Barbearia Silva', cnpj: 'privado' };
       if (entidade === Servico) return { id: 'servico-1', nome: 'Corte', preco: 4000, duracao: 30, estabelecimentoId: 'est-1' };
     });
-    manager.find.mockResolvedValue([{ id: 'servico-1', nome: 'Corte', preco: 4000, duracao: 30, descricao: 'extra' }]);
+    manager.find.mockImplementation(async (entidade) => entidade === Usuario
+      ? [{ id: 'usuario-1', fotoPerfil: null }]
+      : [{ id: 'servico-1', nome: 'Corte', preco: 4000, duracao: 30, descricao: 'extra' }]);
     manager.update.mockResolvedValue({ affected: 1 });
     exec.mockResolvedValue([]);
   });
@@ -58,9 +60,7 @@ describe('PerfilProfissionalService', () => {
     const resposta = await service.atualizarFoto('usuario-1', {
       buffer: imagem, mimetype: 'image/png', size: imagem.length,
     });
-    expect(manager.update).toHaveBeenCalledWith(Profissional, { id: 'prof-1', usuarioId: 'usuario-1' }, {
-      fotoPerfil: imagem,
-    });
+    expect(manager.update).toHaveBeenCalledWith(Usuario, { id: 'usuario-1' }, { fotoPerfil: imagem });
     expect(resposta).toEqual({ foto: `data:image/png;base64,${imagem.toString('base64')}` });
   });
 
@@ -74,9 +74,12 @@ describe('PerfilProfissionalService', () => {
 
   it('consulta a foto previamente salva sem expor outros dados pessoais', async () => {
     const imagem = Buffer.from([255, 216, 255, 224]);
-    manager.findOne.mockImplementation((entidade) => entidade === Profissional
-      ? { ...profissional, fotoPerfil: imagem } : { nome: 'Barbearia Silva' });
+    manager.find.mockImplementation(async (entidade) => entidade === Usuario
+      ? [{ id: 'usuario-1', fotoPerfil: imagem }] : []);
     const perfil = await service.consultar('usuario-1');
+    expect(manager.find).toHaveBeenCalledWith(Usuario, expect.objectContaining({
+      select: { id: true, fotoPerfil: true },
+    }));
     expect(perfil.foto).toBe(`data:image/jpeg;base64,${imagem.toString('base64')}`);
     expect(JSON.stringify(perfil)).not.toMatch(/senha|privado/);
   });

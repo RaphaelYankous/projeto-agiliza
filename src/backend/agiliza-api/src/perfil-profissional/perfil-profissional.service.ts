@@ -8,7 +8,12 @@ import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { AtualizarPerfilDto } from './dto/atualizar-perfil.dto.js';
-import { fotoPerfil, validarFoto, type ArquivoFoto } from '../common/utils/foto-perfil.js';
+import {
+  fotoPerfil,
+  preencherFotos,
+  validarFoto,
+  type ArquivoFoto,
+} from '../common/utils/foto-perfil.js';
 
 
 @Injectable()
@@ -29,6 +34,7 @@ export class PerfilProfissionalService {
 
   async consultar(usuarioId: string) {
     const profissional = await this.profissional(usuarioId);
+    await preencherFotos(this.dataSource.manager, [profissional.usuario]);
     const [estabelecimento, servicos] = await Promise.all([
       // A tela só precisa do nome; não selecionar outras colunas de cadastro aqui.
       this.dataSource.manager.findOne(Estabelecimento, {
@@ -45,7 +51,7 @@ export class PerfilProfissionalService {
       sobrenome: profissional.usuario.sobrenome,
       funcao: 'Profissional',
       estabelecimento: estabelecimento.nome,
-      foto: fotoPerfil(profissional.fotoPerfil),
+      foto: fotoPerfil(profissional.usuario.fotoPerfil),
       servicos: servicos.map((s) => ({ id: s.id, nome: s.nome, preco: s.preco, duracao: s.duracao })),
     };
   }
@@ -62,7 +68,7 @@ export class PerfilProfissionalService {
   async atualizarFoto(usuarioId: string, arquivo?: ArquivoFoto) {
     const foto = validarFoto(arquivo);
     const profissional = await this.profissional(usuarioId);
-    const resultado = await this.dataSource.manager.update(Profissional, { id: profissional.id, usuarioId }, {
+    const resultado = await this.dataSource.manager.update(Usuario, { id: profissional.usuarioId }, {
       fotoPerfil: foto,
     });
     if (!resultado.affected) throw new NotFoundException('Perfil profissional não encontrado.');

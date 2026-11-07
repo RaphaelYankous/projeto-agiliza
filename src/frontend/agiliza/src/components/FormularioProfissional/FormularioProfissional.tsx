@@ -126,6 +126,11 @@ export function FormularioProfissional({
     if (!erro) setFoto(arquivo)
   }
 
+  const aoRemoverFoto = () => {
+    setFoto(undefined)
+    setErros((atuais) => ({ ...atuais, foto: undefined }))
+  }
+
   const aoSelecionarServicos = (selecionados: string[]) => {
     setServicoIds(selecionados)
     if (erros.servicoIds) setErros((atuais) => ({ ...atuais, servicoIds: undefined }))
@@ -167,6 +172,7 @@ export function FormularioProfissional({
         fotoAtual={fotoAtual}
         arquivo={foto}
         aoEscolher={aoEscolherFoto}
+        aoRemover={aoRemoverFoto}
         erro={erros.foto}
       />
 
