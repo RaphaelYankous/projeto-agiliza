@@ -13,7 +13,7 @@ import { FidelidadeService } from '../src/fidelidade/fidelidade.service.js';
 import { ClienteEstabelecimento } from '../src/fidelidade/entities/cliente-estabelecimento.entity.js';
 import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
 import { Role } from '../src/usuarios/entities/usuario.entity.js';
-import { ID } from './helpers/fixtures.js';
+import { ESTABELECIMENTO_ID, ID } from './helpers/fixtures.js';
 import { agendamentosMock, AGORA, dadosAgendamento, INICIO } from './helpers/agendamentos.js';
 import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
 
@@ -49,6 +49,7 @@ describe('Agendamentos — HTTP', () => {
     () => contexto,
     [
       { metodo: 'post', caminho: '/api/agendamentos' },
+      { metodo: 'get', caminho: '/api/agendamentos/meus' },
       { metodo: 'delete', caminho: `/api/agendamentos/${ID}` },
       { metodo: 'patch', caminho: `/api/agendamentos/${ID}` },
     ],
@@ -69,6 +70,79 @@ describe('Agendamentos — HTTP', () => {
       expect(mocks.dataSource.createQueryRunner).not.toHaveBeenCalled();
     },
   );
+
+  it.each([Role.GESTOR, Role.PROFISSIONAL])(
+    'GET /meus nega a listagem ao perfil %s',
+    async (role) => {
+      await request(contexto.app.getHttpServer())
+        .get('/api/agendamentos/meus')
+        .auth(contexto.token(role), { type: 'bearer' })
+        .expect(403);
+      expect(mocks.manager.find).not.toHaveBeenCalled();
+    },
+  );
+
+  it('GET /meus retorna 200 com os agendamentos do cliente do JWT e sem dados extras', async () => {
+    mocks.manager.find.mockImplementation(async (entidade: Function) => {
+      if (entidade === Agendamento) {
+        return [
+          Object.assign(new Agendamento(), {
+            id: ID,
+            status: StatusAgendamento.CONCLUIDO,
+            clienteId: ID,
+            dataHoraInicio: new Date(INICIO),
+            dataHoraFim: new Date('2030-10-21T10:40:00'),
+            servico: { id: ID, nome: 'Corte' },
+            profissional: {
+              id: ID,
+              estabelecimentoId: ESTABELECIMENTO_ID,
+              usuario: { nome: 'Carlos', sobrenome: 'Souza' },
+            },
+          }),
+        ];
+      }
+      if (entidade === Estabelecimento) {
+        return [
+          Object.assign(new Estabelecimento(), {
+            id: ESTABELECIMENTO_ID,
+            nome: 'Barbearia Central',
+          }),
+        ];
+      }
+      return [];
+    });
+
+    const resposta = await request(contexto.app.getHttpServer())
+      .get('/api/agendamentos/meus')
+      .auth(contexto.token(Role.CLIENTE), { type: 'bearer' })
+      .expect(200);
+
+    expect(resposta.body).toEqual([
+      {
+        id: ID,
+        status: StatusAgendamento.CONCLUIDO,
+        clienteId: ID,
+        dataHoraInicio: new Date(INICIO).toISOString(),
+        dataHoraFim: new Date('2030-10-21T10:40:00').toISOString(),
+        servico: { id: ID, nome: 'Corte' },
+        profissional: { id: ID, nome: 'Carlos', sobrenome: 'Souza' },
+        estabelecimento: { id: ESTABELECIMENTO_ID, nome: 'Barbearia Central' },
+      },
+    ]);
+    expect(mocks.manager.findOne).toHaveBeenCalledWith(Cliente, {
+      where: { usuarioId: ID },
+      loadEagerRelations: false,
+    });
+  });
+
+  it('GET /meus retorna 404 quando o usuário logado não tem cadastro de cliente', async () => {
+    mocks.registros.set(Cliente, null);
+
+    await request(contexto.app.getHttpServer())
+      .get('/api/agendamentos/meus')
+      .auth(contexto.token(Role.CLIENTE), { type: 'bearer' })
+      .expect(404);
+  });
 
   it('POST retorna 201, usa cliente do JWT, calcula fim e envia email após commit', async () => {
     const resposta = await request(contexto.app.getHttpServer())

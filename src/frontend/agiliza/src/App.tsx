@@ -11,9 +11,12 @@ import { PainelGestor } from './pages/Gestor/Painel'
 import { NovoProfissional } from './pages/NovoProfissional'
 import { EditarProfissional } from './pages/EditarProfissional'
 import { Profissionais } from './pages/Profissionais'
+import { EditarServico } from './pages/EditarServico'
+import { NovoServico } from './pages/NovoServico'
 import { Servicos } from './pages/Servicos'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
+import { MeusAgendamentos } from './pages/MeusAgendamentos'
 import { AgendaProfissional } from './pages/AgendaProfissional/AgendaProfissional'
 import { PerfilCliente } from './pages/PerfilCliente/PerfilCliente'
 import { PerfilProfissional } from './pages/PerfilProfissional/PerfilProfissional'
@@ -41,9 +44,12 @@ function App() {
                 <Route path="/gestor/profissionais/novo" element={<NovoProfissional />} />
                 <Route path="/gestor/profissionais/:id/editar" element={<EditarProfissional />} />
                 <Route path="/gestor/servicos" element={<Servicos />} />
+                <Route path="/gestor/servicos/novo" element={<NovoServico />} />
+                <Route path="/gestor/servicos/:id/editar" element={<EditarServico />} />
               </Route>
               <Route element={<RotaPorPerfil perfis={['cliente']} />}>
                 <Route path="/cliente/perfil" element={<PerfilCliente />} />
+                <Route path="/cliente/agendamentos" element={<MeusAgendamentos />} />
               </Route>
               <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
 

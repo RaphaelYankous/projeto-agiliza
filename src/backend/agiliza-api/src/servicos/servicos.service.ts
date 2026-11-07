@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Servico } from './entities/servico.entity.js';
@@ -18,27 +23,48 @@ export class ServicosService {
     private readonly agendamentoRepository: Repository<Agendamento>,
   ) {}
 
-  async create(createServicoDto: CreateServicoDto): Promise<Servico> {
-    
-    const estabelecimentoExiste = await this.estabelecimentoRepository.existsBy({
-      id: createServicoDto.estabelecimentoId,
+  private async garantirEstabelecimentoDoGestor(
+    estabelecimentoId: string,
+    gestorId: string,
+  ): Promise<void> {
+    const estabelecimento = await this.estabelecimentoRepository.findOneBy({
+      id: estabelecimentoId,
     });
-
-    if (!estabelecimentoExiste) {
-      throw new NotFoundException(`Estabelecimento com ID ${createServicoDto.estabelecimentoId} não encontrado.`);
+    if (!estabelecimento) {
+      throw new NotFoundException(
+        `Estabelecimento com ID ${estabelecimentoId} não encontrado.`,
+      );
     }
+    if (estabelecimento.gestorId !== gestorId) {
+      throw new ForbiddenException('Este estabelecimento não pertence ao gestor.');
+    }
+  }
 
+  async create(
+    estabelecimentoId: string,
+    gestorId: string,
+    createServicoDto: CreateServicoDto,
+  ): Promise<Servico> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
     const servico = this.servicoRepository.create(createServicoDto);
     return this.servicoRepository.save(servico);
   }
 
-  async findAllByEstabelecimento(estabelecimentoId: string): Promise<Servico[]> {
+  async findAllByEstabelecimento(
+    estabelecimentoId: string,
+    gestorId: string,
+  ): Promise<Servico[]> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
     return this.servicoRepository.find({
       where: { estabelecimentoId },
     });
   }
 
-  async findOne(id: string): Promise<Servico> {
+  async findOne(
+    estabelecimentoId: string,
+    gestorId: string,
+    id: string,
+  ): Promise<Servico> {
     const servico = await this.servicoRepository.findOne({
       where: { id },
     });
@@ -47,17 +73,49 @@ export class ServicosService {
       throw new NotFoundException(`Serviço com ID ${id} não encontrado.`);
     }
 
+    await this.garantirEstabelecimentoDoGestor(servico.estabelecimentoId, gestorId);
     return servico;
   }
 
-  async update(id: string, updateServicoDto: UpdateServicoDto): Promise<Servico> {
-    const servico = await this.findOne(id);
-    const servicoAtualizado = Object.assign(servico, updateServicoDto);
-    return this.servicoRepository.save(servicoAtualizado);
+  async update(
+    estabelecimentoId: string,
+    gestorId: string,
+    id: string,
+    updateServicoDto: UpdateServicoDto,
+  ): Promise<Servico> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    const servico = await this.servicoRepository.findOne({
+      where: { id, estabelecimentoId },
+    });
+
+    if (!servico) {
+      throw new NotFoundException(`Serviço com ID ${id} não encontrado.`);
+    }
+
+    const { nome, preco, descricao, duracao, pontoFidelidade } = updateServicoDto;
+    const dadosAtualizados = Object.fromEntries(
+      Object.entries({ nome, preco, descricao, duracao, pontoFidelidade }).filter(
+        ([, valor]) => valor !== undefined,
+      ),
+    );
+    Object.assign(servico, dadosAtualizados);
+    return this.servicoRepository.save(servico);
   }
 
-  async remove(id: string): Promise<void> {
-    const servico = await this.findOne(id);
+  async remove(
+    estabelecimentoId: string,
+    gestorId: string,
+    id: string,
+  ): Promise<void> {
+    await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
+    const servico = await this.servicoRepository.findOne({
+      where: { id, estabelecimentoId },
+    });
+
+    if (!servico) {
+      throw new NotFoundException(`Serviço com ID ${id} não encontrado.`);
+    }
+
     const temAgendamentos = await this.agendamentoRepository.existsBy({
       servicoId: id,
     });

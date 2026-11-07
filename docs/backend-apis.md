@@ -295,7 +295,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/clientes/{id}` | Perfil de um cliente | Sim | [Julio de Oliveira Nascimento] |
 | `PATCH` | `/api/clientes/{id}` | Edição de um cliente | Sim | [Julio de Oliveira Nascimento] |
 | `DELETE` | `/api/clientes/{id}` | Deleta um cliente | Sim | [Julio de Oliveira Nascimento] |
-| `GET` | `/api/clientes/{id}/agendamentos` | Lista de agendamentos do cliente *(pendente — rota ainda não implementada)* | Sim | [Nome do Aluno] |
+| `GET` | `/api/agendamentos/meus` | Lista dos agendamentos do cliente autenticado (substitui a rota `/api/clientes/{id}/agendamentos`, que não foi implementada) | Sim | Raphael Yankous |
 | `GET` | `/api/agendamentos/disponibilidade` | Cálculo de horários livres para agendamento | Sim | [Nome do Aluno] |
 | `POST` | `/api/agendamentos` | Criação de um novo agendamento | Sim | [Nome do Aluno] |
 | `GET` | `/api/agendamentos` | Listagem paginada de agendamentos com filtros | Sim | [Nome do Aluno] |
@@ -1121,7 +1121,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 - **Resposta Sucesso (`204 No Content`)**: resposta sem corpo. A exclusão remove o registro em `clientes` **e o `usuarios` vinculado** (FK `usuario_id` com `onDelete: 'CASCADE'`).
 - **Erro (`404 Not Found`)**: `Cliente com ID {id} não encontrado.`
 
-> **Pendência:** o endpoint `GET /api/clientes/{id}/agendamentos` listado na seção 3.1 **ainda não foi implementado** — o módulo de agendamentos expõe somente o `POST /api/agendamentos`. A listagem histórica de agendamentos do cliente será documentada aqui quando essa rota for construída.
+> **Nota:** a listagem de agendamentos do cliente não usa `GET /api/clientes/{id}/agendamentos`. Ela foi implementada como `GET /api/agendamentos/meus`, que identifica o cliente pelo token (mesmo padrão de `/api/meu-perfil-cliente`) e está documentada na seção 3.2.6.
 
 </details>
 
@@ -1186,6 +1186,33 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
     "message": "Conflict"
   }
   ```
+
+#### Endpoint: `/api/agendamentos/meus` (Agendamentos do cliente autenticado)
+- **Método**: `GET`
+- **Autenticação**: Sim, perfil `cliente` (gestor e profissional recebem `403`).
+- **Parâmetros**: nenhum. O cliente é identificado pelo token, nunca por um ID na URL, então um cliente não consegue listar os agendamentos de outro.
+- **Resposta Sucesso (`200 OK`)**: lista do agendamento mais recente para o mais antigo, incluindo cancelados e concluídos (histórico). Lista vazia (`[]`) se o cliente ainda não agendou nada. O `status` é numérico (0 pendente, 1 confirmado, 2 concluído, 3 cancelado).
+  ```json
+  [
+    {
+      "id": "a1b2c3d4-0000-0000-0000-000000000010",
+      "status": 1,
+      "dataHoraInicio": "2026-09-08T17:00:00.000Z",
+      "dataHoraFim": "2026-09-08T17:40:00.000Z",
+      "clienteId": "a1b2c3d4-0000-0000-0000-000000000123",
+      "servico": { "id": "a1b2c3d4-0000-0000-0000-000000000001", "nome": "Corte Clássico" },
+      "profissional": { "id": "a1b2c3d4-0000-0000-0000-000000000002", "nome": "Carlos", "sobrenome": "Souza" },
+      "estabelecimento": { "id": "a1b2c3d4-0000-0000-0000-000000000003", "nome": "Barbearia Silva" }
+    }
+  ]
+  ```
+- **Erro (`404 Not Found`)**: `Cliente não encontrado.` (usuário logado sem cadastro de cliente).
+- **Observações**:
+  - Usa `withDeleted: true`: o agendamento antigo continua mostrando o profissional que já foi excluído, como a doc exige para consultas de histórico.
+  - Busca só os campos acima (`select`), sem carregar as fotos (`longblob`/`mediumblob`) do profissional e do estabelecimento.
+  - Não altera tabelas nem entidades, então **não há migration** para este endpoint.
+  - A rota é declarada antes de qualquer futura rota `GET /api/agendamentos/{id}`, para `meus` não ser lido como um ID.
+  - Consumido pela tela "Meus agendamentos" do front web (`/cliente/agendamentos`).
 
 #### Endpoint: `/api/agendamentos`
 - **Método**: `GET`
