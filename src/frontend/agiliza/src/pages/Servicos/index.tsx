@@ -4,8 +4,7 @@ import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { AvisoSemEstabelecimento } from '../../components/AvisoSemEstabelecimento'
 import { Modal } from '../../components/Modal'
-import { SelecaoEstabelecimento } from '../../components/SelecaoEstabelecimento'
-import { useEstabelecimentosDoGestor } from '../../hooks/useEstabelecimentosDoGestor'
+import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGestor'
 import { useServicosDoEstabelecimento } from '../../hooks/useServicosDoEstabelecimento'
 import {
   ServicoError,
@@ -17,25 +16,17 @@ import styles from './Servicos.module.css'
 
 export function Servicos() {
   const navigate = useNavigate()
-  const estado = useEstabelecimentosDoGestor()
-  const [estabelecimentoId, setEstabelecimentoId] = useState('')
+  const estado = useEstabelecimentoDoGestor()
+  const estabelecimentoId = estado.status === 'pronto' ? estado.estabelecimento.id : undefined
 
-  const estabelecimentoSelecionado =
-    estabelecimentoId ||
-    (estado.status === 'pronto' && estado.estabelecimentos.length > 0
-      ? estado.estabelecimentos[0].id
-      : '')
-
-  const { estado: lista, remover } = useServicosDoEstabelecimento(
-    estado.status === 'pronto' ? estabelecimentoSelecionado : undefined,
-  )
+  const { estado: lista, remover } = useServicosDoEstabelecimento(estabelecimentoId)
   const [paraExcluir, setParaExcluir] = useState<ServicoDaLista>()
   const [excluindo, setExcluindo] = useState(false)
   const [erroExclusao, setErroExclusao] = useState<string>()
   const [sucesso, setSucesso] = useState<string>()
 
   const listaDoEstabelecimento =
-    lista.status !== 'carregando' && lista.estabelecimentoId === estabelecimentoSelecionado
+    lista.status !== 'carregando' && lista.estabelecimentoId === estabelecimentoId
       ? lista
       : ({ status: 'carregando' } as const)
 
@@ -45,11 +36,11 @@ export function Servicos() {
   }
 
   const confirmarExclusao = async () => {
-    if (!paraExcluir || !estabelecimentoSelecionado) return
+    if (!paraExcluir || !estabelecimentoId) return
     setExcluindo(true)
     setErroExclusao(undefined)
     try {
-      await excluirServico(estabelecimentoSelecionado, paraExcluir.id)
+      await excluirServico(estabelecimentoId, paraExcluir.id)
       remover(paraExcluir.id)
       setSucesso(`Serviço ${paraExcluir.nome} excluído com sucesso.`)
       setParaExcluir(undefined)
@@ -72,22 +63,12 @@ export function Servicos() {
       {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
       {estado.status === 'erro' && (
         <Alert variant="error">
-          Não foi possível carregar os seus estabelecimentos. Tente novamente mais tarde.
+          Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.
         </Alert>
       )}
       {estado.status === 'semEstabelecimento' && <AvisoSemEstabelecimento />}
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
-
-      {estado.status === 'pronto' && (
-        <section className={styles.seletor}>
-          <SelecaoEstabelecimento
-            opcoes={estado.estabelecimentos}
-            valor={estabelecimentoSelecionado}
-            aoSelecionar={setEstabelecimentoId}
-          />
-        </section>
-      )}
 
       <div className={styles.acoes}>
         <ActionButton
@@ -129,7 +110,7 @@ export function Servicos() {
         >
           <p className={styles.confirmacao}>
             Deseja excluir <strong>{paraExcluir.nome}</strong>? Ele deixa de aparecer no catálogo e nos
-            serviços dos profissionais. Os agendamentos já realizados são mantidos.
+            serviços dos profissionais. Serviços com agendamentos vinculados não podem ser excluídos.
           </p>
           {erroExclusao && <Alert variant="error">{erroExclusao}</Alert>}
           <div className={styles.acoesModal}>

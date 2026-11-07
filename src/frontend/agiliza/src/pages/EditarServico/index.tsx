@@ -4,8 +4,7 @@ import { Alert } from '../../components/Alert'
 import type { AvisoNavegacao } from '../../components/AppLayout'
 import { AvisoSemEstabelecimento } from '../../components/AvisoSemEstabelecimento'
 import { FormularioServico, type ValoresServico } from '../../components/FormularioServico'
-import { SelecaoEstabelecimento } from '../../components/SelecaoEstabelecimento'
-import { useEstabelecimentosDoGestor } from '../../hooks/useEstabelecimentosDoGestor'
+import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGestor'
 import {
   ServicoError,
   atualizarServico,
@@ -81,12 +80,7 @@ function Edicao({ estabelecimentoId, id }: { estabelecimentoId: string; id: stri
 
 export function EditarServico() {
   const { id = '' } = useParams()
-  const estado = useEstabelecimentosDoGestor()
-  const [estabelecimentoId, setEstabelecimentoId] = useState('')
-
-  const estabelecimentoSelecionado =
-    estabelecimentoId ||
-    (estado.status === 'pronto' ? (estado.estabelecimentos[0]?.id ?? '') : '')
+  const estado = useEstabelecimentoDoGestor()
 
   return (
     <section className={styles.pagina}>
@@ -100,23 +94,12 @@ export function EditarServico() {
       {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
       {estado.status === 'erro' && (
         <Alert variant="error">
-          Não foi possível carregar os seus estabelecimentos. Tente novamente mais tarde.
+          Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.
         </Alert>
       )}
       {estado.status === 'semEstabelecimento' && <AvisoSemEstabelecimento />}
-
       {estado.status === 'pronto' && (
-        <>
-          <section className={styles.seletor}>
-            <SelecaoEstabelecimento
-              opcoes={estado.estabelecimentos}
-              valor={estabelecimentoSelecionado}
-              aoSelecionar={setEstabelecimentoId}
-            />
-          </section>
-
-          <Edicao estabelecimentoId={estabelecimentoSelecionado} id={id} />
-        </>
+        <Edicao estabelecimentoId={estado.estabelecimento.id} id={id} />
       )}
     </section>
   )
