@@ -38,6 +38,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `servicosService.ts` (listar, buscar, cadastrar, atualizar e excluir com `ServicoError`) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos (Jest / Testing Library / Cypress) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.1](#41-arquivos-de-testes) | [ ] |
+| **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Vitest, React Testing Library e MSW: funções utilitárias, componentes compartilhados, rotas e layout e todas as telas implementadas com a API simulada, com 94,7% das linhas cobertas (issue #206) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H35c** | `T3.7` | `ATV3.1` | Configuração de Build, Otimização (Assets, Caching) e Docker | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web) | [ ] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) | [ ] |
 
@@ -197,19 +198,91 @@ sequenceDiagram
 
 *(Esta seção atende diretamente à rubrica **H37c**)*
 
-[Descreva como a qualidade da interface e a resiliência a bugs foram validadas no projeto Web. Indique que ferramentas foram aplicadas para rodar os testes localmente.]
+Os testes do frontend rodam com **Vitest** e **React Testing Library**, num navegador simulado (**jsdom**), sem precisar do backend. As chamadas à API são interceptadas pelo **MSW (Mock Service Worker)**, que devolve respostas simuladas para cada teste. Assim o teste passa pelo mesmo caminho da aplicação real: tela, service, axios (com o token no cabeçalho) e resposta HTTP.
+
+A estratégia segue quatro camadas:
+
+*   **Funções puras** (`utils/` e `services/sessao.ts`): formatação de preço, data e distância, máscaras de CPF e telefone, validações dos formulários e leitura do token JWT.
+*   **Componentes compartilhados**: renderizados sozinhos, com as props de cada situação (`Modal`, `CampoFoto`, `FotoEstabelecimento` e `GaleriaFotos`).
+*   **Telas**: todas as telas implementadas, renderizadas com as rotas e o `AuthProvider`, com a API simulada. Cada teste cobre o caminho feliz e os estados de carregamento, lista vazia e erro, interagindo como o usuário (`@testing-library/user-event`) e buscando os elementos pelo papel e pelo nome acessível (`getByRole`, `getByLabelText`).
+*   **Aplicação inteira** (`App.spec.tsx`): o `App` com as rotas reais, para conferir a proteção das rotas por perfil, o menu lateral de cada perfil (inclusive no celular), o menu do usuário e a volta ao login quando a sessão expira.
+
+O que não é HTTP é simulado no próprio teste: o mapa (`react-leaflet`, trocado por marcadores simples com `vi.mock`), a geolocalização do navegador (`vi.stubGlobal`), a largura da tela (`matchMedia`) e o relógio (`vi.useFakeTimers({ toFake: ['Date'] })`), para que telas que dependem do dia e da hora, como a agenda e o painel, deem sempre o mesmo resultado.
+
+Testes de ponta a ponta, com o backend e o banco de dados reais (Playwright), ficam para uma etapa seguinte.
 
 ## 4.1. Arquivos de Testes
 
-- **Ferramenta de Asserção de Interface**: (Ex: `Jest`, `React Testing Library`, `Cypress`, `Playwright`).
-- **Comando de Execução**: `npm run test` ou `npm run cypress:run`.
+- **Ferramenta de Asserção de Interface**: `Vitest` 5, `React Testing Library` 16, `@testing-library/user-event`, `@testing-library/jest-dom`, `jsdom` e `MSW` 3.
+- **Comando de Execução** (em `src/frontend/agiliza`): `npm test` roda a suíte uma vez, `npm run test:watch` roda de novo a cada alteração e `npm run test:coverage` gera o relatório de cobertura na pasta `coverage/` (fora do git).
+- **Organização**: cada teste fica ao lado do arquivo que testa, com o sufixo `.spec.ts` ou `.spec.tsx`, como no backend. Os títulos dos testes estão em português. A configuração está em [`vite.config.ts`](../src/frontend/agiliza/vite.config.ts) e os utilitários compartilhados em [`src/test/`](../src/frontend/agiliza/src/test/):
+    *   `setup.ts`: liga o MSW, limpa a tela, as respostas simuladas e o `localStorage` depois de cada teste, e **reprova o teste que chamar uma rota da API sem resposta simulada**, mostrando qual foi a chamada;
+    *   `servidor.ts`: o servidor do MSW e a constante `API` (`http://localhost:3000/api`);
+    *   `renderizar.tsx`: `renderizarComRotas(rotas, { rota, token })`, que monta a tela com o roteador e o `AuthProvider` (e salva o token, se informado), e `PaginaAtual`, um marcador para conferir para onde a tela navegou;
+    *   `token.ts`: `criarToken({ email, perfil, expiraEmSegundos })`, que gera um JWT falso para simular o usuário logado;
+    *   `dados.ts`: dados de exemplo reaproveitados entre os testes (`estabelecimentoGestor()` e `arquivoPng()`);
+    *   `formularioEstabelecimento.ts`: preenche o formulário de estabelecimento, usado pelas telas de criar e editar;
+    *   `tela.ts`: `simularTela({ celular })`, que simula a largura da tela para o layout.
+- **Como simular uma resposta da API** num teste:
+
+```tsx
+servidor.use(
+  http.get(`${API}/agendamentos/meus`, () => HttpResponse.json([])),
+)
+```
 
 ### Tabela de Cobertura de Testes Web:
 
 | Componente Web | Tipo de Teste (Unitário/E2E) | Cenário de Teste Validado | Status da Suíte |
 | :--- | :--- | :--- | :---: |
-| **Formulário de Entrada** | Unitário | Validação de preenchimento, e-mail inválido, botão desabilitado | ✔️ Passou |
-| **Integração de Compra** | E2E | Fluxo completo desde seleção de item, autenticação até sucesso | ✔️ Passou |
+| **Formatação** (`utils/formatacao.ts`) | Unitário | Preço em centavos para reais, distância em metros ou quilômetros, nota com uma casa decimal, data "Hoje, 10:30" ou com dia, mês e ano (8 testes) | ✔️ Passou |
+| **Máscaras** (`utils/mascaras.ts`) | Unitário | CPF, telefone fixo e celular, moeda, inteiro e CNPJ enquanto o usuário digita (9 testes) | ✔️ Passou |
+| **Validações** (`utils/validacao.ts`) | Unitário | Campo obrigatório, e-mail, CPF com dígito verificador, telefone com DDD, senha mínima, confirmação de senha e arquivo de foto (tipo e 2 MB) (11 testes) | ✔️ Passou |
+| **Sessão** (`services/sessao.ts`) | Unitário | Leitura do token JWT, perfil desconhecido, token vencido e gravação no navegador (4 testes) | ✔️ Passou |
+| **`Modal`** | Unitário | Diálogo acessível com título, fechamento por clique fora, bloqueio do fechamento e modo formulário (4 testes) | ✔️ Passou |
+| **`CampoFoto`** | Unitário | Legenda sem foto, foto atual, escolha de arquivo, prévia, botões "Remover foto" e "Manter foto atual", erro e dica ligados ao botão (7 testes) | ✔️ Passou |
+| **`FotoEstabelecimento`** | Unitário | URL com a versão da foto, ícone sem foto, volta para o ícone quando a imagem falha e texto alternativo vazio (4 testes) | ✔️ Passou |
+| **`GaleriaFotos`** | Unitário | Miniaturas em ordem com "Foto N de M", botão de remover com a posição e botão de ampliar com o índice (3 testes) | ✔️ Passou |
+| **Aplicação (rotas e layout)** | Integração (API simulada) | Usuário sem login e token vencido vão para o login, menu de cada perfil com a página atual marcada, cliente barrado nas telas do gestor, gestor barrado na agenda do profissional, 401 durante o uso, menu do usuário (Perfil, Esc, Sair, foto) e menu lateral no celular (10 testes) | ✔️ Passou |
+| **Login** | Integração (API simulada) | Validação antes de chamar a API, login com token salvo e ida para o início, senha errada (401), servidor fora do ar, recados de conta criada e de sessão expirada, mostrar e esconder a senha, usuário já logado (8 testes) | ✔️ Passou |
+| **Cadastro** | Integração (API simulada) | Erros de cada campo, máscaras, conta de cliente com dados limpos, conta de gestor com foto, foto inválida, e-mail já cadastrado (409) e erro de foto devolvido pela API (7 testes) | ✔️ Passou |
+| **Início** | Integração | Home do cliente para o cliente, gestor levado ao painel e atalhos do menu para o profissional (3 testes) | ✔️ Passou |
+| **Home do cliente** | Integração (API simulada) | Mapa enquadrado nos estabelecimentos ou centrado no usuário, ordem por distância, até 3 serviços e foto por cartão, localização negada ou demorada, filtro sem acentos, categorias, lista vazia e erro (7 testes) | ✔️ Passou |
+| **Busca** | Integração (API simulada) | Lista com nota, distância e preço, textos padrão, busca por nome, troca de ordenação, lista vazia, erro da API, ordenação por distância com a localização do navegador e localização negada (8 testes) | ✔️ Passou |
+| **Detalhe do estabelecimento** | Integração (API simulada) | Capa, contato e selo de fidelidade, redes sociais só com http(s), galeria com foto ampliada ("2 de 3", próxima, volta ao início e fechar), galeria vazia ou com erro e estabelecimento que não carrega (5 testes) | ✔️ Passou |
+| **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ✔️ Passou |
+| **Perfil do cliente** | Integração (API simulada) | Nome, e-mail e foto do menu, pontos com barra de progresso, pontos prontos para resgate, sem meta e erros de carregamento (5 testes) | ✔️ Passou |
+| **Painel do gestor** | Integração (API simulada) | Dados, totais e resumo do mês, aberto ou fechado conforme o horário, fidelidade, total que falha e resumo indisponível, gestor sem estabelecimento, "Tentar novamente" e navegação para edição e galeria (6 testes) | ✔️ Passou |
+| **Criar estabelecimento** | Integração (API simulada) | Erros de cada campo, cadastro com CNPJ e telefone só com números, envio da foto depois do cadastro, aviso quando a foto falha, foto inválida e recusa da API (6 testes) | ✔️ Passou |
+| **Editar estabelecimento** | Integração (API simulada) | Formulário preenchido com a foto atual, salvar alterações, troca da foto antes dos dados, foto recusada sem salvar os dados, recusa da API e modo de cadastro sem dados recebidos (6 testes) | ✔️ Passou |
+| **Fotos do estabelecimento** (galeria do gestor) | Integração (API simulada) | Contador, galeria vazia, gestor sem estabelecimento, erros de carregamento, envio de várias fotos, limite de 10 no navegador, arquivo inválido identificado pelo nome, recusa da API (413), galeria completa e remoção confirmada, recusada ou cancelada (11 testes) | ✔️ Passou |
+| **Profissionais** | Integração (API simulada) | Cartões com foto, e-mail e até 3 serviços ("+N"), lista vazia, gestor sem estabelecimento, erro, navegação para cadastro e edição e exclusão confirmada ou recusada (7 testes) | ✔️ Passou |
+| **Novo profissional** | Integração (API simulada) | Erros de cada campo e falta de serviço, cadastro com dados limpos e aviso, foto que falha, e-mail já cadastrado no campo, estabelecimento sem serviços, serviços que não carregam e cancelar (7 testes) | ✔️ Passou |
+| **Editar profissional** | Integração (API simulada) | Formulário preenchido com CPF só para leitura e sem senha, salvar com aviso, profissional não encontrado e recusa da API (4 testes) | ✔️ Passou |
+| **Serviços** | Integração (API simulada) | Preço em reais e duração no singular ou plural, lista vazia, gestor sem estabelecimento, erros, navegação e exclusão confirmada ou recusada (7 testes) | ✔️ Passou |
+| **Novo serviço** | Integração (API simulada) | Erros de cada campo, máscara de moeda e campos numéricos, cadastro com preço em centavos, recusa da API e gestor sem estabelecimento (5 testes) | ✔️ Passou |
+| **Editar serviço** | Integração (API simulada) | Formulário preenchido, salvar com aviso, serviço não encontrado e cancelar (4 testes) | ✔️ Passou |
+| **Agenda do profissional** | Integração (API simulada) | Grade com horários livres, agendados e bloqueados, bloquear horário com motivo, remover bloqueio, detalhe do atendimento, horário ocupado (409), dia sem atendimento com bloqueios, profissional sem vínculo e navegação por semanas e dias (8 testes) | ✔️ Passou |
+| **Bloqueios** | Integração (API simulada) | Lista com período e motivo, lista vazia, bloqueio por horário e de dia inteiro, fim antes do início, conflito (409), remoção confirmada ou cancelada e "Tentar novamente" (9 testes) | ✔️ Passou |
+| **Perfil do profissional** | Integração (API simulada) | Nome, função, iniciais e nota média, sem nota ou avaliações indisponíveis, serviços e avaliações recebidas, editar nome, trocar a foto atualizando o menu, foto inválida, conta sem vínculo e sair (8 testes) | ✔️ Passou |
+
+Total: **198 testes em 30 arquivos**, em cerca de 7 segundos. Na última execução de `npm run test:coverage`, a cobertura do frontend ficou em **94,7% das linhas**, 92% das instruções, 91,9% das funções e 82,7% dos desvios (`if`/`else`). Todas as telas implementadas têm testes.
+
+--- | :--- | :--- | :---: |
+| **Formatação** (`utils/formatacao.ts`) | Unitário | Preço em centavos para reais, distância em metros ou quilômetros, nota com uma casa decimal, data "Hoje, 10:30" ou com dia, mês e ano (8 testes) | ✔️ Passou |
+| **Máscaras** (`utils/mascaras.ts`) | Unitário | CPF, telefone fixo e celular, moeda, inteiro e CNPJ enquanto o usuário digita (9 testes) | ✔️ Passou |
+| **Validações** (`utils/validacao.ts`) | Unitário | Campo obrigatório, e-mail, CPF com dígito verificador, telefone com DDD, senha mínima, confirmação de senha e arquivo de foto (tipo e 2 MB) (11 testes) | ✔️ Passou |
+| **Sessão** (`services/sessao.ts`) | Unitário | Leitura do token JWT, perfil desconhecido, token vencido e gravação no navegador (4 testes) | ✔️ Passou |
+| **`Modal`** | Unitário | Diálogo acessível com título, fechamento por clique fora, bloqueio do fechamento e modo formulário (4 testes) | ✔️ Passou |
+| **`CampoFoto`** | Unitário | Legenda sem foto, foto atual, escolha de arquivo, prévia, botões "Remover foto" e "Manter foto atual", erro e dica ligados ao botão (7 testes) | ✔️ Passou |
+| **`FotoEstabelecimento`** | Unitário | URL com a versão da foto, ícone sem foto, volta para o ícone quando a imagem falha e texto alternativo vazio (4 testes) | ✔️ Passou |
+| **`GaleriaFotos`** | Unitário | Miniaturas em ordem com "Foto N de M", botão de remover com a posição e botão de ampliar com o índice (3 testes) | ✔️ Passou |
+| **Login** | Integração (API simulada) | Validação antes de chamar a API, login com token salvo e ida para o início, senha errada (401), servidor fora do ar, recados de conta criada e de sessão expirada, usuário já logado (7 testes) | ✔️ Passou |
+| **Cadastro** | Integração (API simulada) | Erros de cada campo, máscaras, conta de cliente com dados limpos, conta de gestor com foto, foto inválida, e-mail já cadastrado (409) e erro de foto devolvido pela API (7 testes) | ✔️ Passou |
+| **Busca** | Integração (API simulada) | Lista com nota, distância e preço, textos padrão, busca por nome, troca de ordenação, lista vazia, erro da API, ordenação por distância com a localização do navegador e localização negada (8 testes) | ✔️ Passou |
+| **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ✔️ Passou |
+
+Total: **79 testes em 12 arquivos**, em cerca de 5 segundos. Na última execução de `npm run test:coverage`, as telas testadas ficaram entre 84% e 100% das linhas cobertas. A cobertura geral do frontend é de cerca de 25%, porque as demais telas ainda não têm testes.
 
 ---
 
