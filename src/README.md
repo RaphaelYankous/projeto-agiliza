@@ -42,3 +42,16 @@ npm run test:e2e
 O backend utiliza Vitest para os testes unitários e Supertest para os contratos HTTP.
 Veja a organização das suítes e as opções de execução nas
 [instruções do backend](backend/README.md#testes-com-vitest).
+
+### Testes do frontend com Vitest
+
+Execute em `src/frontend/agiliza`:
+
+```bash
+npm test
+npm run test:coverage
+```
+
+O frontend utiliza Vitest e React Testing Library, com a API simulada pelo MSW, então não precisa do backend rodando.
+Veja a estratégia e a tabela de cobertura na
+[seção 4 da documentação do frontend](../docs/frontend-web.md#4-estratégia-e-relatório-de-testes-web).
