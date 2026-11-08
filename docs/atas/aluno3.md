@@ -10,22 +10,8 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
-| Etapa 3 | Em consolidação | `2` |
 | Etapa 2 | `82%` | `19` |
 | Etapa 1 | `98%` | `24` |
-
-### 🏗️ ETAPA 3 - Etapa 3: Interface Web Responsiva
-*   **Participação**: contribuição técnica identificada no frontend web; a consolidação percentual depende do fechamento da rubrica da etapa.
-*   **Funcionalidades em que atuou**:
-    - Busca e detalhe de estabelecimentos, incluindo filtros, ordenação por distância e geolocalização — commits `a8cddfe` e `861786f`.
-    - Painel do gestor, com indicadores do estabelecimento, resumo mensal e atalhos para dados e fotos — commit `63a3dfb` e ajustes posteriores.
-    - Criação e edição de estabelecimento, incluindo dados operacionais e foto principal — commits `c6731fa` e `4a1ba39`.
-    - Componente reutilizável de chips aplicado à Home e à Busca — commit `bf219c9`.
-    - Agenda da equipe (`/gestor/agenda`), exclusiva para gestores, com cards dos profissionais e horários livres, agendados e bloqueados — commit `909ebbb`.
-    - Testes da Agenda da equipe com Vitest, Testing Library e MSW — commit `8a3ba52`.
-*   **Ajuste funcional registrado**: o gestor não utiliza mais a tela genérica de início; após a autenticação, é direcionado ao `/gestor`, que renderiza o `PainelGestor`. A tela genérica `/` permanece para o profissional, com atalhos para Agenda e Bloqueios.
-*   **Atividades Pendentes/Incompletas**:
-    - Manter o planejamento e a proposta de deploy documentados; o pipeline automatizado ainda não foi implementado.
 
 ---
 
