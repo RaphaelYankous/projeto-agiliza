@@ -33,25 +33,34 @@ export function AppLayout() {
   const painelId = useId()
 
   const [avisoVisivel, setAvisoVisivel] = useState<AvisoNavegacao | null>(null)
-  const avisoProcessado = useRef<string | null>(null)
+  const timerAvisoRef = useRef<number | null>(null)
 
   useEffect(() => {
     const estado = location.state as { aviso?: AvisoNavegacao } | null
-    const avisoAtual = estado?.aviso
+    if (estado?.aviso) {
+      setAvisoVisivel(estado.aviso)
 
-    if (avisoAtual && avisoProcessado.current !== avisoAtual.mensagem) {
-      avisoProcessado.current = avisoAtual.mensagem
-      setAvisoVisivel(avisoAtual)
+      if (timerAvisoRef.current) {
+        window.clearTimeout(timerAvisoRef.current)
+      }
 
-      const timer = setTimeout(() => {
+      // Limpa o state na URL imediatamente sem rearmar o timeout
+      navigate(location.pathname, { replace: true, state: null })
+
+      timerAvisoRef.current = window.setTimeout(() => {
         setAvisoVisivel(null)
-        avisoProcessado.current = null
-        navigate(location.pathname, { replace: true, state: {} })
+        timerAvisoRef.current = null
       }, 3000)
-
-      return () => clearTimeout(timer)
     }
-  }, [location.pathname, location.state, navigate])
+  }, [location.state]) // Depende apenas de novas chegadas de state
+
+  useEffect(() => {
+    return () => {
+      if (timerAvisoRef.current) {
+        window.clearTimeout(timerAvisoRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     const consulta = window.matchMedia(CONSULTA_CELULAR)

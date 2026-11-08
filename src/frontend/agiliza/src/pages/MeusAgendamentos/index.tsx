@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { Modal } from '../../components/Modal'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { useMeusAgendamentos } from '../../hooks/useMeusAgendamentos'
+import { useMinhasAvaliacoes } from '../../hooks/useMinhasAvaliacoes'
 import {
   AgendamentoError,
   STATUS_AGENDAMENTO,
@@ -36,7 +38,9 @@ const VAZIO: Record<Aba, { titulo: string; texto: string }> = {
 const inicioEmMs = (agendamento: AgendamentoDoCliente) => new Date(agendamento.dataHoraInicio).getTime()
 
 export function MeusAgendamentos() {
+  const navigate = useNavigate()
   const { estado, atualizarStatus } = useMeusAgendamentos()
+  const { estado: estadoAvaliacoes } = useMinhasAvaliacoes()
   const [aba, setAba] = useState<Aba>('proximos')
   const [agora] = useState(() => Date.now())
   const [paraCancelar, setParaCancelar] = useState<AgendamentoDoCliente>()
@@ -67,6 +71,14 @@ export function MeusAgendamentos() {
       setCancelando(false)
     }
   }
+
+  // Enquanto as avaliações carregam, o botão "Avaliar" não aparece (evita piscar antes do selo "Avaliado").
+  const notaDoAtendimento = (agendamento: AgendamentoDoCliente) =>
+    estadoAvaliacoes.status === 'pronto'
+      ? estadoAvaliacoes.avaliacoes.find((avaliacao) => avaliacao.agendamentoId === agendamento.id)?.nota
+      : undefined
+  const podeAvaliar = (agendamento: AgendamentoDoCliente) =>
+    agendamento.status === STATUS_AGENDAMENTO.CONCLUIDO && estadoAvaliacoes.status !== 'carregando'
 
   const agendamentos = estado.status === 'pronto' ? estado.agendamentos : []
   const ehProximo = (agendamento: AgendamentoDoCliente) =>
@@ -109,6 +121,9 @@ export function MeusAgendamentos() {
                   agendamento={agendamento}
                   cancelavel={ehProximo(agendamento)}
                   aoCancelar={abrirCancelamento}
+                  notaAvaliacao={notaDoAtendimento(agendamento)}
+                  avaliavel={podeAvaliar(agendamento)}
+                  aoAvaliar={(item) => navigate(`/cliente/agendamentos/${item.id}/avaliar`)}
                 />
               </li>
             ))}

@@ -36,6 +36,6 @@ export class UsuarioDto {
   @ApiProperty({ example: '(31) 99999-0000' })
   @IsString({ message: 'validation.IS_STRING' })
   @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY' })
-  @Length(8, 14)
+  @Length(8, 20)
   telefone: string;
 }

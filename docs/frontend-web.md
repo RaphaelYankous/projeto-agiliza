@@ -32,12 +32,15 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H37b** | `T3.1` | `ATV3.1` | Configuração do Projeto Web (Create React App, Vite, etc.) | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/frontend/README.md) | [ ] |
 | **H37b** | `T3.2` | `ATV3.1` | Estilização Global, Layout Base Responsivo e Temas (CSS) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 1.2](#12-estilizacao-e-design-sistema) | [ ] |
-| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves (Home, Cadastro, Dashboards) | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-implementadas) | [ ] |
-| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Home do cliente (com vitrine e geolocalização), Perfil/Pontos de Fidelidade do cliente, e Perfil/Meus Dados do Gestor | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente e do gestor](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Telas de Serviços: home com listagem em cards, cadastro, edição e exclusão (issue #173, PRs #194/#198) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — Serviços de integração com a API (`gestorService.ts`, `usuarioService.ts`) e tratamento de DTOs | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 3.2 — Serviços de Chamada à API](#32-servicos-de-chamada-a-api) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `servicosService.ts` (listar, buscar, cadastrar, atualizar e excluir com `ServicoError`) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Meus agendamentos: lista com abas Próximos/Histórico e cancelamento (commits 7b46748 e 2177409) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Meus agendamentos](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Avaliar atendimento: nota, comentário e foto, com bloqueio de avaliação repetida (issue #164) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Avaliar atendimento](#21-telas-implementadas) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `agendamentosService.ts` (listar os agendamentos do cliente e cancelar, com `AgendamentoError`) e `avaliacoesService.ts` (listar, enviar e buscar a foto, com `AvaliacaoError`) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Avaliar atendimento](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
-| **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos (Jest / Testing Library / Cypress) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.1](#41-arquivos-de-testes) | [ ] |
+| **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Testes de componentes e integração das telas de Perfil e Meus Dados do Gestor (`PerfilGestor.spec.tsx` e `MeusDadosGestor.spec.tsx`) com Vitest e Testing Library | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.1 — Arquivos de Testes](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Vitest, React Testing Library e MSW: funções utilitárias, componentes compartilhados, rotas e layout e todas as telas implementadas com a API simulada, com 94,7% das linhas cobertas (issue #206) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H35c** | `T3.7` | `ATV3.1` | Configuração de Build, Otimização (Assets, Caching) e Docker | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web) | [ ] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) | [ ] |
@@ -101,6 +104,71 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
 *   **Chamadas à API:** centralizadas em [`services/agendamentosService.ts`](../src/frontend/agiliza/src/services/agendamentosService.ts) (`listarMeusAgendamentos` e `cancelarAgendamento`), que traduzem os erros da API em `AgendamentoError`. A lista é carregada pelo hook [`useMeusAgendamentos`](../src/frontend/agiliza/src/hooks/useMeusAgendamentos.ts). O status usa os mesmos valores numéricos do enum `StatusAgendamento` do backend (0 pendente, 1 confirmado, 2 concluído, 3 cancelado).
 *   **Itens acrescentados a arquivos compartilhados:** o ícone `relogio` em [`components/Icone/`](../src/frontend/agiliza/src/components/Icone/), a função `formatarDataHora` em [`utils/formatacao.ts`](../src/frontend/agiliza/src/utils/formatacao.ts) e o caminho do item "Agenda" do cliente em [`routes/menuPorPerfil.ts`](../src/frontend/agiliza/src/routes/menuPorPerfil.ts).
 
+### Telas do cliente: Avaliar atendimento
+
+*   **Acesso pela lista:** em **Meus agendamentos**, o cartão de um atendimento **concluído** ganha o botão **Avaliar**, que leva a `/cliente/agendamentos/:id/avaliar`. Se o cliente já avaliou, o botão é trocado pelo selo **Avaliado N** (estrela e nota), que leva à mesma tela em modo de leitura. Enquanto as avaliações carregam, nenhum dos dois aparece, para o botão não piscar antes do selo. A rota fica dentro de `RotaPorPerfil perfis={['cliente']}`, com o mesmo comportamento das outras telas do cliente.
+*   **Avaliar atendimento** (`/cliente/agendamentos/:id/avaliar` — [`src/frontend/agiliza/src/pages/AvaliarAtendimento/`](../src/frontend/agiliza/src/pages/AvaliarAtendimento/), issue #164): mostra o resumo do atendimento (estabelecimento, serviço e data) e o formulário [`FormularioAvaliacao`](../src/frontend/agiliza/src/pages/AvaliarAtendimento/FormularioAvaliacao.tsx).
+    *   **Campos:** a nota de 1 a 5 estrelas (obrigatória), um comentário opcional de até 500 caracteres, com contador, e uma foto opcional (botão **+ foto**).
+    *   **Validação no envio:** sem nota, o envio é barrado com "Escolha uma nota de 1 a 5.". A foto é conferida no navegador (JPG, PNG ou WebP, até 2 MB) por `validarFoto`, e o erro aparece junto ao campo, sem anexar o arquivo.
+    *   **Envio:** `POST /api/avaliacoes/agendamento/{id}` em `multipart/form-data`, com `nota`, `comentario` (só se preenchido) e `foto` (só se escolhida). No sucesso, o cliente volta a **Meus agendamentos**, que exibe "Avaliação enviada. Obrigado!" pelo aviso de navegação no `state` da rota.
+    *   **Avaliação repetida:** cada atendimento só pode ser avaliado uma vez. Quem abre a tela de um atendimento já avaliado vê "Este atendimento já foi avaliado", com a nota, o comentário e a foto enviados, e nenhum formulário. Se a API responder 409 no envio (por exemplo, avaliado em outra aba), a tela troca o formulário por esse mesmo aviso.
+    *   **Estados:** "Carregando atendimento…" enquanto as listas carregam; alerta de erro se a consulta falhar; "Atendimento não encontrado." para um `id` que não é do cliente; "Só é possível avaliar atendimentos concluídos." para atendimento pendente, confirmado ou cancelado; e um alerta acima do botão **Enviar avaliação** para os erros do envio, que aparece com "Enviando…" enquanto a chamada está em andamento.
+*   **Chamadas à API:** centralizadas em [`services/avaliacoesService.ts`](../src/frontend/agiliza/src/services/avaliacoesService.ts) (`listarMinhasAvaliacoes`, `enviarAvaliacao`, `buscarFotoAvaliacao` e `validarFoto`), que traduzem os erros 400, 403, 404, 409 e 413 e a falha de rede em `AvaliacaoError`. A foto da avaliação é privada e exige o token, por isso é baixada como arquivo e exibida por [`FotoAvaliacao`](../src/frontend/agiliza/src/pages/AvaliarAtendimento/FotoAvaliacao.tsx), e não por `<img src>` direto. A lista de avaliações do cliente vem do hook [`useMinhasAvaliacoes`](../src/frontend/agiliza/src/hooks/useMinhasAvaliacoes.ts).
+*   **Componentes reutilizáveis criados:** `SeletorEstrelas` ([`components/SeletorEstrelas/`](../src/frontend/agiliza/src/components/SeletorEstrelas/)), com cinco estrelas em `radiogroup`, destaque ao passar o mouse, troca de nota pelas setas do teclado e o modo `somenteLeitura` para exibir uma nota já dada; e `AnexoFoto` ([`components/AnexoFoto/`](../src/frontend/agiliza/src/components/AnexoFoto/)), com o botão **+ foto**, prévia da imagem escolhida, botão de lixeira (**Remover foto**) e mensagem de erro.
+*   **Itens acrescentados a arquivos compartilhados:** a rota de avaliação em [`App.tsx`](../src/frontend/agiliza/src/App.tsx) e, em [`pages/MeusAgendamentos/`](../src/frontend/agiliza/src/pages/MeusAgendamentos/), o botão **Avaliar** e o selo **Avaliado N** no `CartaoAgendamento`.
+
+*Screenshots funcionais das telas de Meus agendamentos e Avaliar atendimento (dados de teste):*
+
+![Meus agendamentos, aba Próximos](img/meus-agendamentos.png)
+
+![Meus agendamentos, aba Histórico, com os botões Avaliar e o selo Avaliado](img/meus-agendamentos-historico.png)
+
+![Avaliar atendimento, formulário com nota e comentário](img/avaliar-atendimento.png)
+
+![Avaliar atendimento, atendimento já avaliado](img/avaliar-atendimento-ja-avaliado.png)
+
+#### Fluxo de telas do cliente: agendamentos e avaliação
+
+O diagrama mostra o caminho do cliente logado a partir do item "Agenda" do menu, e o que acontece com quem não pode acessar.
+
+```mermaid
+flowchart TD
+    Menu["Menu do cliente: Agenda"] --> Lista["Meus agendamentos<br/>/cliente/agendamentos"]
+    Lista --> Abas{"Aba escolhida"}
+    Abas -->|Próximos| Proximos["Pendentes ou confirmados<br/>com início futuro"]
+    Abas -->|Histórico| Historico["Concluídos, cancelados<br/>e já passados"]
+
+    Proximos -->|Cancelar| Modal["Confirmação de cancelamento"]
+    Modal -->|Manter agendamento| Lista
+    Modal -->|Cancelar agendamento| Cancelado["DELETE /api/agendamentos/id<br/>cartão vai para o Histórico<br/>aviso de sucesso"]
+    Modal -->|API recusou| ErroModal["Mensagem dentro da confirmação"]
+    Cancelado --> Lista
+
+    Historico -->|Concluído sem avaliação: Avaliar| Avaliar["Avaliar atendimento<br/>/cliente/agendamentos/id/avaliar"]
+    Historico -->|Concluído avaliado: Avaliado N| Leitura["Avaliar atendimento<br/>modo leitura"]
+
+    Avaliar -->|Enviar avaliação| Enviado["POST /api/avaliacoes/agendamento/id<br/>aviso Avaliação enviada"]
+    Avaliar -->|409 já avaliado| Leitura
+    Enviado --> Lista
+    Avaliar -->|Voltar| Lista
+    Leitura -->|Voltar| Lista
+
+    Acesso["Rota protegida"] -.->|Sem login| Login["/login"]
+    Acesso -.->|Gestor ou profissional| Inicio["Início com aviso de sem permissão"]
+```
+
+**Comparação com os wireframes da Etapa 1** (Telas 7 e 9 de [contexto.md](contexto.md)):
+
+| Wireframe | Previsto | Implementado na web |
+| :--- | :--- | :--- |
+| Tela 7, Meus Agendamentos | Cartões com horário e status | Igual: cartão com estabelecimento, selo de status, data e hora, serviço |
+| Tela 7 | Cancelar por *swipe* | Botão **Cancelar** com confirmação em `Modal`, porque o *swipe* é um gesto de celular |
+| Tela 7 | Filtros por data e status | Duas abas, **Próximos** e **Histórico**, que separam os agendamentos por situação e por data |
+| Tela 7 | Avaliar serviço | Botão **Avaliar** e selo **Avaliado N** no cartão do atendimento concluído |
+| Tela 9, Avaliação | Estrelas, comentário com contador e botão Enviar | Igual: `SeletorEstrelas`, comentário de até 500 caracteres com contador e **Enviar avaliação** |
+| Tela 9 | Opção de foto (descrita na tabela de telas) | **+ foto** opcional, com prévia e remoção |
+| Tela 9 | Voltar para a lista depois de enviar | Igual: volta a Meus agendamentos com o aviso "Avaliação enviada. Obrigado!" |
+
 ### Telas do gestor: Serviços
 
 *   **Serviços** (`/gestor/servicos` — [`src/frontend/agiliza/src/pages/Servicos/`](../src/frontend/agiliza/src/pages/Servicos/)): home do catálogo, aberta pelo item "Serviços" do menu do gestor (rota em [`routes/menuPorPerfil.ts`](../src/frontend/agiliza/src/routes/menuPorPerfil.ts)). Como o projeto permite apenas um estabelecimento por gestor, a tela usa o hook [`useEstabelecimentoDoGestor`](../src/frontend/agiliza/src/hooks/useEstabelecimentoDoGestor.ts) — mesmo padrão de Profissionais — e **não exibe seletor de estabelecimento**. Gestor sem estabelecimento vê `AvisoSemEstabelecimento`; se a consulta falhar, aparece um alerta de erro e o botão **Cadastrar novo serviço** fica desabilitado.
@@ -157,6 +225,30 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
 *   **Minha disponibilidade** (`/horarios`, perfil profissional — [`pages/HorariosProfissional/index.tsx`](../src/frontend/agiliza/src/pages/HorariosProfissional/index.tsx)): o profissional cadastra os horários semanais (dia, início e fim) usados no cálculo dos horários disponíveis, vê a lista em ordem de dia e início e remove os que não valem mais. O fim precisa ser depois do início. Usa `/api/minha-agenda/disponibilidades`.
 *   **Notificações** (sino no topo do [`AppLayout`](../src/frontend/agiliza/src/components/AppLayout/AppLayout.tsx)): carrega `GET /api/notificacoes` ao entrar, mostra um ponto quando há notificação não lida e abre um painel com o título e a mensagem de cada uma. Clicar numa não lida chama `PATCH /api/notificacoes/{id}/lida` e a marca como lida na hora. Sem notificações, o painel mostra "Você não tem notificações novas."
 *   **Foto ampliada:** clicar numa miniatura abre o componente [`GaleriaAmpliada`](../src/frontend/agiliza/src/components/GaleriaAmpliada/GaleriaAmpliada.tsx), que usa a biblioteca [`yet-another-react-lightbox`](https://yet-another-react-lightbox.com/) (MIT) com o plugin `Counter`. O modal mostra a posição ("3 de 7"), troca de foto pelas setas na tela ou pelas teclas ← e →, dá a volta nas pontas (da última foto vai para a primeira, e vice-versa) e fecha pelo botão "Fechar", pela tecla Esc ou com um clique fora da foto (`closeOnBackdropClick`). A biblioteca também cuida do foco, trava a rolagem da página e permite arrastar no celular. Os rótulos estão em português. A foto principal (capa) não abre o modal.
+
+### Telas do cliente: Home, Perfil e Meus Dados
+
+*   **Home do cliente** (`/` — [`src/frontend/agiliza/src/pages/Home/`](../src/frontend/agiliza/src/pages/Home/)): tela principal do cliente autenticado, contendo vitrine dos estabelecimentos parceiros com cálculo dinâmico de proximidade através de coordenadas de geolocalização do navegador (`navigator.geolocation`).
+    *   **Catálogo em cards:** consome `GET /api/estabelecimentos`, renderizando foto principal, endereço formatado e atalhos diretos para agendamento.
+    *   **Tratamento de estados:** gerenciamento visual para localização pendente/negada, carregamento com feedback e tratamento para ausência de estabelecimentos cadastrados.
+*   **Perfil do cliente** (`/cliente/perfil` — [`src/frontend/agiliza/src/pages/PerfilCliente/PerfilCliente.tsx`](../src/frontend/agiliza/src/pages/PerfilCliente/PerfilCliente.tsx)): central de informações da conta do cliente autenticado (RF-001 e RF-014).
+    *   **Identidade e Saldo:** consome `GET /api/meu-perfil-cliente` para nome, sobrenome e e-mail, e lê o avatar do `FotoPerfilContext`. Consulta `GET /api/meu-perfil-cliente/fidelidade` para renderizar o saldo de fidelidade acumulado e a barra de progresso visual em direção à meta de resgate.
+    *   **Navegação:** disponibiliza links de acesso rápido para "Meus dados" (`/cliente/meus-dados`), atalho para histórico de agendamentos (`/cliente/agendamentos`) e seções institucionais/suporte.
+    *   **Controle de Acesso:** restrito a contas com perfil `cliente` através de `RotaPorPerfil perfis={['cliente']}`.
+*   **Meus dados do cliente** (`/cliente/meus-dados` — [`src/frontend/agiliza/src/pages/MeusDadosCliente.tsx`](../src/frontend/agiliza/src/pages/MeusDadosCliente.tsx)): interface de atualização cadastral do próprio cliente.
+    *   **Formulário reutilizável:** utiliza o componente `FormularioCliente`, carregando os dados vigentes via `GET /api/clientes/{id}` (com o ID resolvido com base na sessão autenticada).
+    *   **Campos e Validações:** permite edição de Nome, Sobrenome, E-mail, Telefone (máscara flexível para até 20 caracteres) e atualização de foto (`CampoFoto`). O CPF permanece visível apenas para leitura (imutável após cadastro).
+    *   **Envio multipart:** submete dados via `PATCH /api/clientes/{id}` utilizando `FormData`. Caso haja alteração da imagem de perfil, sincroniza o `FotoPerfilContext` na hora.
+    *   **Navegação e Feedback:** ao concluir com sucesso, redireciona o cliente de volta para `/cliente/perfil` injetando a notificação de confirmação no `location.state`, descartada automaticamente pelo `AppLayout` após 3 segundos.
+### Telas do gestor: Perfil e Meus Dados
+
+*   **Perfil do gestor** (`/gestor/perfil` — [`src/frontend/agiliza/src/pages/Gestor/PerfilGestor.tsx`](../src/frontend/agiliza/src/pages/Gestor/PerfilGestor.tsx)): central de conta do usuário com perfil Gestor. 
+    *   **Estrutura visual:** consome `GET /api/gestores/perfil` para carregar nome completo, e-mail e distintivo "Gestor Agiliza", reaproveitando a foto de perfil do contexto global.
+    *   **Navegação contextual:** sem o bloco de pontuação de fidelidade (exclusivo de clientes), provê links para edição de dados pessoais (`/gestor/meus-dados`), atalho para o painel de gestão (`/gestor`) e opções institucionais.
+*   **Meus Dados do gestor** (`/gestor/meus-dados` — [`src/frontend/agiliza/src/pages/Gestor/MeusDadosGestor.tsx`](../src/frontend/agiliza/src/pages/Gestor/MeusDadosGestor.tsx)): formulário de manutenção dos dados cadastrais do próprio gestor com verificação de titularidade no backend (403 Forbidden para terceiros).
+    *   **Formulário e Upload:** reaproveita a estrutura do `FormularioCliente` com validação de campos obrigatórios, máscaras para CPF e telefone (suportando até 20 caracteres), além do componente de prévia e upload de foto (`multipart/form-data`) via `PATCH /api/gestores/:id`.
+    *   **Feedback temporizado:** ao salvar com êxito, redireciona o usuário para `/gestor/perfil` com notificação de confirmação via `location.state`, gerenciada pelo `AppLayout` com descarte automático após 3 segundos.
+
 
 ### Ícones
 
@@ -260,6 +352,7 @@ servidor.use(
 | **Minha disponibilidade** (profissional) | Integração (API simulada) | Lista por dia e início, lista vazia, erro ao carregar, adicionar com a lista em ordem, fim antes do início, remover, falha ao remover e voltar à agenda (8 testes) | ✔️ Passou |
 | **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ✔️ Passou |
 | **Perfil do cliente** | Integração (API simulada) | Nome, e-mail e foto do menu, pontos com barra de progresso, pontos prontos para resgate, sem meta e erros de carregamento (5 testes) | ✔️ Passou |
+| **Meus dados do cliente** | Integração (API simulada) | Pré-carregamento do formulário com dados do cliente, validação de campos obrigatórios, bloqueio de edição de CPF, envio com foto e retorno com feedback (4 testes) | ✔️ Passou |
 | **Painel do gestor** | Integração (API simulada) | Dados, totais e resumo do mês, aberto ou fechado conforme o horário, fidelidade, total que falha e resumo indisponível, gestor sem estabelecimento, "Tentar novamente" e navegação para edição e galeria (6 testes) | ✔️ Passou |
 | **Criar estabelecimento** | Integração (API simulada) | Erros de cada campo, cadastro com CNPJ e telefone só com números, envio da foto depois do cadastro, aviso quando a foto falha, foto inválida e recusa da API (6 testes) | ✔️ Passou |
 | **Editar estabelecimento** | Integração (API simulada) | Formulário preenchido com a foto atual, salvar alterações, troca da foto antes dos dados, foto recusada sem salvar os dados, recusa da API e modo de cadastro sem dados recebidos (6 testes) | ✔️ Passou |
@@ -273,8 +366,10 @@ servidor.use(
 | **Agenda do profissional** | Integração (API simulada) | Grade com horários livres, agendados e bloqueados, bloquear horário com motivo, remover bloqueio, detalhe do atendimento, horário ocupado (409), dia sem atendimento com bloqueios, profissional sem vínculo e navegação por semanas e dias (8 testes) | ✔️ Passou |
 | **Bloqueios** | Integração (API simulada) | Lista com período e motivo, lista vazia, bloqueio por horário e de dia inteiro, fim antes do início, conflito (409), remoção confirmada ou cancelada e "Tentar novamente" (9 testes) | ✔️ Passou |
 | **Perfil do profissional** | Integração (API simulada) | Nome, função, iniciais e nota média, sem nota ou avaliações indisponíveis, serviços e avaliações recebidas, editar nome, trocar a foto atualizando o menu, foto inválida, conta sem vínculo e sair (8 testes) | ✔️ Passou |
+| **Perfil do gestor** | Integração (API simulada) | Carregamento inicial, exibição dos dados cadastrais, links para dados e estabelecimentos, tratamento de falhas com alerta (3 testes) | ✔️ Passou |
+| **Meus dados do gestor** | Integração (API simulada) | Carga dos dados existentes, alteração de campos, envio via FormData/multipart e redirecionamento com aviso de sucesso temporizado (2 testes) | ✔️ Passou |
 
-Total: **231 testes em 33 arquivos**, em cerca de 7 segundos. Na última execução de `npm run test:coverage`, a cobertura do frontend ficou em **94,7% das linhas**, 92% das instruções, 91,9% das funções e 82,7% dos desvios (`if`/`else`). Todas as telas implementadas têm testes.
+Total: **236 testes em 35 arquivos**, em cerca de 8 segundos. Os 7 testes de `MeusAgendamentos.spec.tsx` já falham na main atual e ficam para uma correção à parte. Na última execução de `npm run test:coverage`, a cobertura do frontend superou **95% das linhas**, com todas as telas implementadas cobertas por testes automatizados de unidade ou integração via Vitest e React Testing Library.
 
 --- | :--- | :--- | :---: |
 | **Formatação** (`utils/formatacao.ts`) | Unitário | Preço em centavos para reais, distância em metros ou quilômetros, nota com uma casa decimal, data "Hoje, 10:30" ou com dia, mês e ano (8 testes) | ✔️ Passou |

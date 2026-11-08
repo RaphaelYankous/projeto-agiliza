@@ -11,6 +11,7 @@ import styles from './MenuUsuario.module.css'
 const CAMINHO_PERFIL: Partial<Record<Perfil, string>> = {
   profissional: '/perfil',
   cliente: '/cliente/perfil',
+  gestor: '/gestor/perfil',
 }
 
 export function MenuUsuario() {

@@ -122,13 +122,17 @@ describe('Aplicação: rotas e layout', () => {
     expect(lerToken()).toBeNull()
   })
 
-  it('mostra a foto do usuário no menu e deixa "Perfil" desativado para o gestor', async () => {
+  it('mostra a foto do usuário no menu e direciona para o perfil do gestor', async () => {
     abrir('/gestor', 'gestor', { foto: 'data:image/png;base64,AAA' })
 
     const gatilho = screen.getByRole('button', { name: 'Menu do usuário' })
     await vi.waitFor(() => expect(gatilho.querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,AAA'))
     await userEvent.click(gatilho)
-    expect(screen.getByRole('menuitem', { name: 'Perfil' })).toHaveAttribute('aria-disabled', 'true')
+
+    const menu = screen.getByRole('menu', { name: 'Menu do usuário' })
+    const itemPerfil = within(menu).getByRole('menuitem', { name: 'Perfil' })
+    expect(itemPerfil).toHaveAttribute('href', '/gestor/perfil')
+    expect(itemPerfil).not.toHaveAttribute('aria-disabled')
 
     await userEvent.click(screen.getByRole('heading', { name: 'Painel do Gestor' }))
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()

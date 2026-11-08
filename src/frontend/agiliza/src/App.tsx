@@ -9,6 +9,8 @@ import { EditarEstabelecimento } from './pages/Gestor/EditarEstabelecimento'
 import { Galeria } from './pages/Gestor/Galeria'
 import { Estabelecimento } from './pages/Estabelecimento'
 import { PainelGestor } from './pages/Gestor/Painel'
+import { PerfilGestor } from './pages/Gestor/PerfilGestor'
+import { MeusDadosGestor } from './pages/Gestor/MeusDadosGestor'
 import { NovoProfissional } from './pages/NovoProfissional'
 import { EditarProfissional } from './pages/EditarProfissional'
 import { Profissionais } from './pages/Profissionais'
@@ -18,6 +20,7 @@ import { Servicos } from './pages/Servicos'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { MeusAgendamentos } from './pages/MeusAgendamentos'
+import { AvaliarAtendimento } from './pages/AvaliarAtendimento'
 import { AgendaProfissional } from './pages/AgendaProfissional/AgendaProfissional'
 import { PerfilCliente } from './pages/PerfilCliente/PerfilCliente'
 import { MeusDadosCliente } from './pages/MeusDadosCliente'
@@ -43,6 +46,8 @@ function App() {
 
               <Route element={<RotaPorPerfil perfis={['gestor']} />}>
                 <Route path="/gestor" element={<PainelGestor />} />
+                <Route path="/gestor/perfil" element={<PerfilGestor />} />
+                <Route path="/gestor/meus-dados" element={<MeusDadosGestor />} />
                 <Route path="/gestor/criar-estabelecimento" element={<CriarEstabelecimento />} />
                 <Route path="/gestor/editar-estabelecimento" element={<EditarEstabelecimento />} />
                 <Route path="/gestor/galeria" element={<Galeria />} />
@@ -58,7 +63,8 @@ function App() {
                 <Route path="/cliente/perfil" element={<PerfilCliente />} />
                 <Route path="/cliente/meus-dados" element={<MeusDadosCliente />} />
                 <Route path="/cliente/agendamentos" element={<MeusAgendamentos />} />
-                              <Route path="/cliente/horarios" element={<EscolhaHorarios />} />
+                <Route path="/cliente/agendamentos/:id/avaliar" element={<AvaliarAtendimento />} />
+                <Route path="/cliente/horarios" element={<EscolhaHorarios />} />
               </Route>
 
               <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
