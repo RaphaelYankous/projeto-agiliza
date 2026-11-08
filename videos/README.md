@@ -28,6 +28,6 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 - [Raphael Yankous Machado Clemente](https://youtu.be/)
 - [Kelven Rodrigues da Silva](https://youtu.be/WzNhapgMwPs)
 - [Leticia Beatriz da Silva](https://youtu.be/)
-- [Pedro Ivo Dias Ferreira da Silva](https://www.youtube.com/)
+- [Pedro Ivo Dias Ferreira da Silva](https://www.youtube.com/watch?v=IKVmaJnHu-Q)
 - [Vinícius Claret Nunes](https://www.youtube.com/)
 - [Julio de Oliveira Nascimento](https://youtu.be/xSLo5zIiEbY)
