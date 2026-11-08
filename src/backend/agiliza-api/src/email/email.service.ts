@@ -3,8 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import {
   montarEmailAgendamentoCancelado,
   montarEmailAgendamentoCriado,
+  montarEmailRecuperacaoSenha,
   type ConteudoEmail,
   type DadosEmailAgendamento,
+  type DadosEmailRecuperacaoSenha,
 } from './email.templates.js';
 
 const SENDGRID_URL_PADRAO = 'https://api.sendgrid.com/v3/mail/send';
@@ -16,17 +18,23 @@ export class EmailService {
 
   constructor(private readonly configService: ConfigService) {}
 
-  // Os métodos nunca lançam erro: um problema no e-mail não pode derrubar o agendamento.
-  // Devolvem true quando o SendGrid aceitou o envio e false caso contrário.
   enviarAgendamentoCriado(dados: DadosEmailAgendamento): Promise<boolean> {
-    return this.enviar(dados, montarEmailAgendamentoCriado(dados));
+    return this.enviar(dados.destinatarioEmail, dados.destinatarioNome, montarEmailAgendamentoCriado(dados));
   }
 
   enviarAgendamentoCancelado(dados: DadosEmailAgendamento): Promise<boolean> {
-    return this.enviar(dados, montarEmailAgendamentoCancelado(dados));
+    return this.enviar(dados.destinatarioEmail, dados.destinatarioNome, montarEmailAgendamentoCancelado(dados));
   }
 
-  private async enviar(dados: DadosEmailAgendamento, conteudo: ConteudoEmail): Promise<boolean> {
+  enviarRecuperacaoSenha(dados: DadosEmailRecuperacaoSenha): Promise<boolean> {
+    return this.enviar(dados.destinatarioEmail, dados.destinatarioNome, montarEmailRecuperacaoSenha(dados));
+  }
+
+  private async enviar(
+    destinatarioEmail: string,
+    destinatarioNome: string,
+    conteudo: ConteudoEmail,
+  ): Promise<boolean> {
     const apiKey = this.configService.get<string>('SENDGRID_API_KEY');
     const remetente = this.configService.get<string>('SENDGRID_FROM');
 
@@ -43,14 +51,14 @@ export class EmailService {
       const resposta = await fetch(url, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${apiKey.trim()}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           personalizations: [
-            { to: [{ email: dados.destinatarioEmail, name: dados.destinatarioNome }] },
+            { to: [{ email: destinatarioEmail, name: destinatarioNome }] },
           ],
-          from: { email: remetente, name: 'Agiliza' },
+          from: { email: remetente.trim(), name: 'Agiliza' },
           subject: conteudo.assunto,
           content: [
             { type: 'text/plain', value: conteudo.texto },
@@ -61,8 +69,9 @@ export class EmailService {
       });
 
       if (!resposta.ok) {
+        const corpoResposta = await resposta.text();
         this.logger.error(
-          `SendGrid recusou o e-mail "${conteudo.assunto}": HTTP ${resposta.status}.`,
+          `SendGrid recusou o e-mail "${conteudo.assunto}": HTTP ${resposta.status}. Detalhes: ${corpoResposta}`,
         );
         return false;
       }

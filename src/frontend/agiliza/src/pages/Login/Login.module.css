@@ -4,6 +4,13 @@
   gap: 20px;
 }
 
+.esqueceuSenhaContainer {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: -10px;
+  margin-bottom: -4px;
+}
+
 .separador {
   margin: -4px 0;
   font-size: 13px;
