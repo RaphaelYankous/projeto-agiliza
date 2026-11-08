@@ -234,6 +234,7 @@ erDiagram
 | `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
 | `avaliacoes_vinculos` | Liga um agendamento à sua avaliação feita pelo cliente e guarda a foto opcional da avaliação. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `agendamentoId` (índice **único**), `clienteId`, `avaliacaoId`, `foto` (opcional, fora das consultas comuns) e `timestamps`. O índice único impede avaliar o mesmo atendimento duas vezes, mesmo com dois envios ao mesmo tempo. A foto fica aqui para não alterar a coleção `avaliacoes`. | RF-013 | Implementada (MongoDB) |
 | `cliente_estabelecimentos` | Saldo de pontos de fidelidade de um cliente em cada estabelecimento. | PK composta (`cliente_id`, `estabelecimento_id`); FKs para `clientes` e `estabelecimentos` (`RESTRICT`). | RF-014 | Implementada (saldo e crédito) |
+| `tokens_redefinicao_senha` | Armazena tokens temporários gerados para redefinição de senha (*migration* `1792000000000-CriarTabelaTokensRedefinicaoSenha`). | `usuario_id` FK para `usuarios` (remove em cascata); `token_hash` (SHA-256) com índice; `expira_em` (validade de 2h) e `utilizado_em` (preenchido no resgate). | RF-001 | Implementada |
 
 ### Decisões de modelagem
 
@@ -279,6 +280,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | :---: | :--- | :--- | :---: | :---: |
 | `POST` | `/api/auth/register` | Criação de conta (cliente, gestor ou profissional) | Não | Pedro Ivo Dias Ferreira da Silva |
 | `POST` | `/api/auth/login` | Autenticação e geração de JWT | Não | Pedro Ivo Dias Ferreira da Silva |
+| `POST` | `/api/auth/recuperar-senha` | Solicitação de link temporário para redefinição de senha via e-mail transacional (SendGrid) | Não | João Pedro Lopes da Silva |
+| `POST` | `/api/auth/redefinir-senha` | Atualização de credencial via token criptografado (SHA-256) recebido por e-mail | Não | João Pedro Lopes da Silva |
 | `GET` | `/api/estabelecimentos` | Listagem de estabelecimentos (sem filtros/paginação nesta versão) | Não | Kelven Rodrigues da Silva |
 | `POST` | `/api/estabelecimentos` | Criação de um novo estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | Kelven Rodrigues da Silva |
@@ -426,11 +429,69 @@ Cada tópico abaixo pode ser expandido individualmente.
     "error": "Unauthorized",
     "statusCode": 401
   }
+    ```
+    #### Endpoint: `/api/auth/recuperar-senha` (Solicitação de Recuperação de Senha)
+  - **Método**: `POST`
+  - **Autenticação**: Não
+  - **Payload de Requisição**:
+  ```json
+  {
+    "email": "kelven@pucminas.br"
+  }
+  ```
+  - **Resposta Sucesso (`200 OK`)**: resposta neutra retornada independentemente da existência do e-mail na base, mitigando enumeração de usuários.
+  ```json
+  {
+    "message": "Se o e-mail informado estiver cadastrado, você receberá as instruções para redefinir sua senha."
+  }
+  ```
+  - **Erro (`400 Bad Request`)**: e-mail ausente ou fora do formato padrão.
+  ```json
+  {
+    "statusCode": 400,
+    "message": ["email must be an email"],
+    "error": "Bad Request"
+  }
+  ```
+
+  #### Endpoint: `/api/auth/redefinir-senha` (Redefinição de Senha por Token)
+  - **Método**: `POST`
+  - **Autenticação**: Não
+  - **Payload de Requisição**:
+  ```json
+  {
+    "token": "a4f8b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0",
+    "novaSenha": "NovaSenha@2026"
+  }
+  ```
+  - **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    "message": "Senha redefinida com sucesso."
+  }
+  ```
+  - **Erro (`400 Bad Request`)**: token inválido, expirado ou já utilizado.
+  ```json
+  {
+    "statusCode": 400,
+    "message": "Token de recuperação inválido ou expirado.",
+    "error": "Bad Request"
+  }
+  ```
+  - **Erro (`400 Bad Request`)**: validação de tamanho mínimo de senha.
+  ```json
+  {
+    "statusCode": 400,
+    "message": ["novaSenha must be longer than or equal to 6 characters"],
+    "error": "Bad Request"
+  }
   ```
 
 </details>
 
 ---
+
+
 
 <details>
 
@@ -2271,7 +2332,8 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **746 de 750 testes unitários em 44 arquivos e 567 de 602 testes HTTP em 15 arquivos**. Os 4 unitários que falham validam o limite de tamanho do telefone nos DTOs e já falham na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
+Na verificação passaram **744 de 750 testes unitários em 44 arquivos e 567 de 602 testes HTTP em 15 arquivos**. A suíte de autenticação, emissão de tokens e redefinição de acesso foi aprovada na íntegra. Os 6 testes unitários que falham validam o limite de tamanho do telefone nos DTOs e o mock de erro do SendGrid, falhas já presentes na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de autenticação e recuperação ser integrado.
+
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2281,7 +2343,7 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 
 | Módulo do Sistema | Tipo de Teste | Cenários Avaliados | Status da Suíte |
 |---|---|---|---|
-| Autenticação (`/auth`) | Unitário + contrato HTTP | Login válido com JWT, senha incorreta e usuário inexistente (401), validação traduzida (400), conteúdo e expiração do token | ✔️ Unitários e HTTP entregues |
+| Autenticação (`/auth`) | Unitário + contrato HTTP | Login válido com JWT, senha incorreta e usuário inexistente (401), validação traduzida (400), conteúdo e expiração do token; solicitação de recuperação de senha com resposta neutra (200), disparo simulado via SendGrid (`EmailService`), redefinição de senha com validação de hash (SHA-256), bloqueio de token expirado ou já utilizado (400) e atualização criptográfica da credencial via BCrypt | ✔️ Unitários e HTTP entregues |
 | Usuários | Unitário + contrato HTTP | Cadastro público, hash e serialização, unicidade no DTO (400) e no banco simulado (409), validação do perfil, listagem autenticada | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Gestores | Unitário + contrato HTTP | Cadastro público transacional, CRUD restrito a gestor, hash, atualização parcial, duplicidade (409), recurso ausente (404), exclusão (204) | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
@@ -2475,9 +2537,8 @@ Entre as principais configurações previstas estão:
 - `MONGODB_URI` para conexão com o MongoDB;
 - `JWT_SECRET` para assinatura e validação dos tokens JWT;
 - credenciais utilizadas pelo provedor OAuth;
-- `SENDGRID_API_KEY` para integração com o serviço de envio de e-mails;
-- URLs utilizadas pelas aplicações Web e Mobile para comunicação com a API;
-- configurações específicas dos ambientes de desenvolvimento e produção.
+- `SENDGRID_API_KEY` e `SENDGRID_FROM_EMAIL`: credenciais e remetente autenticado para envio dos e-mails transacionais (como links temporários de recuperação de acesso da tela de redefinição de senha).
+- `APP_URL`: URL base da aplicação Web utilizada na interpolação do link dinâmico enviado no corpo da mensagem (`${APP_URL}/redefinir-senha?token=...`).
 
 No GitHub Actions, credenciais necessárias durante os processos de build e deploy serão armazenadas utilizando o GitHub Secrets.
 

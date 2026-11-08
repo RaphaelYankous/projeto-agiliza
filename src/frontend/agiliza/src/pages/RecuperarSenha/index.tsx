@@ -8,6 +8,7 @@ import { RecuperarSenhaError, solicitarRecuperacaoSenha } from '../../services/a
 import { validarEmail } from '../../utils/validacao'
 import styles from './RecuperarSenha.module.css'
 
+
 export function RecuperarSenha() {
   const [email, setEmail] = useState('')
   const [erroEmail, setErroEmail] = useState<string>()
