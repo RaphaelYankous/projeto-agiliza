@@ -116,6 +116,16 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
 *   **Componentes reutilizáveis criados:** `SeletorEstrelas` ([`components/SeletorEstrelas/`](../src/frontend/agiliza/src/components/SeletorEstrelas/)), com cinco estrelas em `radiogroup`, destaque ao passar o mouse, troca de nota pelas setas do teclado e o modo `somenteLeitura` para exibir uma nota já dada; e `AnexoFoto` ([`components/AnexoFoto/`](../src/frontend/agiliza/src/components/AnexoFoto/)), com o botão **+ foto**, prévia da imagem escolhida, botão de lixeira (**Remover foto**) e mensagem de erro.
 *   **Itens acrescentados a arquivos compartilhados:** a rota de avaliação em [`App.tsx`](../src/frontend/agiliza/src/App.tsx) e, em [`pages/MeusAgendamentos/`](../src/frontend/agiliza/src/pages/MeusAgendamentos/), o botão **Avaliar** e o selo **Avaliado N** no `CartaoAgendamento`.
 
+*Screenshots funcionais das telas de Meus agendamentos e Avaliar atendimento (dados de teste):*
+
+![Meus agendamentos, aba Próximos](img/meus-agendamentos.png)
+
+![Meus agendamentos, aba Histórico, com os botões Avaliar e o selo Avaliado](img/meus-agendamentos-historico.png)
+
+![Avaliar atendimento, formulário com nota e comentário](img/avaliar-atendimento.png)
+
+![Avaliar atendimento, atendimento já avaliado](img/avaliar-atendimento-ja-avaliado.png)
+
 #### Fluxo de telas do cliente: agendamentos e avaliação
 
 O diagrama mostra o caminho do cliente logado a partir do item "Agenda" do menu, e o que acontece com quem não pode acessar.
