@@ -187,13 +187,13 @@ function mensagemDeErroDaFoto(erro: unknown): string {
 }
 
 export async function listarNomesDosServicos(estabelecimentoId: string): Promise<string[]> {
-  const { data } = await api.get<ServicoResumo[]>(`/estabelecimentos/${estabelecimentoId}/servicos`)
+  const { data } = await api.get<ServicoResumo[]>(`/estabelecimentos/${estabelecimentoId}/servicos/publicos`)
 
   return data.map((s) => s.nome)
 }
 
 export async function listarServicosPublicos(estabelecimentoId: string): Promise<ServicoPublico[]> {
-  const { data } = await api.get<ServicoPublico[]>(`/estabelecimentos/${estabelecimentoId}/servicos`)
+  const { data } = await api.get<ServicoPublico[]>(`/estabelecimentos/${estabelecimentoId}/servicos/publicos`)
   return data
 }
 

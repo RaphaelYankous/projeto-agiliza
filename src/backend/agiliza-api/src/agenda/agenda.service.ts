@@ -6,9 +6,11 @@ import { DisponibilidadeProfissional } from './entities/disponibilidade-profissi
 import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
 import { UpdateDisponibilidadeDto } from './dto/update-disponibilidade.dto.js';
 import { CreateBloqueioDto } from './dto/create-bloqueio.dto.js';
+import { PASSO_HORARIO_MINUTOS, primeiroHorarioAlinhado } from './regras-horario.js';
 
 @Injectable()
 export class AgendasService {
@@ -21,6 +23,8 @@ export class AgendasService {
     private readonly agendamentoRepository: Repository<Agendamento>,
     @InjectRepository(Servico)
     private readonly servicoRepository: Repository<Servico>,
+    @InjectRepository(Estabelecimento)
+    private readonly estabelecimentoRepository: Repository<Estabelecimento>,
   ) {}
 
   // ---------- Disponibilidades ----------
@@ -86,6 +90,12 @@ export class AgendasService {
     if (!servico) {
         throw new NotFoundException('Serviço não encontrado');
     }
+    const estabelecimento = await this.estabelecimentoRepository.findOneBy({
+        id: servico.estabelecimentoId,
+    });
+    if (!estabelecimento) {
+        throw new NotFoundException('Estabelecimento não encontrado');
+    }
     const duracaoMinutos = servico.duracao;
 
     const [ano, mes, dia] = data.split('-').map(Number);
@@ -112,14 +122,25 @@ export class AgendasService {
         .andWhere('a.dataHoraInicio BETWEEN :inicio AND :fim', { inicio: inicioDia, fim: fimDia })
         .getMany();
 
+    const abertura = this.paraMinutos(estabelecimento.horarioAbertura);
+    const fechamento = this.paraMinutos(estabelecimento.horarioFechamento);
+    const agora = Date.now();
     const slots: string[] = [];
 
     for (const disp of disponibilidades) {
-        let cursor = this.combinarDataHora(data, disp.horaInicio);
-        const fimJanela = this.combinarDataHora(data, disp.horaFim);
+        const inicioJanela = Math.max(this.paraMinutos(disp.horaInicio), abertura);
+        const fimJanela = Math.min(this.paraMinutos(disp.horaFim), fechamento);
 
-        while (cursor.getTime() + duracaoMinutos * 60000 <= fimJanela.getTime()) {
+        for (
+        let minuto = primeiroHorarioAlinhado(inicioJanela);
+        minuto + duracaoMinutos <= fimJanela;
+        minuto += PASSO_HORARIO_MINUTOS
+        ) {
+        const horario = this.formatarMinutos(minuto);
+        const cursor = this.combinarDataHora(data, horario);
         const slotFim = new Date(cursor.getTime() + duracaoMinutos * 60000);
+
+        if (cursor.getTime() <= agora) continue;
 
         const bloqueado = bloqueios.some((b) => {
             if (!b.horaInicio || !b.horaFim) return true;
@@ -133,14 +154,21 @@ export class AgendasService {
         );
 
         if (!bloqueado && !ocupado) {
-            slots.push(cursor.toTimeString().slice(0, 5));
+            slots.push(horario);
         }
-
-        cursor = slotFim;
         }
     }
 
-    return slots;
+    return slots.sort();
+    }
+
+    private paraMinutos(hora: string): number {
+    const [horas, minutos] = hora.split(':').map(Number);
+    return horas * 60 + minutos;
+    }
+
+    private formatarMinutos(minutos: number): string {
+    return `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
     }
 
     private combinarDataHora(data: string, hora: string): Date {

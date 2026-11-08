@@ -3,6 +3,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { EmailService } from '../email/email.service.js';
 import type { FidelidadeService } from '../fidelidade/fidelidade.service.js';
+import type { NotificacoesService } from '../notificacoes/notificacoes.service.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { AgendamentosService } from './agendamentos.service.js';
@@ -17,6 +18,7 @@ function montar() {
       mocks.dataSource as unknown as DataSource,
       mocks.email as unknown as EmailService,
       {} as FidelidadeService,
+      { criarParaAgendamento: vi.fn(async () => undefined) } as unknown as NotificacoesService,
     ),
   };
 }
@@ -54,7 +56,7 @@ describe('AgendamentosService — limites e falhas adicionais', () => {
   it('rejeita atendimento que atravessa a meia-noite', async () => {
     const { service } = montar();
     await expect(
-      service.create(ID, { ...dadosAgendamento, dataHoraInicio: '2030-10-21T23:40:00' }),
+      service.create(ID, { ...dadosAgendamento, dataHoraInicio: '2030-10-21T23:30:00' }),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 

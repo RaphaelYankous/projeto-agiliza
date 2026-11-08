@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
+import { Cartao } from '../../components/Cartao'
 import { Chip } from '../../components/Chip'
 import { Icone } from '../../components/Icone'
 import type { ProfissionalDaLista } from '../../services/profissionaisService'
@@ -19,15 +20,38 @@ export function CartaoProfissional({ profissional, aoExcluir }: CartaoProfission
   const restantes = profissional.servicos.slice(SERVICOS_VISIVEIS)
 
   return (
-    <article className={styles.cartao}>
-      {profissional.foto ? (
-        <img className={styles.foto} src={profissional.foto} alt={`Foto de ${nomeCompleto}`} />
-      ) : (
-        <span className={styles.semFoto} aria-hidden="true">
-          <Icone nome="pessoa" tamanho={32} />
-        </span>
-      )}
-      <h2 className={styles.nome}>{profissional.nome}</h2>
+    <Cartao
+      midia={
+        profissional.foto ? (
+          <img className={styles.foto} src={profissional.foto} alt={`Foto de ${nomeCompleto}`} />
+        ) : (
+          <span className={styles.semFoto} aria-hidden="true">
+            <Icone nome="pessoa" tamanho={32} />
+          </span>
+        )
+      }
+      titulo={profissional.nome}
+      rodape={
+        <>
+          <ActionButton
+            variant="outline"
+            fullWidth
+            aria-label={`Editar ${nomeCompleto}`}
+            onClick={() => navigate(`/gestor/profissionais/${profissional.id}/editar`)}
+          >
+            Editar
+          </ActionButton>
+          <ActionButton
+            variant="dangerOutline"
+            fullWidth
+            aria-label={`Excluir ${nomeCompleto}`}
+            onClick={() => aoExcluir(profissional)}
+          >
+            Excluir
+          </ActionButton>
+        </>
+      }
+    >
       <p className={styles.email} title={profissional.email}>
         {profissional.email}
       </p>
@@ -50,24 +74,6 @@ export function CartaoProfissional({ profissional, aoExcluir }: CartaoProfission
           )}
         </ul>
       )}
-      <div className={styles.rodape}>
-        <ActionButton
-          variant="outline"
-          fullWidth
-          aria-label={`Editar ${nomeCompleto}`}
-          onClick={() => navigate(`/gestor/profissionais/${profissional.id}/editar`)}
-        >
-          Editar
-        </ActionButton>
-        <ActionButton
-          variant="dangerOutline"
-          fullWidth
-          aria-label={`Excluir ${nomeCompleto}`}
-          onClick={() => aoExcluir(profissional)}
-        >
-          Excluir
-        </ActionButton>
-      </div>
-    </article>
+    </Cartao>
   )
 }

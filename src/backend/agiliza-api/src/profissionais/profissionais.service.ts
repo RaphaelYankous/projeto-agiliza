@@ -23,7 +23,12 @@ import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.en
 import { Profissional } from './entities/profissional.entity.js';
 import { CreateProfissionalDto } from './dto/create-profissional.dto.js';
 import { UpdateProfissionalDto } from './dto/update-profissional.dto.js';
-import { resumirProfissional, type ProfissionalResumo } from './profissional-resumo.js';
+import {
+  resumirProfissional,
+  resumirProfissionalPublico,
+  type ProfissionalPublico,
+  type ProfissionalResumo,
+} from './profissional-resumo.js';
 import { detalharProfissional, type ProfissionalDetalhe } from './profissional-detalhe.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
@@ -163,7 +168,7 @@ export class ProfissionaisService {
     return profissionais.map(resumirProfissional);
   }
 
-  async findAllPublicos(estabelecimentoId: string): Promise<ProfissionalResumo[]> {
+  async findAllPublicos(estabelecimentoId: string): Promise<ProfissionalPublico[]> {
     const profissionais = await this.profissionalRepository.find({
       where: { estabelecimentoId },
       relations: { servicos: true },
@@ -173,7 +178,7 @@ export class ProfissionaisService {
       this.profissionalRepository.manager,
       profissionais.map((profissional) => profissional.usuario),
     );
-    return profissionais.map(resumirProfissional);
+    return profissionais.map(resumirProfissionalPublico);
   }
 
   async findOne(

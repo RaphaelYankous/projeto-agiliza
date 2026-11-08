@@ -251,6 +251,37 @@ describe('ProfissionaisService', () => {
     });
   });
 
+  describe('findAllPublicos', () => {
+    const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2]);
+
+    it('lista os profissionais do estabelecimento sem checar o gestor', async () => {
+      const { service, repository, estabelecimentos } = montar();
+      await service.findAllPublicos(ESTABELECIMENTO_ID);
+      expect(repository.find).toHaveBeenCalledWith({
+        where: { estabelecimentoId: ESTABELECIMENTO_ID },
+        relations: { servicos: true },
+        order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
+      });
+      expect(estabelecimentos.findOneBy).not.toHaveBeenCalled();
+    });
+
+    it('devolve nome, sobrenome, foto e serviços, sem e-mail nem outros contatos', async () => {
+      const { service, repository, registro, fotos } = montar();
+      Object.assign(registro, { servicos: [servico()] });
+      fotos.set(registro.usuarioId, PNG);
+      repository.find.mockResolvedValueOnce([registro]);
+      const [resumo] = await service.findAllPublicos(ESTABELECIMENTO_ID);
+      expect(resumo).toEqual({
+        id: ID,
+        nome: dadosPessoa.nome,
+        sobrenome: dadosPessoa.sobrenome,
+        foto: `data:image/png;base64,${PNG.toString('base64')}`,
+        servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+      });
+      expect(JSON.stringify(resumo)).not.toMatch(/email|cpf|telefone|senha/);
+    });
+  });
+
   describe('findOne', () => {
     it('busca no estabelecimento da URL e devolve o detalhe sem senha', async () => {
       const { service, repository, registro } = montar();

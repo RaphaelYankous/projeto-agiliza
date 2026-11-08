@@ -3,10 +3,9 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Alert } from '../../components/Alert'
 import { api } from '../../services/api'
 import { criarAgendamento } from '../../services/agendamentosService'
+import { buscarEstabelecimentoPorId } from '../../services/estabelecimentoService'
 import styles from './EscolhaHorarios.module.css'
 
-const INTERVALO_INICIAL = 8 * 60
-const INTERVALO_FINAL = 20 * 60
 const DURACAO_SLOT = 30
 
 function dataLocal(data: Date) {
@@ -21,6 +20,20 @@ function inicioDeHoje() {
 
 function formatarHora(valor: string) {
   return valor.slice(0, 5)
+}
+
+function paraMinutos(horario: string) {
+  const [horas, minutos] = horario.split(':').map(Number)
+  return horas * 60 + minutos
+}
+
+function gerarGrade(abertura: string, fechamento: string) {
+  const valores: string[] = []
+  const inicio = Math.ceil(paraMinutos(abertura) / DURACAO_SLOT) * DURACAO_SLOT
+  for (let minutos = inicio; minutos < paraMinutos(fechamento); minutos += DURACAO_SLOT) {
+    valores.push(`${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`)
+  }
+  return valores
 }
 
 function criarDias(inicio: Date) {
@@ -57,11 +70,14 @@ export function EscolhaHorarios() {
   const [parametros] = useSearchParams()
   const profissionalId = parametros.get('profissionalId') ?? ''
   const servicoId = parametros.get('servicoId') ?? ''
-  const parametrosInvalidos = !profissionalId || !servicoId
+  const estabelecimentoId = parametros.get('estabelecimentoId') ?? ''
+  const parametrosInvalidos = !profissionalId || !servicoId || !estabelecimentoId
   const [semana, setSemana] = useState(() => proximoInicioDaSemana(new Date()))
   const [mesAtual, setMesAtual] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
   const [dia, setDia] = useState(() => dataLocal(new Date()))
   const [horarios, setHorarios] = useState<string[]>([])
+  const [funcionamento, setFuncionamento] = useState<{ abertura: string; fechamento: string } | null>(null)
+  const [erroFuncionamento, setErroFuncionamento] = useState('')
   const [selecionado, setSelecionado] = useState('')
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
@@ -69,13 +85,23 @@ export function EscolhaHorarios() {
   const primeiraConsulta = useRef(true)
 
   const dias = useMemo(() => criarDias(semana), [semana])
-  const slots = useMemo(() => {
-    const valores: string[] = []
-    for (let minutos = INTERVALO_INICIAL; minutos < INTERVALO_FINAL; minutos += DURACAO_SLOT) {
-      valores.push(`${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`)
-    }
-    return valores
-  }, [])
+  const slots = useMemo(
+    () => (funcionamento ? gerarGrade(funcionamento.abertura, funcionamento.fechamento) : []),
+    [funcionamento],
+  )
+
+  useEffect(() => {
+    if (parametrosInvalidos) return
+    let cancelado = false
+    buscarEstabelecimentoPorId(estabelecimentoId)
+      .then((estabelecimento) => {
+        if (!cancelado) setFuncionamento({ abertura: estabelecimento.horarioAbertura, fechamento: estabelecimento.horarioFechamento })
+      })
+      .catch(() => {
+        if (!cancelado) setErroFuncionamento('Não foi possível carregar os horários. Tente novamente.')
+      })
+    return () => { cancelado = true }
+  }, [estabelecimentoId, parametrosInvalidos])
 
   useEffect(() => {
     if (parametrosInvalidos) return
@@ -162,6 +188,15 @@ export function EscolhaHorarios() {
       navigate('/cliente/agendamentos', { state: { aviso: { tipo: 'success', mensagem: 'Agendamento confirmado com sucesso.' } } })
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : 'Não foi possível confirmar o agendamento.')
+      setSelecionado('')
+      try {
+        const resposta = await api.get<string[]>(`/profissionais/${profissionalId}/horarios-disponiveis`, {
+          params: { data: dia, servicoId },
+        })
+        setHorarios(resposta.data.map(formatarHora))
+      } catch {
+        setHorarios([])
+      }
     } finally {
       setSalvando(false)
     }
@@ -205,8 +240,8 @@ export function EscolhaHorarios() {
         <h2>Horários disponíveis</h2>
         <span>{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date(`${dia}T12:00:00`))}</span>
       </div>
-      {(parametrosInvalidos || erro) && <Alert variant="error">{parametrosInvalidos ? 'Selecione um profissional e um serviço antes de escolher o horário.' : erro}</Alert>}
-      {parametrosInvalidos ? <p className={styles.aviso} role="status">Escolha um profissional e um serviço para ver os horários.</p> : carregando ? <p className={styles.aviso} role="status">Carregando horários...</p> :
+      {(parametrosInvalidos || erro || erroFuncionamento) && <Alert variant="error">{parametrosInvalidos ? 'Selecione um profissional e um serviço antes de escolher o horário.' : erroFuncionamento || erro}</Alert>}
+      {parametrosInvalidos ? <p className={styles.aviso} role="status">Escolha um profissional e um serviço para ver os horários.</p> : erroFuncionamento ? null : carregando || !funcionamento ? <p className={styles.aviso} role="status">Carregando horários...</p> : horarios.length === 0 ? (erro ? null : <p className={styles.aviso} role="status">Não há horários disponíveis neste dia.</p>) :
         <div className={styles.grade} aria-label="Horários do dia">
           {slots.map((slot) => {
             const disponivel = horarios.includes(slot)
