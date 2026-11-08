@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { ActionButton } from '../ActionButton'
 import { Alert } from '../Alert'
 import { CampoFoto } from '../CampoFoto'
@@ -39,6 +39,7 @@ type FormularioProfissionalProps = {
   textoEnviando: string
   aoEnviar: (valores: ValoresProfissional) => Promise<void>
   aoCancelar: () => void
+  secaoExtra?: ReactNode
 }
 
 const VALORES_VAZIOS: ValoresProfissional = {
@@ -73,6 +74,7 @@ export function FormularioProfissional({
   textoEnviando,
   aoEnviar,
   aoCancelar,
+  secaoExtra,
 }: FormularioProfissionalProps) {
   const [campos, setCampos] = useState<Campos>(() => ({
     nome: valoresIniciais.nome,
@@ -88,6 +90,17 @@ export function FormularioProfissional({
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
   const [enviando, setEnviando] = useState(false)
+  const [tentativasComErro, setTentativasComErro] = useState(0)
+  const formulario = useRef<HTMLFormElement>(null)
+
+  useEffect(() => {
+    if (tentativasComErro === 0) return
+    const alvo = formulario.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"], [role="group"][aria-describedby], [role="alert"]',
+    )
+    alvo?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    alvo?.focus({ preventScroll: true })
+  }, [tentativasComErro])
 
   useEffect(() => {
     let ativo = true
@@ -142,7 +155,10 @@ export function FormularioProfissional({
 
     const novosErros = validar(modo, campos, servicoIds)
     setErros(novosErros)
-    if (Object.keys(novosErros).length > 0) return
+    if (Object.keys(novosErros).length > 0) {
+      setTentativasComErro((atual) => atual + 1)
+      return
+    }
 
     setEnviando(true)
     try {
@@ -156,6 +172,7 @@ export function FormularioProfissional({
           erro instanceof ProfissionalError ? erro.message : 'Ocorreu um erro inesperado. Tente novamente.',
         )
       }
+      setTentativasComErro((atual) => atual + 1)
       setEnviando(false)
     }
   }
@@ -163,7 +180,7 @@ export function FormularioProfissional({
   const semServicos = servicos.status === 'pronto' && servicos.opcoes.length === 0
 
   return (
-    <form className={styles.cartao} onSubmit={aoSubmeter} noValidate>
+    <form ref={formulario} className={styles.cartao} onSubmit={aoSubmeter} noValidate>
       {erroServidor && <Alert variant="error">{erroServidor}</Alert>}
 
       <CampoFoto
@@ -255,6 +272,8 @@ export function FormularioProfissional({
           mensagemVazia="Nenhum serviço cadastrado no estabelecimento."
         />
       )}
+
+      {secaoExtra}
 
       <div className={styles.acoes}>
         <ActionButton variant="secondary" onClick={aoCancelar}>

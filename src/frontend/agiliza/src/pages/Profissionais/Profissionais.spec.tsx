@@ -17,8 +17,9 @@ const CARLA: ProfissionalDaLista = {
   email: 'carla@email.com',
   foto: 'http://localhost:3000/api/foto-carla.png',
   servicos: [servico('s1', 'Corte'), servico('s2', 'Barba'), servico('s3', 'Escova'), servico('s4', 'Coloração'), servico('s5', 'Hidratação')],
+  temHorarios: true,
 }
-const LUCAS: ProfissionalDaLista = { id: 'p2', nome: 'Lucas', sobrenome: 'Lima', email: 'lucas@email.com', foto: null, servicos: [] }
+const LUCAS: ProfissionalDaLista = { id: 'p2', nome: 'Lucas', sobrenome: 'Lima', email: 'lucas@email.com', foto: null, servicos: [], temHorarios: false }
 
 function responder({ estabelecimentos = [{ id: 'est-1', nome: 'Barbearia' }], profissionais = [CARLA, LUCAS] } = {}) {
   servidor.use(
@@ -33,6 +34,7 @@ const renderizar = () =>
       <Route path="/gestor/profissionais" element={<Profissionais />} />
       <Route path="/gestor/profissionais/novo" element={<PaginaAtual nome="Novo" />} />
       <Route path="/gestor/profissionais/:id/editar" element={<PaginaAtual nome="Edição" />} />
+      <Route path="/gestor/profissionais/:id/horarios" element={<PaginaAtual nome="Horários" />} />
     </>,
     { rota: '/gestor/profissionais' },
   )
@@ -56,6 +58,26 @@ describe('Tela Profissionais', () => {
     const lucas = within(cartoes[1])
     expect(lucas.queryByRole('img')).not.toBeInTheDocument()
     expect(lucas.queryByRole('list')).not.toBeInTheDocument()
+  })
+
+  it('avisa no cartão do profissional sem horários que ele não aparece para os clientes', async () => {
+    responder()
+    renderizar()
+
+    const [carla, lucas] = await screen.findAllByRole('article')
+    expect(within(carla).queryByText('Sem horários cadastrados.')).not.toBeInTheDocument()
+    expect(within(lucas).getByText('Sem horários cadastrados.').parentElement).toHaveTextContent(
+      'Sem horários cadastrados. Enquanto não tiver horário, este profissional não aparece para os clientes.',
+    )
+  })
+
+  it('leva para a página de horários do profissional', async () => {
+    responder()
+    renderizar()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Horários de Carla Mendes' }))
+
+    expect(screen.getByText('Horários em /gestor/profissionais/p1/horarios')).toBeInTheDocument()
   })
 
   it('mostra a mensagem de lista vazia', async () => {

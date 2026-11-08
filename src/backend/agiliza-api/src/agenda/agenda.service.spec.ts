@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import { AgendasService } from './agenda.service.js';
 import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
@@ -7,11 +7,13 @@ import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
+import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { alinhadoAoPasso } from './regras-horario.js';
 import { repositoryMock } from '../../test/helpers/mocks.js';
 import { ID } from '../../test/helpers/fixtures.js';
 
 const data = '2030-10-21';
+const OUTRO_GESTOR = '3b8c6a1e-5f4d-4b2a-9c7e-1d2f3a4b5c6d';
 function montar() {
   const disponibilidade = repositoryMock(
     Object.assign(new DisponibilidadeProfissional(), {
@@ -39,9 +41,13 @@ function montar() {
   const estabelecimento = repositoryMock(
     Object.assign(new Estabelecimento(), {
       id: ID,
+      gestorId: ID,
       horarioAbertura: '08:00:00',
       horarioFechamento: '19:00:00',
     }),
+  );
+  const profissional = repositoryMock(
+    Object.assign(new Profissional(), { id: ID, estabelecimentoId: ID }),
   );
   const service = new AgendasService(
     disponibilidade as unknown as Repository<DisponibilidadeProfissional>,
@@ -49,15 +55,17 @@ function montar() {
     agendamento as unknown as Repository<Agendamento>,
     servico as unknown as Repository<Servico>,
     estabelecimento as unknown as Repository<Estabelecimento>,
+    profissional as unknown as Repository<Profissional>,
   );
-  return { service, disponibilidade, bloqueio, servico, estabelecimento, query };
+  return { service, disponibilidade, bloqueio, servico, estabelecimento, profissional, query };
 }
 
 describe('AgendasService — disponibilidades e bloqueios', () => {
+  const dto = { diaSemana: 2, horaInicio: '09:00', horaFim: '11:00' };
+
   it('vincula a disponibilidade ao profissional informado', async () => {
     const { service, disponibilidade } = montar();
-    const dto = { diaSemana: 1, horaInicio: '09:00', horaFim: '11:00' };
-    await expect(service.createDisponibilidade(ID, dto)).resolves.toMatchObject({
+    await expect(service.createDisponibilidade(ID, dto, ID)).resolves.toMatchObject({
       ...dto,
       profissionalId: ID,
     });
@@ -75,7 +83,7 @@ describe('AgendasService — disponibilidades e bloqueios', () => {
 
   it('desativa uma disponibilidade preservando os horários', async () => {
     const { service } = montar();
-    await expect(service.updateDisponibilidade(ID, { ativo: false })).resolves.toMatchObject({
+    await expect(service.updateDisponibilidade(ID, { ativo: false }, ID)).resolves.toMatchObject({
       ativo: false,
       horaInicio: '09:00',
       horaFim: '11:00',
@@ -85,7 +93,7 @@ describe('AgendasService — disponibilidades e bloqueios', () => {
   it('não salva disponibilidade inexistente', async () => {
     const { service, disponibilidade } = montar();
     disponibilidade.findOneBy.mockResolvedValueOnce(null);
-    await expect(service.updateDisponibilidade(ID, { ativo: false })).rejects.toBeInstanceOf(
+    await expect(service.updateDisponibilidade(ID, { ativo: false }, ID)).rejects.toBeInstanceOf(
       NotFoundException,
     );
     expect(disponibilidade.save).not.toHaveBeenCalled();
@@ -93,19 +101,20 @@ describe('AgendasService — disponibilidades e bloqueios', () => {
 
   it('remove disponibilidade existente', async () => {
     const { service, disponibilidade } = montar();
-    await expect(service.removeDisponibilidade(ID)).resolves.toBeUndefined();
+    await expect(service.removeDisponibilidade(ID, ID)).resolves.toBeUndefined();
     expect(disponibilidade.delete).toHaveBeenCalledWith(ID);
   });
 
-  it('retorna 404 quando nenhuma disponibilidade foi excluída', async () => {
+  it('retorna 404 ao remover disponibilidade inexistente', async () => {
     const { service, disponibilidade } = montar();
-    disponibilidade.delete.mockResolvedValueOnce({ affected: 0 });
-    await expect(service.removeDisponibilidade(ID)).rejects.toBeInstanceOf(NotFoundException);
+    disponibilidade.findOneBy.mockResolvedValueOnce(null);
+    await expect(service.removeDisponibilidade(ID, ID)).rejects.toBeInstanceOf(NotFoundException);
+    expect(disponibilidade.delete).not.toHaveBeenCalled();
   });
 
   it('cadastra bloqueio de dia inteiro sem horários', async () => {
     const { service, bloqueio } = montar();
-    await expect(service.createBloqueio(ID, { data })).resolves.toMatchObject({
+    await expect(service.createBloqueio(ID, { data }, ID)).resolves.toMatchObject({
       data,
       profissionalId: ID,
     });
@@ -114,7 +123,7 @@ describe('AgendasService — disponibilidades e bloqueios', () => {
 
   it('lista bloqueios por data', async () => {
     const { service, bloqueio } = montar();
-    await expect(service.findBloqueiosByProfissional(ID)).resolves.toEqual([]);
+    await expect(service.findBloqueiosByProfissional(ID, ID)).resolves.toEqual([]);
     expect(bloqueio.find).toHaveBeenCalledWith({
       where: { profissionalId: ID },
       order: { data: 'ASC' },
@@ -123,14 +132,184 @@ describe('AgendasService — disponibilidades e bloqueios', () => {
 
   it('remove bloqueio existente', async () => {
     const { service, bloqueio } = montar();
-    await expect(service.removeBloqueio(ID)).resolves.toBeUndefined();
+    await expect(service.removeBloqueio(ID, ID)).resolves.toBeUndefined();
     expect(bloqueio.delete).toHaveBeenCalledWith(ID);
   });
 
-  it('retorna 404 quando nenhum bloqueio foi excluído', async () => {
+  it('retorna 404 ao remover bloqueio inexistente', async () => {
     const { service, bloqueio } = montar();
-    bloqueio.delete.mockResolvedValueOnce({ affected: 0 });
-    await expect(service.removeBloqueio(ID)).rejects.toBeInstanceOf(NotFoundException);
+    bloqueio.findOneBy.mockResolvedValueOnce(null);
+    await expect(service.removeBloqueio(ID, ID)).rejects.toBeInstanceOf(NotFoundException);
+    expect(bloqueio.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe('AgendasService — só o gestor dono gerencia a agenda do profissional', () => {
+  const dto = { diaSemana: 1, horaInicio: '09:00', horaFim: '11:00' };
+  type Montado = ReturnType<typeof montar>;
+  const operacoes: [
+    string,
+    (montado: Montado, gestorId: string) => Promise<unknown>,
+    (montado: Montado) => unknown,
+  ][] = [
+    [
+      'criar disponibilidade',
+      ({ service }, g) => service.createDisponibilidade(ID, dto, g),
+      (m) => m.disponibilidade.save,
+    ],
+    [
+      'alterar disponibilidade',
+      ({ service }, g) => service.updateDisponibilidade(ID, { ativo: false }, g),
+      (m) => m.disponibilidade.save,
+    ],
+    [
+      'remover disponibilidade',
+      ({ service }, g) => service.removeDisponibilidade(ID, g),
+      (m) => m.disponibilidade.delete,
+    ],
+    [
+      'criar bloqueio',
+      ({ service }, g) => service.createBloqueio(ID, { data }, g),
+      (m) => m.bloqueio.save,
+    ],
+    [
+      'listar bloqueios',
+      ({ service }, g) => service.findBloqueiosByProfissional(ID, g),
+      (m) => m.bloqueio.find,
+    ],
+    [
+      'remover bloqueio',
+      ({ service }, g) => service.removeBloqueio(ID, g),
+      (m) => m.bloqueio.delete,
+    ],
+  ];
+
+  it.each(operacoes)(
+    'recusa %s para gestor de outro estabelecimento',
+    async (_nome, executar, acaoNoBanco) => {
+      const montado = montar();
+      await expect(executar(montado, OUTRO_GESTOR)).rejects.toThrow(
+        new ForbiddenException('Este profissional não pertence ao seu estabelecimento.'),
+      );
+      expect(acaoNoBanco(montado)).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(operacoes)(
+    'responde 404 ao %s de profissional inexistente',
+    async (_nome, executar, acaoNoBanco) => {
+      const montado = montar();
+      montado.profissional.findOne.mockResolvedValueOnce(null);
+      await expect(executar(montado, ID)).rejects.toThrow(
+        new NotFoundException('Profissional não encontrado.'),
+      );
+      expect(acaoNoBanco(montado)).not.toHaveBeenCalled();
+    },
+  );
+
+  it('confere o dono pelo profissional do registro ao alterar ou remover', async () => {
+    const montado = montar();
+    montado.disponibilidade.findOneBy.mockResolvedValueOnce(
+      Object.assign(new DisponibilidadeProfissional(), {
+        id: ID,
+        profissionalId: 'outro-profissional',
+      }),
+    );
+    await montado.service.removeDisponibilidade(ID, ID);
+    expect(montado.profissional.findOne).toHaveBeenCalledWith({
+      where: { id: 'outro-profissional' },
+      loadEagerRelations: false,
+    });
+    expect(montado.estabelecimento.findOneBy).toHaveBeenCalledWith({ id: ID });
+  });
+
+  it('responde 404 quando o estabelecimento do profissional não existe', async () => {
+    const montado = montar();
+    montado.estabelecimento.findOneBy.mockResolvedValueOnce(null);
+    await expect(montado.service.createDisponibilidade(ID, dto, ID)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(montado.disponibilidade.save).not.toHaveBeenCalled();
+  });
+});
+
+describe('AgendasService — regras dos horários do profissional', () => {
+  const salvo = (horaInicio: string, horaFim: string, id = 'outro') =>
+    Object.assign(new DisponibilidadeProfissional(), {
+      id,
+      profissionalId: ID,
+      diaSemana: 1,
+      horaInicio,
+      horaFim,
+      ativo: true,
+    });
+
+  it.each([
+    [
+      { horaInicio: '10:00', horaFim: '09:00' },
+      'O horário final precisa ser posterior ao horário inicial.',
+    ],
+    [
+      { horaInicio: '07:00', horaFim: '09:00' },
+      'O horário precisa estar dentro do funcionamento do estabelecimento (08:00 às 19:00).',
+    ],
+    [
+      { horaInicio: '10:00', horaFim: '12:00' },
+      'Este horário se sobrepõe a outro já cadastrado na segunda-feira (09:00 às 11:00).',
+    ],
+  ])('recusa criar %o com 400', async (horas, mensagem) => {
+    const { service, disponibilidade } = montar();
+    await expect(service.createDisponibilidade(ID, { diaSemana: 1, ...horas }, ID)).rejects.toThrow(
+      new BadRequestException(mensagem),
+    );
+    expect(disponibilidade.save).not.toHaveBeenCalled();
+  });
+
+  it('compara só com os horários do profissional no mesmo dia', async () => {
+    const { service, disponibilidade } = montar();
+    disponibilidade.find.mockResolvedValueOnce([]);
+    await service.createDisponibilidade(
+      ID,
+      { diaSemana: 3, horaInicio: '09:00', horaFim: '11:00' },
+      ID,
+    );
+    expect(disponibilidade.find).toHaveBeenCalledWith({
+      where: { profissionalId: ID, diaSemana: 3 },
+    });
+  });
+
+  it('recusa alterar o horário para cima de outro do mesmo dia', async () => {
+    const { service, disponibilidade } = montar();
+    disponibilidade.find.mockResolvedValueOnce([
+      salvo('09:00', '11:00', ID),
+      salvo('12:00', '14:00'),
+    ]);
+    await expect(service.updateDisponibilidade(ID, { horaFim: '13:00' }, ID)).rejects.toThrow(
+      new BadRequestException(
+        'Este horário se sobrepõe a outro já cadastrado na segunda-feira (12:00 às 14:00).',
+      ),
+    );
+    expect(disponibilidade.save).not.toHaveBeenCalled();
+  });
+
+  it('não conta o próprio horário ao alterar', async () => {
+    const { service, disponibilidade } = montar();
+    disponibilidade.find.mockResolvedValueOnce([salvo('09:00', '11:00', ID)]);
+    await expect(
+      service.updateDisponibilidade(ID, { horaFim: '12:00' }, ID),
+    ).resolves.toMatchObject({
+      horaFim: '12:00',
+    });
+  });
+
+  it('desativa um horário antigo fora do funcionamento sem conferir as regras', async () => {
+    const { service, disponibilidade } = montar();
+    disponibilidade.findOneBy.mockResolvedValueOnce(salvo('06:00', '21:00', ID));
+    await expect(service.updateDisponibilidade(ID, { ativo: false }, ID)).resolves.toMatchObject({
+      ativo: false,
+      horaInicio: '06:00',
+    });
+    expect(disponibilidade.find).not.toHaveBeenCalled();
   });
 });
 

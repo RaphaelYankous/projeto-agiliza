@@ -67,7 +67,7 @@ describe('Aplicação: rotas e layout', () => {
     localStorage.clear()
 
     abrir('/gestor', 'gestor')
-    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Painel', 'Profissionais', 'Serviços'])
+    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Painel', 'Agenda da equipe', 'Profissionais', 'Serviços'])
     expect(await screen.findByRole('heading', { name: 'Nenhum estabelecimento vinculado' })).toBeInTheDocument()
   })
 
@@ -77,6 +77,20 @@ describe('Aplicação: rotas e layout', () => {
 
     expect(window.location.pathname).toBe('/')
     expect(screen.getByRole('alert')).toHaveTextContent('Você não tem permissão para acessar essa página.')
+    await screen.findByText('Nenhum estabelecimento cadastrado ainda.')
+  })
+
+  it('abre os horários de um profissional só para o gestor', async () => {
+    servidor.use(
+      http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([])),
+      http.get(`${API}/estabelecimentos`, () => HttpResponse.json([])),
+    )
+    const { unmount } = abrir('/gestor/profissionais/p1/horarios', 'gestor')
+    expect(await screen.findByRole('heading', { name: 'Horários do profissional' })).toBeInTheDocument()
+    unmount()
+
+    abrir('/gestor/profissionais/p1/horarios', 'cliente')
+    expect(window.location.pathname).toBe('/')
     await screen.findByText('Nenhum estabelecimento cadastrado ainda.')
   })
 

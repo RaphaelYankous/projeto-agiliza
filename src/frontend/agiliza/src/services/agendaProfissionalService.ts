@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import { api } from './api'
 
 export type Disponibilidade = { horaInicio: string; horaFim: string }
@@ -23,6 +24,11 @@ export async function consultarMinhaAgenda(data: string): Promise<AgendaDoDia> {
   return resposta.data
 }
 
+export async function consultarAgendaDoProfissional(profissionalId: string, data: string): Promise<AgendaDoDia> {
+  const resposta = await api.get<AgendaDoDia>(`/agenda-gestor/${profissionalId}`, { params: { data } })
+  return resposta.data
+}
+
 export async function listarBloqueios(): Promise<Bloqueio[]> {
   const resposta = await api.get<Bloqueio[]>('/minha-agenda/bloqueios')
   return resposta.data
@@ -42,10 +48,6 @@ export async function listarDisponibilidades(profissionalId: string): Promise<Di
     `/profissionais/${profissionalId}/disponibilidades`,
   )
   return data
-}
-
-export async function listarDisponibilidadesPublicas(profissionalId: string): Promise<DisponibilidadeSemanal[]> {
-  return listarDisponibilidades(profissionalId)
 }
 
 export async function criarDisponibilidade(
@@ -77,4 +79,11 @@ export async function criarMinhaDisponibilidade(
 
 export async function removerMinhaDisponibilidade(id: string): Promise<void> {
   await api.delete(`/minha-agenda/disponibilidades/${encodeURIComponent(id)}`)
+}
+
+export function mensagemDeErroDaAgenda(erro: unknown, padrao: string): string {
+  if (isAxiosError(erro) && erro.response?.status === 400 && typeof erro.response.data?.message === 'string') {
+    return erro.response.data.message
+  }
+  return padrao
 }

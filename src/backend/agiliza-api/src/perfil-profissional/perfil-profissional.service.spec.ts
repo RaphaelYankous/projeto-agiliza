@@ -23,7 +23,7 @@ describe('PerfilProfissionalService', () => {
     vi.clearAllMocks();
     manager.findOne.mockImplementation((entidade) => {
       if (entidade === Profissional) return profissional;
-      if (entidade === Estabelecimento) return { nome: 'Barbearia Silva', cnpj: 'privado' };
+      if (entidade === Estabelecimento) return { nome: 'Barbearia Silva', cnpj: 'privado', horarioAbertura: '08:00:00', horarioFechamento: '19:00:00' };
       if (entidade === Servico) return { id: 'servico-1', nome: 'Corte', preco: 4000, duracao: 30, estabelecimentoId: 'est-1' };
     });
     manager.find.mockImplementation(async (entidade) => entidade === Usuario
@@ -38,9 +38,12 @@ describe('PerfilProfissionalService', () => {
     expect(manager.findOne).toHaveBeenCalledWith(Profissional, { where: { usuarioId: 'usuario-1' }, relations: { usuario: true } });
     expect(manager.find).toHaveBeenCalledWith(Servico, { where: { estabelecimentoId: 'est-1' }, order: { nome: 'ASC' } });
     expect(manager.findOne).toHaveBeenCalledWith(Estabelecimento, {
-      where: { id: 'est-1' }, select: { id: true, nome: true },
+      where: { id: 'est-1' }, select: { id: true, nome: true, horarioAbertura: true, horarioFechamento: true },
     });
-    expect(resultado).toMatchObject({ nome: 'Roberto', estabelecimento: 'Barbearia Silva', servicos: [{ nome: 'Corte' }] });
+    expect(resultado).toMatchObject({
+      nome: 'Roberto', estabelecimento: 'Barbearia Silva', horarioAbertura: '08:00:00', horarioFechamento: '19:00:00',
+      servicos: [{ nome: 'Corte' }],
+    });
     expect(JSON.stringify(resultado)).not.toMatch(/senha|email|cnpj|descricao|privado/);
   });
 

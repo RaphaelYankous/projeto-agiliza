@@ -49,6 +49,7 @@ describe('Tela Editar profissional', () => {
     expect(screen.queryByLabelText('Senha de acesso')).not.toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Corte' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Barba' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: 'Adicionar horário' })).not.toBeInTheDocument()
   })
 
   it('salva as alterações e volta para a lista com o aviso', async () => {

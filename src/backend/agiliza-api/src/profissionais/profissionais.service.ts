@@ -78,6 +78,17 @@ export class ProfissionaisService {
     return servicos;
   }
 
+  private async idsComHorario(profissionais: Profissional[]): Promise<Set<string>> {
+    if (profissionais.length === 0) {
+      return new Set();
+    }
+    const horarios = await this.profissionalRepository.manager.find(DisponibilidadeProfissional, {
+      where: { profissionalId: In(profissionais.map(({ id }) => id)), ativo: true },
+      select: { id: true, profissionalId: true },
+    });
+    return new Set(horarios.map(({ profissionalId }) => profissionalId));
+  }
+
   private async detalhar(estabelecimentoId: string, id: string): Promise<ProfissionalDetalhe> {
     const profissional = await this.buscarDoEstabelecimento(estabelecimentoId, id);
     await preencherFotos(this.profissionalRepository.manager, [profissional.usuario]);
@@ -165,7 +176,10 @@ export class ProfissionaisService {
       this.profissionalRepository.manager,
       profissionais.map((profissional) => profissional.usuario),
     );
-    return profissionais.map(resumirProfissional);
+    const comHorario = await this.idsComHorario(profissionais);
+    return profissionais.map((profissional) =>
+      resumirProfissional(profissional, comHorario.has(profissional.id)),
+    );
   }
 
   async findAllPublicos(estabelecimentoId: string): Promise<ProfissionalPublico[]> {
@@ -178,7 +192,10 @@ export class ProfissionaisService {
       this.profissionalRepository.manager,
       profissionais.map((profissional) => profissional.usuario),
     );
-    return profissionais.map(resumirProfissionalPublico);
+    const comHorario = await this.idsComHorario(profissionais);
+    return profissionais.map((profissional) =>
+      resumirProfissionalPublico(profissional, comHorario.has(profissional.id)),
+    );
   }
 
   async findOne(
