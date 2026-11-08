@@ -33,6 +33,12 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37b** | `T3.1` | `ATV3.1` | Configuração do Projeto Web (Create React App, Vite, etc.) | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/frontend/README.md) | [ ] |
 | **H37b** | `T3.2` | `ATV3.1` | Estilização Global, Layout Base Responsivo e Temas (CSS) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 1.2](#12-estilizacao-e-design-sistema) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Home do cliente (com vitrine e geolocalização), Perfil/Pontos de Fidelidade do cliente, e Perfil/Meus Dados do Gestor | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente e do gestor](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — busca e detalhe de estabelecimento, Painel do gestor, criação/edição do estabelecimento, geolocalização e navegação de gestão | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor e estabelecimento](#21-telas-implementadas) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Integração das telas de busca e gestão com a API — `estabelecimentoService.ts` e `gestorService.ts`, incluindo busca por localização, resumo do Painel e dados do estabelecimento | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento da Agenda da equipe (`/gestor/agenda`), com cards dos profissionais e horários livres, agendados e bloqueados, exclusiva para o gestor | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor](#21-telas-implementadas) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Integração da Agenda da equipe com `agendaProfissionalService.ts` e a rota segura `/agenda-gestor/:profissionalId` | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Telas de Serviços: home com listagem em cards, cadastro, edição e exclusão (issue #173, PRs #194/#198) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — Serviços de integração com a API (`gestorService.ts`, `usuarioService.ts`) e tratamento de DTOs | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 3.2 — Serviços de Chamada à API](#32-servicos-de-chamada-a-api) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `servicosService.ts` (listar, buscar, cadastrar, atualizar e excluir com `ServicoError`) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
@@ -42,6 +48,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Testes de componentes e integração das telas de Perfil e Meus Dados do Gestor (`PerfilGestor.spec.tsx` e `MeusDadosGestor.spec.tsx`) com Vitest e Testing Library | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.1 — Arquivos de Testes](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Vitest, React Testing Library e MSW: funções utilitárias, componentes compartilhados, rotas e layout e todas as telas implementadas com a API simulada, com 94,7% das linhas cobertas (issue #206) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
+| **H37c** | `T3.6` | `ATV3.2` | Testes da Agenda da equipe com Vitest, React Testing Library e MSW: carregamento, miniagendas, seleção de profissional, alteração de data e erro (4 testes) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H35c** | `T3.7` | `ATV3.1` | Configuração de Build, Otimização (Assets, Caching) e Docker | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web) | [ ] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) | [ ] |
 
@@ -49,11 +56,11 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 # 1. Escopo e Diretrizes da Interface Web
 
-[Insira aqui uma breve introdução descrevendo o escopo técnico do produto Web que foi entregue. Qual framework visual principal foi adotado (ex: React com Vite, Angular, Vue), como a interface se conecta na topologia da sua rede distribuída e como as premissas de UX/UI foram priorizadas.]
+O frontend web entregue é uma SPA em React 19 com Vite e TypeScript. Ele se conecta à API REST NestJS por Axios, usando a URL configurável `VITE_API_URL`, e atende aos perfis cliente, profissional e gestor com rotas protegidas. A interface prioriza responsividade, feedback de carregamento e erro, validação antes do envio, componentes reutilizáveis e acessibilidade por nomes, papéis e estados visíveis.
 
 ## 1.1. Identidade Visual da Interface Web
 
-[Justifique as escolhas visuais do design em conformidade com o que foi planejado na Etapa 1. Descreva brevemente a paleta de cores (ex: Primary `#1B2A47`, Secondary `#E2E8F0`), a tipografia (ex: `Inter, sans-serif`) e a biblioteca de componentes visuais adotada se houver (ex: TailwindCSS, ChakraUI, Bootstrap).]
+A interface usa React com Vite, CSS Modules e componentes próprios, sem framework visual externo. A identidade combina azul-marinho para títulos e ações principais, coral para ações de destaque, dourado para avaliações e superfícies claras com bordas neutras. Os estilos são responsivos e priorizam cartões, espaçamento consistente, foco visível, rótulos acessíveis e adaptação para telas estreitas.
 
 ---
 
@@ -65,15 +72,23 @@ Abaixo detalhe como as interfaces visuais foram implementadas nos diretórios de
 
 ## 2.1. Telas Implementadas
 
-Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais planejados.
+### Telas do gestor: Agenda da equipe
 
-*   **Página 1: Login / Cadastro do Gestor**: [Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
-*   **Página 2: Dashboard de Soluções**: ...
+*   **Agenda da equipe** (`/gestor/agenda` — [`src/frontend/agiliza/src/pages/Gestor/AgendaEquipe.tsx`](../src/frontend/agiliza/src/pages/Gestor/AgendaEquipe.tsx)): tela exclusiva do gestor que lista os profissionais da barbearia em cards com miniagenda. O gestor seleciona a data e visualiza horários livres, agendados e bloqueados; a agenda selecionada também apresenta os atendimentos, clientes, serviços e motivos dos bloqueios em modo somente leitura. Profissionais e clientes não têm acesso à rota.
+    *   Consulta `GET /api/estabelecimentos/meus`, `GET /api/estabelecimentos/{id}/profissionais` e `GET /api/agenda-gestor/{profissionalId}?data=AAAA-MM-DD`.
+    *   O item **Agenda da equipe** aparece no menu do gestor logo abaixo de **Painel**.
 
-*Insira ou anexe Screenshots funcionais do sistema rodando:*
-```
-[Insira aqui imagens das telas navegáveis na Web para evidência física]
-```
+As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas, integrações, estados de carregamento/erro e regras de acesso. As evidências visuais funcionais disponíveis estão vinculadas nas subseções específicas de cada fluxo.
+
+### Telas do gestor: Painel e estabelecimento
+
+*   **Painel do gestor** (`/gestor` — [`src/frontend/agiliza/src/pages/Gestor/Painel.tsx`](../src/frontend/agiliza/src/pages/Gestor/Painel.tsx)): é a tela inicial exclusiva do perfil `gestor`; não existe mais uma tela genérica de início para esse perfil. O componente carrega os estabelecimentos vinculados ao gestor, informa o estado de funcionamento (aberto, fechado ou horário não informado), exibe endereço, telefone, e-mail, CNPJ, fidelidade, quantidade de serviços e quantidade de profissionais.
+    *   **Resumo do mês:** cada cartão apresenta serviços realizados, agendamentos, faturamento estimado e agendamentos do dia. Se a consulta dos indicadores falhar, o cartão mostra "Resumo indisponível no momento", sem impedir o uso dos demais dados.
+    *   **Ações de gestão:** os botões **Dados do estabelecimento** e **Fotos do estabelecimento** levam, respectivamente, a `/gestor/editar-estabelecimento` e `/gestor/galeria`. O Painel também oferece cadastro quando o gestor ainda não possui estabelecimento e permite tentar novamente quando a carga principal falha.
+    *   **Controle de acesso:** `Home` redireciona o gestor para `/gestor`, enquanto o profissional continua usando a tela genérica `/` com atalhos para Agenda e Bloqueios. As rotas de gestão permanecem protegidas por `RotaPorPerfil perfis={['gestor']}`.
+*   **Criar e editar estabelecimento** (`/gestor/criar-estabelecimento` e `/gestor/editar-estabelecimento`): formulários para nome, razão social, CNPJ, telefone, e-mail, endereço, descrição, horários, dias de funcionamento, fidelidade e foto principal. A edição recebe o estabelecimento selecionado pelo Painel e preserva a foto atual quando o gestor não escolhe outra.
+*   **Busca e detalhe de estabelecimento** (`/buscar` e `/estabelecimentos/:id`): a busca permite consultar estabelecimentos por texto, categoria, nota e preço, ordenar por relevância, nota, preço ou distância e solicitar a localização do navegador quando a ordenação por distância é escolhida. O detalhe mostra os dados do estabelecimento, serviços, contato, foto principal e galeria.
+*   **Autoria da implementação:** as telas e integrações acima foram desenvolvidas por Kelven Rodrigues da Silva (`puckelvensilva`), com evidências nos commits `63a3dfb`, `c6731fa`, `4a1ba39`, `a8cddfe`, `861786f` e `bf219c9`.
 
 ### Telas do gestor: Profissionais
 
@@ -261,7 +276,7 @@ flowchart TD
 
 ## 2.2. Rotas e Estado de Autenticação
 
-[Descreva como o aplicativo lida com autenticação. Explique se há um contexto de autenticação global para guardar o JWT gerado no backend, como o guardião de rotas (Route Guards) protege as páginas privadas de usuários sem login e como os dados são retidos no navegador (ex: localStorage, sessionStorage).]
+O `AuthProvider` mantém o usuário autenticado a partir do JWT salvo em `localStorage`. `RotaProtegida` envia usuários sem sessão para `/login`, enquanto `RotaPorPerfil` restringe as telas aos perfis autorizados e redireciona perfis incompatíveis para `/` com aviso. A rota `/gestor` é protegida exclusivamente para gestores; a tela genérica `/` atende o cliente por meio da Home com mapa e o profissional por meio dos atalhos de Agenda e Bloqueios. Ao receber `401` em uma requisição autenticada, o interceptor do Axios encerra a sessão e direciona o usuário ao login.
 
 ---
 
@@ -289,7 +304,11 @@ sequenceDiagram
 
 ## 3.2. Serviços de Chamada à API
 
-[Cole ou indique o trecho de código ou arquivo de configuração onde as requisições assíncronas são configuradas de forma centralizada (ex: `api.ts` usando Axios com suas URLs base de endpoints e injetando cabeçalhos de autenticação).]
+As requisições são centralizadas em [`src/frontend/agiliza/src/services/api.ts`](../src/frontend/agiliza/src/services/api.ts), que cria a instância Axios com `VITE_API_URL` (por padrão, `http://localhost:3000/api`), timeout de 15 segundos e interceptor que injeta o JWT no cabeçalho `Authorization: Bearer`. O mesmo interceptor de resposta notifica o contexto de autenticação quando uma chamada autenticada retorna `401`.
+
+As telas de busca, estabelecimento e gestão usam os serviços [`estabelecimentoService.ts`](../src/frontend/agiliza/src/services/estabelecimentoService.ts) e [`gestorService.ts`](../src/frontend/agiliza/src/services/gestorService.ts). O primeiro concentra listagem, filtros, detalhe, CRUD de estabelecimento, foto principal e galeria; o segundo concentra os dados do Painel, as contagens de serviços/profissionais e o resumo mensal. Cada serviço traduz respostas HTTP em erros específicos para que as telas exibam estados de carregamento, erro, vazio e sucesso sem duplicar a lógica de transporte.
+
+Para a Agenda da equipe, o frontend também usa `agendaProfissionalService.ts` e chama `GET /api/agenda-gestor/{profissionalId}?data=AAAA-MM-DD`. A rota é exclusiva para o perfil `gestor` e valida no backend se o profissional pertence a um estabelecimento administrado pelo usuário autenticado.
 
 ---
 
@@ -355,6 +374,7 @@ servidor.use(
 | **Escolha de horários** | Integração (API simulada) | Grade pelo funcionamento do estabelecimento, abertura fora da meia hora, horários indisponíveis e escolhíveis, dia sem horários, falta do estabelecimento na URL, confirmação com aviso em Meus agendamentos, recusa com a mensagem do backend e grade atualizada, e mensagens para 400, 403, 404 e 500 (11 testes) | ✔️ Passou |
 | **Minha disponibilidade** (profissional) | Integração (API simulada) | Lista por dia e início, lista vazia, erro ao carregar, adicionar com a lista em ordem, fim antes do início, remover, falha ao remover, voltar à agenda, formulário no funcionamento, funcionamento exibido, horário fora do funcionamento e sobreposto recusados sem chamar a API, encosto aceito, mensagem do backend e perfil que não carrega (15 testes) | ✔️ Passou |
 | **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ✔️ Passou |
+| **Agenda da equipe** (gestor) | Integração (API simulada) | Carregamento da equipe, miniagendas com horários livres, agendados e bloqueados, seleção de profissional, alteração de data e erro ao carregar (4 testes) | ✔️ Passou |
 | **Perfil do cliente** | Integração (API simulada) | Nome, e-mail e foto do menu, pontos com barra de progresso, pontos prontos para resgate, sem meta e erros de carregamento (5 testes) | ✔️ Passou |
 | **Meus dados do cliente** | Integração (API simulada) | Pré-carregamento do formulário com dados do cliente, validação de campos obrigatórios, bloqueio de edição de CPF, envio com foto e retorno com feedback (4 testes) | ✔️ Passou |
 | **Painel do gestor** | Integração (API simulada) | Dados, totais e resumo do mês, aberto ou fechado conforme o horário, fidelidade, total que falha e resumo indisponível, gestor sem estabelecimento, "Tentar novamente" e navegação para edição e galeria (6 testes) | ✔️ Passou |
@@ -364,7 +384,6 @@ servidor.use(
 | **Profissionais** | Integração (API simulada) | Cartões com foto, e-mail e até 3 serviços ("+N"), aviso de profissional sem horários, botão de horários, lista vazia, gestor sem estabelecimento, erro, navegação para cadastro e edição e exclusão confirmada ou recusada (9 testes) | ✔️ Passou |
 | **Novo profissional** | Integração (API simulada) | Erros de cada campo e falta de serviço, cadastro com dados limpos e aviso, foto que falha, e-mail já cadastrado no campo, estabelecimento sem serviços, serviços que não carregam, cancelar, seção de horários com o funcionamento, adicionar e remover sem chamar a API, horários recusados na tela, horários enviados ao profissional criado, horário que falha, aviso junto com a foto e rolagem até o primeiro erro, os serviços ou o campo apontado pela API (17 testes) | ✔️ Passou |
 | **Horários do profissional** (gestor) | Integração (API simulada) | Nome, funcionamento e horários do profissional, formulário no funcionamento, segundo horário no mesmo dia pela rota do gestor, horário fora do funcionamento, mensagem da API, remoção confirmada, cancelada ou com falha, profissional não encontrado, gestor sem estabelecimento e voltar (10 testes) | ✔️ Passou |
-| **Agenda da equipe** (gestor) | Integração (API simulada) | Profissionais com a miniagenda de horários livres, agendados e bloqueados, troca de profissional, nova consulta ao mudar a data e erro ao carregar a equipe (4 testes) | ✔️ Passou |
 | **Editar profissional** | Integração (API simulada) | Formulário preenchido com CPF só para leitura, sem senha e sem horários, salvar com aviso, profissional não encontrado e recusa da API (4 testes) | ✔️ Passou |
 | **Serviços** | Integração (API simulada) | Preço em reais e duração no singular ou plural, lista vazia, gestor sem estabelecimento, erros, navegação e exclusão confirmada ou recusada (7 testes) | ✔️ Passou |
 | **Novo serviço** | Integração (API simulada) | Erros de cada campo, máscara de moeda e campos numéricos, cadastro com preço em centavos, recusa da API e gestor sem estabelecimento (5 testes) | ✔️ Passou |
@@ -391,7 +410,7 @@ Total: **298 testes em 41 arquivos**, em cerca de 8 segundos. Os 7 testes de `Me
 | **Busca** | Integração (API simulada) | Lista com nota, distância e preço, textos padrão, busca por nome, troca de ordenação, lista vazia, erro da API, ordenação por distância com a localização do navegador e localização negada (8 testes) | ✔️ Passou |
 | **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ✔️ Passou |
 
-Total: **79 testes em 12 arquivos**, em cerca de 5 segundos. Na última execução de `npm run test:coverage`, as telas testadas ficaram entre 84% e 100% das linhas cobertas. A cobertura geral do frontend é de cerca de 25%, porque as demais telas ainda não têm testes.
+Total: **83 testes em 13 arquivos**, em cerca de 5 segundos. Na última execução de `npm run test:coverage`, as telas testadas ficaram entre 84% e 100% das linhas cobertas. A cobertura geral do frontend é de cerca de 25%, porque as demais telas ainda não têm testes.
 
 ---
 
@@ -401,9 +420,11 @@ Total: **79 testes em 12 arquivos**, em cerca de 5 segundos. Na última execuç�
 
 ## 5.1. Conteinerização da Aplicação Web
 
-[Descreva se o projeto conta com dockerização para servir a interface Web. Por exemplo, uso de imagens multi-stage contendo a etapa de geração de build node e a etapa final rodando um proxy reverso estático como o Nginx para melhor performance.]
+O projeto não possui Dockerfile do frontend nesta entrega. A aplicação é empacotada localmente com Vite pelo comando `npm run build` dentro de `src/frontend/agiliza`; o resultado é publicado na pasta `dist/` e pode ser servido por qualquer servidor HTTP estático. Para uma implantação futura, recomenda-se um build multi-stage com Node na etapa de compilação e Nginx na etapa final.
 
-- **Caminho do Dockerfile do Frontend Web**: `[src/frontend/Dockerfile](src/frontend/Dockerfile)`
+- **Comando de build**: `npm run build`.
+- **Artefato gerado**: `src/frontend/agiliza/dist/`.
+- **Dockerfile do Frontend Web**: não implementado nesta etapa.
 
 ---
 
@@ -411,9 +432,9 @@ Total: **79 testes em 12 arquivos**, em cerca de 5 segundos. Na última execuç�
 
 Abaixo, apresente a proposta teórica de como o build de produção seria gerido e publicado. **Nota:** Não há cobrança de deploy prático na nuvem para esta disciplina; a avaliação consiste na demonstração teórica do plano de implantação/hospedagem e nos testes de interface executados localmente.
 
-- **Serviço de Hospedagem Planejado**: (Ex: `Vercel`, `Netlify`, `GitHub Pages`).
-- **Proposta de Fluxo Contínuo**: Explique como o build estático de produção seria planejado de forma automatizada no repositório (ex: GitHub Actions disparando build/teste a cada push).
-- **Tratamento de Variáveis e Integração**: Descreva de forma textual como o frontend web se comunicaria com as URLs de variáveis de ambiente secretas em produção para apontar para as APIs distribuídas sem hardcode.
+- **Serviço de Hospedagem Planejado**: Vercel ou outro host de arquivos estáticos, com a configuração de *rewrite* necessária para que as rotas do React Router retornem `index.html`.
+- **Proposta de Fluxo Contínuo**: em cada *push* ou *pull request*, o pipeline deve instalar as dependências com `npm ci`, executar `npm run lint`, executar a suíte Vitest e executar `npm run build`. Depois da aprovação na branch principal, o diretório `dist/` deve ser publicado pelo provedor de hospedagem.
+- **Tratamento de Variáveis e Integração**: a URL da API é lida de `VITE_API_URL` em tempo de build. Assim, desenvolvimento usa `http://localhost:3000/api` e produção usa a URL HTTPS da API, sem hardcode de ambiente no código das telas. O JWT continua sendo enviado somente nas requisições autenticadas pelo interceptor do Axios.
 
 ---
 
