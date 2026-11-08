@@ -5,9 +5,9 @@ Este documento serve como painel de monitoramento do progresso individual e cole
 ---
 
 ## 📅 Histórico de Avaliações
-- **Última Execução**: revisão documental da implementação atual da Etapa 3
+- **Última Execução**: *Aguardando primeira verificação e consolidação do painel de notas*
 - **Avaliador**: Coordenação Acadêmica / Mecanismos de Feedback
-- **Submissão Atual**: frontend web integrado, com Painel do gestor, busca, estabelecimento e telas de gestão documentados
+- **Submissão Atual**: `Versão de Inicialização de Planejamento (Template)`
 
 ---
 
@@ -19,7 +19,7 @@ Análise estruturada de entregas do frontend web (código em [src/](src/) ou equ
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Aluno 1** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
 | **Aluno 2** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
-| **Aluno 3** | `Entrega identificada` | `✔️` | `⚠️` | `✔️` | `⚠️` | ⚠️ Em revisão |
+| **Aluno 3** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
 | **Aluno 4** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
 | **Aluno 5** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
 | **Aluno 6** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
@@ -53,19 +53,13 @@ O quadro abaixo mapeia o que foi constatado de entrega técnica no repositório 
 
 ---
 
-### 👤 Aluno 3: Kelven Rodrigues da Silva (`puckelvensilva`)
-- **Tarefas de Código / Frontend Associadas**: `T3.3` (Desenvolvimento de Telas Chaves), `T3.4` (Integração com a API) e contribuição em `T3.6` (Testes do Frontend)
+### 👤 Aluno 3: [Nome do Aluno 3]
+- **Tarefas de Código / Frontend Associadas**: `T3.3` (Desenvolvimento de Telas Chaves)
 - **✔️ O que foi entregue (Sinal de Contribuição Real)**:
-  - Busca e detalhe de estabelecimento, com filtros, ordenação por distância e geolocalização: commits `a8cddfe` e `861786f`.
-  - Painel do gestor com indicadores, resumo mensal, estado de funcionamento e atalhos de gestão: commit `63a3dfb` e ajustes posteriores.
-  - Criação/edição de estabelecimento, foto principal e integração com os dados do gestor: commits `c6731fa` e `4a1ba39`.
-  - Componente reutilizável de chips aplicado à Home e à Busca: commit `bf219c9`.
-  - Agenda da equipe (`/gestor/agenda`), com cards dos profissionais, horários livres, agendados e bloqueados, acesso exclusivo do gestor e seleção de data.
-  - Testes da Agenda da equipe em `AgendaEquipe.spec.tsx`, cobrindo carregamento, seleção de profissional, troca de data e falha de carregamento (4 testes).
-  - *Evidência adicional*: commits `909ebbb` e `8a3ba52`.
-  - *Evidência documental*: quadro de contribuição e seção de telas em [docs/frontend-web.md](../frontend-web.md).
+  - *Evidência*: Nenhuma alteração substantiva encontrada no código web.
 - **❌ Lacunas Identificadas (O que falta fazer)**:
-  - Manter a documentação de planejamento e implantação sincronizada com a implementação; a proposta geral de build/deploy foi registrada em [docs/frontend-web.md](../frontend-web.md), mas o pipeline de CI/CD ainda não foi implementado.
+  - Criar e modelar os principais formulários e views chaves do frontend web.
+  - Atualizar o status físico das tarefas no Portal de Acompanhamento [docs/atas/aluno3.md](docs/atas/aluno3.md).
 
 ---
 
