@@ -12,7 +12,11 @@ import styles from './Login.module.css'
 type Campos = { email: string; senha: string }
 type Erros = Partial<Record<keyof Campos, string>>
 
-type EstadoNavegacao = { cadastroOk?: boolean; sessaoExpirada?: boolean } | null
+type EstadoNavegacao = {
+  cadastroOk?: boolean
+  sessaoExpirada?: boolean
+  senhaRedefinida?: boolean
+} | null
 
 function validar(campos: Campos): Erros {
   const erros: Erros = {
@@ -69,6 +73,9 @@ export function Login() {
         {mostrarRecado && recado?.cadastroOk && (
           <Alert variant="success">Conta criada com sucesso! Entre com seu e-mail e senha.</Alert>
         )}
+        {mostrarRecado && recado?.senhaRedefinida && (
+          <Alert variant="success">Sua senha foi redefinida com sucesso. Faça login com a nova senha.</Alert>
+        )}
         {mostrarRecado && recado?.sessaoExpirada && (
           <Alert variant="error">Sua sessão expirou. Entre novamente.</Alert>
         )}
@@ -93,6 +100,12 @@ export function Login() {
           onChange={aoAlterar('senha')}
           error={erros.senha}
         />
+
+        <div className={styles.esqueceuSenhaContainer}>
+          <Link to="/recuperar-senha" className={styles.link}>
+            Esqueceu a senha?
+          </Link>
+        </div>
 
         <ActionButton type="submit" fullWidth loading={enviando} loadingText="Entrando…">
           Entrar

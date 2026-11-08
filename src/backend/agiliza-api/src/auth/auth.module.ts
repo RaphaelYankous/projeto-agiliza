@@ -1,17 +1,22 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
 import { UsuariosModule } from '../usuarios/usuarios.module.js';
-import { JwtModule } from '@nestjs/jwt';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EmailModule } from '../email/email.module.js';
+import { TokenRedefinicaoSenha } from './entities/token-redefinicao-senha.entity.js';
 import { AuthGuard } from './guards/auth.guard.js';
-import { APP_GUARD } from '@nestjs/core';
 import { RoleGuard } from './guards/roles.guard.js';
 import { JWT_EXPIRES_IN } from './auth.constants.js';
 
 @Module({
   imports: [
     UsuariosModule,
+    EmailModule,
+    TypeOrmModule.forFeature([TokenRedefinicaoSenha]),
     JwtModule.registerAsync({
       global: true,
       imports: [ConfigModule],

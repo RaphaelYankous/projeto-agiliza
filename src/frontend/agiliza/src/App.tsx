@@ -19,6 +19,8 @@ import { NovoServico } from './pages/NovoServico'
 import { Servicos } from './pages/Servicos'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
+import { RecuperarSenha } from './pages/RecuperarSenha'
+import { RedefinirSenha } from './pages/RedefinirSenha'
 import { MeusAgendamentos } from './pages/MeusAgendamentos'
 import { AvaliarAtendimento } from './pages/AvaliarAtendimento'
 import { AgendaProfissional } from './pages/AgendaProfissional/AgendaProfissional'
@@ -81,6 +83,8 @@ function App() {
           <Route element={<RotaPublica />}>
             <Route path="/login" element={<Login />} />
             <Route path="/cadastro" element={<Cadastro />} />
+            <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenha />} />
           </Route>
         </Routes>
       </AuthProvider>
