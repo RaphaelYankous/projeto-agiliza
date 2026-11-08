@@ -10,6 +10,7 @@ import { Servico } from '../src/servicos/entities/servico.entity.js';
 import { BloqueioAgenda } from '../src/agenda/entities/bloqueio-agenda.entity.js';
 import { EmailService } from '../src/email/email.service.js';
 import { FidelidadeService } from '../src/fidelidade/fidelidade.service.js';
+import { NotificacoesService } from '../src/notificacoes/notificacoes.service.js';
 import { ClienteEstabelecimento } from '../src/fidelidade/entities/cliente-estabelecimento.entity.js';
 import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
 import { Role } from '../src/usuarios/entities/usuario.entity.js';
@@ -23,6 +24,7 @@ describe('Agendamentos — HTTP', () => {
   const dataSource = {};
   const email = {};
   const fidelidadeRepository = {};
+  const notificacoes = { criarParaAgendamento: vi.fn(async () => undefined) };
   beforeAll(async () => {
     contexto = await criarAppTeste({
       controllers: [AgendamentosController],
@@ -32,6 +34,7 @@ describe('Agendamentos — HTTP', () => {
         { provide: getRepositoryToken(ClienteEstabelecimento), useValue: fidelidadeRepository },
         { provide: DataSource, useValue: dataSource },
         { provide: EmailService, useValue: email },
+        { provide: NotificacoesService, useValue: notificacoes },
       ],
     });
   });
@@ -183,17 +186,20 @@ describe('Agendamentos — HTTP', () => {
     expect(mocks.dataSource.createQueryRunner).not.toHaveBeenCalled();
   });
 
-  it.each(['2030-10-19T10:00:00', '2030-10-21T08:00:00', '2030-10-21T17:40:00'])(
-    'POST rejeita horário %s',
-    async (dataHoraInicio) => {
-      await request(contexto.app.getHttpServer())
-        .post('/api/agendamentos')
-        .auth(contexto.token(Role.CLIENTE), { type: 'bearer' })
-        .send({ ...dadosAgendamento, dataHoraInicio })
-        .expect(400);
-      expect(mocks.manager.save).not.toHaveBeenCalled();
-    },
-  );
+  it.each([
+    '2030-10-19T10:00:00',
+    '2030-10-21T08:00:00',
+    '2030-10-21T17:30:00',
+    '2030-10-21T10:15:00',
+    '2030-10-21T10:00:30',
+  ])('POST rejeita horário %s', async (dataHoraInicio) => {
+    await request(contexto.app.getHttpServer())
+      .post('/api/agendamentos')
+      .auth(contexto.token(Role.CLIENTE), { type: 'bearer' })
+      .send({ ...dadosAgendamento, dataHoraInicio })
+      .expect(400);
+    expect(mocks.manager.save).not.toHaveBeenCalled();
+  });
 
   it.each([Cliente, Profissional, Servico])(
     'POST retorna 404 para %s ausente',

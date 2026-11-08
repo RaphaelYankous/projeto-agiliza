@@ -7,6 +7,7 @@ import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
 import { Alert } from '../Alert'
 import { Icone } from '../Icone'
 import { MenuUsuario } from '../MenuUsuario'
+import { listarNotificacoes, marcarNotificacaoComoLida, type Notificacao } from '../../services/notificacoesService'
 import styles from './AppLayout.module.css'
 
 const CONSULTA_CELULAR = '(max-width: 768px)'
@@ -26,6 +27,8 @@ export function AppLayout() {
   const navigate = useNavigate()
   const [celular, setCelular] = useState(ehCelular)
   const [painelAberto, setPainelAberto] = useState(() => !ehCelular())
+  const [notificacoesAbertas, setNotificacoesAbertas] = useState(false)
+  const [notificacoes, setNotificacoes] = useState<Notificacao[]>([])
   const painelRef = useRef<HTMLElement>(null)
   const painelId = useId()
 
@@ -68,6 +71,16 @@ export function AppLayout() {
     consulta.addEventListener('change', aoMudar)
     return () => consulta.removeEventListener('change', aoMudar)
   }, [])
+
+  useEffect(() => {
+    let ativo = true
+    listarNotificacoes().then((lista) => {
+      if (ativo) setNotificacoes(lista)
+    }).catch(() => {
+      if (ativo) setNotificacoes([])
+    })
+    return () => { ativo = false }
+  }, [usuario])
 
   const fecharPainel = useCallback(() => setPainelAberto(false), [])
   useFecharAoInteragirFora(painelRef, celular && painelAberto, fecharPainel)
@@ -121,15 +134,36 @@ export function AppLayout() {
             <Icone nome="menu" tamanho={24} />
           </button>
           <div className={styles.acoes}>
-            <button
+            <div className={styles.notificacoes}>
+              <button
               type="button"
               className={styles.botaoIcone}
               aria-label="Notificações"
-              aria-disabled="true"
+              aria-expanded={notificacoesAbertas}
+              onClick={() => setNotificacoesAbertas((abertas) => !abertas)}
             >
               <Icone nome="sino" tamanho={24} />
-              <span className={styles.pontoNotificacao} aria-hidden="true" />
-            </button>
+              {notificacoes.some((item) => !item.lida) && <span className={styles.pontoNotificacao} aria-hidden="true" />}
+              </button>
+              {notificacoesAbertas && (
+                <div className={styles.painelNotificacoes} role="status">
+                  <strong>Notificações</strong>
+                  {notificacoes.length === 0 ? <p>Você não tem notificações novas.</p> : <ul>
+                    {notificacoes.map((item) => <li key={item.id} className={item.lida ? styles.notificacaoLida : ''}>
+                      <button type="button" onClick={() => {
+                        if (!item.lida) {
+                          void marcarNotificacaoComoLida(item.id)
+                          setNotificacoes((atuais) => atuais.map((atual) => atual.id === item.id ? { ...atual, lida: true } : atual))
+                        }
+                      }}>
+                        <strong>{item.titulo}</strong>
+                        <span>{item.mensagem}</span>
+                      </button>
+                    </li>)}
+                  </ul>}
+                </div>
+              )}
+            </div>
             <MenuUsuario />
           </div>
         </header>

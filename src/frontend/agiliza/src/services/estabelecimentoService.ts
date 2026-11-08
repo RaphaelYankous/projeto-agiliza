@@ -76,6 +76,13 @@ type ServicoResumo = {
   nome: string
 }
 
+export type ServicoPublico = {
+  id: string
+  nome: string
+  duracao: number
+  preco: number
+}
+
 export class BuscaError extends Error {}
 
 export async function buscarEstabelecimentos(
@@ -122,8 +129,12 @@ export async function listarEstabelecimentos(): Promise<Estabelecimento[]> {
 }
 
 export async function cadastrarEstabelecimento(dados: DadosCriacaoEstabelecimento) {
-  const { data } = await api.post<Estabelecimento>('/estabelecimentos', dados)
-  return data
+  try {
+    const { data } = await api.post<Estabelecimento>('/estabelecimentos', dados)
+    return data
+  } catch (erro) {
+    throw new Error(mensagemDeErroAoSalvar(erro), { cause: erro })
+  }
 }
 
 export async function atualizarEstabelecimento(id: string, dados: Partial<DadosCriacaoEstabelecimento>) {
@@ -176,9 +187,14 @@ function mensagemDeErroDaFoto(erro: unknown): string {
 }
 
 export async function listarNomesDosServicos(estabelecimentoId: string): Promise<string[]> {
-  const { data } = await api.get<ServicoResumo[]>(`/estabelecimentos/${estabelecimentoId}/servicos`)
+  const { data } = await api.get<ServicoResumo[]>(`/estabelecimentos/${estabelecimentoId}/servicos/publicos`)
 
   return data.map((s) => s.nome)
+}
+
+export async function listarServicosPublicos(estabelecimentoId: string): Promise<ServicoPublico[]> {
+  const { data } = await api.get<ServicoPublico[]>(`/estabelecimentos/${estabelecimentoId}/servicos/publicos`)
+  return data
 }
 
 function mensagemDeErro(erro: unknown): string {
@@ -189,4 +205,21 @@ function mensagemDeErro(erro: unknown): string {
     return 'Os filtros informados não são válidos. Ajuste a busca e tente novamente.'
   }
   return 'Não foi possível concluir a busca agora. Tente novamente em instantes.'
+}
+
+function mensagemDeErroAoSalvar(erro: unknown): string {
+  if (!isAxiosError(erro) || !erro.response) {
+    return 'Não foi possível salvar o estabelecimento. Verifique sua conexão e tente novamente.'
+  }
+
+  const mensagem = typeof erro.response.data?.message === 'string'
+    ? erro.response.data.message
+    : Array.isArray(erro.response.data?.message)
+      ? erro.response.data.message.join(' ')
+      : ''
+
+  if (erro.response.status === 403) return 'Apenas usuários com perfil gestor podem criar estabelecimentos.'
+  if (erro.response.status === 409) return mensagem || 'O CNPJ ou e-mail informado já está cadastrado.'
+  if (erro.response.status === 400) return mensagem || 'Revise os dados informados e tente novamente.'
+  return mensagem || 'Não foi possível salvar o estabelecimento. Tente novamente.'
 }

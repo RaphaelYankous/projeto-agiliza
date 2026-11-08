@@ -9,12 +9,14 @@ import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { AgendamentosController } from './agendamentos.controller.js';
 import { AgendamentosService } from './agendamentos.service.js';
+import { NotificacoesModule } from '../notificacoes/notificacoes.module.js';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Agendamento, Cliente, Profissional, Servico, Estabelecimento]),
     EmailModule,
   FidelidadeModule,
+  NotificacoesModule,
   ],
   controllers: [AgendamentosController],
   providers: [AgendamentosService],

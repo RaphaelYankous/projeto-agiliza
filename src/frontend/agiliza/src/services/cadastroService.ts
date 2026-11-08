@@ -72,6 +72,7 @@ function mensagemDeErro(erro: unknown): string {
     return duplicado.startsWith('email') ? 'Este e-mail já está cadastrado.' : 'Este CPF já está cadastrado.'
   }
 
+  if (status === 400 && mensagens.length > 0) return mensagens.join(' ')
   if (status === 400) return 'Alguns dados foram recusados pelo servidor. Revise os campos e tente novamente.'
   return 'Não foi possível concluir o cadastro agora. Tente novamente em instantes.'
 }

@@ -5,6 +5,7 @@ import { Roles } from '../common/decorators/roles.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
 import type { JwtPayload } from '../auth/types/jwt-payload.js';
 import { CreateMeuBloqueioDto } from './dto/create-meu-bloqueio.dto.js';
+import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
 import { ConsultaMinhaAgendaDto } from './dto/consulta-minha-agenda.dto.js';
 import { MinhaAgendaService } from './minha-agenda.service.js';
 
@@ -25,6 +26,25 @@ export class MinhaAgendaController {
   @ApiOperation({ summary: 'Lista os bloqueios do profissional autenticado' })
   listarBloqueios(@CurrentUser() user: JwtPayload) {
     return this.service.listarBloqueios(user.sub);
+  }
+
+  @Get('disponibilidades')
+  @ApiOperation({ summary: 'Lista a disponibilidade semanal do profissional autenticado' })
+  listarDisponibilidades(@CurrentUser() user: JwtPayload) {
+    return this.service.listarDisponibilidades(user.sub);
+  }
+
+  @Post('disponibilidades')
+  @ApiOperation({ summary: 'Cadastra um horário semanal para o profissional autenticado' })
+  criarDisponibilidade(@CurrentUser() user: JwtPayload, @Body() dto: CreateDisponibilidadeDto) {
+    return this.service.criarDisponibilidade(user.sub, dto);
+  }
+
+  @Delete('disponibilidades/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Remove uma disponibilidade do profissional autenticado' })
+  removerDisponibilidade(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.service.removerDisponibilidade(user.sub, id);
   }
 
   @Post('bloqueios')

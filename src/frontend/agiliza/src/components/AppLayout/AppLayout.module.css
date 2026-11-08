@@ -138,6 +138,14 @@ a.item:focus-visible {
   gap: 8px;
 }
 
+.notificacoes { position: relative; }
+.painelNotificacoes { position: absolute; top: 52px; right: 0; z-index: 30; width: 260px; padding: 16px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-navy); box-shadow: 0 8px 24px var(--color-shadow); }
+.painelNotificacoes strong { display: block; margin-bottom: 8px; }
+.painelNotificacoes p { color: var(--color-text-muted); font-size: 13px; }
+.painelNotificacoes ul { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; list-style: none; }
+.painelNotificacoes li { border-radius: 6px; background: var(--color-coral-light); }.painelNotificacoes li.notificacaoLida { background: var(--color-neutral-100); }
+.painelNotificacoes li button { display: flex; flex-direction: column; width: 100%; gap: 4px; padding: 10px; border: 0; background: transparent; color: var(--color-navy); text-align: left; cursor: pointer; }.painelNotificacoes li button span { color: var(--color-text-muted); font-size: 12px; line-height: 1.35; }
+
 .conteudo {
   flex: 1;
   padding: 40px 48px;
@@ -179,4 +187,6 @@ a.item:focus-visible {
   .conteudo {
     padding: 24px 16px;
   }
+
+  .painelNotificacoes { position: fixed; top: 64px; right: 12px; }
 }

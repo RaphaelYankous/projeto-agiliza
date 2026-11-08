@@ -30,6 +30,7 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
   profissional: [
     INICIO,
     { rotulo: 'Agenda', icone: 'agenda', caminho: '/agenda', descricao: 'Veja seus horários do dia.' },
+    { rotulo: 'Disponibilidade', icone: 'agenda', caminho: '/horarios', descricao: 'Configure seus horários semanais.' },
     { rotulo: 'Bloqueios', icone: 'bloqueio', caminho: '/bloqueios', descricao: 'Registre folgas e pausas na agenda.' },
   ],
   gestor: [
@@ -39,6 +40,7 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
       caminho: '/gestor',
       descricao: 'Resumo do dia do estabelecimento.',
     },
+    { rotulo: 'Agenda da equipe', icone: 'agenda', caminho: '/gestor/agenda', descricao: 'Acompanhe os horários de todos os profissionais.' },
     {
       rotulo: 'Profissionais',
       icone: 'pessoa',

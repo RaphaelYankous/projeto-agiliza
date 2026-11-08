@@ -6,7 +6,7 @@ import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
 
 describe('MinhaAgendaService', () => {
-  const manager = { findOne: vi.fn(), find: vi.fn(), delete: vi.fn() };
+  const manager = { findOne: vi.fn(), find: vi.fn(), delete: vi.fn(), create: vi.fn(), save: vi.fn() };
   const runner = {
     connect: vi.fn(), startTransaction: vi.fn(), commitTransaction: vi.fn(), rollbackTransaction: vi.fn(), release: vi.fn(),
     manager: { findOneOrFail: vi.fn(), find: vi.fn(), save: vi.fn(), create: vi.fn() },
@@ -19,6 +19,8 @@ describe('MinhaAgendaService', () => {
     vi.clearAllMocks();
     manager.findOne.mockResolvedValue({ id: profissionalId });
     manager.find.mockResolvedValue([]);
+    manager.create.mockImplementation((_entidade, dados) => dados);
+    manager.save.mockImplementation(async (dados) => ({ ...dados, id: 'disponibilidade-1' }));
     runner.manager.findOneOrFail.mockResolvedValue({ id: profissionalId });
     runner.manager.find.mockResolvedValue([]);
     runner.manager.create.mockImplementation((_entidade, dados) => dados);
@@ -123,6 +125,50 @@ describe('MinhaAgendaService', () => {
     });
     expect(lista).toEqual([{ id: 'b1', data: '2030-10-21', horaInicio: null, horaFim: null, motivo: 'Folga' }]);
   });
+
+  it('lista só a disponibilidade semanal do profissional do token, por dia e início', async () => {
+    manager.find.mockResolvedValue([{ id: 'd1', diaSemana: 1, horaInicio: '09:00:00', horaFim: '12:00:00', ativo: true }]);
+    const lista = await service.listarDisponibilidades(usuarioId);
+    expect(manager.findOne).toHaveBeenCalledWith(Profissional, { where: { usuarioId }, loadEagerRelations: false });
+    expect(manager.find).toHaveBeenCalledWith(DisponibilidadeProfissional, {
+      where: { profissionalId }, order: { diaSemana: 'ASC', horaInicio: 'ASC' },
+    });
+    expect(lista).toHaveLength(1);
+  });
+
+  it('cria a disponibilidade vinculada ao profissional do token', async () => {
+    const dto = { diaSemana: 2, horaInicio: '13:00', horaFim: '18:00' };
+    const criada = await service.criarDisponibilidade(usuarioId, dto);
+    expect(manager.create).toHaveBeenCalledWith(DisponibilidadeProfissional, { ...dto, profissionalId });
+    expect(criada).toEqual({ ...dto, profissionalId, id: 'disponibilidade-1' });
+  });
+
+  it('remove só a disponibilidade do profissional do token', async () => {
+    manager.delete.mockResolvedValue({ affected: 1 });
+    await expect(service.removerDisponibilidade(usuarioId, 'd1')).resolves.toBeUndefined();
+    expect(manager.delete).toHaveBeenCalledWith(DisponibilidadeProfissional, { id: 'd1', profissionalId });
+  });
+
+  it('não remove disponibilidade de outro profissional', async () => {
+    manager.delete.mockResolvedValue({ affected: 0 });
+    await expect(service.removerDisponibilidade(usuarioId, 'outro-id')).rejects.toMatchObject({ status: 404 });
+  });
+
+  it.each(['listarDisponibilidades', 'criarDisponibilidade', 'removerDisponibilidade'] as const)(
+    '%s responde 404 quando o token não é de um profissional',
+    async (metodo) => {
+      manager.findOne.mockResolvedValue(null);
+      const chamada = metodo === 'listarDisponibilidades'
+        ? service.listarDisponibilidades(usuarioId)
+        : metodo === 'criarDisponibilidade'
+          ? service.criarDisponibilidade(usuarioId, { diaSemana: 1, horaInicio: '09:00', horaFim: '10:00' })
+          : service.removerDisponibilidade(usuarioId, 'd1');
+      await expect(chamada).rejects.toMatchObject({ status: 404 });
+      expect(manager.find).not.toHaveBeenCalled();
+      expect(manager.save).not.toHaveBeenCalled();
+      expect(manager.delete).not.toHaveBeenCalled();
+    },
+  );
 
   it('não remove bloqueio de outro profissional', async () => {
     manager.delete.mockResolvedValue({ affected: 0 });

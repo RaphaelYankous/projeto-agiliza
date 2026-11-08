@@ -74,6 +74,7 @@ function montarAgendamentoRepository() {
 
 const operacoes = [
   { metodo: 'get', caminho: rota },
+  { metodo: 'get', caminho: `${rota}/publicos` },
   { metodo: 'post', caminho: rota },
   { metodo: 'get', caminho: `${rota}/${servicoId}` },
   { metodo: 'patch', caminho: `${rota}/${servicoId}` },
@@ -359,4 +360,29 @@ describe('Serviços — contrato HTTP atual', () => {
     expect(resposta.status).toBe(408);
     expect(resposta.body).toMatchObject({ statusCode: 408 });
   });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL, Role.GESTOR])(
+    'GET /publicos lista os serviços do estabelecimento para o perfil %s',
+    async (perfil) => {
+      const tokenDoPerfil = jwt.sign({ sub: 'qualquer-usuario', email: 'x@example.com', role: perfil });
+      const resposta = await request(app.getHttpServer())
+        .get(`${rota}/publicos`)
+        .auth(tokenDoPerfil, { type: 'bearer' })
+        .expect(200);
+
+      expect(resposta.body).toEqual([respostaServico]);
+      expect(repository.find).toHaveBeenCalledWith({ where: { estabelecimentoId } });
+      expect(repository.findOne).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])(
+    'GET da lista do gestor retorna 403 para o perfil %s',
+    async (perfil) => {
+      const tokenDoPerfil = jwt.sign({ sub: 'qualquer-usuario', email: 'x@example.com', role: perfil });
+      await request(app.getHttpServer()).get(rota).auth(tokenDoPerfil, { type: 'bearer' }).expect(403);
+
+      expect(repository.find).not.toHaveBeenCalled();
+    },
+  );
 });

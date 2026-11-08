@@ -2,9 +2,11 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { DataSource, LessThan, MoreThan, Not } from 'typeorm';
 import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
 import { CreateMeuBloqueioDto } from './dto/create-meu-bloqueio.dto.js';
+import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
 
 function minutos(hora: string): number {
   const [h, m] = hora.split(':').map(Number);
@@ -42,16 +44,37 @@ export class MinhaAgendaService {
   async consultar(usuarioId: string, data: string) {
     const { inicio, fim } = limitesDia(data);
     const profissional = await this.profissional(usuarioId);
+    return this.consultarProfissional(profissional.id, data, inicio, fim);
+  }
+
+  async consultarDoGestor(gestorId: string, profissionalId: string, data: string) {
+    const { inicio, fim } = limitesDia(data);
+    const profissional = await this.dataSource.manager.findOne(Profissional, {
+      where: { id: profissionalId },
+      loadEagerRelations: false,
+    });
+    if (!profissional) throw new NotFoundException('Profissional não encontrado.');
+
+    const estabelecimento = await this.dataSource.manager.findOneBy(Estabelecimento, {
+      id: profissional.estabelecimentoId,
+      gestorId,
+    });
+    if (!estabelecimento) throw new NotFoundException('Profissional não pertence à sua barbearia.');
+
+    return this.consultarProfissional(profissional.id, data, inicio, fim);
+  }
+
+  private async consultarProfissional(profissionalId: string, data: string, inicio: Date, fim: Date) {
     const manager = this.dataSource.manager;
     const [disponibilidades, bloqueios, agendamentos] = await Promise.all([
       manager.find(DisponibilidadeProfissional, {
-        where: { profissionalId: profissional.id, diaSemana: inicio.getDay(), ativo: true },
+        where: { profissionalId, diaSemana: inicio.getDay(), ativo: true },
         order: { horaInicio: 'ASC' },
       }),
-      manager.find(BloqueioAgenda, { where: { profissionalId: profissional.id, data }, order: { horaInicio: 'ASC' } }),
+      manager.find(BloqueioAgenda, { where: { profissionalId, data }, order: { horaInicio: 'ASC' } }),
       manager.find(Agendamento, {
         where: {
-          profissionalId: profissional.id,
+          profissionalId,
           status: Not(StatusAgendamento.CANCELADO),
           dataHoraInicio: LessThan(fim),
           dataHoraFim: MoreThan(inicio),
@@ -85,6 +108,32 @@ export class MinhaAgendaService {
     return bloqueios.map((b) => ({
       id: b.id, data: b.data, horaInicio: b.horaInicio, horaFim: b.horaFim, motivo: b.motivo ?? null,
     }));
+  }
+
+  async listarDisponibilidades(usuarioId: string) {
+    const profissional = await this.profissional(usuarioId);
+    return this.dataSource.manager.find(DisponibilidadeProfissional, {
+      where: { profissionalId: profissional.id },
+      order: { diaSemana: 'ASC', horaInicio: 'ASC' },
+    });
+  }
+
+  async criarDisponibilidade(usuarioId: string, dto: CreateDisponibilidadeDto) {
+    const profissional = await this.profissional(usuarioId);
+    const disponibilidade = this.dataSource.manager.create(DisponibilidadeProfissional, {
+      ...dto,
+      profissionalId: profissional.id,
+    });
+    return this.dataSource.manager.save(disponibilidade);
+  }
+
+  async removerDisponibilidade(usuarioId: string, id: string): Promise<void> {
+    const profissional = await this.profissional(usuarioId);
+    const resultado = await this.dataSource.manager.delete(DisponibilidadeProfissional, {
+      id,
+      profissionalId: profissional.id,
+    });
+    if (!resultado.affected) throw new NotFoundException('Disponibilidade não encontrada.');
   }
 
   async criarBloqueio(usuarioId: string, dto: CreateMeuBloqueioDto) {
