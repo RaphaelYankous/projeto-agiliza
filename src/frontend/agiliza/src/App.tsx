@@ -18,6 +18,7 @@ import { Servicos } from './pages/Servicos'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { MeusAgendamentos } from './pages/MeusAgendamentos'
+import { AvaliarAtendimento } from './pages/AvaliarAtendimento'
 import { AgendaProfissional } from './pages/AgendaProfissional/AgendaProfissional'
 import { PerfilCliente } from './pages/PerfilCliente/PerfilCliente'
 import { MeusDadosCliente } from './pages/MeusDadosCliente'
@@ -56,6 +57,7 @@ function App() {
                 <Route path="/cliente/perfil" element={<PerfilCliente />} />
                 <Route path="/cliente/meus-dados" element={<MeusDadosCliente />} />
                 <Route path="/cliente/agendamentos" element={<MeusAgendamentos />} />
+                <Route path="/cliente/agendamentos/:id/avaliar" element={<AvaliarAtendimento />} />
               </Route>
 
               <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />

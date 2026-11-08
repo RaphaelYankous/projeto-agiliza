@@ -96,6 +96,42 @@
   background-color: var(--color-coral-light);
 }
 
+.lateral .avaliar {
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.avaliado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-navy);
+  cursor: pointer;
+}
+
+.avaliado:hover {
+  background-color: var(--color-info-bg);
+}
+
+.avaliado:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+.avaliado svg {
+  color: var(--color-gold);
+}
+
 .estabelecimento {
   min-width: 0;
   font-size: 18px;
