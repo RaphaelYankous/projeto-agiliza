@@ -33,6 +33,9 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37b** | `T3.1` | `ATV3.1` | Configuração do Projeto Web (Create React App, Vite, etc.) | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/frontend/README.md) | [ ] |
 | **H37b** | `T3.2` | `ATV3.1` | Estilização Global, Layout Base Responsivo e Temas (CSS) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 1.2](#12-estilizacao-e-design-sistema) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Home do cliente (com vitrine e geolocalização), Perfil/Pontos de Fidelidade do cliente, e Perfil/Meus Dados do Gestor | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente e do gestor](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — busca e detalhe de estabelecimento, Painel do gestor, criação/edição do estabelecimento, geolocalização e navegação de gestão | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor e estabelecimento](#21-telas-implementadas) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Integração das telas de busca e gestão com a API — `estabelecimentoService.ts` e `gestorService.ts`, incluindo busca por localização, resumo do Painel e dados do estabelecimento | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Telas de Serviços: home com listagem em cards, cadastro, edição e exclusão (issue #173, PRs #194/#198) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — Serviços de integração com a API (`gestorService.ts`, `usuarioService.ts`) e tratamento de DTOs | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 3.2 — Serviços de Chamada à API](#32-servicos-de-chamada-a-api) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `servicosService.ts` (listar, buscar, cadastrar, atualizar e excluir com `ServicoError`) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
@@ -49,11 +52,11 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 # 1. Escopo e Diretrizes da Interface Web
 
-[Insira aqui uma breve introdução descrevendo o escopo técnico do produto Web que foi entregue. Qual framework visual principal foi adotado (ex: React com Vite, Angular, Vue), como a interface se conecta na topologia da sua rede distribuída e como as premissas de UX/UI foram priorizadas.]
+O frontend web entregue é uma SPA em React 19 com Vite e TypeScript. Ele se conecta à API REST NestJS por Axios, usando a URL configurável `VITE_API_URL`, e atende aos perfis cliente, profissional e gestor com rotas protegidas. A interface prioriza responsividade, feedback de carregamento e erro, validação antes do envio, componentes reutilizáveis e acessibilidade por nomes, papéis e estados visíveis.
 
 ## 1.1. Identidade Visual da Interface Web
 
-[Justifique as escolhas visuais do design em conformidade com o que foi planejado na Etapa 1. Descreva brevemente a paleta de cores (ex: Primary `#1B2A47`, Secondary `#E2E8F0`), a tipografia (ex: `Inter, sans-serif`) e a biblioteca de componentes visuais adotada se houver (ex: TailwindCSS, ChakraUI, Bootstrap).]
+A interface usa React com Vite, CSS Modules e componentes próprios, sem framework visual externo. A identidade combina azul-marinho para títulos e ações principais, coral para ações de destaque, dourado para avaliações e superfícies claras com bordas neutras. Os estilos são responsivos e priorizam cartões, espaçamento consistente, foco visível, rótulos acessíveis e adaptação para telas estreitas.
 
 ---
 
@@ -65,15 +68,17 @@ Abaixo detalhe como as interfaces visuais foram implementadas nos diretórios de
 
 ## 2.1. Telas Implementadas
 
-Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais planejados.
+As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas, integrações, estados de carregamento/erro e regras de acesso. As evidências visuais funcionais disponíveis estão vinculadas nas subseções específicas de cada fluxo.
 
-*   **Página 1: Login / Cadastro do Gestor**: [Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
-*   **Página 2: Dashboard de Soluções**: ...
+### Telas do gestor: Painel e estabelecimento
 
-*Insira ou anexe Screenshots funcionais do sistema rodando:*
-```
-[Insira aqui imagens das telas navegáveis na Web para evidência física]
-```
+*   **Painel do gestor** (`/gestor` — [`src/frontend/agiliza/src/pages/Gestor/Painel.tsx`](../src/frontend/agiliza/src/pages/Gestor/Painel.tsx)): é a tela inicial exclusiva do perfil `gestor`; não existe mais uma tela genérica de início para esse perfil. O componente carrega os estabelecimentos vinculados ao gestor, informa o estado de funcionamento (aberto, fechado ou horário não informado), exibe endereço, telefone, e-mail, CNPJ, fidelidade, quantidade de serviços e quantidade de profissionais.
+    *   **Resumo do mês:** cada cartão apresenta serviços realizados, agendamentos, faturamento estimado e agendamentos do dia. Se a consulta dos indicadores falhar, o cartão mostra "Resumo indisponível no momento", sem impedir o uso dos demais dados.
+    *   **Ações de gestão:** os botões **Dados do estabelecimento** e **Fotos do estabelecimento** levam, respectivamente, a `/gestor/editar-estabelecimento` e `/gestor/galeria`. O Painel também oferece cadastro quando o gestor ainda não possui estabelecimento e permite tentar novamente quando a carga principal falha.
+    *   **Controle de acesso:** `Home` redireciona o gestor para `/gestor`, enquanto o profissional continua usando a tela genérica `/` com atalhos para Agenda e Bloqueios. As rotas de gestão permanecem protegidas por `RotaPorPerfil perfis={['gestor']}`.
+*   **Criar e editar estabelecimento** (`/gestor/criar-estabelecimento` e `/gestor/editar-estabelecimento`): formulários para nome, razão social, CNPJ, telefone, e-mail, endereço, descrição, horários, dias de funcionamento, fidelidade e foto principal. A edição recebe o estabelecimento selecionado pelo Painel e preserva a foto atual quando o gestor não escolhe outra.
+*   **Busca e detalhe de estabelecimento** (`/buscar` e `/estabelecimentos/:id`): a busca permite consultar estabelecimentos por texto, categoria, nota e preço, ordenar por relevância, nota, preço ou distância e solicitar a localização do navegador quando a ordenação por distância é escolhida. O detalhe mostra os dados do estabelecimento, serviços, contato, foto principal e galeria.
+*   **Autoria da implementação:** as telas e integrações acima foram desenvolvidas por Kelven Rodrigues da Silva (`puckelvensilva`), com evidências nos commits `63a3dfb`, `c6731fa`, `4a1ba39`, `a8cddfe`, `861786f` e `bf219c9`.
 
 ### Telas do gestor: Profissionais
 
@@ -259,7 +264,7 @@ flowchart TD
 
 ## 2.2. Rotas e Estado de Autenticação
 
-[Descreva como o aplicativo lida com autenticação. Explique se há um contexto de autenticação global para guardar o JWT gerado no backend, como o guardião de rotas (Route Guards) protege as páginas privadas de usuários sem login e como os dados são retidos no navegador (ex: localStorage, sessionStorage).]
+O `AuthProvider` mantém o usuário autenticado a partir do JWT salvo em `localStorage`. `RotaProtegida` envia usuários sem sessão para `/login`, enquanto `RotaPorPerfil` restringe as telas aos perfis autorizados e redireciona perfis incompatíveis para `/` com aviso. A rota `/gestor` é protegida exclusivamente para gestores; a tela genérica `/` atende o cliente por meio da Home com mapa e o profissional por meio dos atalhos de Agenda e Bloqueios. Ao receber `401` em uma requisição autenticada, o interceptor do Axios encerra a sessão e direciona o usuário ao login.
 
 ---
 
@@ -287,7 +292,9 @@ sequenceDiagram
 
 ## 3.2. Serviços de Chamada à API
 
-[Cole ou indique o trecho de código ou arquivo de configuração onde as requisições assíncronas são configuradas de forma centralizada (ex: `api.ts` usando Axios com suas URLs base de endpoints e injetando cabeçalhos de autenticação).]
+As requisições são centralizadas em [`src/frontend/agiliza/src/services/api.ts`](../src/frontend/agiliza/src/services/api.ts), que cria a instância Axios com `VITE_API_URL` (por padrão, `http://localhost:3000/api`), timeout de 15 segundos e interceptor que injeta o JWT no cabeçalho `Authorization: Bearer`. O mesmo interceptor de resposta notifica o contexto de autenticação quando uma chamada autenticada retorna `401`.
+
+As telas de busca, estabelecimento e gestão usam os serviços [`estabelecimentoService.ts`](../src/frontend/agiliza/src/services/estabelecimentoService.ts) e [`gestorService.ts`](../src/frontend/agiliza/src/services/gestorService.ts). O primeiro concentra listagem, filtros, detalhe, CRUD de estabelecimento, foto principal e galeria; o segundo concentra os dados do Painel, as contagens de serviços/profissionais e o resumo mensal. Cada serviço traduz respostas HTTP em erros específicos para que as telas exibam estados de carregamento, erro, vazio e sucesso sem duplicar a lógica de transporte.
 
 ---
 
@@ -395,9 +402,11 @@ Total: **79 testes em 12 arquivos**, em cerca de 5 segundos. Na última execuç�
 
 ## 5.1. Conteinerização da Aplicação Web
 
-[Descreva se o projeto conta com dockerização para servir a interface Web. Por exemplo, uso de imagens multi-stage contendo a etapa de geração de build node e a etapa final rodando um proxy reverso estático como o Nginx para melhor performance.]
+O projeto não possui Dockerfile do frontend nesta entrega. A aplicação é empacotada localmente com Vite pelo comando `npm run build` dentro de `src/frontend/agiliza`; o resultado é publicado na pasta `dist/` e pode ser servido por qualquer servidor HTTP estático. Para uma implantação futura, recomenda-se um build multi-stage com Node na etapa de compilação e Nginx na etapa final.
 
-- **Caminho do Dockerfile do Frontend Web**: `[src/frontend/Dockerfile](src/frontend/Dockerfile)`
+- **Comando de build**: `npm run build`.
+- **Artefato gerado**: `src/frontend/agiliza/dist/`.
+- **Dockerfile do Frontend Web**: não implementado nesta etapa.
 
 ---
 
@@ -405,9 +414,9 @@ Total: **79 testes em 12 arquivos**, em cerca de 5 segundos. Na última execuç�
 
 Abaixo, apresente a proposta teórica de como o build de produção seria gerido e publicado. **Nota:** Não há cobrança de deploy prático na nuvem para esta disciplina; a avaliação consiste na demonstração teórica do plano de implantação/hospedagem e nos testes de interface executados localmente.
 
-- **Serviço de Hospedagem Planejado**: (Ex: `Vercel`, `Netlify`, `GitHub Pages`).
-- **Proposta de Fluxo Contínuo**: Explique como o build estático de produção seria planejado de forma automatizada no repositório (ex: GitHub Actions disparando build/teste a cada push).
-- **Tratamento de Variáveis e Integração**: Descreva de forma textual como o frontend web se comunicaria com as URLs de variáveis de ambiente secretas em produção para apontar para as APIs distribuídas sem hardcode.
+- **Serviço de Hospedagem Planejado**: Vercel ou outro host de arquivos estáticos, com a configuração de *rewrite* necessária para que as rotas do React Router retornem `index.html`.
+- **Proposta de Fluxo Contínuo**: em cada *push* ou *pull request*, o pipeline deve instalar as dependências com `npm ci`, executar `npm run lint`, executar a suíte Vitest e executar `npm run build`. Depois da aprovação na branch principal, o diretório `dist/` deve ser publicado pelo provedor de hospedagem.
+- **Tratamento de Variáveis e Integração**: a URL da API é lida de `VITE_API_URL` em tempo de build. Assim, desenvolvimento usa `http://localhost:3000/api` e produção usa a URL HTTPS da API, sem hardcode de ambiente no código das telas. O JWT continua sendo enviado somente nas requisições autenticadas pelo interceptor do Axios.
 
 ---
 

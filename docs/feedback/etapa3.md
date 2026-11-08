@@ -5,9 +5,9 @@ Este documento serve como painel de monitoramento do progresso individual e cole
 ---
 
 ## 📅 Histórico de Avaliações
-- **Última Execução**: *Aguardando primeira verificação e consolidação do painel de notas*
+- **Última Execução**: revisão documental da implementação atual da Etapa 3
 - **Avaliador**: Coordenação Acadêmica / Mecanismos de Feedback
-- **Submissão Atual**: `Versão de Inicialização de Planejamento (Template)`
+- **Submissão Atual**: frontend web integrado, com Painel do gestor, busca, estabelecimento e telas de gestão documentados
 
 ---
 
@@ -19,7 +19,7 @@ Análise estruturada de entregas do frontend web (código em [src/](src/) ou equ
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Aluno 1** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
 | **Aluno 2** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
-| **Aluno 3** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
+| **Aluno 3** | `Entrega identificada` | `✔️` | `⚠️` | `✔️` | `⚠️` | ⚠️ Em revisão |
 | **Aluno 4** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
 | **Aluno 5** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
 | **Aluno 6** | `0%` | `0%` | `0%` | `0%` | `0%` | ❌ Pendente |
@@ -53,13 +53,18 @@ O quadro abaixo mapeia o que foi constatado de entrega técnica no repositório 
 
 ---
 
-### 👤 Aluno 3: [Nome do Aluno 3]
-- **Tarefas de Código / Frontend Associadas**: `T3.3` (Desenvolvimento de Telas Chaves)
+### 👤 Aluno 3: Kelven Rodrigues da Silva (`puckelvensilva`)
+- **Tarefas de Código / Frontend Associadas**: `T3.3` (Desenvolvimento de Telas Chaves) e contribuição em `T3.4` (Integração com a API)
 - **✔️ O que foi entregue (Sinal de Contribuição Real)**:
-  - *Evidência*: Nenhuma alteração substantiva encontrada no código web.
+  - Busca e detalhe de estabelecimento, com filtros, ordenação por distância e geolocalização: commits `a8cddfe` e `861786f`.
+  - Painel do gestor com indicadores, resumo mensal, estado de funcionamento e atalhos de gestão: commit `63a3dfb` e ajustes posteriores.
+  - Criação/edição de estabelecimento, foto principal e integração com os dados do gestor: commits `c6731fa` e `4a1ba39`.
+  - Componente reutilizável de chips aplicado à Home e à Busca: commit `bf219c9`.
+  - *Evidência documental*: quadro de contribuição e seção de telas em [docs/frontend-web.md](../frontend-web.md).
 - **❌ Lacunas Identificadas (O que falta fazer)**:
-  - Criar e modelar os principais formulários e views chaves do frontend web.
-  - Atualizar o status físico das tarefas no Portal de Acompanhamento [docs/atas/aluno3.md](docs/atas/aluno3.md).
+  - Associar testes específicos às telas de sua autoria e registrar a evidência de autoria dos testes; a suíte geral existente não deve ser atribuída automaticamente ao Aluno 3.
+  - Manter a documentação de planejamento e implantação sincronizada com a implementação; a proposta geral de build/deploy foi registrada em [docs/frontend-web.md](../frontend-web.md), mas o pipeline de CI/CD ainda não foi implementado.
+  - Atualizar o histórico individual do aluno em [docs/atas/aluno3.md](../atas/aluno3.md).
 
 ---
 
