@@ -2,10 +2,12 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { DataSource, LessThan, MoreThan, Not } from 'typeorm';
 import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
 import { CreateMeuBloqueioDto } from './dto/create-meu-bloqueio.dto.js';
 import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
+import { validarHorario } from './regras-horario.js';
 
 function minutos(hora: string): number {
   const [h, m] = hora.split(':').map(Number);
@@ -98,6 +100,18 @@ export class MinhaAgendaService {
 
   async criarDisponibilidade(usuarioId: string, dto: CreateDisponibilidadeDto) {
     const profissional = await this.profissional(usuarioId);
+    const [estabelecimento, existentes] = await Promise.all([
+      this.dataSource.manager.findOne(Estabelecimento, {
+        where: { id: profissional.estabelecimentoId },
+        select: { id: true, horarioAbertura: true, horarioFechamento: true },
+      }),
+      this.dataSource.manager.find(DisponibilidadeProfissional, {
+        where: { profissionalId: profissional.id, diaSemana: dto.diaSemana },
+      }),
+    ]);
+    if (!estabelecimento) throw new NotFoundException('Estabelecimento não encontrado.');
+    const erro = validarHorario(dto, existentes, estabelecimento);
+    if (erro) throw new BadRequestException(erro);
     const disponibilidade = this.dataSource.manager.create(DisponibilidadeProfissional, {
       ...dto,
       profissionalId: profissional.id,

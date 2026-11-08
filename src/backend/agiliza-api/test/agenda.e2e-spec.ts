@@ -111,6 +111,7 @@ describe('Agenda — HTTP', () => {
   );
 
   it('POST disponibilidade retorna 201 vinculando o profissional da URL', async () => {
+    disponibilidades.find.mockResolvedValueOnce([]);
     const resposta = await request(contexto.app.getHttpServer())
       .post(rotaDisponibilidades)
       .auth(contexto.token(), { type: 'bearer' })
@@ -151,6 +152,67 @@ describe('Agenda — HTTP', () => {
       .send({ ativo: false })
       .expect(200);
     expect(resposta.body).toMatchObject({ ...disponibilidadeDto, ativo: false });
+  });
+
+  it.each([
+    [
+      { horaInicio: '11:00', horaFim: '10:00' },
+      'O horário final precisa ser posterior ao horário inicial.',
+    ],
+    [
+      { horaInicio: '18:00', horaFim: '20:00' },
+      'O horário precisa estar dentro do funcionamento do estabelecimento (08:00 às 19:00).',
+    ],
+    [
+      { horaInicio: '10:00', horaFim: '12:00' },
+      'Este horário se sobrepõe a outro já cadastrado na segunda-feira (09:00 às 11:00).',
+    ],
+  ])('POST disponibilidade recusa %o com 400 e a mensagem', async (horas, mensagem) => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rotaDisponibilidades)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ diaSemana: 1, ...horas })
+      .expect(400);
+    expect(resposta.body.message).toBe(mensagem);
+    expect(disponibilidades.save).not.toHaveBeenCalled();
+  });
+
+  it('PATCH disponibilidade recusa horário que passa a sobrepor outro do mesmo dia', async () => {
+    disponibilidades.find.mockResolvedValueOnce([
+      Object.assign(new DisponibilidadeProfissional(), {
+        id: 'outro',
+        diaSemana: 1,
+        horaInicio: '12:00:00',
+        horaFim: '14:00:00',
+      }),
+    ]);
+    const resposta = await request(contexto.app.getHttpServer())
+      .patch(`/api/disponibilidades/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ horaFim: '13:00' })
+      .expect(400);
+    expect(resposta.body.message).toBe(
+      'Este horário se sobrepõe a outro já cadastrado na segunda-feira (12:00 às 14:00).',
+    );
+  });
+
+  it('PATCH só de ativo funciona num horário antigo fora do funcionamento', async () => {
+    disponibilidades.findOneBy.mockResolvedValueOnce(
+      Object.assign(new DisponibilidadeProfissional(), {
+        id: ID,
+        profissionalId: ID,
+        diaSemana: 1,
+        horaInicio: '06:00:00',
+        horaFim: '21:00:00',
+        ativo: true,
+      }),
+    );
+    const resposta = await request(contexto.app.getHttpServer())
+      .patch(`/api/disponibilidades/${ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ativo: false })
+      .expect(200);
+    expect(resposta.body).toMatchObject({ ativo: false, horaInicio: '06:00:00' });
   });
 
   it('PATCH disponibilidade rejeita horário malformado', async () => {

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -11,7 +11,7 @@ import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
 import { UpdateDisponibilidadeDto } from './dto/update-disponibilidade.dto.js';
 import { CreateBloqueioDto } from './dto/create-bloqueio.dto.js';
-import { PASSO_HORARIO_MINUTOS, primeiroHorarioAlinhado } from './regras-horario.js';
+import { type HorarioSemanal, PASSO_HORARIO_MINUTOS, primeiroHorarioAlinhado, validarHorario } from './regras-horario.js';
 
 @Injectable()
 export class AgendasService {
@@ -47,12 +47,33 @@ export class AgendasService {
     if (estabelecimento.gestorId !== gestorId) {
       throw new ForbiddenException('Este profissional não pertence ao seu estabelecimento.');
     }
+    return estabelecimento;
+  }
+
+  private async garantirHorarioValido(
+    profissionalId: string,
+    horario: HorarioSemanal,
+    estabelecimento: Estabelecimento,
+    ignorarId?: string,
+  ) {
+    const existentes = await this.disponibilidadeRepository.find({
+      where: { profissionalId, diaSemana: horario.diaSemana },
+    });
+    const erro = validarHorario(
+      horario,
+      existentes.filter((existente) => existente.id !== ignorarId),
+      estabelecimento,
+    );
+    if (erro) {
+      throw new BadRequestException(erro);
+    }
   }
 
   // ---------- Disponibilidades ----------
 
   async createDisponibilidade(profissionalId: string, dto: CreateDisponibilidadeDto, gestorId: string) {
-    await this.garantirProfissionalDoGestor(profissionalId, gestorId);
+    const estabelecimento = await this.garantirProfissionalDoGestor(profissionalId, gestorId);
+    await this.garantirHorarioValido(profissionalId, dto, estabelecimento);
     const disponibilidade = this.disponibilidadeRepository.create({
       ...dto,
       profissionalId,
@@ -72,7 +93,18 @@ export class AgendasService {
     if (!disponibilidade) {
       throw new NotFoundException('Disponibilidade não encontrada');
     }
-    await this.garantirProfissionalDoGestor(disponibilidade.profissionalId, gestorId);
+    const estabelecimento = await this.garantirProfissionalDoGestor(
+      disponibilidade.profissionalId,
+      gestorId,
+    );
+    if (dto.diaSemana !== undefined || dto.horaInicio !== undefined || dto.horaFim !== undefined) {
+      await this.garantirHorarioValido(
+        disponibilidade.profissionalId,
+        { ...disponibilidade, ...dto },
+        estabelecimento,
+        disponibilidade.id,
+      );
+    }
     Object.assign(disponibilidade, dto);
     return this.disponibilidadeRepository.save(disponibilidade);
   }

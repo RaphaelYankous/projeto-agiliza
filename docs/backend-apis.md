@@ -1624,6 +1624,11 @@ Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Cadastro de di
    * `diaSemana` (obrigatório): de `0` (domingo) a `6` (sábado). A regra é recorrente e vale para todo dia da semana correspondente.
    * `horaInicio` e `horaFim` (obrigatórios): formato `HH:mm`.
    * `ativo` (opcional, padrão `true`): permite desativar a regra sem apagá-la.
+* Regras do horário (também na alteração, quando `diaSemana`, `horaInicio` ou `horaFim` mudam; na mesma ordem abaixo), recusadas com `400 Bad Request`:
+   * fim depois do início: `"O horário final precisa ser posterior ao horário inicial."`;
+   * dentro do funcionamento do estabelecimento: `"O horário precisa estar dentro do funcionamento do estabelecimento (09:00 às 19:00)."`;
+   * sem sobreposição com outro horário do profissional no mesmo dia da semana, ativo ou não (horários que só se encostam são aceitos): `"Este horário se sobrepõe a outro já cadastrado na segunda-feira (08:00 às 12:00)."`.
+   * Horários salvos antes dessas regras continuam valendo; desativar um deles (`{ "ativo": false }`) não passa pelas regras.
 * Resposta Sucesso (`201 Created`):
 ```
 {
@@ -1976,6 +1981,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 - **Métodos**: `GET` (lista), `POST` (cadastra) e `DELETE /{id}` (remove).
 - **Autenticação**: Sim (perfil `profissional`). O profissional vem do token; cliente e gestor recebem `403`, e um usuário sem vínculo de profissional recebe `404`.
 - **Payload do `POST`**: `{ "diaSemana": 1, "horaInicio": "09:00", "horaFim": "18:00" }`, com `diaSemana` de `0` (domingo) a `6` (sábado) e horários no formato `HH:mm`. Valores fora disso respondem `400`.
+- **Regras do horário**: as mesmas do cadastro pelo gestor (`POST /api/profissionais/{profissionalId}/disponibilidades`): fim depois do início, dentro do funcionamento do estabelecimento e sem sobreposição no mesmo dia, recusadas com `400` e a mensagem correspondente.
 - **Resposta do `GET` (`200 OK`)**: as janelas do profissional ordenadas por dia e início, cada uma com `id`, `diaSemana`, `horaInicio`, `horaFim` e `ativo`.
 - **Resposta do `POST`**: `201 Created` com a janela criada. **Resposta do `DELETE`**: `204 No Content`; uma janela de outro profissional resulta em `404` (`"Disponibilidade não encontrada."`).
 - Usado pela tela "Disponibilidade" do profissional (`/horarios`). O cálculo de horários disponíveis (`/api/profissionais/{id}/horarios-disponiveis`) usa essas janelas.
@@ -1990,6 +1996,8 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
     "sobrenome": "Silva",
     "funcao": "Profissional",
     "estabelecimento": "Barbearia do Pedro",
+    "horarioAbertura": "09:00:00",
+    "horarioFechamento": "19:00:00",
     "foto": "data:image/png;base64,iVBORw0KGgo...",
     "servicos": [
       { "id": "c1d2e3f4-0000-0000-0000-000000000000", "nome": "Barba Completa", "preco": 3500, "duracao": 30 }
@@ -1997,6 +2005,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
   }
   ```
   - `foto` é `null` quando não há imagem e, quando existe, é devolvida como *data URI*.
+  - `horarioAbertura` e `horarioFechamento` são o funcionamento do estabelecimento; a tela "Disponibilidade" mostra esse intervalo como referência.
   - `servicos` é o catálogo do **estabelecimento** do profissional (a relação individual profissional-serviço ainda está prevista). `preco` é inteiro em centavos e `duracao` em minutos.
   - A resposta não inclui senha, e-mail, CPF, CNPJ nem outros dados de cadastro.
 - **Erro (`404 Not Found` - usuário sem vínculo profissional)**:
@@ -2281,7 +2290,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **760 de 764 testes unitários em 44 arquivos e 593 de 628 testes HTTP em 15 arquivos**. Os 4 unitários que falham validam o limite de tamanho do telefone nos DTOs e já falham na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
+Na verificação passaram **782 de 786 testes unitários em 44 arquivos e 599 de 634 testes HTTP em 15 arquivos**. Os 4 unitários que falham validam o limite de tamanho do telefone nos DTOs e já falham na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2300,8 +2309,8 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204, lista pública para qualquer perfil sem e-mail e lista do gestor restrita ao dono | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408, erro 500 e lista pública para qualquer perfil, com a lista do gestor barrada para cliente e profissional | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), chamadas de commit/rollback com mocks, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, horários de 30 em 30 min alinhados ao relógio, recorte pelo funcionamento do estabelecimento, horários que já passaram, bloqueios integrais/parciais, escrita e lista de bloqueios só pelo gestor dono (403 para cliente, profissional e gestor de outro estabelecimento), lista de disponibilidades e horários livres abertos a qualquer perfil, 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, disponibilidade semanal do próprio profissional (listar, cadastrar com validação e remover), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, horários de 30 em 30 min alinhados ao relógio, recorte pelo funcionamento do estabelecimento, horários que já passaram, bloqueios integrais/parciais, escrita e lista de bloqueios só pelo gestor dono (403 para cliente, profissional e gestor de outro estabelecimento), lista de disponibilidades e horários livres abertos a qualquer perfil, regras do horário (fim depois do início, dentro do funcionamento, sem sobreposição no mesmo dia, desativação de horário antigo sem passar pelas regras), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, disponibilidade semanal do próprio profissional (listar, cadastrar com as regras do horário e remover), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Perfil profissional | Unitário + contrato HTTP | Consulta sem dados sensíveis, atualização de nome, upload de foto (JPG/PNG/WebP e limite de 2 MB), avaliações e nota média, 400/401/403/404/413 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, início em hora cheia ou meia hora, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de e-mail ou de notificação após o commit sem derrubar a operação | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |

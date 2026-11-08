@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import { api } from './api'
 
 export type Disponibilidade = { horaInicio: string; horaFim: string }
@@ -77,4 +78,11 @@ export async function criarMinhaDisponibilidade(
 
 export async function removerMinhaDisponibilidade(id: string): Promise<void> {
   await api.delete(`/minha-agenda/disponibilidades/${encodeURIComponent(id)}`)
+}
+
+export function mensagemDeErroDaAgenda(erro: unknown, padrao: string): string {
+  if (isAxiosError(erro) && erro.response?.status === 400 && typeof erro.response.data?.message === 'string') {
+    return erro.response.data.message
+  }
+  return padrao
 }

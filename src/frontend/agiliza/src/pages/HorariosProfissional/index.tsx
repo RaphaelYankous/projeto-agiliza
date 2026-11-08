@@ -7,10 +7,13 @@ import {
   criarMinhaDisponibilidade,
   listarDisponibilidades,
   listarMinhasDisponibilidades,
+  mensagemDeErroDaAgenda,
   removerMinhaDisponibilidade,
   removerDisponibilidade,
   type DisponibilidadeSemanal,
 } from '../../services/agendaProfissionalService'
+import { consultarPerfil } from '../../services/perfilProfissionalService'
+import { type Funcionamento, horaCurta, validarHorario } from '../../utils/horarios'
 import styles from './HorariosProfissional.module.css'
 
 const DIAS = [
@@ -29,16 +32,25 @@ export function HorariosProfissional() {
   const [salvando, setSalvando] = useState(false)
   const [removendo, setRemovendo] = useState<string>()
   const [erro, setErro] = useState('')
+  const [funcionamento, setFuncionamento] = useState<Funcionamento>()
 
   useEffect(() => {
     const carregar = id ? listarDisponibilidades(id) : listarMinhasDisponibilidades()
     carregar.then(setDisponibilidades).catch(() => setErro('Não foi possível carregar os horários.')).finally(() => setCarregando(false))
   }, [id])
 
+  useEffect(() => {
+    if (id) return
+    consultarPerfil()
+      .then(({ horarioAbertura, horarioFechamento }) => setFuncionamento({ horarioAbertura, horarioFechamento }))
+      .catch(() => setFuncionamento(undefined))
+  }, [id])
+
   async function adicionar() {
     if (salvando) return
-    if (horaFim <= horaInicio) {
-      setErro('O horário final precisa ser posterior ao horário inicial.')
+    const invalido = validarHorario({ diaSemana, horaInicio, horaFim }, disponibilidades, funcionamento)
+    if (invalido) {
+      setErro(invalido)
       return
     }
     setSalvando(true)
@@ -49,7 +61,7 @@ export function HorariosProfissional() {
         : await criarMinhaDisponibilidade({ diaSemana, horaInicio, horaFim })
       setDisponibilidades((atuais) => [...atuais, nova].sort((a, b) => a.diaSemana - b.diaSemana || a.horaInicio.localeCompare(b.horaInicio)))
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não foi possível adicionar o horário.')
+      setErro(mensagemDeErroDaAgenda(falha, 'Não foi possível adicionar o horário.'))
     } finally {
       setSalvando(false)
     }
@@ -81,6 +93,9 @@ export function HorariosProfissional() {
 
       <section className={styles.painel}>
         <h2>Adicionar horário semanal</h2>
+        {funcionamento && <p className={styles.funcionamento}>
+          Funcionamento do estabelecimento: {horaCurta(funcionamento.horarioAbertura)} às {horaCurta(funcionamento.horarioFechamento)}
+        </p>}
         <div className={styles.formulario}>
           <label>Dia da semana
             <select value={diaSemana} onChange={(evento) => setDiaSemana(Number(evento.target.value))}>

@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import { AgendasService } from './agenda.service.js';
 import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
@@ -61,7 +61,7 @@ function montar() {
 }
 
 describe('AgendasService — disponibilidades e bloqueios', () => {
-  const dto = { diaSemana: 1, horaInicio: '09:00', horaFim: '11:00' };
+  const dto = { diaSemana: 2, horaInicio: '09:00', horaFim: '11:00' };
 
   it('vincula a disponibilidade ao profissional informado', async () => {
     const { service, disponibilidade } = montar();
@@ -230,6 +230,86 @@ describe('AgendasService — só o gestor dono gerencia a agenda do profissional
       NotFoundException,
     );
     expect(montado.disponibilidade.save).not.toHaveBeenCalled();
+  });
+});
+
+describe('AgendasService — regras dos horários do profissional', () => {
+  const salvo = (horaInicio: string, horaFim: string, id = 'outro') =>
+    Object.assign(new DisponibilidadeProfissional(), {
+      id,
+      profissionalId: ID,
+      diaSemana: 1,
+      horaInicio,
+      horaFim,
+      ativo: true,
+    });
+
+  it.each([
+    [
+      { horaInicio: '10:00', horaFim: '09:00' },
+      'O horário final precisa ser posterior ao horário inicial.',
+    ],
+    [
+      { horaInicio: '07:00', horaFim: '09:00' },
+      'O horário precisa estar dentro do funcionamento do estabelecimento (08:00 às 19:00).',
+    ],
+    [
+      { horaInicio: '10:00', horaFim: '12:00' },
+      'Este horário se sobrepõe a outro já cadastrado na segunda-feira (09:00 às 11:00).',
+    ],
+  ])('recusa criar %o com 400', async (horas, mensagem) => {
+    const { service, disponibilidade } = montar();
+    await expect(service.createDisponibilidade(ID, { diaSemana: 1, ...horas }, ID)).rejects.toThrow(
+      new BadRequestException(mensagem),
+    );
+    expect(disponibilidade.save).not.toHaveBeenCalled();
+  });
+
+  it('compara só com os horários do profissional no mesmo dia', async () => {
+    const { service, disponibilidade } = montar();
+    disponibilidade.find.mockResolvedValueOnce([]);
+    await service.createDisponibilidade(
+      ID,
+      { diaSemana: 3, horaInicio: '09:00', horaFim: '11:00' },
+      ID,
+    );
+    expect(disponibilidade.find).toHaveBeenCalledWith({
+      where: { profissionalId: ID, diaSemana: 3 },
+    });
+  });
+
+  it('recusa alterar o horário para cima de outro do mesmo dia', async () => {
+    const { service, disponibilidade } = montar();
+    disponibilidade.find.mockResolvedValueOnce([
+      salvo('09:00', '11:00', ID),
+      salvo('12:00', '14:00'),
+    ]);
+    await expect(service.updateDisponibilidade(ID, { horaFim: '13:00' }, ID)).rejects.toThrow(
+      new BadRequestException(
+        'Este horário se sobrepõe a outro já cadastrado na segunda-feira (12:00 às 14:00).',
+      ),
+    );
+    expect(disponibilidade.save).not.toHaveBeenCalled();
+  });
+
+  it('não conta o próprio horário ao alterar', async () => {
+    const { service, disponibilidade } = montar();
+    disponibilidade.find.mockResolvedValueOnce([salvo('09:00', '11:00', ID)]);
+    await expect(
+      service.updateDisponibilidade(ID, { horaFim: '12:00' }, ID),
+    ).resolves.toMatchObject({
+      horaFim: '12:00',
+    });
+  });
+
+  it('desativa um horário antigo fora do funcionamento sem conferir as regras', async () => {
+    const { service, disponibilidade } = montar();
+    disponibilidade.findOneBy.mockResolvedValueOnce(salvo('06:00', '21:00', ID));
+    await expect(service.updateDisponibilidade(ID, { ativo: false }, ID)).resolves.toMatchObject({
+      ativo: false,
+      horaInicio: '06:00',
+    });
+    expect(disponibilidade.find).not.toHaveBeenCalled();
   });
 });
 

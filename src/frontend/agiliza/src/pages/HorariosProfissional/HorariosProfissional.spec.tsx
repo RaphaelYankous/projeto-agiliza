@@ -10,8 +10,39 @@ import { HorariosProfissional } from '.'
 const SEGUNDA = { id: 'd1', diaSemana: 1, horaInicio: '09:00:00', horaFim: '12:00:00', ativo: true }
 const DOMINGO = { id: 'd2', diaSemana: 0, horaInicio: '14:00:00', horaFim: '18:00:00', ativo: true }
 
+function responderPerfil(status = 200) {
+  servidor.use(
+    http.get(`${API}/meu-perfil-profissional`, () =>
+      status === 200
+        ? HttpResponse.json({ nome: 'Ana', estabelecimento: 'Barbearia', horarioAbertura: '08:00:00', horarioFechamento: '19:00:00' })
+        : HttpResponse.json({}, { status }),
+    ),
+  )
+}
+
 function responder(lista: object[] = [DOMINGO, SEGUNDA]) {
+  responderPerfil()
   servidor.use(http.get(`${API}/minha-agenda/disponibilidades`, () => HttpResponse.json(lista)))
+}
+
+async function preencher(dia: string, inicio: string, fim: string) {
+  await userEvent.selectOptions(screen.getByLabelText('Dia da semana'), dia)
+  await userEvent.clear(screen.getByLabelText('Início'))
+  await userEvent.type(screen.getByLabelText('Início'), inicio)
+  await userEvent.clear(screen.getByLabelText('Fim'))
+  await userEvent.type(screen.getByLabelText('Fim'), fim)
+  await userEvent.click(screen.getByRole('button', { name: 'Adicionar horário' }))
+}
+
+function contarEnvios() {
+  const envios = { total: 0 }
+  servidor.use(
+    http.post(`${API}/minha-agenda/disponibilidades`, async ({ request }) => {
+      envios.total += 1
+      return HttpResponse.json({ id: `d${envios.total + 10}`, ativo: true, ...((await request.json()) as object) }, { status: 201 })
+    }),
+  )
+  return envios
 }
 
 const renderizar = () =>
@@ -48,6 +79,7 @@ describe('Minha disponibilidade', () => {
   })
 
   it('mostra erro quando a lista não carrega', async () => {
+    responderPerfil()
     servidor.use(http.get(`${API}/minha-agenda/disponibilidades`, () => HttpResponse.json({}, { status: 500 })))
     renderizar()
 
@@ -136,5 +168,63 @@ describe('Minha disponibilidade', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voltar' }))
 
     expect(screen.getByText('Agenda em /agenda')).toBeInTheDocument()
+  })
+
+  it('mostra o funcionamento do estabelecimento como referência', async () => {
+    responder()
+    renderizar()
+
+    expect(await screen.findByText('Funcionamento do estabelecimento: 08:00 às 19:00')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['07:30', '10:00', 'O horário precisa estar dentro do funcionamento do estabelecimento (08:00 às 19:00).'],
+    ['11:00', '13:00', 'Este horário se sobrepõe a outro já cadastrado na segunda-feira (09:00 às 12:00).'],
+  ])('não envia %s às %s e explica o motivo', async (inicio, fim, mensagem) => {
+    responder([SEGUNDA])
+    const envios = contarEnvios()
+    renderizar()
+    await screen.findByText('Funcionamento do estabelecimento: 08:00 às 19:00')
+
+    await preencher('Segunda-feira', inicio, fim)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(mensagem)
+    expect(envios.total).toBe(0)
+  })
+
+  it('aceita horário que só encosta em outro do mesmo dia', async () => {
+    responder([SEGUNDA])
+    const envios = contarEnvios()
+    renderizar()
+    await screen.findByText('Funcionamento do estabelecimento: 08:00 às 19:00')
+
+    await preencher('Segunda-feira', '12:00', '18:00')
+
+    await vi.waitFor(() => expect(envios.total).toBe(1))
+  })
+
+  it('mostra a mensagem do backend quando ele recusa o horário', async () => {
+    responder([])
+    servidor.use(
+      http.post(`${API}/minha-agenda/disponibilidades`, () =>
+        HttpResponse.json({ statusCode: 400, message: 'Mensagem vinda da API.' }, { status: 400 }),
+      ),
+    )
+    renderizar()
+    await screen.findByText('Nenhum horário semanal cadastrado.')
+
+    await preencher('Terça-feira', '09:00', '10:00')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mensagem vinda da API.')
+  })
+
+  it('continua funcionando sem o funcionamento quando o perfil não carrega', async () => {
+    responderPerfil(500)
+    servidor.use(http.get(`${API}/minha-agenda/disponibilidades`, () => HttpResponse.json([SEGUNDA])))
+    renderizar()
+
+    await screen.findByRole('list')
+    expect(screen.queryByText(/Funcionamento do estabelecimento/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
