@@ -40,6 +40,7 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
       caminho: '/gestor',
       descricao: 'Resumo do dia do estabelecimento.',
     },
+    { rotulo: 'Agenda da equipe', icone: 'agenda', caminho: '/gestor/agenda', descricao: 'Acompanhe os horários de todos os profissionais.' },
     {
       rotulo: 'Profissionais',
       icone: 'pessoa',
