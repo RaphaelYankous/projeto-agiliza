@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -17,9 +18,13 @@ export class TokenRedefinicaoSenha {
   usuarioId: string;
 
   @ManyToOne(() => Usuario, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'usuario_id' })
+  @JoinColumn({
+    name: 'usuario_id',
+    foreignKeyConstraintName: 'FK_tokens_redefinicao_senha_usuario',
+  })
   usuario: Usuario;
 
+  @Index('IDX_tokens_redefinicao_senha_hash')
   @Column({ name: 'token_hash', type: 'varchar', length: 64 })
   tokenHash: string;
 
