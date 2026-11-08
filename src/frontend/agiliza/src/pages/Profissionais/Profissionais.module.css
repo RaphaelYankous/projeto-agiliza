@@ -117,3 +117,33 @@
     flex: 1;
   }
 }
+
+.semHorarios {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-info-bg);
+  color: var(--color-navy);
+  font-size: 13px;
+  text-align: left;
+}
+
+.semHorarios svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-warning);
+}
+
+.acoesCartao {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.acoesCartao > :first-child {
+  grid-column: 1 / -1;
+}

@@ -38,6 +38,7 @@ const PROFISSIONAL = {
   sobrenome: 'Ferreira',
   foto: null,
   servicos: [{ id: 'serv-1', nome: 'Corte' }],
+  temHorarios: true,
 }
 const FOTO_PROFISSIONAL = 'data:image/png;base64,iVBORw0KGgo='
 const BRUNO = {
@@ -46,6 +47,7 @@ const BRUNO = {
   sobrenome: 'Carvalho',
   foto: FOTO_PROFISSIONAL,
   servicos: [{ id: 'serv-1', nome: 'Corte' }, { id: 'serv-2', nome: 'Barba' }],
+  temHorarios: true,
 }
 const CARLOS_SEM_HORARIO = {
   id: 'prof-3',
@@ -53,8 +55,8 @@ const CARLOS_SEM_HORARIO = {
   sobrenome: 'Oliveira',
   foto: null,
   servicos: [{ id: 'serv-1', nome: 'Corte' }],
+  temHorarios: false,
 }
-const SEM_HORARIO = new Set(['prof-3'])
 
 function responder({
   detalhe = DETALHE as object,
@@ -67,13 +69,6 @@ function responder({
     http.get(`${API}/estabelecimentos/est-1/fotos`, () => HttpResponse.json(fotos)),
     http.get(`${API}/estabelecimentos/est-1/servicos/publicos`, () => HttpResponse.json(servicos)),
     http.get(`${API}/estabelecimentos/est-1/profissionais/publicos`, () => HttpResponse.json(profissionais)),
-    http.get(`${API}/profissionais/:id/disponibilidades`, ({ params }) =>
-      HttpResponse.json(
-        SEM_HORARIO.has(String(params.id))
-          ? []
-          : [{ id: 'disp-1', diaSemana: 1, horaInicio: '09:00', horaFim: '18:00', ativo: true }],
-      ),
-    ),
   )
 }
 

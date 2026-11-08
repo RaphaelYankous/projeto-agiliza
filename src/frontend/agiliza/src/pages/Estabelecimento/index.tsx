@@ -12,7 +12,6 @@ import {
   type ServicoPublico,
 } from '../../services/estabelecimentoService'
 import { listarProfissionaisPublicos, type ProfissionalPublico } from '../../services/profissionaisService'
-import { listarDisponibilidadesPublicas } from '../../services/agendaProfissionalService'
 import { listarFotosGaleria, type FotoGaleria } from '../../services/galeriaService'
 import { OpcaoProfissional } from './OpcaoProfissional'
 import styles from './Estabelecimento.module.css'
@@ -38,7 +37,6 @@ export function Estabelecimento() {
   const [profissionais, setProfissionais] = useState<ProfissionalPublico[]>([])
   const [servicoSelecionado, setServicoSelecionado] = useState('')
   const [profissionalSelecionado, setProfissionalSelecionado] = useState('')
-  const [profissionaisDisponiveis, setProfissionaisDisponiveis] = useState<string[]>([])
   const [galeria, setGaleria] = useState<{ id: string; fotos: FotoGaleria[] }>()
   const [ampliada, setAmpliada] = useState<number | null>(null)
 
@@ -66,17 +64,10 @@ export function Estabelecimento() {
         if (ativo) {
           setEstado({ status: 'pronto', estabelecimento })
           Promise.all([listarServicosPublicos(estabelecimento.id), listarProfissionaisPublicos(estabelecimento.id)])
-            .then(async ([listaServicos, listaProfissionais]) => {
+            .then(([listaServicos, listaProfissionais]) => {
               if (ativo) {
                 setServicos(listaServicos)
                 setProfissionais(listaProfissionais)
-                const disponibilidades = await Promise.all(listaProfissionais.map(async (profissional) =>
-                  listarDisponibilidadesPublicas(profissional.id).catch(() => []),
-                ))
-                const idsDisponiveis = listaProfissionais
-                  .filter((_, indice) => disponibilidades[indice].some((item) => item.ativo))
-                  .map((profissional) => profissional.id)
-                setProfissionaisDisponiveis(idsDisponiveis)
               }
             })
             .catch(() => { if (ativo) { setServicos([]); setProfissionais([]) } })
@@ -116,7 +107,7 @@ export function Estabelecimento() {
   const { estabelecimento } = estado
   const servico = servicos.find((item) => item.id === servicoSelecionado)
   const prestaOServico = (item: ProfissionalPublico, servicoId: string) =>
-    profissionaisDisponiveis.includes(item.id) && item.servicos.some((s) => s.id === servicoId)
+    item.temHorarios && item.servicos.some((s) => s.id === servicoId)
   const profissionaisDoServico = servico ? profissionais.filter((item) => prestaOServico(item, servico.id)) : []
   const profissional = profissionaisDoServico.find((item) => item.id === profissionalSelecionado)
 

@@ -711,7 +711,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Lista de profissionais do estabelecimento)
 - **Método**: `GET`
 - **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
-- **Funcionamento**: devolve os profissionais do estabelecimento em ordem alfabética (nome, depois sobrenome), cada um com os serviços que realiza. A resposta é um resumo montado em [`profissional-resumo.ts`](../src/backend/agiliza-api/src/profissionais/profissional-resumo.ts): não inclui CPF, telefone nem senha. A foto vem como data URL (`data:image/png;base64,...`), no mesmo formato de `GET /api/meu-perfil-profissional`, ou `null` quando o profissional não tem foto.
+- **Funcionamento**: devolve os profissionais do estabelecimento em ordem alfabética (nome, depois sobrenome), cada um com os serviços que realiza. A resposta é um resumo montado em [`profissional-resumo.ts`](../src/backend/agiliza-api/src/profissionais/profissional-resumo.ts): não inclui CPF, telefone nem senha. A foto vem como data URL (`data:image/png;base64,...`), no mesmo formato de `GET /api/meu-perfil-profissional`, ou `null` quando o profissional não tem foto. `temHorarios` é `true` quando o profissional tem ao menos um horário semanal ativo; sem horário, ele não aparece para os clientes. Os horários de todos os profissionais da lista são conferidos numa única consulta.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   [
@@ -721,7 +721,8 @@ Cada tópico abaixo pode ser expandido individualmente.
       "sobrenome": "Costa",
       "email": "mariana.costa@email.com",
       "foto": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
-      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
+      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }],
+      "temHorarios": true
     }
   ]
   ```
@@ -733,7 +734,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/publicos` (Lista pública de profissionais)
 - **Método**: `GET`
 - **Autenticação**: Sim, qualquer perfil logado. Não confere o dono do estabelecimento.
-- **Funcionamento**: mesma lista e mesma ordem da rota do gestor, usada pela página do estabelecimento na área do cliente. O resumo vem de `resumirProfissionalPublico` e **não** inclui e-mail nem outros dados de contato.
+- **Funcionamento**: mesma lista e mesma ordem da rota do gestor, usada pela página do estabelecimento na área do cliente. O resumo vem de `resumirProfissionalPublico` e **não** inclui e-mail nem outros dados de contato. Traz `temHorarios`, que a página do estabelecimento usa para mostrar só quem tem horário cadastrado.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   [
@@ -742,7 +743,8 @@ Cada tópico abaixo pode ser expandido individualmente.
       "nome": "Mariana",
       "sobrenome": "Costa",
       "foto": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
-      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
+      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }],
+      "temHorarios": true
     }
   ]
   ```
@@ -2290,7 +2292,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **782 de 786 testes unitários em 44 arquivos e 599 de 634 testes HTTP em 15 arquivos**. Os 4 unitários que falham validam o limite de tamanho do telefone nos DTOs e já falham na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
+Na verificação passaram **783 de 787 testes unitários em 44 arquivos e 600 de 635 testes HTTP em 15 arquivos**. Os 4 unitários que falham validam o limite de tamanho do telefone nos DTOs e já falham na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2306,7 +2308,7 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
 | Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por gestor, listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204, lista pública para qualquer perfil sem e-mail e lista do gestor restrita ao dono | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204, lista pública para qualquer perfil sem e-mail, lista do gestor restrita ao dono e `temHorarios` só com horário ativo, numa consulta só | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408, erro 500 e lista pública para qualquer perfil, com a lista do gestor barrada para cliente e profissional | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), chamadas de commit/rollback com mocks, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, horários de 30 em 30 min alinhados ao relógio, recorte pelo funcionamento do estabelecimento, horários que já passaram, bloqueios integrais/parciais, escrita e lista de bloqueios só pelo gestor dono (403 para cliente, profissional e gestor de outro estabelecimento), lista de disponibilidades e horários livres abertos a qualquer perfil, regras do horário (fim depois do início, dentro do funcionamento, sem sobreposição no mesmo dia, desativação de horário antigo sem passar pelas regras), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |

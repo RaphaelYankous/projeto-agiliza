@@ -45,10 +45,6 @@ export async function listarDisponibilidades(profissionalId: string): Promise<Di
   return data
 }
 
-export async function listarDisponibilidadesPublicas(profissionalId: string): Promise<DisponibilidadeSemanal[]> {
-  return listarDisponibilidades(profissionalId)
-}
-
 export async function criarDisponibilidade(
   profissionalId: string,
   dados: Pick<DisponibilidadeSemanal, 'diaSemana' | 'horaInicio' | 'horaFim'>,

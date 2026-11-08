@@ -143,6 +143,7 @@ describe('Minha disponibilidade', () => {
     await screen.findByRole('list')
 
     await userEvent.click(within(itensDaLista()[0]).getByRole('button', { name: 'Remover' }))
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Remover horário' })).getByRole('button', { name: 'Remover' }))
 
     await vi.waitFor(() => expect(diasDaLista()).toEqual(['Segunda-feira']))
     expect(removido).toBe('d2')
@@ -155,6 +156,7 @@ describe('Minha disponibilidade', () => {
     await screen.findByRole('list')
 
     await userEvent.click(within(itensDaLista()[0]).getByRole('button', { name: 'Remover' }))
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Remover horário' })).getByRole('button', { name: 'Remover' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível remover o horário.')
     expect(diasDaLista()).toEqual(['Domingo', 'Segunda-feira'])
@@ -168,6 +170,15 @@ describe('Minha disponibilidade', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voltar' }))
 
     expect(screen.getByText('Agenda em /agenda')).toBeInTheDocument()
+  })
+
+  it('começa o formulário no funcionamento do estabelecimento', async () => {
+    responder()
+    renderizar()
+
+    await screen.findByText('Funcionamento do estabelecimento: 08:00 às 19:00')
+    expect(screen.getByLabelText('Início')).toHaveValue('08:00')
+    expect(screen.getByLabelText('Fim')).toHaveValue('19:00')
   })
 
   it('mostra o funcionamento do estabelecimento como referência', async () => {
