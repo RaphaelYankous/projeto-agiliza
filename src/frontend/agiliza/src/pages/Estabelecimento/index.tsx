@@ -14,6 +14,7 @@ import {
 import { listarProfissionaisPublicos, type ProfissionalPublico } from '../../services/profissionaisService'
 import { listarDisponibilidadesPublicas } from '../../services/agendaProfissionalService'
 import { listarFotosGaleria, type FotoGaleria } from '../../services/galeriaService'
+import { OpcaoProfissional } from './OpcaoProfissional'
 import styles from './Estabelecimento.module.css'
 
 type Estado =
@@ -69,7 +70,6 @@ export function Estabelecimento() {
               if (ativo) {
                 setServicos(listaServicos)
                 setProfissionais(listaProfissionais)
-                setServicoSelecionado(listaServicos[0]?.id ?? listaProfissionais[0]?.servicos[0]?.id ?? '')
                 const disponibilidades = await Promise.all(listaProfissionais.map(async (profissional) =>
                   listarDisponibilidadesPublicas(profissional.id).catch(() => []),
                 ))
@@ -77,7 +77,6 @@ export function Estabelecimento() {
                   .filter((_, indice) => disponibilidades[indice].some((item) => item.ativo))
                   .map((profissional) => profissional.id)
                 setProfissionaisDisponiveis(idsDisponiveis)
-                setProfissionalSelecionado(idsDisponiveis[0] ?? '')
               }
             })
             .catch(() => { if (ativo) { setServicos([]); setProfissionais([]) } })
@@ -115,8 +114,17 @@ export function Estabelecimento() {
   }
 
   const { estabelecimento } = estado
-  const profissional = profissionais.find((item) => item.id === profissionalSelecionado)
-  const servico = servicos.find((item) => item.id === servicoSelecionado) ?? profissional?.servicos[0] ?? servicos[0]
+  const servico = servicos.find((item) => item.id === servicoSelecionado)
+  const prestaOServico = (item: ProfissionalPublico, servicoId: string) =>
+    profissionaisDisponiveis.includes(item.id) && item.servicos.some((s) => s.id === servicoId)
+  const profissionaisDoServico = servico ? profissionais.filter((item) => prestaOServico(item, servico.id)) : []
+  const profissional = profissionaisDoServico.find((item) => item.id === profissionalSelecionado)
+
+  function escolherServico(servicoId: string) {
+    setServicoSelecionado(servicoId)
+    const atual = profissionais.find((item) => item.id === profissionalSelecionado)
+    if (!atual || !prestaOServico(atual, servicoId)) setProfissionalSelecionado('')
+  }
   const fotosGaleria = galeria?.id === estabelecimento.id ? galeria.fotos : []
 
   return (
@@ -125,14 +133,6 @@ export function Estabelecimento() {
         <Icone nome="voltar" tamanho={16} />
         Voltar para a busca
       </Link>
-
-      <FotoEstabelecimento
-        className={styles.capa}
-        id={estabelecimento.id}
-        nome={estabelecimento.nome}
-        fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
-        tamanhoIcone={56}
-      />
 
       <header className={styles.cabecalho}>
         <div className={styles.tituloLinha}>
@@ -146,11 +146,13 @@ export function Estabelecimento() {
         )}
       </header>
 
-      <div className={styles.faixaFotos}>
-        {(estabelecimento.fotos ?? []).length > 0 ? estabelecimento.fotos?.map((foto) => (
-          <img key={foto} src={foto} alt={`Foto de ${estabelecimento.nome}`} />
-        )) : <div className={styles.faixaFotosVazia} aria-hidden="true">{estabelecimento.nome.slice(0, 2).toUpperCase()}</div>}
-      </div>
+      <FotoEstabelecimento
+        className={styles.capa}
+        id={estabelecimento.id}
+        nome={estabelecimento.nome}
+        fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
+        tamanhoIcone={56}
+      />
 
       <div className={styles.cartao}>
         <div className={styles.campo}>
@@ -224,20 +226,27 @@ export function Estabelecimento() {
         <h2>Nossos serviços</h2>
         <p>Escolha primeiro o serviço, depois o profissional e o horário.</p>
         <div className={styles.opcoes}>
-          {servicos.map((item) => <button key={item.id} type="button" className={item.id === servicoSelecionado ? styles.opcaoAtiva : ''} onClick={() => setServicoSelecionado(item.id)}>
+          {servicos.map((item) => <button key={item.id} type="button" aria-pressed={item.id === servicoSelecionado} className={item.id === servicoSelecionado ? styles.opcaoAtiva : ''} onClick={() => escolherServico(item.id)}>
             <strong>{item.nome}</strong><small>{item.preco ? `R$ ${(item.preco / 100).toFixed(2).replace('.', ',')}` : ''} · {item.duracao} min</small>
           </button>)}
         </div>
-        {profissionais.length > 0 && <>
+        {servico && <>
           <h2>Escolha o profissional</h2>
-          <div className={styles.opcoes}>
-            {profissionais.map((item) => {
-              const disponivel = profissionaisDisponiveis.includes(item.id)
-              return <button key={item.id} type="button" disabled={!disponivel} className={item.id === profissionalSelecionado ? styles.opcaoAtiva : ''} onClick={() => setProfissionalSelecionado(item.id)}>
-              {item.foto ? <img src={item.foto} alt="" /> : <span>{item.nome.slice(0, 1)}</span>}
-              <strong>{item.nome} {item.sobrenome}{!disponivel && ' · Indisponível'}</strong>
-            </button>})}
-          </div>
+          {profissionaisDoServico.length > 0 ? (
+            <ul className={styles.profissionais}>
+              {profissionaisDoServico.map((item) => (
+                <li key={item.id}>
+                  <OpcaoProfissional
+                    profissional={item}
+                    selecionado={item.id === profissional?.id}
+                    aoSelecionar={() => setProfissionalSelecionado(item.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Nenhum profissional disponível para este serviço.</p>
+          )}
         </>}
       </section>
 
@@ -252,7 +261,7 @@ export function Estabelecimento() {
           disabled={!profissional || !servico}
           onClick={() => profissional && servico && navigate(`/cliente/horarios?estabelecimentoId=${estabelecimento.id}&profissionalId=${profissional.id}&servicoId=${servico.id}`, { state: { origem: `/estabelecimentos/${estabelecimento.id}` } })}
         >
-          {profissional && servico ? 'Agendar horário' : 'Agendamento indisponível'}
+          Agendar horário
         </button>
       </section>
     </section>
