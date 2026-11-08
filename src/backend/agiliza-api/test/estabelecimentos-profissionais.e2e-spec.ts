@@ -1,3 +1,4 @@
+import { DisponibilidadeProfissional } from '../src/agenda/entities/disponibilidade-profissional.entity.js';
 import { getModelToken } from '@nestjs/mongoose';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
@@ -225,9 +226,18 @@ describe('Estabelecimentos — HTTP', () => {
 describe('Profissionais — HTTP', () => {
   let contexto: AppTeste;
   const fotos = new Map<string, Buffer | null>();
+  const comHorario = new Set<string>();
   const fotosDosUsuarios = {
-    find: vi.fn(async (_entidade: unknown, opcoes: { where: { id: { value: string[] } } }) =>
-      opcoes.where.id.value.map((id) => ({ id, fotoPerfil: fotos.get(id) ?? null })),
+    find: vi.fn(
+      async (
+        entidade: unknown,
+        opcoes: { where: { id?: { value: string[] }; profissionalId?: { value: string[] } } },
+      ) =>
+        entidade === DisponibilidadeProfissional
+          ? (opcoes.where.profissionalId?.value ?? [])
+              .filter((id) => comHorario.has(id))
+              .map((profissionalId) => ({ id: `h-${profissionalId}`, profissionalId }))
+          : (opcoes.where.id?.value ?? []).map((id) => ({ id, fotoPerfil: fotos.get(id) ?? null })),
     ),
     update: vi.fn(async (_entidade: unknown, criterio: { id: string }, dados: { fotoPerfil: Buffer }) => {
       fotos.set(criterio.id, dados.fotoPerfil);
@@ -374,6 +384,7 @@ describe('Profissionais — HTTP', () => {
         email: dadosPessoa.email,
         foto: null,
         servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+        temHorarios: false,
       },
     ]);
     expect(repository.find).toHaveBeenCalledWith({
@@ -381,6 +392,13 @@ describe('Profissionais — HTTP', () => {
       relations: { servicos: true },
       order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
     });
+  });
+
+  it('GET marca temHorarios quando o profissional tem horário ativo', async () => {
+    comHorario.add(ID);
+    const resposta = await listar().expect(200);
+    comHorario.clear();
+    expect(resposta.body[0].temHorarios).toBe(true);
   });
 
   it('GET retorna lista vazia', async () => {
@@ -423,6 +441,7 @@ describe('Profissionais — HTTP', () => {
           sobrenome: dadosPessoa.sobrenome,
           foto: null,
           servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+          temHorarios: false,
         },
       ]);
       expect(estabelecimentos.findOneBy).not.toHaveBeenCalled();

@@ -35,11 +35,20 @@ function servico() {
 function montar() {
   const registro = profissional();
   const fotos = new Map<string, Buffer | null>();
+  const comHorario = new Set<string>();
   const repository = Object.assign(repositoryMock(registro), {
     findOneOrFail: vi.fn(async () => registro),
     manager: {
-      find: vi.fn(async (_entidade: unknown, opcoes: { where: { id: { value: string[] } } }) =>
-        opcoes.where.id.value.map((id) => ({ id, fotoPerfil: fotos.get(id) ?? null })),
+      find: vi.fn(
+        async (
+          entidade: unknown,
+          opcoes: { where: { id?: { value: string[] }; profissionalId?: { value: string[] } } },
+        ) =>
+          entidade === DisponibilidadeProfissional
+            ? (opcoes.where.profissionalId?.value ?? [])
+                .filter((id) => comHorario.has(id))
+                .map((profissionalId) => ({ id: `h-${profissionalId}`, profissionalId }))
+            : (opcoes.where.id?.value ?? []).map((id) => ({ id, fotoPerfil: fotos.get(id) ?? null })),
       ),
       update: vi.fn(async (_entidade: unknown, criterio: { id: string }, dados: { fotoPerfil: Buffer }) => {
         fotos.set(criterio.id, dados.fotoPerfil);
@@ -72,7 +81,19 @@ function montar() {
     repository as unknown as Repository<Profissional>,
     estabelecimentos as unknown as Repository<Estabelecimento>,
   );
-  return { service, repository, estabelecimentos, servicos, usuarios, agendamentos, manager, dataSource, registro, fotos };
+  return {
+    service,
+    repository,
+    estabelecimentos,
+    servicos,
+    usuarios,
+    agendamentos,
+    manager,
+    dataSource,
+    registro,
+    fotos,
+    comHorario,
+  };
 }
 
 const dto = { ...dadosPessoa, servicoIds: [SERVICO_ID] };
@@ -201,6 +222,7 @@ describe('ProfissionaisService', () => {
         email: dadosPessoa.email,
         foto: `data:image/png;base64,${PNG.toString('base64')}`,
         servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+        temHorarios: false,
       });
       expect(JSON.stringify(resumo)).not.toMatch(/cpf|telefone|senha/);
     });
@@ -214,7 +236,7 @@ describe('ProfissionaisService', () => {
       });
       repository.find.mockResolvedValueOnce([registro, outro]);
       await service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID);
-      expect(repository.manager.find).toHaveBeenCalledTimes(1);
+      expect(repository.manager.find.mock.calls.filter(([entidade]) => entidade === Usuario)).toHaveLength(1);
       expect(repository.manager.find).toHaveBeenCalledWith(Usuario, {
         where: { id: expect.objectContaining({ value: [ID, 'usuario-2'] }) },
         select: { id: true, fotoPerfil: true },
@@ -225,6 +247,29 @@ describe('ProfissionaisService', () => {
       const { service } = montar();
       const [resumo] = await service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID);
       expect(resumo).toMatchObject({ foto: null, servicos: [] });
+    });
+
+    it('marca temHorarios só para quem tem horário ativo, numa consulta só', async () => {
+      const { service, repository, registro, comHorario } = montar();
+      const outro = Object.assign(profissional(), {
+        id: 'outro',
+        usuarioId: 'usuario-2',
+        usuario: Object.assign(profissional().usuario, { id: 'usuario-2' }),
+      });
+      comHorario.add('outro');
+      repository.find.mockResolvedValueOnce([registro, outro]);
+      const resumos = await service.findAllByEstabelecimento(ESTABELECIMENTO_ID, GESTOR_ID);
+      expect(resumos.map(({ id, temHorarios }) => [id, temHorarios])).toEqual([
+        [ID, false],
+        ['outro', true],
+      ]);
+      const consultas = repository.manager.find.mock.calls.filter(
+        ([entidade]) => entidade === DisponibilidadeProfissional,
+      );
+      expect(consultas).toHaveLength(1);
+      expect(consultas[0][1]).toMatchObject({
+        where: { profissionalId: expect.objectContaining({ value: [ID, 'outro'] }), ativo: true },
+      });
     });
 
     it('retorna [] quando o estabelecimento não tem profissionais', async () => {
@@ -266,9 +311,10 @@ describe('ProfissionaisService', () => {
     });
 
     it('devolve nome, sobrenome, foto e serviços, sem e-mail nem outros contatos', async () => {
-      const { service, repository, registro, fotos } = montar();
+      const { service, repository, registro, fotos, comHorario } = montar();
       Object.assign(registro, { servicos: [servico()] });
       fotos.set(registro.usuarioId, PNG);
+      comHorario.add(ID);
       repository.find.mockResolvedValueOnce([registro]);
       const [resumo] = await service.findAllPublicos(ESTABELECIMENTO_ID);
       expect(resumo).toEqual({
@@ -277,6 +323,7 @@ describe('ProfissionaisService', () => {
         sobrenome: dadosPessoa.sobrenome,
         foto: `data:image/png;base64,${PNG.toString('base64')}`,
         servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+        temHorarios: true,
       });
       expect(JSON.stringify(resumo)).not.toMatch(/email|cpf|telefone|senha/);
     });

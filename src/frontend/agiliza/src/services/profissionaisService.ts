@@ -5,6 +5,8 @@ import { somenteDigitos } from '../utils/mascaras'
 export type EstabelecimentoDoGestor = {
   id: string
   nome: string
+  horarioAbertura: string
+  horarioFechamento: string
 }
 
 export type ServicoDoEstabelecimento = {
@@ -19,6 +21,7 @@ export type ProfissionalDaLista = {
   email: string
   foto: string | null
   servicos: ServicoDoEstabelecimento[]
+  temHorarios: boolean
 }
 
 export type ProfissionalDetalhe = {
@@ -61,7 +64,12 @@ export class ProfissionalError extends Error {
 export async function listarEstabelecimentosDoGestor(): Promise<EstabelecimentoDoGestor[]> {
   const { data } = await api.get<EstabelecimentoDoGestor[]>('/estabelecimentos/meus')
 
-  return data.map((estabelecimento) => ({ id: estabelecimento.id, nome: estabelecimento.nome }))
+  return data.map(({ id, nome, horarioAbertura, horarioFechamento }) => ({
+    id,
+    nome,
+    horarioAbertura,
+    horarioFechamento,
+  }))
 }
 
 export async function carregarEstabelecimentoDoGestor(): Promise<EstabelecimentoDoGestor | null> {

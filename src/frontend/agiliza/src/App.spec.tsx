@@ -80,6 +80,20 @@ describe('Aplicação: rotas e layout', () => {
     await screen.findByText('Nenhum estabelecimento cadastrado ainda.')
   })
 
+  it('abre os horários de um profissional só para o gestor', async () => {
+    servidor.use(
+      http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([])),
+      http.get(`${API}/estabelecimentos`, () => HttpResponse.json([])),
+    )
+    const { unmount } = abrir('/gestor/profissionais/p1/horarios', 'gestor')
+    expect(await screen.findByRole('heading', { name: 'Horários do profissional' })).toBeInTheDocument()
+    unmount()
+
+    abrir('/gestor/profissionais/p1/horarios', 'cliente')
+    expect(window.location.pathname).toBe('/')
+    await screen.findByText('Nenhum estabelecimento cadastrado ainda.')
+  })
+
   it('impede quem não é profissional de abrir a agenda do profissional', async () => {
     abrir('/agenda', 'gestor')
 

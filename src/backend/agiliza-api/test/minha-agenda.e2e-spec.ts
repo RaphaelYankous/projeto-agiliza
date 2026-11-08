@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import request from 'supertest';
 import { MinhaAgendaController } from '../src/agenda/minha-agenda.controller.js';
 import { MinhaAgendaService } from '../src/agenda/minha-agenda.service.js';
@@ -100,6 +101,15 @@ describe('Minha agenda — HTTP', () => {
     expect(service.listarDisponibilidades).not.toHaveBeenCalled();
     expect(service.criarDisponibilidade).not.toHaveBeenCalled();
     expect(service.removerDisponibilidade).not.toHaveBeenCalled();
+  });
+
+  it('devolve 400 com a mensagem quando o horário desrespeita as regras', async () => {
+    service.criarDisponibilidade.mockRejectedValueOnce(
+      new BadRequestException('O horário precisa estar dentro do funcionamento do estabelecimento (08:00 às 19:00).'),
+    );
+    const resposta = await request(contexto.app.getHttpServer()).post('/api/minha-agenda/disponibilidades')
+      .auth(contexto.token(Role.PROFISSIONAL), { type: 'bearer' }).send(disponibilidade).expect(400);
+    expect(resposta.body.message).toBe('O horário precisa estar dentro do funcionamento do estabelecimento (08:00 às 19:00).');
   });
 
   it('lista, cadastra e remove disponibilidades do profissional do token', async () => {

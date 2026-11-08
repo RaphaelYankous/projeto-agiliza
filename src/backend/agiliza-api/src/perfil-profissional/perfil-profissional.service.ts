@@ -36,10 +36,10 @@ export class PerfilProfissionalService {
     const profissional = await this.profissional(usuarioId);
     await preencherFotos(this.dataSource.manager, [profissional.usuario]);
     const [estabelecimento, servicos] = await Promise.all([
-      // A tela só precisa do nome; não selecionar outras colunas de cadastro aqui.
+      // As telas só precisam do nome e do funcionamento; não selecionar outras colunas de cadastro aqui.
       this.dataSource.manager.findOne(Estabelecimento, {
         where: { id: profissional.estabelecimentoId },
-        select: { id: true, nome: true },
+        select: { id: true, nome: true, horarioAbertura: true, horarioFechamento: true },
       }),
       this.dataSource.manager.find(Servico, {
         where: { estabelecimentoId: profissional.estabelecimentoId }, order: { nome: 'ASC' },
@@ -51,6 +51,8 @@ export class PerfilProfissionalService {
       sobrenome: profissional.usuario.sobrenome,
       funcao: 'Profissional',
       estabelecimento: estabelecimento.nome,
+      horarioAbertura: estabelecimento.horarioAbertura,
+      horarioFechamento: estabelecimento.horarioFechamento,
       foto: fotoPerfil(profissional.usuario.fotoPerfil),
       servicos: servicos.map((s) => ({ id: s.id, nome: s.nome, preco: s.preco, duracao: s.duracao })),
     };

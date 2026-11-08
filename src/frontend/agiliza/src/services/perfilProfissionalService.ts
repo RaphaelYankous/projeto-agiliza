@@ -6,6 +6,8 @@ export type PerfilProfissional = {
   sobrenome: string
   funcao: string
   estabelecimento: string
+  horarioAbertura: string
+  horarioFechamento: string
   foto: string | null
   servicos: ServicoPerfil[]
 }

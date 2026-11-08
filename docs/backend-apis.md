@@ -326,13 +326,13 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/agendamentos/{id}` | Detalhes de um agendamento | Sim | [Nome do Aluno] |
 | `PATCH` | `/api/agendamentos/{id}` | Alteração de status de um agendamento | Sim | [Nome do Aluno] |
 | `DELETE` | `/api/agendamentos/{id}` | Cancelamento de um agendamento pelo cliente dono (cancelamento lógico: o status vira `3` e o horário volta a ficar livre) | Sim | Raphael Yankous |
-| `POST` | `/api/profissionais/{profissionalId}/disponibilidades` | Cadastro de disponibilidade semanal recorrente do profissional | Sim | João Pedro Lopes |
-| `GET` | `/api/profissionais/{profissionalId}/disponibilidades` | Lista de disponibilidades do profissional | Sim | João Pedro Lopes |
-| `PATCH` | `/api/disponibilidades/{id}` | 	Alteração de uma disponibilidade | Sim | João Pedro Lopes |
-| `DELETE` | `/api/disponibilidades/{id}` | Remoção de uma disponibilidade | Sim | João Pedro Lopes |
-| `POST` | `/api/profissionais/{profissionalId}/bloqueios` | Cadastro de bloqueio de agenda (folga, férias, imprevisto) | Sim | João Pedro Lopes |
-| `GET` | `	/api/profissionais/{profissionalId}/bloqueios` | 	Lista de bloqueios do profissional | Sim | João Pedro Lopes |
-| `DELETE` | `/api/bloqueios/{id}` | 	Remoção de um bloqueio | Sim | João Pedro Lopes |
+| `POST` | `/api/profissionais/{profissionalId}/disponibilidades` | Cadastro de disponibilidade semanal recorrente do profissional (só o gestor dono) | Sim | João Pedro Lopes |
+| `GET` | `/api/profissionais/{profissionalId}/disponibilidades` | Lista de disponibilidades do profissional (qualquer usuário logado) | Sim | João Pedro Lopes |
+| `PATCH` | `/api/disponibilidades/{id}` | Alteração de uma disponibilidade (só o gestor dono) | Sim | João Pedro Lopes |
+| `DELETE` | `/api/disponibilidades/{id}` | Remoção de uma disponibilidade (só o gestor dono) | Sim | João Pedro Lopes |
+| `POST` | `/api/profissionais/{profissionalId}/bloqueios` | Cadastro de bloqueio de agenda (folga, férias, imprevisto) (só o gestor dono) | Sim | João Pedro Lopes |
+| `GET` | `/api/profissionais/{profissionalId}/bloqueios` | Lista de bloqueios do profissional (só o gestor dono) | Sim | João Pedro Lopes |
+| `DELETE` | `/api/bloqueios/{id}` | Remoção de um bloqueio (só o gestor dono) | Sim | João Pedro Lopes |
 | `GET` | `/api/profissionais/{profissionalId}/horarios-disponiveis` | Cálculo de horários livres de um profissional em uma data | Sim | João Pedro Lopes |
 | `GET` | `/api/minha-agenda` | Agenda do dia (disponibilidades, agendamentos e bloqueios) do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `GET` | `/api/minha-agenda/bloqueios` | Lista os bloqueios do profissional autenticado | Sim | Vinícius Claret Nunes |
@@ -711,7 +711,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Lista de profissionais do estabelecimento)
 - **Método**: `GET`
 - **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token.
-- **Funcionamento**: devolve os profissionais do estabelecimento em ordem alfabética (nome, depois sobrenome), cada um com os serviços que realiza. A resposta é um resumo montado em [`profissional-resumo.ts`](../src/backend/agiliza-api/src/profissionais/profissional-resumo.ts): não inclui CPF, telefone nem senha. A foto vem como data URL (`data:image/png;base64,...`), no mesmo formato de `GET /api/meu-perfil-profissional`, ou `null` quando o profissional não tem foto.
+- **Funcionamento**: devolve os profissionais do estabelecimento em ordem alfabética (nome, depois sobrenome), cada um com os serviços que realiza. A resposta é um resumo montado em [`profissional-resumo.ts`](../src/backend/agiliza-api/src/profissionais/profissional-resumo.ts): não inclui CPF, telefone nem senha. A foto vem como data URL (`data:image/png;base64,...`), no mesmo formato de `GET /api/meu-perfil-profissional`, ou `null` quando o profissional não tem foto. `temHorarios` é `true` quando o profissional tem ao menos um horário semanal ativo; sem horário, ele não aparece para os clientes. Os horários de todos os profissionais da lista são conferidos numa única consulta.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   [
@@ -721,7 +721,8 @@ Cada tópico abaixo pode ser expandido individualmente.
       "sobrenome": "Costa",
       "email": "mariana.costa@email.com",
       "foto": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
-      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
+      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }],
+      "temHorarios": true
     }
   ]
   ```
@@ -733,7 +734,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/publicos` (Lista pública de profissionais)
 - **Método**: `GET`
 - **Autenticação**: Sim, qualquer perfil logado. Não confere o dono do estabelecimento.
-- **Funcionamento**: mesma lista e mesma ordem da rota do gestor, usada pela página do estabelecimento na área do cliente. O resumo vem de `resumirProfissionalPublico` e **não** inclui e-mail nem outros dados de contato.
+- **Funcionamento**: mesma lista e mesma ordem da rota do gestor, usada pela página do estabelecimento na área do cliente. O resumo vem de `resumirProfissionalPublico` e **não** inclui e-mail nem outros dados de contato. Traz `temHorarios`, que a página do estabelecimento usa para mostrar só quem tem horário cadastrado.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   [
@@ -742,7 +743,8 @@ Cada tópico abaixo pode ser expandido individualmente.
       "nome": "Mariana",
       "sobrenome": "Costa",
       "foto": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
-      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
+      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }],
+      "temHorarios": true
     }
   ]
   ```
@@ -1607,6 +1609,8 @@ Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Cadastro de di
  
 * Método: `POST`
 * Autenticação: Sim
+* Autorização: somente o perfil `gestor` **dono** do estabelecimento do profissional. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden` (`"Este profissional não pertence ao seu estabelecimento."`).
+* Profissional inexistente: `404 Not Found` (`"Profissional não encontrado."`).
 * Parâmetros de Caminho: `profissionalId` (obrigatório)
 * Payload de Requisição:
 ```
@@ -1622,6 +1626,11 @@ Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Cadastro de di
    * `diaSemana` (obrigatório): de `0` (domingo) a `6` (sábado). A regra é recorrente e vale para todo dia da semana correspondente.
    * `horaInicio` e `horaFim` (obrigatórios): formato `HH:mm`.
    * `ativo` (opcional, padrão `true`): permite desativar a regra sem apagá-la.
+* Regras do horário (também na alteração, quando `diaSemana`, `horaInicio` ou `horaFim` mudam; na mesma ordem abaixo), recusadas com `400 Bad Request`:
+   * fim depois do início: `"O horário final precisa ser posterior ao horário inicial."`;
+   * dentro do funcionamento do estabelecimento: `"O horário precisa estar dentro do funcionamento do estabelecimento (09:00 às 19:00)."`;
+   * sem sobreposição com outro horário do profissional no mesmo dia da semana, ativo ou não (horários que só se encostam são aceitos): `"Este horário se sobrepõe a outro já cadastrado na segunda-feira (08:00 às 12:00)."`.
+   * Horários salvos antes dessas regras continuam valendo; desativar um deles (`{ "ativo": false }`) não passa pelas regras.
 * Resposta Sucesso (`201 Created`):
 ```
 {
@@ -1653,6 +1662,7 @@ Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Lista de dispo
  
 * Método: `GET`
 * Autenticação: Sim
+* Autorização: qualquer usuário logado. A página do estabelecimento usa esta lista para saber quais profissionais têm horário cadastrado.
 * Parâmetros de Caminho: `profissionalId` (obrigatório)
 * Resposta Sucesso (`200 OK`), ordenada por dia da semana e horário de início:
 ```
@@ -1677,6 +1687,7 @@ Endpoint: `/api/disponibilidades/{id}` (Alteração de disponibilidade)
  
 * Método: `PATCH`
 * Autenticação: Sim
+* Autorização: somente o perfil `gestor` **dono** do estabelecimento do profissional. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden` (`"Este profissional não pertence ao seu estabelecimento."`).
 * Parâmetros de Caminho: `id` (obrigatório)
 * Payload de Requisição (todos os campos são opcionais; envie apenas o que muda):
 ```
@@ -1712,6 +1723,7 @@ Endpoint: `/api/disponibilidades/{id}` (Remoção de disponibilidade)
  
 * Método: `DELETE`
 * Autenticação: Sim
+* Autorização: somente o perfil `gestor` **dono** do estabelecimento do profissional. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden` (`"Este profissional não pertence ao seu estabelecimento."`).
 * Parâmetros de Caminho: `id` (obrigatório)
 * Resposta Sucesso (`204 No Content`): corpo vazio.
 * Erro (`404 Not Found`):
@@ -1729,6 +1741,8 @@ Endpoint: `/api/profissionais/{profissionalId}/bloqueios` (Cadastro de bloqueio)
  
 * Método: `POST`
 * Autenticação: Sim
+* Autorização: somente o perfil `gestor` **dono** do estabelecimento do profissional. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden` (`"Este profissional não pertence ao seu estabelecimento."`).
+* Profissional inexistente: `404 Not Found` (`"Profissional não encontrado."`).
 * Parâmetros de Caminho: `profissionalId` (obrigatório)
 * Payload de Requisição:
 ```
@@ -1774,6 +1788,8 @@ Endpoint: `/api/profissionais/{profissionalId}/bloqueios` (Lista de bloqueios)
  
 * Método: `GET`
 * Autenticação: Sim
+* Autorização: somente o perfil `gestor` **dono** do estabelecimento do profissional. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden` (`"Este profissional não pertence ao seu estabelecimento."`).
+* Profissional inexistente: `404 Not Found` (`"Profissional não encontrado."`).
 * Parâmetros de Caminho: `profissionalId` (obrigatório)
 * Resposta Sucesso (`200 OK`), ordenada por data:
 ```
@@ -1797,6 +1813,7 @@ Endpoint: `/api/bloqueios/{id}` (Remoção de bloqueio)
  
 * Método: `DELETE`
 * Autenticação: Sim
+* Autorização: somente o perfil `gestor` **dono** do estabelecimento do profissional. Cliente, profissional e gestor de outro estabelecimento recebem `403 Forbidden` (`"Este profissional não pertence ao seu estabelecimento."`).
 * Parâmetros de Caminho: `id` (obrigatório)
 * Resposta Sucesso (`204 No Content`): corpo vazio.
 * Erro (`404 Not Found`):
@@ -1966,6 +1983,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 - **Métodos**: `GET` (lista), `POST` (cadastra) e `DELETE /{id}` (remove).
 - **Autenticação**: Sim (perfil `profissional`). O profissional vem do token; cliente e gestor recebem `403`, e um usuário sem vínculo de profissional recebe `404`.
 - **Payload do `POST`**: `{ "diaSemana": 1, "horaInicio": "09:00", "horaFim": "18:00" }`, com `diaSemana` de `0` (domingo) a `6` (sábado) e horários no formato `HH:mm`. Valores fora disso respondem `400`.
+- **Regras do horário**: as mesmas do cadastro pelo gestor (`POST /api/profissionais/{profissionalId}/disponibilidades`): fim depois do início, dentro do funcionamento do estabelecimento e sem sobreposição no mesmo dia, recusadas com `400` e a mensagem correspondente.
 - **Resposta do `GET` (`200 OK`)**: as janelas do profissional ordenadas por dia e início, cada uma com `id`, `diaSemana`, `horaInicio`, `horaFim` e `ativo`.
 - **Resposta do `POST`**: `201 Created` com a janela criada. **Resposta do `DELETE`**: `204 No Content`; uma janela de outro profissional resulta em `404` (`"Disponibilidade não encontrada."`).
 - Usado pela tela "Disponibilidade" do profissional (`/horarios`). O cálculo de horários disponíveis (`/api/profissionais/{id}/horarios-disponiveis`) usa essas janelas.
@@ -1980,6 +1998,8 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
     "sobrenome": "Silva",
     "funcao": "Profissional",
     "estabelecimento": "Barbearia do Pedro",
+    "horarioAbertura": "09:00:00",
+    "horarioFechamento": "19:00:00",
     "foto": "data:image/png;base64,iVBORw0KGgo...",
     "servicos": [
       { "id": "c1d2e3f4-0000-0000-0000-000000000000", "nome": "Barba Completa", "preco": 3500, "duracao": 30 }
@@ -1987,6 +2007,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
   }
   ```
   - `foto` é `null` quando não há imagem e, quando existe, é devolvida como *data URI*.
+  - `horarioAbertura` e `horarioFechamento` são o funcionamento do estabelecimento; a tela "Disponibilidade" mostra esse intervalo como referência.
   - `servicos` é o catálogo do **estabelecimento** do profissional (a relação individual profissional-serviço ainda está prevista). `preco` é inteiro em centavos e `duracao` em minutos.
   - A resposta não inclui senha, e-mail, CPF, CNPJ nem outros dados de cadastro.
 - **Erro (`404 Not Found` - usuário sem vínculo profissional)**:
@@ -2271,7 +2292,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **746 de 750 testes unitários em 44 arquivos e 567 de 602 testes HTTP em 15 arquivos**. Os 4 unitários que falham validam o limite de tamanho do telefone nos DTOs e já falham na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
+Na verificação passaram **783 de 787 testes unitários em 44 arquivos e 600 de 635 testes HTTP em 15 arquivos**. Os 4 unitários que falham validam o limite de tamanho do telefone nos DTOs e já falham na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2287,11 +2308,11 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
 | Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por gestor, listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204, lista pública para qualquer perfil sem e-mail e lista do gestor restrita ao dono | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204, lista pública para qualquer perfil sem e-mail, lista do gestor restrita ao dono e `temHorarios` só com horário ativo, numa consulta só | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408, erro 500 e lista pública para qualquer perfil, com a lista do gestor barrada para cliente e profissional | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), chamadas de commit/rollback com mocks, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, horários de 30 em 30 min alinhados ao relógio, recorte pelo funcionamento do estabelecimento, horários que já passaram, bloqueios integrais/parciais, 400/401/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, disponibilidade semanal do próprio profissional (listar, cadastrar com validação e remover), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, horários de 30 em 30 min alinhados ao relógio, recorte pelo funcionamento do estabelecimento, horários que já passaram, bloqueios integrais/parciais, escrita e lista de bloqueios só pelo gestor dono (403 para cliente, profissional e gestor de outro estabelecimento), lista de disponibilidades e horários livres abertos a qualquer perfil, regras do horário (fim depois do início, dentro do funcionamento, sem sobreposição no mesmo dia, desativação de horário antigo sem passar pelas regras), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, disponibilidade semanal do próprio profissional (listar, cadastrar com as regras do horário e remover), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Perfil profissional | Unitário + contrato HTTP | Consulta sem dados sensíveis, atualização de nome, upload de foto (JPG/PNG/WebP e limite de 2 MB), avaliações e nota média, 400/401/403/404/413 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, início em hora cheia ou meia hora, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de e-mail ou de notificação após o commit sem derrubar a operação | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |

@@ -2,6 +2,7 @@ import { DataSource } from 'typeorm';
 import { MinhaAgendaService } from './minha-agenda.service.js';
 import { Agendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
 
@@ -17,7 +18,10 @@ describe('MinhaAgendaService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    manager.findOne.mockResolvedValue({ id: profissionalId });
+    manager.findOne.mockImplementation(async (entidade) =>
+      entidade === Estabelecimento
+        ? { id: 'estabelecimento-1', horarioAbertura: '08:00:00', horarioFechamento: '19:00:00' }
+        : { id: profissionalId, estabelecimentoId: 'estabelecimento-1' });
     manager.find.mockResolvedValue([]);
     manager.create.mockImplementation((_entidade, dados) => dados);
     manager.save.mockImplementation(async (dados) => ({ ...dados, id: 'disponibilidade-1' }));
@@ -141,6 +145,26 @@ describe('MinhaAgendaService', () => {
     const criada = await service.criarDisponibilidade(usuarioId, dto);
     expect(manager.create).toHaveBeenCalledWith(DisponibilidadeProfissional, { ...dto, profissionalId });
     expect(criada).toEqual({ ...dto, profissionalId, id: 'disponibilidade-1' });
+  });
+
+  it('confere a disponibilidade nova com o funcionamento e os horários do mesmo dia', async () => {
+    await service.criarDisponibilidade(usuarioId, { diaSemana: 2, horaInicio: '13:00', horaFim: '18:00' });
+    expect(manager.findOne).toHaveBeenCalledWith(Estabelecimento, {
+      where: { id: 'estabelecimento-1' }, select: { id: true, horarioAbertura: true, horarioFechamento: true },
+    });
+    expect(manager.find).toHaveBeenCalledWith(DisponibilidadeProfissional, { where: { profissionalId, diaSemana: 2 } });
+  });
+
+  it.each([
+    [{ horaInicio: '18:00', horaFim: '13:00' }, 'O horário final precisa ser posterior ao horário inicial.'],
+    [{ horaInicio: '13:00', horaFim: '20:00' }, 'O horário precisa estar dentro do funcionamento do estabelecimento (08:00 às 19:00).'],
+    [{ horaInicio: '11:00', horaFim: '14:00' }, 'Este horário se sobrepõe a outro já cadastrado na terça-feira (08:00 às 12:00).'],
+  ])('recusa %o com 400 e não grava', async (horas, mensagem) => {
+    manager.find.mockResolvedValue([{ id: 'd1', diaSemana: 2, horaInicio: '08:00:00', horaFim: '12:00:00' }]);
+    await expect(service.criarDisponibilidade(usuarioId, { diaSemana: 2, ...horas })).rejects.toMatchObject({
+      status: 400, message: mensagem,
+    });
+    expect(manager.save).not.toHaveBeenCalled();
   });
 
   it('remove só a disponibilidade do profissional do token', async () => {

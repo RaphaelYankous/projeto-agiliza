@@ -12,6 +12,7 @@ import { PainelGestor } from './pages/Gestor/Painel'
 import { AgendaEquipe } from './pages/Gestor/AgendaEquipe'
 import { PerfilGestor } from './pages/Gestor/PerfilGestor'
 import { MeusDadosGestor } from './pages/Gestor/MeusDadosGestor'
+import { HorariosDoProfissional } from './pages/Gestor/HorariosDoProfissional'
 import { NovoProfissional } from './pages/NovoProfissional'
 import { EditarProfissional } from './pages/EditarProfissional'
 import { Profissionais } from './pages/Profissionais'
@@ -56,6 +57,7 @@ function App() {
                 <Route path="/gestor/profissionais" element={<Profissionais />} />
                 <Route path="/gestor/profissionais/novo" element={<NovoProfissional />} />
                 <Route path="/gestor/profissionais/:id/editar" element={<EditarProfissional />} />
+                <Route path="/gestor/profissionais/:id/horarios" element={<HorariosDoProfissional />} />
                 <Route path="/gestor/servicos" element={<Servicos />} />
                 <Route path="/gestor/servicos/novo" element={<NovoServico />} />
                 <Route path="/gestor/servicos/:id/editar" element={<EditarServico />} />
