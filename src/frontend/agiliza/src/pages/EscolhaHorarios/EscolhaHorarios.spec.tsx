@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderizarComRotas } from '../../test/renderizar'
+import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
 import { API, servidor } from '../../test/servidor'
 import { EscolhaHorarios } from '.'
 
@@ -26,7 +26,13 @@ function responder({
 }
 
 const renderizar = (rota = ROTA) =>
-  renderizarComRotas(<Route path="/cliente/horarios" element={<EscolhaHorarios />} />, { rota })
+  renderizarComRotas(
+    <>
+      <Route path="/cliente/horarios" element={<EscolhaHorarios />} />
+      <Route path="/cliente/agendamentos" element={<PaginaAtual nome="Meus agendamentos" />} />
+    </>,
+    { rota },
+  )
 
 async function horariosDaGrade() {
   const grade = await screen.findByLabelText('Horários do dia')
@@ -98,5 +104,69 @@ describe('Escolha de horários', () => {
 
     expect(screen.getByText('Escolha um profissional e um serviço para ver os horários.')).toBeInTheDocument()
     expect(screen.queryByLabelText('Horários do dia')).not.toBeInTheDocument()
+  })
+
+  async function escolherNoveHoras() {
+    const botoes = await horariosDaGrade()
+    await userEvent.click(botoes.find((botao) => rotulo(botao) === '09:00')!)
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar as 09:00' }))
+  }
+
+  it('confirma o agendamento e leva para Meus agendamentos com o aviso de sucesso', async () => {
+    let corpo: unknown
+    responder()
+    servidor.use(
+      http.post(`${API}/agendamentos`, async ({ request }) => {
+        corpo = await request.json()
+        return HttpResponse.json({ id: 'agend-1' }, { status: 201 })
+      }),
+    )
+    renderizar()
+
+    await escolherNoveHoras()
+
+    expect(
+      await screen.findByText('Meus agendamentos em /cliente/agendamentos com o aviso: Agendamento confirmado com sucesso.'),
+    ).toBeInTheDocument()
+    expect(corpo).toEqual({ profissionalId: 'prof-1', servicoId: 'serv-1', dataHoraInicio: '2030-10-21T09:00:00' })
+  })
+
+  it('mostra a mensagem do backend quando a confirmação é recusada e atualiza a grade', async () => {
+    const horariosPorDia = { '2030-10-21': ['09:00', '10:30'] }
+    responder({ horariosPorDia })
+    servidor.use(
+      http.post(`${API}/agendamentos`, () => {
+        horariosPorDia['2030-10-21'] = ['10:30']
+        return HttpResponse.json(
+          { statusCode: 409, message: 'O horário selecionado não está mais disponível.' },
+          { status: 409 },
+        )
+      }),
+    )
+    renderizar()
+
+    await escolherNoveHoras()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O horário selecionado não está mais disponível.')
+    await vi.waitFor(async () => {
+      const nove = (await horariosDaGrade()).find((botao) => rotulo(botao) === '09:00')!
+      expect(nove).toBeDisabled()
+    })
+    expect(screen.getByRole('button', { name: 'Selecione um horário' })).toBeDisabled()
+  })
+
+  it.each([
+    [400, { message: 'O horário do agendamento deve estar no futuro.' }, 'O horário do agendamento deve estar no futuro.'],
+    [404, { message: 'Serviço com ID serv-1 não encontrado.' }, 'Serviço com ID serv-1 não encontrado.'],
+    [403, { message: 'Forbidden resource' }, 'Só clientes podem fazer agendamentos.'],
+    [500, {}, 'Não foi possível confirmar o agendamento agora. Tente novamente em instantes.'],
+  ])('com resposta %i mostra a mensagem certa', async (status, corpo, mensagem) => {
+    responder()
+    servidor.use(http.post(`${API}/agendamentos`, () => HttpResponse.json(corpo, { status })))
+    renderizar()
+
+    await escolherNoveHoras()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(mensagem)
   })
 })

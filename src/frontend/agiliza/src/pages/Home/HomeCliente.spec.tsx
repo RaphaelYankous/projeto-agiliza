@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw'
 import type { ReactNode } from 'react'
 import { Route } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderizarComRotas } from '../../test/renderizar'
+import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
 import { API, servidor } from '../../test/servidor'
 import { HomeCliente } from './HomeCliente'
 
@@ -52,7 +52,13 @@ function localizacao(resposta: { coords?: { latitude: number; longitude: number 
   })
 }
 
-const renderizar = () => renderizarComRotas(<Route path="/" element={<HomeCliente />} />)
+const renderizar = () =>
+  renderizarComRotas(
+    <>
+      <Route path="/" element={<HomeCliente />} />
+      <Route path="/estabelecimentos/:id" element={<PaginaAtual nome="Detalhe" />} />
+    </>,
+  )
 const nomesDosCartoes = () => screen.getAllByRole('heading', { level: 3 }).map((titulo) => titulo.textContent)
 
 describe('Home do cliente', () => {
@@ -78,6 +84,17 @@ describe('Home do cliente', () => {
     expect(await screen.findByText('Corte, Barba, Sobrancelha')).toBeInTheDocument()
     const cartao = screen.getByRole('heading', { name: 'Barbearia São José' }).closest('li')!
     expect(cartao.querySelector('img')).toHaveAttribute('src', expect.stringContaining('/estabelecimentos/perto/foto?v='))
+  })
+
+  it('abre a página do estabelecimento ao clicar no cartão', async () => {
+    responder()
+    renderizar()
+
+    const link = await screen.findByRole('link', { name: /Barbearia São José/ })
+    expect(link).toHaveAttribute('href', '/estabelecimentos/perto')
+    await userEvent.click(link)
+
+    expect(screen.getByText('Detalhe em /estabelecimentos/perto')).toBeInTheDocument()
   })
 
   it('com a localização, centraliza o mapa no usuário e ordena pelos mais próximos', async () => {

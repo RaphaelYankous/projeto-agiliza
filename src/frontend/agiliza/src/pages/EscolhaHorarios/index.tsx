@@ -188,6 +188,15 @@ export function EscolhaHorarios() {
       navigate('/cliente/agendamentos', { state: { aviso: { tipo: 'success', mensagem: 'Agendamento confirmado com sucesso.' } } })
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : 'Não foi possível confirmar o agendamento.')
+      setSelecionado('')
+      try {
+        const resposta = await api.get<string[]>(`/profissionais/${profissionalId}/horarios-disponiveis`, {
+          params: { data: dia, servicoId },
+        })
+        setHorarios(resposta.data.map(formatarHora))
+      } catch {
+        setHorarios([])
+      }
     } finally {
       setSalvando(false)
     }

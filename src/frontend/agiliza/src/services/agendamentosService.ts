@@ -69,6 +69,12 @@ function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoErr
   const { status, data } = erro.response
   const mensagem = typeof data?.message === 'string' ? data.message : ''
 
+  if (acao === 'criar') {
+    if (status === 403) return new AgendamentoError('Só clientes podem fazer agendamentos.')
+    if (mensagem && [400, 404, 409].includes(status)) return new AgendamentoError(mensagem)
+    return new AgendamentoError('Não foi possível confirmar o agendamento agora. Tente novamente em instantes.')
+  }
+
   if (status === 409) {
     return new AgendamentoError(mensagem || 'Este agendamento não pode mais ser cancelado.')
   }
@@ -76,5 +82,5 @@ function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoErr
   if (status === 403) {
     return new AgendamentoError('Você não tem permissão para cancelar este agendamento.')
   }
-  return new AgendamentoError(`Não foi possível ${acao === 'criar' ? 'confirmar' : acao} o agendamento agora. Tente novamente em instantes.`)
+  return new AgendamentoError(`Não foi possível ${acao} o agendamento agora. Tente novamente em instantes.`)
 }

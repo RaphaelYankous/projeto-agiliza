@@ -330,6 +330,9 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/minha-agenda/bloqueios` | Lista os bloqueios do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `POST` | `/api/minha-agenda/bloqueios` | Cadastra um bloqueio de horário ou de dia inteiro na agenda do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `DELETE` | `/api/minha-agenda/bloqueios/{id}` | Remove um bloqueio do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `GET` | `/api/minha-agenda/disponibilidades` | Lista a disponibilidade semanal do profissional autenticado | Sim | Leticia Beatriz da Silva |
+| `POST` | `/api/minha-agenda/disponibilidades` | Cadastra um horário semanal do profissional autenticado | Sim | Leticia Beatriz da Silva |
+| `DELETE` | `/api/minha-agenda/disponibilidades/{id}` | Remove um horário semanal do profissional autenticado | Sim | Leticia Beatriz da Silva |
 | `GET` | `/api/meu-perfil-profissional` | Perfil e catálogo do estabelecimento do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `PATCH` | `/api/meu-perfil-profissional` | Atualização do nome e sobrenome do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `PATCH` | `/api/meu-perfil-profissional/foto` | Substituição da foto do profissional autenticado (`multipart/form-data`) | Sim | Vinícius Claret Nunes |
@@ -337,6 +340,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/meu-perfil-cliente` | Dados do perfil (nome, sobrenome e e-mail) do cliente autenticado | Sim | João Pedro Lopes  |
 | `GET` | `/api/meu-perfil-cliente/fidelidade` | Pontos de fidelidade e meta do próximo resgate do cliente autenticado | Sim | João Pedro Lopes |
 | `GET` | `/api/usuarios/me/foto` | Foto de perfil do usuário autenticado, de qualquer perfil | Sim | Pedro Dias |
+| `GET` | `/api/notificacoes` | Lista as notificações do usuário autenticado, de qualquer perfil | Sim | Leticia Beatriz da Silva |
+| `PATCH` | `/api/notificacoes/{id}/lida` | Marca uma notificação do usuário autenticado como lida | Sim | Leticia Beatriz da Silva |
 
 O `PATCH /api/agendamentos/{id}` recebe um status inteiro: `0` (pendente), `1`
 (confirmado), `2` (concluído) ou `3` (cancelado). Ao concluir, a API credita os pontos
@@ -1904,6 +1909,14 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
   ```
   A exclusão considera o `profissional_id` do token; um bloqueio de outro profissional também resulta em `404`.
 
+#### Endpoint: `/api/minha-agenda/disponibilidades` (Disponibilidade semanal)
+- **Métodos**: `GET` (lista), `POST` (cadastra) e `DELETE /{id}` (remove).
+- **Autenticação**: Sim (perfil `profissional`). O profissional vem do token; cliente e gestor recebem `403`, e um usuário sem vínculo de profissional recebe `404`.
+- **Payload do `POST`**: `{ "diaSemana": 1, "horaInicio": "09:00", "horaFim": "18:00" }`, com `diaSemana` de `0` (domingo) a `6` (sábado) e horários no formato `HH:mm`. Valores fora disso respondem `400`.
+- **Resposta do `GET` (`200 OK`)**: as janelas do profissional ordenadas por dia e início, cada uma com `id`, `diaSemana`, `horaInicio`, `horaFim` e `ativo`.
+- **Resposta do `POST`**: `201 Created` com a janela criada. **Resposta do `DELETE`**: `204 No Content`; uma janela de outro profissional resulta em `404` (`"Disponibilidade não encontrada."`).
+- Usado pela tela "Disponibilidade" do profissional (`/horarios`). O cálculo de horários disponíveis (`/api/profissionais/{id}/horarios-disponiveis`) usa essas janelas.
+
 #### Endpoint: `/api/meu-perfil-profissional` (Perfil do profissional)
 - **Método**: `GET`
 - **Autenticação**: Sim (perfil `profissional`)
@@ -2057,6 +2070,43 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 </details>
 
 ---
+
+<details>
+
+<summary><b>3.2.12. Notificações</b></summary>
+
+### 3.2.12. Notificações
+
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/notificacoes/`](../src/backend/agiliza-api/src/notificacoes/), tabela `notificacoes` (*migration* `1791600000000-CreateNotificacoesTable`).
+
+- **Quando são criadas**: depois do commit de `POST /api/agendamentos` (tipo `agendamento_criado`, título "Novo agendamento") e de `DELETE /api/agendamentos/{id}` (tipo `agendamento_cancelado`, título "Agendamento cancelado"). Cada evento gera uma notificação para o cliente, uma para o profissional e uma para o gestor do estabelecimento, com a mensagem `"<serviço> em <data e hora> foi criado."` ou `"... foi cancelado."`. Se o registro falhar, o erro só vai para o log e o agendamento ou o cancelamento continua valendo.
+
+#### Endpoint: `/api/notificacoes` (Lista)
+- **Método**: `GET`
+- **Autenticação**: Sim, qualquer perfil. Lista só as notificações do usuário do token.
+- **Resposta Sucesso (`200 OK`)**: as 50 mais recentes, da mais nova para a mais antiga.
+  ```json
+  [
+    {
+      "id": "b4c1...",
+      "tipo": "agendamento_criado",
+      "titulo": "Novo agendamento",
+      "mensagem": "Corte em 21/10/2030 10:00 foi criado.",
+      "lida": false,
+      "criadaEm": "2030-10-20T08:00:00.000Z"
+    }
+  ]
+  ```
+
+#### Endpoint: `/api/notificacoes/{id}/lida` (Marcar como lida)
+- **Método**: `PATCH`
+- **Autenticação**: Sim, qualquer perfil.
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erro (`404 Not Found`)**: `"Notificação não encontrada."`, também quando a notificação é de outro usuário.
+
+</details>
+
+---
  
 
 ### 3.3. Segurança e Autorização
@@ -2144,7 +2194,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **660 testes unitários em 40 arquivos e 506 de 521 testes HTTP em 13 arquivos**. Os 15 que falham estão em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202).
+Na verificação passaram **705 testes unitários em 42 arquivos e 536 de 571 testes HTTP em 14 arquivos**. Os 35 que falham já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
