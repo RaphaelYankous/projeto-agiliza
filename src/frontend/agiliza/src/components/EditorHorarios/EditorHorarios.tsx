@@ -33,13 +33,15 @@ const emOrdem = (horarios: HorarioDaLista[]) =>
 
 export function EditorHorarios({
   horarios,
-  funcionamento,
+  funcionamento: funcionamentoInformado,
   carregando = false,
   tituloLista = 'Horários cadastrados',
   confirmarRemocao = false,
   aoAdicionar,
   aoRemover,
 }: EditorHorariosProps) {
+  const funcionamento =
+    funcionamentoInformado?.horarioAbertura && funcionamentoInformado.horarioFechamento ? funcionamentoInformado : undefined
   const [diaSemana, setDiaSemana] = useState(1)
   const [horaInicio, setHoraInicio] = useState(funcionamento ? horaCurta(funcionamento.horarioAbertura) : '08:00')
   const [horaFim, setHoraFim] = useState(funcionamento ? horaCurta(funcionamento.horarioFechamento) : '20:00')

@@ -42,6 +42,13 @@ describe('EditorHorarios', () => {
     expect(screen.getByLabelText('Fim')).toHaveValue('20:00')
   })
 
+  it('ignora um funcionamento sem abertura ou fechamento', () => {
+    montar({ funcionamento: { horarioAbertura: '', horarioFechamento: '19:00:00' } })
+
+    expect(screen.queryByText(/Funcionamento do estabelecimento/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Início')).toHaveValue('08:00')
+  })
+
   it('lista os horários em ordem de dia e início', () => {
     montar({ horarios: [SEGUNDA, { ...SEGUNDA, id: 'h3', horaInicio: '07:00:00', horaFim: '08:00:00' }, DOMINGO] })
 
