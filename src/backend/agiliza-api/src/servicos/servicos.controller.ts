@@ -41,16 +41,11 @@ export class ServicosController {
   }
 
   @Get()
-  @Roles(Role.GESTOR)
   @ApiOperation({ summary: 'Lista todos os serviços de um estabelecimento' })
   findAll(
     @Param('estabelecimentoId') estabelecimentoId: string,
-    @CurrentUser() user: JwtPayload,
   ) {
-    return this.servicosService.findAllByEstabelecimento(
-      estabelecimentoId,
-      user.sub,
-    );
+    return this.servicosService.findAllPublicos(estabelecimentoId);
   }
 
   @Get(':id')

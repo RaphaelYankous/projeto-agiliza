@@ -27,6 +27,7 @@ import { AgendasModule } from './agenda/agenda.module.js';
 import { EstabelecimentosModule } from './estabelecimentos/estabelecimentos.module.js';
 import { PerfilProfissionalModule } from './perfil-profissional/perfil-profissional.module.js';
 import { PerfilClienteModule } from './perfil-cliente/perfil-cliente.module.js';
+import { NotificacoesModule } from './notificacoes/notificacoes.module.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -78,6 +79,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     PerfilProfissionalModule,
      EstabelecimentosModule,
      PerfilClienteModule
+    ,NotificacoesModule
   ],
   providers: [IsUnique],
 })

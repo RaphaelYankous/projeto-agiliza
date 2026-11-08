@@ -60,6 +60,10 @@ export class ServicosService {
     });
   }
 
+  async findAllPublicos(estabelecimentoId: string): Promise<Servico[]> {
+    return this.servicoRepository.find({ where: { estabelecimentoId } });
+  }
+
   async findOne(
     estabelecimentoId: string,
     gestorId: string,

@@ -163,6 +163,19 @@ export class ProfissionaisService {
     return profissionais.map(resumirProfissional);
   }
 
+  async findAllPublicos(estabelecimentoId: string): Promise<ProfissionalResumo[]> {
+    const profissionais = await this.profissionalRepository.find({
+      where: { estabelecimentoId },
+      relations: { servicos: true },
+      order: { usuario: { nome: 'ASC', sobrenome: 'ASC' } },
+    });
+    await preencherFotos(
+      this.profissionalRepository.manager,
+      profissionais.map((profissional) => profissional.usuario),
+    );
+    return profissionais.map(resumirProfissional);
+  }
+
   async findOne(
     estabelecimentoId: string,
     gestorId: string,

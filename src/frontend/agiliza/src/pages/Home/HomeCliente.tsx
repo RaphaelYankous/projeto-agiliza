@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { divIcon } from 'leaflet'
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
+import { Link } from 'react-router'
 import 'leaflet/dist/leaflet.css'
 import { Icone } from '../../components/Icone'
 import { Chip } from '../../components/Chip'
@@ -269,11 +270,13 @@ export function HomeCliente() {
 
               return (
                 <li key={e.id} className={styles.cartaoEstabelecimento}>
-                  <div className={styles.foto} aria-hidden="true" />
-                  <div className={styles.dados}>
-                    <h3 className={styles.nomeEstabelecimento}>{e.nome}</h3>
-                    {detalhes && <p className={styles.detalhes}>{detalhes}</p>}
-                  </div>
+                  <Link to={`/estabelecimentos/${e.id}`} className={styles.linkEstabelecimento}>
+                    <div className={styles.foto} aria-hidden="true" />
+                    <div className={styles.dados}>
+                      <h3 className={styles.nomeEstabelecimento}>{e.nome}</h3>
+                      {detalhes && <p className={styles.detalhes}>{detalhes}</p>}
+                    </div>
+                  </Link>
                 </li>
               )
             })}

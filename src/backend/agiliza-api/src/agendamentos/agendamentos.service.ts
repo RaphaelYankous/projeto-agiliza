@@ -18,6 +18,7 @@ import { CreateAgendamentoDto } from './dto/create-agendamento.dto.js';
 import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js';
 import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import { UpdateAgendamentoStatusDto } from './dto/update-agendamento-status.dto.js';
+import { NotificacoesService } from '../notificacoes/notificacoes.service.js';
 
 const MS_POR_MINUTO = 60_000;
 
@@ -57,6 +58,7 @@ export class AgendamentosService {
     private readonly dataSource: DataSource,
     private readonly emailService: EmailService,
     private readonly fidelidadeService: FidelidadeService,
+    private readonly notificacoesService: NotificacoesService,
   ) {}
 
   // Lista os agendamentos do cliente do token, do mais recente ao mais antigo.
@@ -184,6 +186,7 @@ export class AgendamentosService {
 
     // E-mail só depois do commit.
     await this.notificar('cancelado', emailAgendamento.agendamento, emailAgendamento.cliente);
+    await this.notificacoesService.criarParaAgendamento(id, 'agendamento_cancelado');
   }
 
   // Erro no e-mail só vai para o log, não afeta o agendamento.
@@ -351,6 +354,7 @@ export class AgendamentosService {
 
     // E-mail só depois do commit.
     await this.notificar('criado', salvo, clienteDoAgendamento);
+    await this.notificacoesService.criarParaAgendamento(salvo.id, 'agendamento_criado');
     return salvo;
   }
   async updateStatus(id: string, dto: UpdateAgendamentoStatusDto): Promise<Agendamento> {

@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Alert } from '../../components/Alert'
 import { Icone } from '../../components/Icone'
 import {
   buscarEstabelecimentoPorId,
+  listarServicosPublicos,
   type EstabelecimentoDetalhe,
+  type ServicoPublico,
 } from '../../services/estabelecimentoService'
+import { listarProfissionaisPublicos, type ProfissionalDaLista } from '../../services/profissionaisService'
+import { listarDisponibilidadesPublicas } from '../../services/agendaProfissionalService'
 import styles from './Estabelecimento.module.css'
 
 type Estado =
@@ -23,7 +27,13 @@ function urlSegura(valor: string): string | null {
 
 export function Estabelecimento() {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const [estado, setEstado] = useState<Estado>({ status: 'carregando' })
+  const [servicos, setServicos] = useState<ServicoPublico[]>([])
+  const [profissionais, setProfissionais] = useState<ProfissionalDaLista[]>([])
+  const [servicoSelecionado, setServicoSelecionado] = useState('')
+  const [profissionalSelecionado, setProfissionalSelecionado] = useState('')
+  const [profissionaisDisponiveis, setProfissionaisDisponiveis] = useState<string[]>([])
 
   useEffect(() => {
     if (!id) return
@@ -31,7 +41,26 @@ export function Estabelecimento() {
 
     buscarEstabelecimentoPorId(id)
       .then((estabelecimento) => {
-        if (ativo) setEstado({ status: 'pronto', estabelecimento })
+        if (ativo) {
+          setEstado({ status: 'pronto', estabelecimento })
+          Promise.all([listarServicosPublicos(estabelecimento.id), listarProfissionaisPublicos(estabelecimento.id)])
+            .then(async ([listaServicos, listaProfissionais]) => {
+              if (ativo) {
+                setServicos(listaServicos)
+                setProfissionais(listaProfissionais)
+                setServicoSelecionado(listaServicos[0]?.id ?? listaProfissionais[0]?.servicos[0]?.id ?? '')
+                const disponibilidades = await Promise.all(listaProfissionais.map(async (profissional) =>
+                  listarDisponibilidadesPublicas(profissional.id).catch(() => []),
+                ))
+                const idsDisponiveis = listaProfissionais
+                  .filter((_, indice) => disponibilidades[indice].some((item) => item.ativo))
+                  .map((profissional) => profissional.id)
+                setProfissionaisDisponiveis(idsDisponiveis)
+                setProfissionalSelecionado(idsDisponiveis[0] ?? '')
+              }
+            })
+            .catch(() => { if (ativo) { setServicos([]); setProfissionais([]) } })
+        }
       })
       .catch((erro: unknown) => {
         if (!ativo) return
@@ -65,6 +94,8 @@ export function Estabelecimento() {
   }
 
   const { estabelecimento } = estado
+  const profissional = profissionais.find((item) => item.id === profissionalSelecionado)
+  const servico = servicos.find((item) => item.id === servicoSelecionado) ?? profissional?.servicos[0] ?? servicos[0]
 
   return (
     <section className={styles.pagina}>
@@ -83,6 +114,12 @@ export function Estabelecimento() {
           <p className={styles.descricao}>{estabelecimento.descricao}</p>
         )}
       </header>
+
+      <div className={styles.galeria}>
+        {(estabelecimento.fotos ?? []).length > 0 ? estabelecimento.fotos?.map((foto) => (
+          <img key={foto} src={foto} alt={`Foto de ${estabelecimento.nome}`} />
+        )) : <div className={styles.galeriaVazia} aria-hidden="true">{estabelecimento.nome.slice(0, 2).toUpperCase()}</div>}
+      </div>
 
       <div className={styles.cartao}>
         <div className={styles.campo}>
@@ -135,6 +172,42 @@ export function Estabelecimento() {
           </div>
         )}
       </div>
+
+      <section className={styles.escolha}>
+        <h2>Nossos serviços</h2>
+        <p>Escolha primeiro o serviço, depois o profissional e o horário.</p>
+        <div className={styles.opcoes}>
+          {servicos.map((item) => <button key={item.id} type="button" className={item.id === servicoSelecionado ? styles.opcaoAtiva : ''} onClick={() => setServicoSelecionado(item.id)}>
+            <strong>{item.nome}</strong><small>{item.preco ? `R$ ${(item.preco / 100).toFixed(2).replace('.', ',')}` : ''} · {item.duracao} min</small>
+          </button>)}
+        </div>
+        {profissionais.length > 0 && <>
+          <h2>Escolha o profissional</h2>
+          <div className={styles.opcoes}>
+            {profissionais.map((item) => {
+              const disponivel = profissionaisDisponiveis.includes(item.id)
+              return <button key={item.id} type="button" disabled={!disponivel} className={item.id === profissionalSelecionado ? styles.opcaoAtiva : ''} onClick={() => setProfissionalSelecionado(item.id)}>
+              {item.foto ? <img src={item.foto} alt="" /> : <span>{item.nome.slice(0, 1)}</span>}
+              <strong>{item.nome} {item.sobrenome}{!disponivel && ' · Indisponível'}</strong>
+            </button>})}
+          </div>
+        </>}
+      </section>
+
+      <section className={styles.agendamento}>
+        <div>
+          <h2>Agende seu atendimento</h2>
+          <p>Escolha um serviço e encontre o melhor horário para você.</p>
+        </div>
+        <button
+          type="button"
+          className={styles.botaoAgendar}
+          disabled={!profissional || !servico}
+          onClick={() => profissional && servico && navigate(`/cliente/horarios?profissionalId=${profissional.id}&servicoId=${servico.id}`, { state: { origem: `/estabelecimentos/${estabelecimento.id}` } })}
+        >
+          {profissional && servico ? 'Agendar horário' : 'Agendamento indisponível'}
+        </button>
+      </section>
     </section>
   )
 }

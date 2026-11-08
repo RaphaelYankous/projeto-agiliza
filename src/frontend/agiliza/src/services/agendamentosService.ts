@@ -26,7 +26,7 @@ export function podeCancelar(status: StatusAgendamento): boolean {
   return status === STATUS_AGENDAMENTO.PENDENTE || status === STATUS_AGENDAMENTO.CONFIRMADO
 }
 
-type AcaoAgendamento = 'carregar' | 'cancelar'
+type AcaoAgendamento = 'carregar' | 'cancelar' | 'criar'
 
 export class AgendamentoError extends Error {}
 
@@ -36,6 +36,18 @@ export async function listarMeusAgendamentos(): Promise<AgendamentoDoCliente[]> 
     return data
   } catch (erro) {
     throw erroDeAgendamento(erro, 'carregar')
+  }
+}
+
+export async function criarAgendamento(dados: {
+  profissionalId: string
+  servicoId: string
+  dataHoraInicio: string
+}): Promise<void> {
+  try {
+    await api.post('/agendamentos', dados)
+  } catch (erro) {
+    throw erroDeAgendamento(erro, 'criar')
   }
 }
 
@@ -50,7 +62,7 @@ export async function cancelarAgendamento(id: string): Promise<void> {
 function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoError {
   if (!isAxiosError(erro) || !erro.response) {
     return new AgendamentoError(
-      `Não foi possível ${acao} o agendamento. Verifique sua conexão e tente novamente.`,
+      `Não foi possível ${acao === 'criar' ? 'confirmar' : acao} o agendamento. Verifique sua conexão e tente novamente.`,
     )
   }
 
@@ -64,5 +76,5 @@ function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoErr
   if (status === 403) {
     return new AgendamentoError('Você não tem permissão para cancelar este agendamento.')
   }
-  return new AgendamentoError(`Não foi possível ${acao} o agendamento agora. Tente novamente em instantes.`)
+  return new AgendamentoError(`Não foi possível ${acao === 'criar' ? 'confirmar' : acao} o agendamento agora. Tente novamente em instantes.`)
 }
