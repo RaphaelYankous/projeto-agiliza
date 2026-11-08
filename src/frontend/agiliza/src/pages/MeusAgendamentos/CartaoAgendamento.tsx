@@ -27,9 +27,20 @@ type CartaoAgendamentoProps = {
   agendamento: AgendamentoDoCliente
   cancelavel: boolean
   aoCancelar: (agendamento: AgendamentoDoCliente) => void
+  // Nota que o cliente já deu a este atendimento, se houver.
+  notaAvaliacao?: number
+  avaliavel?: boolean
+  aoAvaliar?: (agendamento: AgendamentoDoCliente) => void
 }
 
-export function CartaoAgendamento({ agendamento, cancelavel, aoCancelar }: CartaoAgendamentoProps) {
+export function CartaoAgendamento({
+  agendamento,
+  cancelavel,
+  aoCancelar,
+  notaAvaliacao,
+  avaliavel = false,
+  aoAvaliar,
+}: CartaoAgendamentoProps) {
   const { estabelecimento, servico, status, dataHoraInicio } = agendamento
 
   return (
@@ -60,6 +71,27 @@ export function CartaoAgendamento({ agendamento, cancelavel, aoCancelar }: Carta
             onClick={() => aoCancelar(agendamento)}
           >
             Cancelar
+          </ActionButton>
+        )}
+        {notaAvaliacao !== undefined && (
+          <button
+            type="button"
+            className={styles.avaliado}
+            aria-label={`Ver avaliação de ${servico.nome} em ${estabelecimento.nome}: nota ${notaAvaliacao} de 5`}
+            onClick={() => aoAvaliar?.(agendamento)}
+          >
+            <Icone nome="estrela" tamanho={14} preenchido />
+            Avaliado {notaAvaliacao}
+          </button>
+        )}
+        {avaliavel && notaAvaliacao === undefined && aoAvaliar && (
+          <ActionButton
+            variant="outline"
+            className={styles.avaliar}
+            aria-label={`Avaliar atendimento de ${servico.nome} em ${estabelecimento.nome}`}
+            onClick={() => aoAvaliar(agendamento)}
+          >
+            Avaliar
           </ActionButton>
         )}
       </div>
