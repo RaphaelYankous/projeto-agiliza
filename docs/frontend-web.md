@@ -36,6 +36,9 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Telas de Serviços: home com listagem em cards, cadastro, edição e exclusão (issue #173, PRs #194/#198) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `servicosService.ts` (listar, buscar, cadastrar, atualizar e excluir com `ServicoError`) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Meus agendamentos: lista com abas Próximos/Histórico e cancelamento (commits 7b46748 e 2177409) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Meus agendamentos](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Avaliar atendimento: nota, comentário e foto, com bloqueio de avaliação repetida (issue #164) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Avaliar atendimento](#21-telas-implementadas) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `agendamentosService.ts` (listar os agendamentos do cliente e cancelar, com `AgendamentoError`) e `avaliacoesService.ts` (listar, enviar e buscar a foto, com `AvaliacaoError`) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Avaliar atendimento](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos (Jest / Testing Library / Cypress) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.1](#41-arquivos-de-testes) | [ ] |
 | **H35c** | `T3.7` | `ATV3.1` | Configuração de Build, Otimização (Assets, Caching) e Docker | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web) | [ ] |
@@ -99,6 +102,61 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
     *   **Estados:** "Carregando agendamentos…" enquanto a lista carrega; um alerta de erro se a consulta falhar; e uma mensagem própria de lista vazia em cada aba.
 *   **Chamadas à API:** centralizadas em [`services/agendamentosService.ts`](../src/frontend/agiliza/src/services/agendamentosService.ts) (`listarMeusAgendamentos` e `cancelarAgendamento`), que traduzem os erros da API em `AgendamentoError`. A lista é carregada pelo hook [`useMeusAgendamentos`](../src/frontend/agiliza/src/hooks/useMeusAgendamentos.ts). O status usa os mesmos valores numéricos do enum `StatusAgendamento` do backend (0 pendente, 1 confirmado, 2 concluído, 3 cancelado).
 *   **Itens acrescentados a arquivos compartilhados:** o ícone `relogio` em [`components/Icone/`](../src/frontend/agiliza/src/components/Icone/), a função `formatarDataHora` em [`utils/formatacao.ts`](../src/frontend/agiliza/src/utils/formatacao.ts) e o caminho do item "Agenda" do cliente em [`routes/menuPorPerfil.ts`](../src/frontend/agiliza/src/routes/menuPorPerfil.ts).
+
+### Telas do cliente: Avaliar atendimento
+
+*   **Acesso pela lista:** em **Meus agendamentos**, o cartão de um atendimento **concluído** ganha o botão **Avaliar**, que leva a `/cliente/agendamentos/:id/avaliar`. Se o cliente já avaliou, o botão é trocado pelo selo **Avaliado N** (estrela e nota), que leva à mesma tela em modo de leitura. Enquanto as avaliações carregam, nenhum dos dois aparece, para o botão não piscar antes do selo. A rota fica dentro de `RotaPorPerfil perfis={['cliente']}`, com o mesmo comportamento das outras telas do cliente.
+*   **Avaliar atendimento** (`/cliente/agendamentos/:id/avaliar` — [`src/frontend/agiliza/src/pages/AvaliarAtendimento/`](../src/frontend/agiliza/src/pages/AvaliarAtendimento/), issue #164): mostra o resumo do atendimento (estabelecimento, serviço e data) e o formulário [`FormularioAvaliacao`](../src/frontend/agiliza/src/pages/AvaliarAtendimento/FormularioAvaliacao.tsx).
+    *   **Campos:** a nota de 1 a 5 estrelas (obrigatória), um comentário opcional de até 500 caracteres, com contador, e uma foto opcional (botão **+ foto**).
+    *   **Validação no envio:** sem nota, o envio é barrado com "Escolha uma nota de 1 a 5.". A foto é conferida no navegador (JPG, PNG ou WebP, até 2 MB) por `validarFoto`, e o erro aparece junto ao campo, sem anexar o arquivo.
+    *   **Envio:** `POST /api/avaliacoes/agendamento/{id}` em `multipart/form-data`, com `nota`, `comentario` (só se preenchido) e `foto` (só se escolhida). No sucesso, o cliente volta a **Meus agendamentos**, que exibe "Avaliação enviada. Obrigado!" pelo aviso de navegação no `state` da rota.
+    *   **Avaliação repetida:** cada atendimento só pode ser avaliado uma vez. Quem abre a tela de um atendimento já avaliado vê "Este atendimento já foi avaliado", com a nota, o comentário e a foto enviados, e nenhum formulário. Se a API responder 409 no envio (por exemplo, avaliado em outra aba), a tela troca o formulário por esse mesmo aviso.
+    *   **Estados:** "Carregando atendimento…" enquanto as listas carregam; alerta de erro se a consulta falhar; "Atendimento não encontrado." para um `id` que não é do cliente; "Só é possível avaliar atendimentos concluídos." para atendimento pendente, confirmado ou cancelado; e um alerta acima do botão **Enviar avaliação** para os erros do envio, que aparece com "Enviando…" enquanto a chamada está em andamento.
+*   **Chamadas à API:** centralizadas em [`services/avaliacoesService.ts`](../src/frontend/agiliza/src/services/avaliacoesService.ts) (`listarMinhasAvaliacoes`, `enviarAvaliacao`, `buscarFotoAvaliacao` e `validarFoto`), que traduzem os erros 400, 403, 404, 409 e 413 e a falha de rede em `AvaliacaoError`. A foto da avaliação é privada e exige o token, por isso é baixada como arquivo e exibida por [`FotoAvaliacao`](../src/frontend/agiliza/src/pages/AvaliarAtendimento/FotoAvaliacao.tsx), e não por `<img src>` direto. A lista de avaliações do cliente vem do hook [`useMinhasAvaliacoes`](../src/frontend/agiliza/src/hooks/useMinhasAvaliacoes.ts).
+*   **Componentes reutilizáveis criados:** `SeletorEstrelas` ([`components/SeletorEstrelas/`](../src/frontend/agiliza/src/components/SeletorEstrelas/)), com cinco estrelas em `radiogroup`, destaque ao passar o mouse, troca de nota pelas setas do teclado e o modo `somenteLeitura` para exibir uma nota já dada; e `AnexoFoto` ([`components/AnexoFoto/`](../src/frontend/agiliza/src/components/AnexoFoto/)), com o botão **+ foto**, prévia da imagem escolhida, botão de lixeira (**Remover foto**) e mensagem de erro.
+*   **Itens acrescentados a arquivos compartilhados:** a rota de avaliação em [`App.tsx`](../src/frontend/agiliza/src/App.tsx) e, em [`pages/MeusAgendamentos/`](../src/frontend/agiliza/src/pages/MeusAgendamentos/), o botão **Avaliar** e o selo **Avaliado N** no `CartaoAgendamento`.
+
+#### Fluxo de telas do cliente: agendamentos e avaliação
+
+O diagrama mostra o caminho do cliente logado a partir do item "Agenda" do menu, e o que acontece com quem não pode acessar.
+
+```mermaid
+flowchart TD
+    Menu["Menu do cliente: Agenda"] --> Lista["Meus agendamentos<br/>/cliente/agendamentos"]
+    Lista --> Abas{"Aba escolhida"}
+    Abas -->|Próximos| Proximos["Pendentes ou confirmados<br/>com início futuro"]
+    Abas -->|Histórico| Historico["Concluídos, cancelados<br/>e já passados"]
+
+    Proximos -->|Cancelar| Modal["Confirmação de cancelamento"]
+    Modal -->|Manter agendamento| Lista
+    Modal -->|Cancelar agendamento| Cancelado["DELETE /api/agendamentos/id<br/>cartão vai para o Histórico<br/>aviso de sucesso"]
+    Modal -->|API recusou| ErroModal["Mensagem dentro da confirmação"]
+    Cancelado --> Lista
+
+    Historico -->|Concluído sem avaliação: Avaliar| Avaliar["Avaliar atendimento<br/>/cliente/agendamentos/id/avaliar"]
+    Historico -->|Concluído avaliado: Avaliado N| Leitura["Avaliar atendimento<br/>modo leitura"]
+
+    Avaliar -->|Enviar avaliação| Enviado["POST /api/avaliacoes/agendamento/id<br/>aviso Avaliação enviada"]
+    Avaliar -->|409 já avaliado| Leitura
+    Enviado --> Lista
+    Avaliar -->|Voltar| Lista
+    Leitura -->|Voltar| Lista
+
+    Acesso["Rota protegida"] -.->|Sem login| Login["/login"]
+    Acesso -.->|Gestor ou profissional| Inicio["Início com aviso de sem permissão"]
+```
+
+**Comparação com os wireframes da Etapa 1** (Telas 7 e 9 de [contexto.md](contexto.md)):
+
+| Wireframe | Previsto | Implementado na web |
+| :--- | :--- | :--- |
+| Tela 7, Meus Agendamentos | Cartões com horário e status | Igual: cartão com estabelecimento, selo de status, data e hora, serviço |
+| Tela 7 | Cancelar por *swipe* | Botão **Cancelar** com confirmação em `Modal`, porque o *swipe* é um gesto de celular |
+| Tela 7 | Filtros por data e status | Duas abas, **Próximos** e **Histórico**, que separam os agendamentos por situação e por data |
+| Tela 7 | Avaliar serviço | Botão **Avaliar** e selo **Avaliado N** no cartão do atendimento concluído |
+| Tela 9, Avaliação | Estrelas, comentário com contador e botão Enviar | Igual: `SeletorEstrelas`, comentário de até 500 caracteres com contador e **Enviar avaliação** |
+| Tela 9 | Opção de foto (descrita na tabela de telas) | **+ foto** opcional, com prévia e remoção |
+| Tela 9 | Voltar para a lista depois de enviar | Igual: volta a Meus agendamentos com o aviso "Avaliação enviada. Obrigado!" |
 
 ### Telas do gestor: Serviços
 
