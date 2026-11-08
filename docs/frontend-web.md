@@ -1,4 +1,4 @@
-# 💻 Etapa 3: Interface Web Responsiva (Front-end Web)
+<img width="2557" height="1245" alt="image" src="https://github.com/user-attachments/assets/535f0ad4-542a-4e8d-8561-35d6055f9e5b" /># 💻 Etapa 3: Interface Web Responsiva (Front-end Web)
 
 Este documento serve como diretriz mestre de interface e repositório de evidências para a **Etapa 3: Desenvolvimento do Front-end Web**. Ele foi estruturado para orientar o desenvolvimento prático do cliente web e permitir o acompanhamento e a auto-gestão das atividades pelos alunos.
 
@@ -91,13 +91,12 @@ As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas,
 *   **Cadastro** (`/cadastro` — [`src/frontend/agiliza/src/pages/Cadastro/`](../src/frontend/agiliza/src/pages/Cadastro/)): para conta de cliente ou de gestor, o formulário tem no topo, abaixo do seletor de tipo de conta, o `CampoFoto` com o botão de lápis (**Escolher foto**, que vira **Trocar foto** depois da escolha), a legenda "Foto (opcional)" e, com uma foto escolhida, a lixeira (**Remover foto**). Um arquivo fora da regra mostra o erro no próprio campo e impede o envio.
     *   **Envio:** [`services/cadastroService.ts`](../src/frontend/agiliza/src/services/cadastroService.ts) envia `multipart/form-data` para `POST /api/clientes` ou `POST /api/gestores`, com a foto no campo `foto` quando houver. O cadastro é uma etapa só: se a API recusar a foto, a conta não é criada, a mensagem aparece no campo de foto e os demais dados continuam preenchidos. No sucesso, o usuário vai para o login, e a foto aparece no menu do topo depois de entrar.
 
-*Screenshots funcionais de Login e Cadastro (pendentes):*
+*Screenshots funcionais de Login e Cadastro:*
 
-> 📷 **Screenshot pendente:** Tela de login com o formulário de e-mail e senha. Arquivo sugerido: `img/login.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/bf2e0405-cdc3-468e-8926-dc8fd6a95a27" />
 
-> 📷 **Screenshot pendente:** Cadastro de conta com a foto escolhida. Arquivo sugerido: `img/cadastro-conta-foto.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/fe8b9713-b262-4467-907d-feb051be10f5" />
 
-> 📷 **Screenshot pendente:** Cadastro de conta com erro de validação nos campos. Arquivo sugerido: `img/cadastro-conta-erros.png`.
 
 ### Menu do usuário e notificações
 
@@ -105,11 +104,11 @@ As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas,
 *   **Perfil do cliente** (`/cliente/perfil`): o cabeçalho mostra a mesma foto do menu, lida do contexto com `useFotoPerfil()`, ou o ícone `pessoa` quando o cliente não tem foto.
 *   **Notificações** (sino no topo do [`AppLayout`](../src/frontend/agiliza/src/components/AppLayout/AppLayout.tsx)): carrega `GET /api/notificacoes` ao entrar, mostra um ponto quando há notificação não lida e abre um painel com o título e a mensagem de cada uma. Clicar numa não lida chama `PATCH /api/notificacoes/{id}/lida` e a marca como lida na hora. Sem notificações, o painel mostra "Você não tem notificações novas."
 
-*Screenshots funcionais do menu do usuário e das notificações (pendentes):*
+*Screenshots funcionais do menu do usuário e das notificações:*
 
-> 📷 **Screenshot pendente:** Menu do usuário aberto, com a foto no avatar do topo. Arquivo sugerido: `img/menu-usuario-foto.png`.
+<img width="480" height="310" alt="image" src="https://github.com/user-attachments/assets/96347e17-1d36-449c-8398-83f2ffb90ff4" />
+<img width="595" height="450" alt="image" src="https://github.com/user-attachments/assets/4022cfa0-c4cf-4d04-a828-a668f6313fde" />
 
-> 📷 **Screenshot pendente:** Painel de notificações aberto pelo sino do topo. Arquivo sugerido: `img/notificacoes.png`.
 
 ### Telas do cliente: Home, Perfil e Meus Dados
 
@@ -126,13 +125,14 @@ As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas,
     *   **Envio multipart:** submete dados via `PATCH /api/clientes/{id}` utilizando `FormData`. Caso haja alteração da imagem de perfil, sincroniza o `FotoPerfilContext` na hora.
     *   **Navegação e Feedback:** ao concluir com sucesso, redireciona o cliente de volta para `/cliente/perfil` injetando a notificação de confirmação no `location.state`, descartada automaticamente pelo `AppLayout` após 3 segundos.
 
-*Screenshots funcionais do cliente (pendentes):*
+*Screenshots funcionais do cliente:*
 
-> 📷 **Screenshot pendente:** Home do cliente com o mapa e os cards dos estabelecimentos. Arquivo sugerido: `img/home-cliente.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/a4c7991a-9ee3-4174-bec4-8bf268a8841f" />
 
-> 📷 **Screenshot pendente:** Perfil do cliente com os pontos de fidelidade. Arquivo sugerido: `img/perfil-cliente.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/040172ea-c79d-4b7d-b725-44b3dfb3679e" />
 
-> 📷 **Screenshot pendente:** Meus dados do cliente. Arquivo sugerido: `img/meus-dados-cliente.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/7a9998a1-4f71-45dc-bdf2-d57110461d80" />
+
 
 ### Telas do cliente: Detalhe do estabelecimento e agendamento
 
@@ -140,11 +140,11 @@ As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas,
 *   **Escolha de horários** (`/cliente/horarios` — [`pages/EscolhaHorarios/index.tsx`](../src/frontend/agiliza/src/pages/EscolhaHorarios/index.tsx)): a grade vai da abertura do estabelecimento até o último início antes do fechamento, de 30 em 30 minutos. Ficam habilitados só os horários que `GET /api/profissionais/{id}/horarios-disponiveis` devolve; os demais aparecem como "indisp.". Num dia sem horários, a grade dá lugar à mensagem "Não há horários disponíveis neste dia.". Se a confirmação for recusada, a tela mostra a mensagem do backend (por exemplo, horário que já passou ou que acabou de ser ocupado), limpa a seleção e recarrega os horários do dia; para `403`, mostra "Só clientes podem fazer agendamentos.".
 *   **Componente [`Cartao`](../src/frontend/agiliza/src/components/Cartao/Cartao.tsx):** layout dos cartões verticais (mídia num círculo, nome em até 2 linhas, conteúdo e rodapé opcional), usado nos cartões de serviço e de profissional do gestor e na escolha do profissional. Com `aoSelecionar`, o cartão inteiro vira um botão com `aria-pressed`, destacado em coral quando selecionado; sem ele, é um `article`.
 
-*Screenshots funcionais do agendamento (pendentes):*
+*Screenshots funcionais do agendamento:*
 
-> 📷 **Screenshot pendente:** Escolha de serviço e profissional no detalhe do estabelecimento. Arquivo sugerido: `img/escolha-profissional.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/acb1aec9-443b-4c94-b2b0-3e38e0bcc41d" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/48be6d8e-3752-43cd-8ef6-282de7b54719" />
 
-> 📷 **Screenshot pendente:** Escolha de horários com horários livres e indisponíveis. Arquivo sugerido: `img/escolha-horarios.png`.
 
 ### Telas do cliente: Meus agendamentos
 
@@ -238,17 +238,16 @@ flowchart TD
     *   **Estados:** "Carregando perfil..." enquanto carrega; conta sem vínculo (404) mostra o aviso para pedir ao gestor que conclua o cadastro; se as avaliações não carregarem, aparece "Avaliações indisponíveis no momento" e o resto da tela continua funcionando.
 *   **Controle de acesso:** as quatro rotas ficam dentro de `RotaProfissional` ([`routes/RotaProfissional.tsx`](../src/frontend/agiliza/src/routes/RotaProfissional.tsx)), que leva os outros perfis para o Início.
 
-*Screenshots funcionais das telas do profissional (pendentes):*
+*Screenshots funcionais das telas do profissional:*
 
-> 📷 **Screenshot pendente:** Agenda do profissional com a semana e a grade do dia. Arquivo sugerido: `img/agenda-profissional.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/b519498b-1369-49ac-974e-b0bbbc393dda" />
 
-> 📷 **Screenshot pendente:** Confirmação de bloqueio de um horário livre na agenda. Arquivo sugerido: `img/agenda-profissional-bloqueio.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/f18c2946-db2d-4a82-9027-6114a6f3d754" />
 
-> 📷 **Screenshot pendente:** Bloqueios, com o formulário de novo bloqueio e a lista registrada. Arquivo sugerido: `img/bloqueios.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/458f2760-0dcb-48c5-9d0f-754f7103fe31" />
 
-> 📷 **Screenshot pendente:** Minha disponibilidade do profissional, com a lista de horários semanais. Arquivo sugerido: `img/minha-disponibilidade.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/73c1be46-cd35-4fed-a254-3e94b74f9423" />
 
-> 📷 **Screenshot pendente:** Perfil do profissional com a nota média e as opções da conta. Arquivo sugerido: `img/perfil-profissional.png`.
 
 ### Telas do gestor: Painel e estabelecimento
 
@@ -260,17 +259,11 @@ flowchart TD
 *   **Busca e detalhe de estabelecimento** (`/buscar` e `/estabelecimentos/:id`): a busca permite consultar estabelecimentos por texto, categoria, nota e preço, ordenar por relevância, nota, preço ou distância e solicitar a localização do navegador quando a ordenação por distância é escolhida. O detalhe mostra os dados do estabelecimento, serviços, contato, foto principal e galeria.
 *   **Autoria da implementação:** as telas e integrações acima foram desenvolvidas por Kelven Rodrigues da Silva (`puckelvensilva`), com evidências nos commits `63a3dfb`, `c6731fa`, `4a1ba39`, `a8cddfe`, `861786f` e `bf219c9`.
 
-*Screenshots funcionais do Painel e do estabelecimento (pendentes):*
+*Screenshots funcionais do Painel e do estabelecimento:*
 
-> 📷 **Screenshot pendente:** Painel do gestor com os dados do estabelecimento e o resumo do mês. Arquivo sugerido: `img/painel-gestor.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/34cfd25e-c676-4d6e-9b38-6d954c0d14c5" />
 
-> 📷 **Screenshot pendente:** Formulário de cadastro do estabelecimento. Arquivo sugerido: `img/estabelecimento-cadastro.png`.
-
-> 📷 **Screenshot pendente:** Formulário de edição do estabelecimento. Arquivo sugerido: `img/estabelecimento-edicao.png`.
-
-> 📷 **Screenshot pendente:** Busca de estabelecimentos com filtros e ordenação. Arquivo sugerido: `img/busca.png`.
-
-> 📷 **Screenshot pendente:** Detalhe do estabelecimento com capa, contato e serviços. Arquivo sugerido: `img/estabelecimento-detalhe.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/aeaa6539-4998-4aeb-b551-84686deecf21" />
 
 ### Telas do gestor: Agenda da equipe
 
@@ -278,11 +271,10 @@ flowchart TD
     *   Consulta `GET /api/estabelecimentos/meus`, `GET /api/estabelecimentos/{id}/profissionais` e `GET /api/agenda-gestor/{profissionalId}?data=AAAA-MM-DD`.
     *   O item **Agenda da equipe** aparece no menu do gestor logo abaixo de **Painel**.
 
-*Screenshots funcionais da Agenda da equipe (pendentes):*
+*Screenshots funcionais da Agenda da equipe:*
 
-> 📷 **Screenshot pendente:** Agenda da equipe com os cards dos profissionais e a miniagenda do dia. Arquivo sugerido: `img/agenda-equipe.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/5dbf4328-9f5a-4a12-959a-eb225d57539f" />
 
-> 📷 **Screenshot pendente:** Agenda da equipe com um profissional selecionado, mostrando atendimentos e bloqueios. Arquivo sugerido: `img/agenda-equipe-profissional.png`.
 
 ### Telas do gestor: Profissionais
 
@@ -305,17 +297,13 @@ flowchart TD
 *   **Componentes reutilizáveis criados:** `SelecaoChips` ([`components/SelecaoChips/`](../src/frontend/agiliza/src/components/SelecaoChips/)), um campo de seleção múltipla com rótulo, chips (`Chip`), mensagem para lista vazia e erro; `AvisoSemEstabelecimento` ([`components/AvisoSemEstabelecimento/`](../src/frontend/agiliza/src/components/AvisoSemEstabelecimento/)); `FormularioProfissional` ([`components/FormularioProfissional/`](../src/frontend/agiliza/src/components/FormularioProfissional/)), o formulário usado pelo cadastro e pela edição; `CampoFoto` ([`components/CampoFoto/`](../src/frontend/agiliza/src/components/CampoFoto/)), com prévia circular, botões de ícone redondos (lápis para escolher ou trocar a imagem, com `aria-label` e dica ao passar o mouse), a legenda "Foto (opcional)" quando não há imagem e mensagem de erro, validando o arquivo no navegador com `validarArquivoFoto` (JPG, PNG ou WebP até 2 MB, a mesma função usada em "Meu perfil", com as mesmas mensagens da API: "A foto deve ser um arquivo JPG, PNG ou WebP válido." e "A foto deve ter no máximo 2 MB."). Depois de escolher um arquivo, um segundo botão desfaz a escolha: lixeira vermelha (**Remover foto**) quando não há foto salva e seta de desfazer (**Manter foto atual**) quando há, porque nada é apagado no servidor. Os ícones `lapis`, `lixeira` e `desfazer` foram adicionados ao componente `Icone`. O comportamento é o mesmo em todos os formulários que usam o componente. A foto escolhida só é enviada ao enviar o formulário, e **Cancelar** a descarta. O `FormularioProfissional` tem o modo `cadastro` (com senha e CPF editável) ou `edicao` (sem senha e com o CPF só para leitura); o estilo de campo só leitura no `TextField`; as variantes `outline` (contorno e texto `--color-navy`), `danger` (fundo `--color-danger`) e `dangerOutline` (texto `--color-danger` com borda neutra) do `ActionButton`, usadas em **Editar**, na confirmação da exclusão e em **Excluir**; e a variação `estatico` do `Chip` ([`components/Chip/`](../src/frontend/agiliza/src/components/Chip/)), que desenha um `<span>` só para leitura, com fundo `--color-coral-light` e texto `--color-navy`, para etiquetas que não são clicáveis.
 *   **Chamadas à API:** centralizadas em [`services/profissionaisService.ts`](../src/frontend/agiliza/src/services/profissionaisService.ts) (`carregarEstabelecimentoDoGestor`, `listarServicos`, `listarProfissionais`, `buscarProfissional`, `cadastrarProfissional`, `atualizarProfissional`, `enviarFotoProfissional` e `excluirProfissional`), que traduzem os erros da API em `ProfissionalError`. A lista é carregada pelo hook [`useProfissionaisDoEstabelecimento`](../src/frontend/agiliza/src/hooks/useProfissionaisDoEstabelecimento.ts).
 
-*Screenshots funcionais de Profissionais (pendentes):*
+*Screenshots funcionais de Profissionais:*
 
-> 📷 **Screenshot pendente:** Lista de profissionais em cartões, com foto, e-mail e serviços. Arquivo sugerido: `img/profissionais-lista.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/f1995153-5be0-4a93-bacb-939bd51710ef" />
 
-> 📷 **Screenshot pendente:** Confirmação de exclusão de profissional. Arquivo sugerido: `img/profissionais-exclusao.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/52af1473-7ef4-4732-951b-26b8ff84f563" />
 
-> 📷 **Screenshot pendente:** Formulário de cadastro de profissional. Arquivo sugerido: `img/profissional-cadastro.png`.
-
-> 📷 **Screenshot pendente:** Formulário de edição de profissional, com o CPF só para leitura. Arquivo sugerido: `img/profissional-edicao.png`.
-
-> 📷 **Screenshot pendente:** Horários do profissional abertos pelo gestor, com o funcionamento do estabelecimento e a lista de horários. Arquivo sugerido: `img/horarios-profissional-gestor.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/3b5fefc5-d354-4991-98c9-e40b11c3b3e7" />
 
 ### Telas do gestor: Serviços
 
@@ -365,13 +353,12 @@ flowchart TD
 *   **Galeria no detalhe do estabelecimento** (`/estabelecimentos/:id` — [`pages/Estabelecimento/index.tsx`](../src/frontend/agiliza/src/pages/Estabelecimento/index.tsx)): abaixo do cartão de informações, a seção **"Fotos"** mostra as miniaturas na ordem de envio. Sem fotos, ou se a lista não puder ser carregada, a seção não aparece e o resto da página continua normal.
 *   **Foto ampliada:** clicar numa miniatura abre o componente [`GaleriaAmpliada`](../src/frontend/agiliza/src/components/GaleriaAmpliada/GaleriaAmpliada.tsx), que usa a biblioteca [`yet-another-react-lightbox`](https://yet-another-react-lightbox.com/) (MIT) com o plugin `Counter`. O modal mostra a posição ("3 de 7"), troca de foto pelas setas na tela ou pelas teclas ← e →, dá a volta nas pontas (da última foto vai para a primeira, e vice-versa) e fecha pelo botão "Fechar", pela tecla Esc ou com um clique fora da foto (`closeOnBackdropClick`). A biblioteca também cuida do foco, trava a rolagem da página e permite arrastar no celular. Os rótulos estão em português. A foto principal (capa) não abre o modal.
 
-*Screenshots funcionais da galeria (pendentes):*
+*Screenshots funcionais da galeria:*
 
-> 📷 **Screenshot pendente:** Página "Fotos do estabelecimento" do gestor, com o contador e as miniaturas. Arquivo sugerido: `img/galeria-gestor.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/c38df9f4-8272-4fc5-84de-cfe70f0e32e7" />
 
-> 📷 **Screenshot pendente:** Galeria no detalhe do estabelecimento. Arquivo sugerido: `img/galeria-detalhe.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/fe9e92f4-8843-4138-9678-4ea2dfbc3bdc" />
 
-> 📷 **Screenshot pendente:** Foto ampliada da galeria, com a posição "3 de 7". Arquivo sugerido: `img/galeria-ampliada.png`.
 
 ### Telas do gestor: Perfil e Meus Dados
 
@@ -382,11 +369,10 @@ flowchart TD
     *   **Formulário e Upload:** reaproveita a estrutura do `FormularioCliente` com validação de campos obrigatórios, máscaras para CPF e telefone (suportando até 20 caracteres), além do componente de prévia e upload de foto (`multipart/form-data`) via `PATCH /api/gestores/:id`.
     *   **Feedback temporizado:** ao salvar com êxito, redireciona o usuário para `/gestor/perfil` com notificação de confirmação via `location.state`, gerenciada pelo `AppLayout` com descarte automático após 3 segundos.
 
-*Screenshots funcionais do perfil do gestor (pendentes):*
+*Screenshots funcionais do perfil do gestor:*
 
-> 📷 **Screenshot pendente:** Perfil do gestor. Arquivo sugerido: `img/perfil-gestor.png`.
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/efc20e87-878e-495a-9955-37449dbaf310" />
 
-> 📷 **Screenshot pendente:** Meus dados do gestor. Arquivo sugerido: `img/meus-dados-gestor.png`.
 
 ### Ícones
 
