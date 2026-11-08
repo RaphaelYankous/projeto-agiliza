@@ -1260,6 +1260,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
     "dataHora": "2026-09-08T14:00:00-03:00"
   }
   ```
+- **Erro (`400 Bad Request`)**: o início precisa estar no futuro, em hora cheia ou meia hora (`O horário precisa começar em hora cheia ou meia hora.`, também quando há segundos), dentro do horário de funcionamento do estabelecimento e da disponibilidade do profissional, e fora de bloqueios.
 - **Erro (`409 Conflict`)**:
   ```json
   {
@@ -1268,6 +1269,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
     "message": "Conflict"
   }
   ```
+- **Notificação**: depois do commit, o agendamento gera uma notificação. Se o registro dela falhar, o erro só vai para o log e a resposta continua `201`. O mesmo vale para o cancelamento.
 
 #### Endpoint: `/api/agendamentos/meus` (Agendamentos do cliente autenticado)
 - **Método**: `GET`
@@ -1731,9 +1733,14 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 * Parâmetros de Caminho: `profissionalId` (obrigatório)
 * Parâmetros de Consulta:
    * `data` (obrigatório): data desejada, formato `AAAA-MM-DD`.
-   * `servicoId` (obrigatório): serviço que será agendado. Sua duração define o tamanho de cada horário oferecido.
+   * `servicoId` (obrigatório): serviço que será agendado. Sua duração define se o atendimento cabe a partir de cada horário.
 * Exemplo de chamada: `/api/profissionais/9eefa7e7-e085-4c64-90e0-6feb8895bdac/horarios-disponiveis?data=2026-10-12&servicoId=ID-DO-SERVICO`
-* Regra de cálculo: parte da disponibilidade do profissional naquele dia da semana, divide em intervalos do tamanho da duração do serviço e remove os que colidem com bloqueios ou com agendamentos não cancelados.
+* Regra de cálculo:
+   * Os horários de início vão de 30 em 30 minutos e caem sempre em hora cheia ou meia hora (`:00` ou `:30`), seja qual for a duração do serviço.
+   * Cada janela de disponibilidade do profissional naquele dia da semana é recortada pelo horário de funcionamento do estabelecimento do serviço. Uma janela que começa às 08:15 oferece a partir das 08:30.
+   * Um horário só é oferecido se o serviço inteiro couber na janela recortada e não colidir com bloqueios nem com agendamentos não cancelados.
+   * Horários que já passaram (no relógio do servidor) não são oferecidos.
+   * A lista vem em ordem crescente. São as mesmas regras que `POST /api/agendamentos` aplica na confirmação.
 * Resposta Sucesso (`200 OK`), exemplo para um serviço de 30 minutos, profissional com disponibilidade das 09:00 às 18:00 e bloqueio das 13:00 às 14:00:
 ```
 [
@@ -1751,6 +1758,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
   "statusCode": 404
 }
 ```
+  O mesmo `404` acontece com a mensagem `Estabelecimento não encontrado` quando o estabelecimento do serviço não existe.
 
 </details>
 

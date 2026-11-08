@@ -19,6 +19,7 @@ import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js
 import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import { UpdateAgendamentoStatusDto } from './dto/update-agendamento-status.dto.js';
 import { NotificacoesService } from '../notificacoes/notificacoes.service.js';
+import { alinhadoAoPasso } from '../agenda/regras-horario.js';
 
 const MS_POR_MINUTO = 60_000;
 
@@ -260,7 +261,19 @@ export class AgendamentosService {
 
     // E-mail só depois do commit.
     await this.notificar('cancelado', emailAgendamento.agendamento, emailAgendamento.cliente);
-    await this.notificacoesService.criarParaAgendamento(id, 'agendamento_cancelado');
+    await this.registrarNotificacao(id, 'agendamento_cancelado');
+  }
+
+  private async registrarNotificacao(
+    agendamentoId: string,
+    tipo: 'agendamento_criado' | 'agendamento_cancelado',
+  ): Promise<void> {
+    try {
+      await this.notificacoesService.criarParaAgendamento(agendamentoId, tipo);
+    } catch (erro) {
+      const motivo = erro instanceof Error ? erro.message : String(erro);
+      this.logger.error(`Não foi possível registrar a notificação ${tipo}: ${motivo}`);
+    }
   }
 
   // Erro no e-mail só vai para o log, não afeta o agendamento.
@@ -305,6 +318,10 @@ export class AgendamentosService {
 
     if (inicio.getTime() <= Date.now()) {
       throw new BadRequestException('O horário do agendamento deve estar no futuro.');
+    }
+
+    if (!alinhadoAoPasso(minutosDoDia(inicio)) || inicio.getSeconds() || inicio.getMilliseconds()) {
+      throw new BadRequestException('O horário precisa começar em hora cheia ou meia hora.');
     }
 
     const queryRunner = this.dataSource.createQueryRunner();
@@ -428,7 +445,7 @@ export class AgendamentosService {
 
     // E-mail só depois do commit.
     await this.notificar('criado', salvo, clienteDoAgendamento);
-    await this.notificacoesService.criarParaAgendamento(salvo.id, 'agendamento_criado');
+    await this.registrarNotificacao(salvo.id, 'agendamento_criado');
     return salvo;
   }
   async updateStatus(id: string, dto: UpdateAgendamentoStatusDto): Promise<Agendamento> {

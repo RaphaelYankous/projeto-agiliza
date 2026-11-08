@@ -4,6 +4,7 @@ import { In } from 'typeorm';
 import type { DataSource } from 'typeorm';
 import type { EmailService } from '../email/email.service.js';
 import type { FidelidadeService } from '../fidelidade/fidelidade.service.js';
+import type { NotificacoesService } from '../notificacoes/notificacoes.service.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { AgendamentosService } from './agendamentos.service.js';
@@ -50,6 +51,7 @@ function montar(agendamentos: Agendamento[], estabelecimentos: Estabelecimento[]
       mocks.dataSource as unknown as DataSource,
       mocks.email as unknown as EmailService,
       {} as FidelidadeService,
+      { criarParaAgendamento: vi.fn(async () => undefined) } as unknown as NotificacoesService,
     ),
   };
 }
