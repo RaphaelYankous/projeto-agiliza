@@ -41,7 +41,8 @@ export function CartaoAgendamento({
   avaliavel = false,
   aoAvaliar,
 }: CartaoAgendamentoProps) {
-  const { estabelecimento, servico, status, dataHoraInicio } = agendamento
+  const { estabelecimento, servico, profissional, status, dataHoraInicio } = agendamento
+  const nomeProfissional = `${profissional.nome} ${profissional.sobrenome}`
 
   return (
     <article className={styles.cartao}>
@@ -59,6 +60,7 @@ export function CartaoAgendamento({
           <Icone nome="relogio" tamanho={16} />
           {formatarDataHora(dataHoraInicio)}
         </p>
+        <p className={styles.servico}>Profissional: {nomeProfissional}</p>
         <p className={styles.servico}>{servico.nome}</p>
       </div>
       <div className={styles.lateral}>
@@ -77,7 +79,7 @@ export function CartaoAgendamento({
           <button
             type="button"
             className={styles.avaliado}
-            aria-label={`Ver avaliação de ${servico.nome} em ${estabelecimento.nome}: nota ${notaAvaliacao} de 5`}
+            aria-label={`Ver avaliação de ${servico.nome} com ${nomeProfissional} em ${estabelecimento.nome}: nota ${notaAvaliacao} de 5`}
             onClick={() => aoAvaliar?.(agendamento)}
           >
             <Icone nome="estrela" tamanho={14} preenchido />
@@ -88,7 +90,7 @@ export function CartaoAgendamento({
           <ActionButton
             variant="outline"
             className={styles.avaliar}
-            aria-label={`Avaliar atendimento de ${servico.nome} em ${estabelecimento.nome}`}
+            aria-label={`Avaliar atendimento de ${servico.nome} com ${nomeProfissional} em ${estabelecimento.nome}`}
             onClick={() => aoAvaliar(agendamento)}
           >
             Avaliar

@@ -24,6 +24,11 @@ export async function consultarMinhaAgenda(data: string): Promise<AgendaDoDia> {
   return resposta.data
 }
 
+export async function consultarAgendaDoProfissional(profissionalId: string, data: string): Promise<AgendaDoDia> {
+  const resposta = await api.get<AgendaDoDia>(`/agenda-gestor/${profissionalId}`, { params: { data } })
+  return resposta.data
+}
+
 export async function listarBloqueios(): Promise<Bloqueio[]> {
   const resposta = await api.get<Bloqueio[]>('/minha-agenda/bloqueios')
   return resposta.data
