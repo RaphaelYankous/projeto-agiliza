@@ -9,6 +9,8 @@ import { EditarEstabelecimento } from './pages/Gestor/EditarEstabelecimento'
 import { Galeria } from './pages/Gestor/Galeria'
 import { Estabelecimento } from './pages/Estabelecimento'
 import { PainelGestor } from './pages/Gestor/Painel'
+import { PerfilGestor } from './pages/Gestor/PerfilGestor'
+import { MeusDadosGestor } from './pages/Gestor/MeusDadosGestor'
 import { NovoProfissional } from './pages/NovoProfissional'
 import { EditarProfissional } from './pages/EditarProfissional'
 import { Profissionais } from './pages/Profissionais'
@@ -42,6 +44,8 @@ function App() {
 
               <Route element={<RotaPorPerfil perfis={['gestor']} />}>
                 <Route path="/gestor" element={<PainelGestor />} />
+                <Route path="/gestor/perfil" element={<PerfilGestor />} />
+                <Route path="/gestor/meus-dados" element={<MeusDadosGestor />} />
                 <Route path="/gestor/criar-estabelecimento" element={<CriarEstabelecimento />} />
                 <Route path="/gestor/editar-estabelecimento" element={<EditarEstabelecimento />} />
                 <Route path="/gestor/galeria" element={<Galeria />} />
