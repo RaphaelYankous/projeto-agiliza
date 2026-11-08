@@ -32,7 +32,7 @@ const ESTABELECIMENTOS = [
 function responder({ estabelecimentos = ESTABELECIMENTOS }: { estabelecimentos?: object[] } = {}) {
   servidor.use(
     http.get(`${API}/estabelecimentos`, () => HttpResponse.json(estabelecimentos)),
-    http.get(`${API}/estabelecimentos/:id/servicos`, ({ params }) =>
+    http.get(`${API}/estabelecimentos/:id/servicos/publicos`, ({ params }) =>
       params.id === 'perto'
         ? HttpResponse.json([{ nome: 'Corte' }, { nome: 'Barba' }, { nome: 'Sobrancelha' }, { nome: 'Pigmentação' }])
         : HttpResponse.json({}, { status: 500 }),

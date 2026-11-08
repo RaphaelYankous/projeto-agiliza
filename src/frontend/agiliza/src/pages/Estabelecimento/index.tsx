@@ -11,7 +11,7 @@ import {
   type EstabelecimentoDetalhe,
   type ServicoPublico,
 } from '../../services/estabelecimentoService'
-import { listarProfissionaisPublicos, type ProfissionalDaLista } from '../../services/profissionaisService'
+import { listarProfissionaisPublicos, type ProfissionalPublico } from '../../services/profissionaisService'
 import { listarDisponibilidadesPublicas } from '../../services/agendaProfissionalService'
 import { listarFotosGaleria, type FotoGaleria } from '../../services/galeriaService'
 import styles from './Estabelecimento.module.css'
@@ -34,7 +34,7 @@ export function Estabelecimento() {
   const navigate = useNavigate()
   const [estado, setEstado] = useState<Estado>({ status: 'carregando' })
   const [servicos, setServicos] = useState<ServicoPublico[]>([])
-  const [profissionais, setProfissionais] = useState<ProfissionalDaLista[]>([])
+  const [profissionais, setProfissionais] = useState<ProfissionalPublico[]>([])
   const [servicoSelecionado, setServicoSelecionado] = useState('')
   const [profissionalSelecionado, setProfissionalSelecionado] = useState('')
   const [profissionaisDisponiveis, setProfissionaisDisponiveis] = useState<string[]>([])

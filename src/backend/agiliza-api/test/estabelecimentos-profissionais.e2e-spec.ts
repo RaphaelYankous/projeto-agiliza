@@ -290,6 +290,7 @@ describe('Profissionais — HTTP', () => {
     [
       { metodo: 'post', caminho: rota },
       { metodo: 'get', caminho: rota },
+      { metodo: 'get', caminho: `${rota}/publicos` },
       { metodo: 'get', caminho: `${rota}/${ID}` },
       { metodo: 'patch', caminho: `${rota}/${ID}` },
       { metodo: 'delete', caminho: `${rota}/${ID}` },
@@ -404,6 +405,30 @@ describe('Profissionais — HTTP', () => {
     await listar().expect(404);
     expect(repository.find).not.toHaveBeenCalled();
   });
+
+  const listarPublicos = (token: string) =>
+    request(contexto.app.getHttpServer()).get(`${rota}/publicos`).auth(token, { type: 'bearer' });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL, Role.GESTOR])(
+    'GET /publicos lista os profissionais para o perfil %s, sem e-mail',
+    async (perfil) => {
+      repository.find.mockResolvedValueOnce([
+        Object.assign(profissional(), { servicos: [{ id: SERVICO_ID, nome: 'Corte' }] }),
+      ]);
+      const resposta = await listarPublicos(contexto.token(perfil, 'qualquer-usuario')).expect(200);
+      expect(resposta.body).toEqual([
+        {
+          id: ID,
+          nome: dadosPessoa.nome,
+          sobrenome: dadosPessoa.sobrenome,
+          foto: null,
+          servicos: [{ id: SERVICO_ID, nome: 'Corte' }],
+        },
+      ]);
+      expect(estabelecimentos.findOneBy).not.toHaveBeenCalled();
+      expect(repository.findOne).not.toHaveBeenCalled();
+    },
+  );
 
   const rotaProfissional = `${rota}/${ID}`;
   const detalhar = (token = contexto.token(Role.GESTOR, ID)) =>

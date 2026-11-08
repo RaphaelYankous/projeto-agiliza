@@ -293,13 +293,15 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `PATCH` | `/api/avaliacoes/{id}` | Edição da nota/comentário de uma avaliação | Sim | Kelven Rodrigues da Silva |
 | `DELETE` | `/api/avaliacoes/{id}` | Exclusão de uma avaliação | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento (só o gestor dono) | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/publicos` | Lista de profissionais do estabelecimento para qualquer usuário logado, sem e-mail | Sim | Leticia Beatriz da Silva |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/foto` | Troca da foto de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão lógica de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
-| `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Sim | Julio de Oliveira Nascimento |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento (só o gestor dono) | Sim | Julio de Oliveira Nascimento |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos/publicos` | Lista de serviços do estabelecimento para qualquer usuário logado | Sim | Leticia Beatriz da Silva |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Criação de serviço no estabelecimento | Sim | Julio de Oliveira Nascimento |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Detalhes de um serviço | Sim | Julio de Oliveira Nascimento |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Edição parcial de um serviço | Sim | Julio de Oliveira Nascimento |
@@ -524,7 +526,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
   > O arquivo da foto principal **não** vem nesta resposta nem nas listas (`GET /api/estabelecimentos`, `/meus` e `/gestor/{gestorId}`): a coluna `foto_perfil` não é lida nessas consultas (`select: false`). O campo `fotoAtualizadaEm` é `null` quando não há foto e, quando há, é a data do último envio. O frontend monta a URL `GET /api/estabelecimentos/{id}/foto?v=<timestamp de fotoAtualizadaEm>`, que muda a cada troca e evita mostrar a foto antiga guardada em cache. A busca (`GET /api/estabelecimentos/busca`) e `GET /api/agendamentos/meus` também devolvem `fotoAtualizadaEm`, para os cards mostrarem a foto.
   >
-  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e, só para o gestor dono, `/api/estabelecimentos/{id}/profissionais`).
+  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias: `/api/estabelecimentos/{id}/servicos/publicos` e `/api/estabelecimentos/{id}/profissionais/publicos` para qualquer usuário logado, e `/api/estabelecimentos/{id}/servicos` e `/api/estabelecimentos/{id}/profissionais` só para o gestor dono.
 - **Erro (`404 Not Found`)**:
   ```json
   {
@@ -714,6 +716,24 @@ Cada tópico abaixo pode ser expandido individualmente.
   - `401 Unauthorized`: sem token ou token inválido.
   - `403 Forbidden`: perfil diferente de `gestor`, ou estabelecimento de outro gestor (`"Este estabelecimento não pertence ao gestor."`).
   - `404 Not Found`: estabelecimento inexistente.
+
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/publicos` (Lista pública de profissionais)
+- **Método**: `GET`
+- **Autenticação**: Sim, qualquer perfil logado. Não confere o dono do estabelecimento.
+- **Funcionamento**: mesma lista e mesma ordem da rota do gestor, usada pela página do estabelecimento na área do cliente. O resumo vem de `resumirProfissionalPublico` e **não** inclui e-mail nem outros dados de contato.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000000",
+      "nome": "Mariana",
+      "sobrenome": "Costa",
+      "foto": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
+      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
+    }
+  ]
+  ```
+- **Respostas de Erro**: `401 Unauthorized` sem token ou com token inválido.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
 - **Método**: `POST`
@@ -915,7 +935,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos` (Lista de serviços do estabelecimento)
 - **Método**: `GET`
-- **Autenticação**: Sim (qualquer perfil autenticado)
+- **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token (`403` para outro gestor, `404` para estabelecimento inexistente). Para o cliente, use a rota `/publicos` abaixo.
 - **Resposta Sucesso (`200 OK`)**: **array** com todos os serviços do estabelecimento — sem paginação e **sem** o envelope `{ total, servicos }` previsto no início do projeto. Sem serviços, a resposta é `[]` (não há `404`).
   ```json
   [
@@ -932,6 +952,12 @@ Cada tópico abaixo pode ser expandido individualmente.
     }
   ]
   ```
+
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos/publicos` (Lista pública de serviços)
+- **Método**: `GET`
+- **Autenticação**: Sim, qualquer perfil logado. Não confere o dono do estabelecimento.
+- **Funcionamento**: devolve os serviços do estabelecimento no mesmo formato da rota do gestor (nenhum campo é dado pessoal). É usada pela Home do cliente (nomes dos serviços nos cards) e pela página do estabelecimento.
+- **Respostas de Erro**: `401 Unauthorized` sem token ou com token inválido.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos` (Criação de serviço)
 - **Método**: `POST`

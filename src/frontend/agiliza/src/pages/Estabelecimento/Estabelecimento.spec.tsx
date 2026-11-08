@@ -35,7 +35,6 @@ const PROFISSIONAL = {
   id: 'prof-1',
   nome: 'Ângela',
   sobrenome: 'Ferreira',
-  email: 'angela@email.com',
   foto: null,
   servicos: [{ id: 'serv-1', nome: 'Corte' }],
 }
@@ -49,8 +48,8 @@ function responder({
   servidor.use(
     http.get(`${API}/estabelecimentos/est-1`, () => HttpResponse.json(detalhe)),
     http.get(`${API}/estabelecimentos/est-1/fotos`, () => HttpResponse.json(fotos)),
-    http.get(`${API}/estabelecimentos/est-1/servicos`, () => HttpResponse.json(servicos)),
-    http.get(`${API}/estabelecimentos/est-1/profissionais`, () => HttpResponse.json(profissionais)),
+    http.get(`${API}/estabelecimentos/est-1/servicos/publicos`, () => HttpResponse.json(servicos)),
+    http.get(`${API}/estabelecimentos/est-1/profissionais/publicos`, () => HttpResponse.json(profissionais)),
     http.get(`${API}/profissionais/prof-1/disponibilidades`, () =>
       HttpResponse.json([{ id: 'disp-1', diaSemana: 1, horaInicio: '09:00', horaFim: '18:00', ativo: true }]),
     ),
