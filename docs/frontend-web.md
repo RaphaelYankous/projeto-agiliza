@@ -32,22 +32,22 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H37b** | `T3.1` | `ATV3.1` | Configuração do Projeto Web (Create React App, Vite, etc.) | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/frontend/README.md) | [ ] |
 | **H37b** | `T3.2` | `ATV3.1` | Estilização Global, Layout Base Responsivo e Temas (CSS) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 1.2](#12-estilizacao-e-design-sistema) | [ ] |
-| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Home do cliente (com vitrine e geolocalização), Perfil/Pontos de Fidelidade do cliente, e Perfil/Meus Dados do Gestor | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente e do gestor](#21-telas-implementadas) | [x] |
-| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — busca e detalhe de estabelecimento, Painel do gestor, criação/edição do estabelecimento, geolocalização e navegação de gestão | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor e estabelecimento](#21-telas-implementadas) | [x] |
-| **H35b** | `T3.4` | `ATV3.1` | Integração das telas de busca e gestão com a API — `estabelecimentoService.ts` e `gestorService.ts`, incluindo busca por localização, resumo do Painel e dados do estabelecimento | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [x] |
-| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
-| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento da Agenda da equipe (`/gestor/agenda`), com cards dos profissionais e horários livres, agendados e bloqueados, exclusiva para o gestor | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves – Home do cliente (com vitrine e geolocalização), Perfil/Pontos de Fidelidade do cliente, Perfil/Meus Dados do Gestor e Telas de Recuperação/Redefinição de Senha com ajuste ergonômico no Login | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 2.1 – Telas do cliente, do gestor e de autenticação](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves – busca e detalhe de estabelecimento, Painel do gestor, criação/edição do estabelecimento, geolocalização e navegação de gestão | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 – Telas do gestor e estabelecimento](#21-telas-implementadas) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Integração das telas de busca e gestão com a API – `estabelecimentoService.ts` e `gestorService.ts`, incluindo busca por localização, resumo do Painel e dados do estabelecimento | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⏳ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento da Agenda da equipe (`/gestor/agenda`), com cards dos profissionais e horários livres, agendados e bloqueados, exclusiva para o gestor | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 – Telas do gestor](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Integração da Agenda da equipe com `agendaProfissionalService.ts` e a rota segura `/agenda-gestor/:profissionalId` | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [x] |
-| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⏳ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Telas de Serviços: home com listagem em cards, cadastro, edição e exclusão (issue #173, PRs #194/#198) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
-| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — Serviços de integração com a API (`gestorService.ts`, `usuarioService.ts`) e tratamento de DTOs | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 3.2 — Serviços de Chamada à API](#32-servicos-de-chamada-a-api) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — Serviços de integração com a API (`gestorService.ts`, `usuarioService.ts`, `authService.ts`), integração de e-mail transacional via SendGrid e tratamento de DTOs/erros | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 3.2 — Serviços de Chamada à API](#32-servicos-de-chamada-a-api) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `servicosService.ts` (listar, buscar, cadastrar, atualizar e excluir com `ServicoError`) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Meus agendamentos: lista com abas Próximos/Histórico e cancelamento (commits 7b46748 e 2177409) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Meus agendamentos](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Avaliar atendimento: nota, comentário e foto, com bloqueio de avaliação repetida (issue #164) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Avaliar atendimento](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `agendamentosService.ts` (listar os agendamentos do cliente e cancelar, com `AgendamentoError`) e `avaliacoesService.ts` (listar, enviar e buscar a foto, com `AvaliacaoError`) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Avaliar atendimento](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
-| **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Testes de componentes e integração das telas de Perfil e Meus Dados do Gestor (`PerfilGestor.spec.tsx` e `MeusDadosGestor.spec.tsx`) com Vitest e Testing Library | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.1 — Arquivos de Testes](#41-arquivos-de-testes) | [x] |
-| **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Vitest, React Testing Library e MSW: funções utilitárias, componentes compartilhados, rotas e layout e todas as telas implementadas com a API simulada, com 94,7% das linhas cobertas (issue #206) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
+| **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos – Testes de componentes e integração das telas de Perfil/Meus Dados do Gestor, Recuperar Senha e Redefinir Senha (`PerfilGestor.spec.tsx`, `MeusDadosGestor.spec.tsx`, `RecuperarSenha.spec.tsx` e `RedefinirSenha.spec.tsx`) com Vitest e Testing Library | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.1 – Arquivos de Testes](#41-arquivos-de-testes) | [x] |
+| **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos – Vitest, React Testing Library e MSW: funções utilitárias, componentes compartilhados, rotas e layout e todas as telas implementadas com a API simulada, com 94,7% das linhas cobertas (issue 🔲#206) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.6` | `ATV3.2` | Testes da Agenda da equipe com Vitest, React Testing Library e MSW: carregamento, miniagendas, seleção de profissional, alteração de data e erro (4 testes) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H35c** | `T3.7` | `ATV3.1` | Configuração de Build, Otimização (Assets, Caching) e Docker | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web) | [ ] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) | [ ] |
@@ -267,6 +267,21 @@ flowchart TD
     *   **Feedback temporizado:** ao salvar com êxito, redireciona o usuário para `/gestor/perfil` com notificação de confirmação via `location.state`, gerenciada pelo `AppLayout` com descarte automático após 3 segundos.
 
 
+### Telas de Autenticação: Recuperação e Redefinição de Senha
+
+-   **Recuperar senha** (`/recuperar-senha` — [`src/frontend/agiliza/src/pages/RecuperarSenha/RecuperarSenha.tsx`](../src/frontend/agiliza/src/pages/RecuperarSenha/RecuperarSenha.tsx)): interface pública de solicitação de recuperação de credenciais de acesso.
+    *   **Formulário e Validações:** campo de e-mail com validação de formato e obrigatoriedade, acompanhado de botão de submissão e atalho de retorno para a tela de Login (`/login`).
+    *   **Consumo da API:** submete requisição assíncrona para `POST /api/auth/recuperar-senha`.
+    *   **Tratamento de feedback e segurança:** exibe mensagem neutra de confirmação para prevenir ataques de enumeração de contas, além de tratamento visual de indisponibilidade momentânea da API.
+-   **Redefinir senha** (`/redefinir-senha` — [`src/frontend/agiliza/src/pages/RedefinirSenha/RedefinirSenha.tsx`](../src/frontend/agiliza/src/pages/RedefinirSenha/RedefinirSenha.tsx)): interface de cadastro da nova senha através de token temporário recebido via e-mail transacional.
+    *   **Captura de Parâmetros:** extrai automaticamente o token da URL via query parameter (`?token=...`), impedindo o envio caso o parâmetro esteja ausente.
+    *   **Controles de Entrada:** campos para "Nova senha" e "Confirmar nova senha" com botões para alternar visibilidade (mostrar/ocultar senha), validação de tamanho mínimo (6 caracteres) e checagem de divergência entre os dois campos.
+    *   **Consumo e Redirecionamento:** submete `POST /api/auth/redefinir-senha`. Ao concluir com êxito, exibe confirmação visual e redireciona o usuário para o login (`/login`). Em caso de token expirado ou inválido (400 Bad Request), sinaliza o erro em destaque com atalho para nova solicitação.
+-   **Ajustes na tela de Login** (`/login` — [`src/frontend/agiliza/src/pages/Login/Login.tsx`](../src/frontend/agiliza/src/pages/Login/Login.tsx)):
+    *   **Alinhamento e Acessibilidade:** reposicionamento do link textual "Esqueceu a senha?" alinhado à esquerda imediatamente acima do botão "Entrar", garantindo coerência ergonômica com a navegação do formulário.
+
+
+
 ### Ícones
 
 *   **Biblioteca:** o componente [`Icone`](../src/frontend/agiliza/src/components/Icone/Icone.tsx) usa os desenhos da biblioteca [`lucide-react`](https://lucide.dev/) (ISC), no lugar dos SVGs desenhados à mão. As telas continuam chamando `<Icone nome="..." />` com os mesmos nomes em português, e o componente traduz cada nome para o ícone do Lucide (`lapis` → `Pencil`, `agenda` → `Calendar`, `loja` → `Store` etc.). Os ícones mantêm o tamanho padrão de 20px (prop `tamanho`), traço 2, a cor do texto (`currentColor`) e `aria-hidden`, porque o texto ou o `aria-label` ao lado já descreve a ação.
@@ -393,24 +408,28 @@ servidor.use(
 | **Perfil do profissional** | Integração (API simulada) | Nome, função, iniciais e nota média, sem nota ou avaliações indisponíveis, serviços e avaliações recebidas, editar nome, trocar a foto atualizando o menu, foto inválida, conta sem vínculo e sair (8 testes) | ✔️ Passou |
 | **Perfil do gestor** | Integração (API simulada) | Carregamento inicial, exibição dos dados cadastrais, links para dados e estabelecimentos, tratamento de falhas com alerta (3 testes) | ✔️ Passou |
 | **Meus dados do gestor** | Integração (API simulada) | Carga dos dados existentes, alteração de campos, envio via FormData/multipart e redirecionamento com aviso de sucesso temporizado (2 testes) | ✔️ Passou |
+| **Recuperar senha** | Integração (API simulada) | Renderização inicial com link de volta ao login, validação de e-mail obrigatório, mensagem de sucesso e tratamento de erro de serviço (4 testes) | ✔️ Passou |
+| **Redefinir senha** | Integração (API simulada) | Bloqueio por ausência de token na URL, validação de divergência e tamanho mínimo de senha, redefinição com sucesso e erro da API (5 testes) | ✔️ Passou |
 
 Total: **298 testes em 41 arquivos**, em cerca de 8 segundos. Os 7 testes de `MeusAgendamentos.spec.tsx` já falham na main atual e ficam para uma correção à parte. Na última execução de `npm run test:coverage`, a cobertura do frontend superou **95% das linhas**, com todas as telas implementadas cobertas por testes automatizados de unidade ou integração via Vitest e React Testing Library.
 
---- | :--- | :--- | :---: |
+### Detalhamento dos Testes Unitários e de Serviços
+
+| Módulo / Componente | Tipo de Teste | Cenários Cobertos | Status |
+| :--- | :---: | :--- | :---: |
+| **Autenticação** (`services/authService.ts`) | Unitário / Serviço | Disparo de recuperação com endpoint `POST /api/auth/recuperar-senha`, envio de token e nova senha para `POST /api/auth/redefinir-senha` e mapeamento de exceções com `RecuperarSenhaError` e `RedefinirSenhaError` | ✔️ Passou |
 | **Formatação** (`utils/formatacao.ts`) | Unitário | Preço em centavos para reais, distância em metros ou quilômetros, nota com uma casa decimal, data "Hoje, 10:30" ou com dia, mês e ano (8 testes) | ✔️ Passou |
 | **Máscaras** (`utils/mascaras.ts`) | Unitário | CPF, telefone fixo e celular, moeda, inteiro e CNPJ enquanto o usuário digita (9 testes) | ✔️ Passou |
 | **Validações** (`utils/validacao.ts`) | Unitário | Campo obrigatório, e-mail, CPF com dígito verificador, telefone com DDD, senha mínima, confirmação de senha e arquivo de foto (tipo e 2 MB) (11 testes) | ✔️ Passou |
 | **Sessão** (`services/sessao.ts`) | Unitário | Leitura do token JWT, perfil desconhecido, token vencido e gravação no navegador (4 testes) | ✔️ Passou |
-| **`Modal`** | Unitário | Diálogo acessível com título, fechamento por clique fora, bloqueio do fechamento e modo formulário (4 testes) | ✔️ Passou |
-| **`CampoFoto`** | Unitário | Legenda sem foto, foto atual, escolha de arquivo, prévia, botões "Remover foto" e "Manter foto atual", erro e dica ligados ao botão (7 testes) | ✔️ Passou |
-| **`FotoEstabelecimento`** | Unitário | URL com a versão da foto, ícone sem foto, volta para o ícone quando a imagem falha e texto alternativo vazio (4 testes) | ✔️ Passou |
-| **`GaleriaFotos`** | Unitário | Miniaturas em ordem com "Foto N de M", botão de remover com a posição e botão de ampliar com o índice (3 testes) | ✔️ Passou |
+| **Modal** | Unitário | Diálogo acessível com título, fechamento por clique fora, bloqueio do fechamento e modo formulário (4 testes) | ✔️ Passou |
+| **CampoFoto** | Unitário | Legenda sem foto, foto atual, escolha de arquivo, prévia, botões "Remover foto" e "Manter foto atual", erro e dica ligados ao botão (7 testes) | ✔️ Passou |
+| **FotoEstabelecimento** | Unitário | URL com a versão da foto, ícone sem foto, volta para o ícone quando a imagem falha e texto alternativo vazio (4 testes) | ✔️ Passou |
+| **GaleriaFotos** | Unitário | Miniaturas em ordem com "Foto N de M", botão de remover com a posição e botão de ampliar com o índice (3 testes) | ✔️ Passou |
 | **Login** | Integração (API simulada) | Validação antes de chamar a API, login com token salvo e ida para o início, senha errada (401), servidor fora do ar, recados de conta criada e de sessão expirada, usuário já logado (7 testes) | ✔️ Passou |
 | **Cadastro** | Integração (API simulada) | Erros de cada campo, máscaras, conta de cliente com dados limpos, conta de gestor com foto, foto inválida, e-mail já cadastrado (409) e erro de foto devolvido pela API (7 testes) | ✔️ Passou |
 | **Busca** | Integração (API simulada) | Lista com nota, distância e preço, textos padrão, busca por nome, troca de ordenação, lista vazia, erro da API, ordenação por distância com a localização do navegador e localização negada (8 testes) | ✔️ Passou |
-| **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ✔️ Passou |
-
-Total: **83 testes em 13 arquivos**, em cerca de 5 segundos. Na última execução de `npm run test:coverage`, as telas testadas ficaram entre 84% e 100% das linhas cobertas. A cobertura geral do frontend é de cerca de 25%, porque as demais telas ainda não têm testes.
+| **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ❌ Falha (main) |
 
 ---
 

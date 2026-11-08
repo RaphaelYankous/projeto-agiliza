@@ -66,4 +66,8 @@ export class UsuariosService {
   async findByEmail(email: string): Promise<Usuario | null> {
     return this.usuarioRepository.findOneBy({ email });
   }
+
+  async atualizarSenha(id: string, novaSenhaHash: string): Promise<void> {
+  await this.usuarioRepository.update(id, { senha: novaSenhaHash });
+}
 }
