@@ -79,7 +79,8 @@ export function AgendaEquipe() {
     </header>
 
     {profissionais.estado.status === 'carregando' && <p role="status" className={styles.aviso}>Carregando profissionais...</p>}
-    {profissionais.estado.status === 'erro' && <p role="alert" className={styles.erro}>Não foi possível carregar a equipe.</p>}
+    {(estabelecimento.status === 'erro' || profissionais.estado.status === 'erro') && <p role="alert" className={styles.erro}>Não foi possível carregar a equipe.</p>}
+    {estabelecimento.status === 'semEstabelecimento' && <div className={styles.vazio}><h2>Nenhum estabelecimento vinculado</h2><p>Cadastre um estabelecimento para acompanhar a agenda da equipe.</p></div>}
     {profissionais.estado.status === 'pronto' && profissionais.estado.profissionais.length === 0 && <div className={styles.vazio}><h2>Nenhum profissional cadastrado</h2><p>Cadastre profissionais para acompanhar suas agendas aqui.</p></div>}
     {profissionais.estado.status === 'pronto' && profissionais.estado.profissionais.length > 0 && <>
       <div className={styles.cartoes} aria-label="Profissionais da equipe">
