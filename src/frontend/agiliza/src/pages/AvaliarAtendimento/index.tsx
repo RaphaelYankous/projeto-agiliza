@@ -71,6 +71,9 @@ export function AvaliarAtendimento() {
         <span className={styles.detalhe}>
           {agendamento.servico.nome} • {formatarData(agendamento.dataHoraInicio)}
         </span>
+        <span className={styles.detalhe}>
+          Profissional: {agendamento.profissional.nome} {agendamento.profissional.sobrenome}
+        </span>
       </div>
     )
 
