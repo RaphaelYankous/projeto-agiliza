@@ -14,6 +14,17 @@ import { validarFotoOpcional, type ArquivoFoto } from '../common/utils/foto-perf
 
 const SALT_ROUNDS = 10;
 
+export type PerfilGestorResposta = {
+  id: string;
+  usuarioId: string;
+  nome: string;
+  sobrenome: string;
+  email: string;
+  telefone: string;
+  cpf: string;
+  perfil: Role;
+};
+
 @Injectable()
 export class GestoresService {
   constructor(
@@ -39,6 +50,20 @@ export class GestoresService {
     }
 
     return gestor;
+  }
+
+  async consultarPerfil(usuarioId: string): Promise<PerfilGestorResposta> {
+    const gestor = await this.findOne(usuarioId);
+    return {
+      id: gestor.usuarioId,
+      usuarioId: gestor.usuarioId,
+      nome: gestor.usuario.nome,
+      sobrenome: gestor.usuario.sobrenome,
+      email: gestor.usuario.email,
+      telefone: gestor.usuario.telefone,
+      cpf: gestor.usuario.cpf,
+      perfil: gestor.usuario.perfil,
+    };
   }
 
   async create(dto: GestorCreateDto, arquivo?: ArquivoFoto): Promise<Gestor> {
@@ -69,7 +94,8 @@ export class GestoresService {
     }
   }
 
-  async update(id: string, dto: GestorUpdateDto): Promise<Gestor> {
+  async update(id: string, dto: GestorUpdateDto, arquivo?: ArquivoFoto): Promise<Gestor> {
+    const fotoPerfil = validarFotoOpcional(arquivo);
     const gestor = await this.findOne(id);
     const changes: Partial<GestorCreateDto> & { senha?: string } = { ...dto };
 
@@ -83,8 +109,15 @@ export class GestoresService {
           id: gestor.usuarioId,
           perfil: Role.GESTOR,
         });
+
         Object.assign(usuario, changes);
+
+        if (fotoPerfil !== undefined) {
+          usuario.fotoPerfil = fotoPerfil;
+        }
+
         await manager.save(Usuario, usuario);
+
         return manager.findOneOrFail(Gestor, {
           where: { usuarioId: id },
           relations: { usuario: true },
