@@ -7,6 +7,8 @@ import { BloqueioAgenda } from '../src/agenda/entities/bloqueio-agenda.entity.js
 import { Agendamento } from '../src/agendamentos/entities/agendamento.entity.js';
 import { Servico } from '../src/servicos/entities/servico.entity.js';
 import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
+import { Profissional } from '../src/profissionais/entities/profissional.entity.js';
+import { Role } from '../src/usuarios/entities/usuario.entity.js';
 import { ID } from './helpers/fixtures.js';
 import { repositoryMock } from './helpers/mocks.js';
 import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
@@ -31,10 +33,15 @@ describe('Agenda — HTTP', () => {
   const estabelecimentos = repositoryMock(
     Object.assign(new Estabelecimento(), {
       id: ID,
+      gestorId: ID,
       horarioAbertura: '08:00:00',
       horarioFechamento: '19:00:00',
     }),
   );
+  const profissionais = repositoryMock(
+    Object.assign(new Profissional(), { id: ID, estabelecimentoId: ID }),
+  );
+  const OUTRO_GESTOR = '3b8c6a1e-5f4d-4b2a-9c7e-1d2f3a4b5c6d';
   const query = {
     where: vi.fn().mockReturnThis(),
     andWhere: vi.fn().mockReturnThis(),
@@ -54,6 +61,7 @@ describe('Agenda — HTTP', () => {
         { provide: getRepositoryToken(BloqueioAgenda), useValue: bloqueios },
         { provide: getRepositoryToken(Servico), useValue: servicos },
         { provide: getRepositoryToken(Estabelecimento), useValue: estabelecimentos },
+        { provide: getRepositoryToken(Profissional), useValue: profissionais },
         { provide: getRepositoryToken(Agendamento), useValue: { createQueryBuilder: () => query } },
       ],
     });
@@ -81,6 +89,10 @@ describe('Agenda — HTTP', () => {
       repositoryMock(Object.assign(new Servico(), { id: ID, duracao: 40, estabelecimentoId: ID })),
     );
     query.getMany.mockReset().mockResolvedValue([]);
+    Object.assign(
+      profissionais,
+      repositoryMock(Object.assign(new Profissional(), { id: ID, estabelecimentoId: ID })),
+    );
   });
   afterAll(async () => contexto?.app.close());
 
@@ -167,8 +179,8 @@ describe('Agenda — HTTP', () => {
     expect(resposta.text).toBe('');
   });
 
-  it('DELETE disponibilidade retorna 404 quando nada foi excluído', async () => {
-    disponibilidades.delete.mockResolvedValueOnce({ affected: 0 });
+  it('DELETE disponibilidade retorna 404 para recurso ausente', async () => {
+    disponibilidades.findOneBy.mockResolvedValueOnce(null);
     await request(contexto.app.getHttpServer())
       .delete(`/api/disponibilidades/${ID}`)
       .auth(contexto.token(), { type: 'bearer' })
@@ -219,8 +231,8 @@ describe('Agenda — HTTP', () => {
     expect(resposta.text).toBe('');
   });
 
-  it('DELETE bloqueio retorna 404 quando nada foi excluído', async () => {
-    bloqueios.delete.mockResolvedValueOnce({ affected: 0 });
+  it('DELETE bloqueio retorna 404 para recurso ausente', async () => {
+    bloqueios.findOneBy.mockResolvedValueOnce(null);
     await request(contexto.app.getHttpServer())
       .delete(`/api/bloqueios/${ID}`)
       .auth(contexto.token(), { type: 'bearer' })
@@ -273,4 +285,59 @@ describe('Agenda — HTTP', () => {
       .auth(contexto.token(), { type: 'bearer' })
       .expect(404);
   });
+
+  const rotasDoGestor = [
+    { metodo: 'post', caminho: rotaDisponibilidades, corpo: disponibilidadeDto },
+    { metodo: 'patch', caminho: `/api/disponibilidades/${ID}`, corpo: { ativo: false } },
+    { metodo: 'delete', caminho: `/api/disponibilidades/${ID}` },
+    { metodo: 'post', caminho: rotaBloqueios, corpo: bloqueioDto },
+    { metodo: 'get', caminho: rotaBloqueios },
+    { metodo: 'delete', caminho: `/api/bloqueios/${ID}` },
+  ] as const;
+
+  function chamar(rota: (typeof rotasDoGestor)[number], token: string) {
+    const requisicao = request(contexto.app.getHttpServer())
+      [rota.metodo](rota.caminho)
+      .auth(token, { type: 'bearer' });
+    return 'corpo' in rota ? requisicao.send(rota.corpo) : requisicao;
+  }
+
+  describe.each(rotasDoGestor)('$metodo $caminho', (rota) => {
+    it.each([Role.CLIENTE, Role.PROFISSIONAL])('recusa o perfil %s com 403', async (role) => {
+      await chamar(rota, contexto.token(role)).expect(403);
+      expect(profissionais.findOne).not.toHaveBeenCalled();
+    });
+
+    it('recusa o gestor de outro estabelecimento com 403', async () => {
+      const resposta = await chamar(rota, contexto.token(Role.GESTOR, OUTRO_GESTOR)).expect(403);
+      expect(resposta.body.message).toBe('Este profissional não pertence ao seu estabelecimento.');
+      expect(disponibilidades.save).not.toHaveBeenCalled();
+      expect(disponibilidades.delete).not.toHaveBeenCalled();
+      expect(bloqueios.save).not.toHaveBeenCalled();
+      expect(bloqueios.delete).not.toHaveBeenCalled();
+    });
+
+    it('responde 404 quando o profissional não existe', async () => {
+      profissionais.findOne.mockResolvedValueOnce(null);
+      const resposta = await chamar(rota, contexto.token(Role.GESTOR)).expect(404);
+      expect(resposta.body.message).toBe('Profissional não encontrado.');
+    });
+  });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])(
+    'GET disponibilidades e horários continuam abertos para %s',
+    async (role) => {
+      await request(contexto.app.getHttpServer())
+        .get(rotaDisponibilidades)
+        .auth(contexto.token(role), { type: 'bearer' })
+        .expect(200);
+      bloqueios.find.mockResolvedValueOnce([]);
+      await request(contexto.app.getHttpServer())
+        .get(rotaHorarios)
+        .query({ data: '2030-10-21', servicoId: ID })
+        .auth(contexto.token(role), { type: 'bearer' })
+        .expect(200);
+      expect(profissionais.findOne).not.toHaveBeenCalled();
+    },
+  );
 });

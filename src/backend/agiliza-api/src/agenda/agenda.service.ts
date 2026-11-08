@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -7,6 +7,7 @@ import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
+import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
 import { UpdateDisponibilidadeDto } from './dto/update-disponibilidade.dto.js';
 import { CreateBloqueioDto } from './dto/create-bloqueio.dto.js';
@@ -25,11 +26,33 @@ export class AgendasService {
     private readonly servicoRepository: Repository<Servico>,
     @InjectRepository(Estabelecimento)
     private readonly estabelecimentoRepository: Repository<Estabelecimento>,
+    @InjectRepository(Profissional)
+    private readonly profissionalRepository: Repository<Profissional>,
   ) {}
+
+  private async garantirProfissionalDoGestor(profissionalId: string, gestorId: string) {
+    const profissional = await this.profissionalRepository.findOne({
+      where: { id: profissionalId },
+      loadEagerRelations: false,
+    });
+    if (!profissional) {
+      throw new NotFoundException('Profissional não encontrado.');
+    }
+    const estabelecimento = await this.estabelecimentoRepository.findOneBy({
+      id: profissional.estabelecimentoId,
+    });
+    if (!estabelecimento) {
+      throw new NotFoundException('Estabelecimento não encontrado.');
+    }
+    if (estabelecimento.gestorId !== gestorId) {
+      throw new ForbiddenException('Este profissional não pertence ao seu estabelecimento.');
+    }
+  }
 
   // ---------- Disponibilidades ----------
 
-  createDisponibilidade(profissionalId: string, dto: CreateDisponibilidadeDto) {
+  async createDisponibilidade(profissionalId: string, dto: CreateDisponibilidadeDto, gestorId: string) {
+    await this.garantirProfissionalDoGestor(profissionalId, gestorId);
     const disponibilidade = this.disponibilidadeRepository.create({
       ...dto,
       profissionalId,
@@ -44,25 +67,29 @@ export class AgendasService {
     });
   }
 
-  async updateDisponibilidade(id: string, dto: UpdateDisponibilidadeDto) {
+  async updateDisponibilidade(id: string, dto: UpdateDisponibilidadeDto, gestorId: string) {
     const disponibilidade = await this.disponibilidadeRepository.findOneBy({ id });
     if (!disponibilidade) {
       throw new NotFoundException('Disponibilidade não encontrada');
     }
+    await this.garantirProfissionalDoGestor(disponibilidade.profissionalId, gestorId);
     Object.assign(disponibilidade, dto);
     return this.disponibilidadeRepository.save(disponibilidade);
   }
 
-  async removeDisponibilidade(id: string) {
-    const result = await this.disponibilidadeRepository.delete(id);
-    if (result.affected === 0) {
+  async removeDisponibilidade(id: string, gestorId: string) {
+    const disponibilidade = await this.disponibilidadeRepository.findOneBy({ id });
+    if (!disponibilidade) {
       throw new NotFoundException('Disponibilidade não encontrada');
     }
+    await this.garantirProfissionalDoGestor(disponibilidade.profissionalId, gestorId);
+    await this.disponibilidadeRepository.delete(id);
   }
 
   // ---------- Bloqueios ----------
 
-  createBloqueio(profissionalId: string, dto: CreateBloqueioDto) {
+  async createBloqueio(profissionalId: string, dto: CreateBloqueioDto, gestorId: string) {
+    await this.garantirProfissionalDoGestor(profissionalId, gestorId);
     const bloqueio = this.bloqueioRepository.create({
       ...dto,
       profissionalId,
@@ -70,18 +97,21 @@ export class AgendasService {
     return this.bloqueioRepository.save(bloqueio);
   }
 
-  findBloqueiosByProfissional(profissionalId: string) {
+  async findBloqueiosByProfissional(profissionalId: string, gestorId: string) {
+    await this.garantirProfissionalDoGestor(profissionalId, gestorId);
     return this.bloqueioRepository.find({
       where: { profissionalId },
       order: { data: 'ASC' },
     });
   }
 
-  async removeBloqueio(id: string) {
-    const result = await this.bloqueioRepository.delete(id);
-    if (result.affected === 0) {
+  async removeBloqueio(id: string, gestorId: string) {
+    const bloqueio = await this.bloqueioRepository.findOneBy({ id });
+    if (!bloqueio) {
       throw new NotFoundException('Bloqueio não encontrado');
     }
+    await this.garantirProfissionalDoGestor(bloqueio.profissionalId, gestorId);
+    await this.bloqueioRepository.delete(id);
   }
 
   // ---------- Horários disponíveis ----------

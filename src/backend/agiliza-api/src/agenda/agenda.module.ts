@@ -6,6 +6,7 @@ import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { Agendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
+import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { AgendasService } from './agenda.service.js';
 import { AgendasController } from './agenda.controller.js';
 import { MinhaAgendaController } from './minha-agenda.controller.js';
@@ -19,6 +20,7 @@ import { MinhaAgendaService } from './minha-agenda.service.js';
       Agendamento,
       Servico,
       Estabelecimento,
+      Profissional,
     ]),
   ],
   controllers: [AgendasController, MinhaAgendaController],
