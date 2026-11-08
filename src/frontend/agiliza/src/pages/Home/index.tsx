@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { Icone } from '../../components/Icone'
 import { useAuth } from '../../contexts/AuthContext'
 import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
@@ -54,6 +54,7 @@ export function Home() {
   const { usuario } = useAuth()
 
   if (usuario?.perfil === 'cliente') return <HomeCliente />
+  if (usuario?.perfil === 'gestor') return <Navigate to="/gestor" replace />
 
   return <HomePadrao />
 }

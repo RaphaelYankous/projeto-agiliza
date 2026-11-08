@@ -10,7 +10,9 @@
 }
 
 .voltar {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 20px;
   font-size: 14px;
   font-weight: 600;
@@ -20,6 +22,13 @@
 
 .voltar:hover {
   text-decoration: underline;
+}
+
+.capa {
+  width: 100%;
+  height: 220px;
+  margin-bottom: 20px;
+  border-radius: 12px;
 }
 
 .cabecalho {
@@ -55,9 +64,9 @@
   color: var(--color-text-muted);
 }
 
-.galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: 190px; overflow: hidden; border-radius: 12px; background: var(--color-coral-light); }
-.galeria img { width: 100%; height: 100%; object-fit: cover; }
-.galeriaVazia { display: grid; place-items: center; grid-column: 1 / -1; color: var(--color-coral); font-size: 56px; font-weight: 800; }
+.faixaFotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: 190px; overflow: hidden; border-radius: 12px; background: var(--color-coral-light); }
+.faixaFotos img { width: 100%; height: 100%; object-fit: cover; }
+.faixaFotosVazia { display: grid; place-items: center; grid-column: 1 / -1; color: var(--color-coral); font-size: 56px; font-weight: 800; }
 
 .cartao {
   display: flex;
@@ -127,7 +136,24 @@
 .botaoAgendar { flex-shrink: 0; padding: 12px 18px; border: 0; border-radius: 7px; background: var(--color-coral); color: var(--color-surface); font: inherit; font-weight: 700; cursor: pointer; }
 .botaoAgendar:disabled { background: var(--color-text-muted); cursor: not-allowed; }
 
+.galeria {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.tituloGaleria {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
 @media (max-width: 480px) {
+  .capa {
+    height: 160px;
+  }
+
   .titulo {
     font-size: 26px;
   }
@@ -137,5 +163,5 @@
   }
 
   .agendamento { align-items: stretch; flex-direction: column; padding: 18px; }
-  .galeria { height: 140px; }
+  .faixaFotos { height: 140px; }
 }

@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import 'leaflet/dist/leaflet.css'
 import { Icone } from '../../components/Icone'
 import { Chip } from '../../components/Chip'
+import { FotoEstabelecimento } from '../../components/FotoEstabelecimento'
 import { listarEstabelecimentos, listarNomesDosServicos } from '../../services/estabelecimentoService'
 import type { Estabelecimento } from '../../services/estabelecimentoService'
 import styles from './HomeCliente.module.css'
@@ -271,7 +272,14 @@ export function HomeCliente() {
               return (
                 <li key={e.id} className={styles.cartaoEstabelecimento}>
                   <Link to={`/estabelecimentos/${e.id}`} className={styles.linkEstabelecimento}>
-                    <div className={styles.foto} aria-hidden="true" />
+                    <FotoEstabelecimento
+                      className={styles.foto}
+                      id={e.id}
+                      nome={e.nome}
+                      fotoAtualizadaEm={e.fotoAtualizadaEm}
+                      alt=""
+                      carregamento="lazy"
+                    />
                     <div className={styles.dados}>
                       <h3 className={styles.nomeEstabelecimento}>{e.nome}</h3>
                       {detalhes && <p className={styles.detalhes}>{detalhes}</p>}

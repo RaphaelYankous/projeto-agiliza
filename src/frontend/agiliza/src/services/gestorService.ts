@@ -1,5 +1,12 @@
 import { api } from './api'
 
+export type ResumoMensalEstabelecimento = {
+  servicosRealizados: number
+  agendamentos: number
+  faturamentoEstimado: number
+  agendamentosHoje: number
+}
+
 export type EstabelecimentoGestor = {
   id: string
   nome: string
@@ -15,6 +22,7 @@ export type EstabelecimentoGestor = {
   horarioFechamento: string
   diasFuncionamento?: string[]
   fidelidade: boolean
+  fotoAtualizadaEm?: string | null
 }
 
 export type ResumoEstabelecimento = {
@@ -54,4 +62,12 @@ export async function carregarPainelGestor(): Promise<ResumoEstabelecimento[]> {
       return { estabelecimento, servicos, profissionais }
     }),
   )
+}
+
+export async function carregarResumoMensal(estabelecimentoId: string): Promise<ResumoMensalEstabelecimento> {
+  const { data } = await api.get<ResumoMensalEstabelecimento>(
+    `/agendamentos/resumo/${estabelecimentoId}`,
+  )
+
+  return data
 }

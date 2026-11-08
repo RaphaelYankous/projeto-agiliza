@@ -1,41 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Icone } from '../../components/Icone'
 import {
   carregarPainelGestor,
+  carregarResumoMensal,
   type ResumoEstabelecimento,
+  type ResumoMensalEstabelecimento,
 } from '../../services/gestorService'
+import { formatarPreco } from '../../utils/formatacao'
 import { mascararCnpj, mascararTelefone } from '../../utils/mascaras'
 import styles from './Painel.module.css'
 
 type StatusFuncionamento = 'aberto' | 'fechado' | 'indefinido'
-
-type ItemGestao = {
-  rotulo: string
-  descricao: string
-  caminho?: string
-}
-
-const ITENS_GESTAO: ItemGestao[] = [
-  {
-    rotulo: 'Dados do estabelecimento',
-    descricao: 'Endereço, horários e dados gerais',
-  },
-  {
-    rotulo: 'Profissionais',
-    descricao: 'Equipe, agenda e permissões',
-    caminho: '/gestor/profissionais',
-  },
-  {
-    rotulo: 'Serviços e combos',
-    descricao: 'Catálogo, duração e preços',
-  },
-  {
-    rotulo: 'Métricas completas',
-    descricao: 'Desempenho, faturamento e avaliações',
-  },
-]
 
 function minutosDoHorario(horario: string): number | null {
   const [hora, minuto] = horario.split(':').map(Number)
@@ -75,6 +52,7 @@ export function PainelGestor() {
   const [resumos, setResumos] = useState<ResumoEstabelecimento[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
+  const [resumosMensais, setResumosMensais] = useState<Record<string, ResumoMensalEstabelecimento | null>>({})
   const [tentativa, setTentativa] = useState(0)
 
   useEffect(() => {
@@ -83,7 +61,19 @@ export function PainelGestor() {
     async function carregar() {
       try {
         const dados = await carregarPainelGestor()
-        if (!cancelado) setResumos(dados)
+        if (!cancelado) {
+          setResumos(dados)
+          const indicadores = await Promise.all(
+            dados.map(async ({ estabelecimento }) => {
+              try {
+                return [estabelecimento.id, await carregarResumoMensal(estabelecimento.id)] as const
+              } catch {
+                return [estabelecimento.id, null] as const
+              }
+            }),
+          )
+          if (!cancelado) setResumosMensais(Object.fromEntries(indicadores))
+        }
       } catch {
         if (!cancelado) setErro(true)
       } finally {
@@ -226,6 +216,37 @@ export function PainelGestor() {
                   <span className={styles.rotulo}>Profissionais na equipe</span>
                 </div>
               </div>
+              <div className={styles.resumo}>
+                <h3 className={styles.resumoTitulo}>Resumo do mês</h3>
+                {resumosMensais[estabelecimento.id] ? (
+                  <div className={styles.resumoCards}>
+                    <div className={styles.resumoCard}>
+                      <span className={styles.resumoIcone}><Icone nome="tesoura" tamanho={20} /></span>
+                      <span className={styles.resumoNumero}>{resumosMensais[estabelecimento.id]?.servicosRealizados}</span>
+                      <span className={styles.resumoRotulo}>Serviços realizados no mês</span>
+                    </div>
+                    <div className={styles.resumoCard}>
+                      <span className={styles.resumoIcone}><Icone nome="agenda" tamanho={20} /></span>
+                      <span className={styles.resumoNumero}>{resumosMensais[estabelecimento.id]?.agendamentos}</span>
+                      <span className={styles.resumoRotulo}>Agendamentos do mês</span>
+                    </div>
+                    <div className={styles.resumoCard}>
+                      <span className={styles.resumoIcone}><Icone nome="painel" tamanho={20} /></span>
+                      <span className={styles.resumoNumero}>
+                        {formatarPreco(resumosMensais[estabelecimento.id]?.faturamentoEstimado ?? 0)}
+                      </span>
+                      <span className={styles.resumoRotulo}>Faturamento estimado no mês</span>
+                    </div>
+                    <div className={styles.resumoCard}>
+                      <span className={styles.resumoIcone}><Icone nome="relogio" tamanho={20} /></span>
+                      <span className={styles.resumoNumero}>{resumosMensais[estabelecimento.id]?.agendamentosHoje}</span>
+                      <span className={styles.resumoRotulo}>Agendamentos hoje</span>
+                    </div>
+                  </div>
+                ) : (
+                  <p className={styles.resumoIndisponivel}>Resumo indisponível no momento.</p>
+                )}
+              </div>
               <div className={styles.acoes}>
                 <ActionButton
                   variant="secondary"
@@ -238,66 +259,14 @@ export function PainelGestor() {
                   <Icone nome="painel" tamanho={18} />
                   Dados do estabelecimento
                 </ActionButton>
+                <ActionButton variant="secondary" onClick={() => navigate('/gestor/galeria')}>
+                  <Icone nome="loja" tamanho={18} />
+                  Fotos do estabelecimento
+                </ActionButton>
               </div>
             </article>
           )
         })}
-
-      {!carregando && !erro && (
-        <section className={styles.gestao} aria-labelledby="titulo-gestao">
-          <h2 id="titulo-gestao" className={styles.gestaoTitulo}>
-            Gestão
-          </h2>
-          <ul className={styles.gestaoLista}>
-            {ITENS_GESTAO.map((item) => {
-              const ehDadosDoEstabelecimento = item.rotulo === 'Dados do estabelecimento'
-              const temEstabelecimento = resumos.length > 0
-              const caminho = ehDadosDoEstabelecimento
-                ? temEstabelecimento
-                  ? '/gestor/editar-estabelecimento'
-                  : '/gestor/criar-estabelecimento'
-                : item.caminho
-              const estado =
-                ehDadosDoEstabelecimento && temEstabelecimento
-                  ? { estabelecimento: resumos[0].estabelecimento }
-                  : undefined
-
-              return (
-                <li key={item.rotulo} className={styles.gestaoItem}>
-                  <div className={styles.gestaoTexto}>
-                    <span className={styles.gestaoRotulo}>{item.rotulo}</span>
-                    <span className={styles.gestaoDescricao}>{item.descricao}</span>
-                  </div>
-
-                  {caminho ? (
-                    <Link
-                      to={caminho}
-                      state={estado}
-                      className={styles.gestaoLink}
-                    >
-                      <span className={styles.oculto}>Abrir {item.rotulo}</span>
-                      <svg
-                        className={styles.seta}
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m9 18 6-6-6-6" />
-                      </svg>
-                    </Link>
-                  ) : (
-                    <span className={styles.emBreve}>Em breve</span>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
     </section>
   )
 }

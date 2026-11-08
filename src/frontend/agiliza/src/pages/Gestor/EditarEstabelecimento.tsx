@@ -2,12 +2,19 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
+import type { AvisoNavegacao } from '../../components/AppLayout'
+import { CampoFoto } from '../../components/CampoFoto'
 import { TextField } from '../../components/TextField'
 import {
-  cadastrarEstabelecimento,
+  AVISO_FOTO_NAO_SALVA,
+  FotoEstabelecimentoError,
   atualizarEstabelecimento,
+  cadastrarEstabelecimento,
+  enviarFotoDoNovoEstabelecimento,
+  enviarFotoEstabelecimento,
+  urlFotoEstabelecimento,
 } from '../../services/estabelecimentoService'
-import { validarEmail, validarTelefone } from '../../utils/validacao'
+import { validarArquivoFoto, validarEmail, validarTelefone } from '../../utils/validacao'
 import styles from './CriarEstabelecimento.module.css'
 
 const DIAS_SEMANA = [
@@ -47,6 +54,7 @@ type EstabelecimentoRecebido = {
   horarioAbertura?: string
   horarioFechamento?: string
   diasFuncionamento?: string[]
+  fotoAtualizadaEm?: string | null
 }
 
 type Erros = Partial<Record<keyof Campos, string>>
@@ -138,6 +146,22 @@ export function EditarEstabelecimento() {
   const [erros, setErros] = useState<Record<string, string>>({})
   const [sucesso, setSucesso] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [foto, setFoto] = useState<File>()
+  const [erroFoto, setErroFoto] = useState<string>()
+  const fotoAtual = estabelecimento
+    ? urlFotoEstabelecimento(String(estabelecimento.id), estabelecimento.fotoAtualizadaEm)
+    : null
+
+  const escolherFoto = (arquivo: File) => {
+    const erro = validarArquivoFoto(arquivo)
+    setErroFoto(erro)
+    if (!erro) setFoto(arquivo)
+  }
+
+  const descartarFoto = () => {
+    setFoto(undefined)
+    setErroFoto(undefined)
+  }
 
   const aoAlterar =
     (campo: keyof Campos) => (evento: ChangeEvent<HTMLInputElement>) => {
@@ -195,9 +219,29 @@ export function EditarEstabelecimento() {
       }
 
       if (modo === 'editar' && estabelecimento) {
-        await atualizarEstabelecimento(String(estabelecimento.id), dados)
+        const id = String(estabelecimento.id)
+        if (foto) {
+          try {
+            await enviarFotoEstabelecimento(id, foto)
+          } catch (erro) {
+            setFoto(undefined)
+            setErroFoto(
+              erro instanceof FotoEstabelecimentoError
+                ? erro.message
+                : 'Não foi possível enviar a foto. Tente novamente.',
+            )
+            return
+          }
+        }
+        await atualizarEstabelecimento(id, dados)
       } else {
-        await cadastrarEstabelecimento(dados)
+        const criado = await cadastrarEstabelecimento(dados)
+        const fotoSalva = await enviarFotoDoNovoEstabelecimento(criado.id, foto)
+        if (!fotoSalva) {
+          const aviso: AvisoNavegacao = { tipo: 'success', mensagem: AVISO_FOTO_NAO_SALVA }
+          navigate('/gestor', { replace: true, state: { aviso } })
+          return
+        }
       }
 
       setSucesso(true)
@@ -238,6 +282,18 @@ export function EditarEstabelecimento() {
       )}
 
       <form className={styles.form} onSubmit={aoEnviar} noValidate>
+        <CampoFoto
+          rotulo={foto || fotoAtual ? 'Trocar foto principal' : 'Escolher foto principal (opcional)'}
+          descricao="Prévia da foto principal do estabelecimento"
+          legenda="Foto principal (opcional)"
+          dica="Aparece nos cards e no topo da página do estabelecimento."
+          icone="loja"
+          fotoAtual={fotoAtual}
+          arquivo={foto}
+          aoEscolher={escolherFoto}
+          aoRemover={descartarFoto}
+          erro={erroFoto}
+        />
         <TextField
           label="Nome fantasia"
           name="nome"

@@ -139,11 +139,9 @@
 .linkEstabelecimento:focus-visible { outline: 2px solid var(--color-coral); outline-offset: 4px; }
 
 .foto {
-  flex-shrink: 0;
   width: 100px;
   height: 80px;
   border-radius: 8px;
-  background-color: #f1f1f1;
 }
 
 .dados {

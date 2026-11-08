@@ -7,6 +7,7 @@ import {
   consultarPerfil, consultarAvaliacoes, atualizarFoto, atualizarNome,
   type PerfilProfissional as DadosPerfil, type AvaliacoesProfissional,
 } from '../../services/perfilProfissionalService'
+import { Icone } from '../../components/Icone'
 import { Modal } from '../../components/Modal'
 import { validarArquivoFoto } from '../../utils/validacao'
 import styles from './PerfilProfissional.module.css'
@@ -125,7 +126,7 @@ export function PerfilProfissional() {
           <p>{perfil.funcao} · {perfil.estabelecimento}</p>
           {carregandoAvaliacoes ? <span className={styles.notaPendente}>Carregando avaliações...</span> :
             erroAvaliacoes ? <span className={styles.notaPendente}>Avaliações indisponíveis no momento</span> :
-              <span className={styles.nota}>★ {avaliacoes?.media === null ? 'Sem nota' : avaliacoes?.media.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} ({avaliacoes?.quantidade ?? 0} avaliações)</span>}
+              <span className={styles.nota}><Icone nome="estrela" tamanho={14} preenchido />{avaliacoes?.media === null ? 'Sem nota' : avaliacoes?.media.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} ({avaliacoes?.quantidade ?? 0} avaliações)</span>}
         </div>
       </div>
       {erroFoto && <p role="alert" className={styles.erroFoto}>{erroFoto}</p>}
@@ -134,7 +135,7 @@ export function PerfilProfissional() {
         <h2>Conta profissional</h2>
         <div className={styles.opcoes}>
           <button type="button" className={styles.opcao} aria-expanded={secao === 'servicos'} onClick={() => setSecao(secao === 'servicos' ? null : 'servicos')}>
-            <span><strong>Meus serviços</strong><small>Consulte serviços, preços e duração do estabelecimento</small></span><span aria-hidden="true">›</span>
+            <span><strong>Meus serviços</strong><small>Consulte serviços, preços e duração do estabelecimento</small></span><span aria-hidden="true"><Icone nome="seta-direita" /></span>
           </button>
           {secao === 'servicos' && <div className={styles.painel}>
             <p className={styles.explicacao}>Serviços oferecidos por {perfil.estabelecimento}. A edição é feita pelo gestor.</p>
@@ -144,13 +145,13 @@ export function PerfilProfissional() {
               </li>)}</ul>}
           </div>}
           <button type="button" className={styles.opcao} aria-expanded={secao === 'avaliacoes'} onClick={() => setSecao(secao === 'avaliacoes' ? null : 'avaliacoes')}>
-            <span><strong>Avaliações recebidas</strong><small>Veja os comentários dos clientes</small></span><span aria-hidden="true">›</span>
+            <span><strong>Avaliações recebidas</strong><small>Veja os comentários dos clientes</small></span><span aria-hidden="true"><Icone nome="seta-direita" /></span>
           </button>
           {secao === 'avaliacoes' && <div className={styles.painel}>
             {carregandoAvaliacoes ? <p role="status">Carregando avaliações...</p> : erroAvaliacoes ? <p role="alert">Não foi possível carregar as avaliações.</p> :
               !avaliacoes?.quantidade ? <p>Nenhuma avaliação recebida ainda.</p> :
                 <ul className={styles.lista}>{avaliacoes.avaliacoes.map((avaliacao) => <li key={avaliacao.id}>
-                  <span><strong>★ {avaliacao.nota}/5</strong><small>{avaliacao.comentario || 'Sem comentário'}</small></span>
+                  <span><strong className={styles.notaAvaliacao}><Icone nome="estrela" tamanho={14} preenchido />{avaliacao.nota}/5</strong><small>{avaliacao.comentario || 'Sem comentário'}</small></span>
                 </li>)}</ul>}
           </div>}
           {[
@@ -161,7 +162,7 @@ export function PerfilProfissional() {
             <span><strong>{titulo}</strong><small>{descricao}</small></span>
           </div>)}
           <button type="button" className={styles.opcao} onClick={sairDaConta}>
-            <span><strong>Sair</strong><small>Encerrar sessão</small></span><span aria-hidden="true">›</span>
+            <span><strong>Sair</strong><small>Encerrar sessão</small></span><span aria-hidden="true"><Icone nome="seta-direita" /></span>
           </button>
         </div>
       </div>

@@ -5,6 +5,7 @@ import {
   consultarMinhaAgenda, criarBloqueio, removerBloqueio,
   type AgendaDoDia, type Agendamento, type Bloqueio,
 } from '../../services/agendaProfissionalService'
+import { Icone } from '../../components/Icone'
 import { Modal } from '../../components/Modal'
 import styles from './AgendaProfissional.module.css'
 
@@ -163,9 +164,9 @@ export function AgendaProfissional() {
       </header>
 
       <div className={styles.navegacao}>
-        <button type="button" onClick={() => navegarSemana(-1)} aria-label="Semana anterior">‹</button>
+        <button type="button" onClick={() => navegarSemana(-1)} aria-label="Semana anterior"><Icone nome="seta-esquerda" /></button>
         <span>{new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(diasSemana[0])}</span>
-        <button type="button" onClick={() => navegarSemana(1)} aria-label="Próxima semana">›</button>
+        <button type="button" onClick={() => navegarSemana(1)} aria-label="Próxima semana"><Icone nome="seta-direita" /></button>
       </div>
       <div className={styles.dias} aria-label="Dias da semana">
         {diasSemana.map((data) => {

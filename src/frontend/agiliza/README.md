@@ -22,6 +22,15 @@ A aplicação abre em `http://localhost:5173`.
 | `npm run build` | Checa os tipos e gera a versão de produção em `dist/` |
 | `npm run lint` | Verifica o padrão de código (ESLint) |
 | `npm run preview` | Serve localmente o conteúdo de `dist/` |
+| `npm test` | Roda os testes uma vez (Vitest) |
+| `npm run test:watch` | Roda os testes de novo a cada alteração |
+| `npm run test:coverage` | Roda os testes e gera o relatório de cobertura em `coverage/` |
+
+## Testes
+
+Os testes usam Vitest, React Testing Library e MSW, que simula as respostas da API. Não é preciso subir o backend. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`, e os utilitários compartilhados ficam em `src/test/`. Um teste que chama uma rota da API sem resposta simulada falha e mostra qual rota faltou.
+
+Veja a estratégia completa na seção 4 de `docs/frontend-web.md`.
 
 ## Endereço da API
 

@@ -30,7 +30,14 @@ export type AgendamentoDoClienteResposta = {
   clienteId: string;
   servico: { id: string; nome: string };
   profissional: { id: string; nome: string; sobrenome: string };
-  estabelecimento: { id: string; nome: string };
+  estabelecimento: { id: string; nome: string; fotoAtualizadaEm: Date | null };
+};
+
+export type ResumoMensalEstabelecimento = {
+  servicosRealizados: number;
+  agendamentos: number;
+  faturamentoEstimado: number;
+  agendamentosHoje: number;
 };
 
 // "09:30:00" -> 570 (minutos desde a meia-noite)
@@ -104,15 +111,16 @@ export class AgendamentosService {
     ];
     const estabelecimentos = await manager.find(Estabelecimento, {
       where: { id: In(estabelecimentoIds) },
-      select: { id: true, nome: true },
+      select: { id: true, nome: true, fotoAtualizadaEm: true },
       loadEagerRelations: false,
     });
-    const nomes = new Map(
-      estabelecimentos.map((estabelecimento) => [estabelecimento.id, estabelecimento.nome]),
+    const porId = new Map(
+      estabelecimentos.map((estabelecimento) => [estabelecimento.id, estabelecimento]),
     );
 
     return agendamentos.map((agendamento) => {
       const { servico, profissional } = agendamento;
+      const estabelecimento = porId.get(profissional.estabelecimentoId);
       return {
         id: agendamento.id,
         status: agendamento.status,
@@ -127,10 +135,76 @@ export class AgendamentosService {
         },
         estabelecimento: {
           id: profissional.estabelecimentoId,
-          nome: nomes.get(profissional.estabelecimentoId) ?? 'Estabelecimento indisponível',
+          nome: estabelecimento?.nome ?? 'Estabelecimento indisponível',
+          fotoAtualizadaEm: estabelecimento?.fotoAtualizadaEm ?? null,
         },
       };
     });
+  }
+
+  // Resumo do mês para o painel do gestor: serviços concluídos, agendamentos
+  // ativos (sem cancelados), faturamento estimado (soma dos preços dos serviços
+  // dos agendamentos ativos) e agendamentos de hoje.
+  async resumoMensalDoEstabelecimento(
+    gestorId: string,
+    estabelecimentoId: string,
+  ): Promise<ResumoMensalEstabelecimento> {
+    const manager = this.dataSource.manager;
+
+    const estabelecimento = await manager.findOne(Estabelecimento, {
+      where: { id: estabelecimentoId },
+      loadEagerRelations: false,
+    });
+    if (!estabelecimento) {
+      throw new NotFoundException('Estabelecimento não encontrado.');
+    }
+    if (estabelecimento.gestorId !== gestorId) {
+      throw new ForbiddenException('Você só pode consultar os seus estabelecimentos.');
+    }
+
+    const agora = new Date();
+    const inicioMes = new Date(agora.getFullYear(), agora.getMonth(), 1);
+    const fimMes = new Date(agora.getFullYear(), agora.getMonth() + 1, 1);
+    const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    const fimHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+
+    const doEstabelecimento = () =>
+      manager
+        .createQueryBuilder(Agendamento, 'agendamento')
+        .innerJoin('agendamento.profissional', 'profissional')
+        .where('profissional.estabelecimentoId = :estabelecimentoId', { estabelecimentoId });
+
+    const agendamentosDoMes = await doEstabelecimento()
+      .leftJoinAndSelect('agendamento.servico', 'servico')
+      .andWhere(
+        'agendamento.dataHoraInicio >= :inicioMes AND agendamento.dataHoraInicio < :fimMes',
+        { inicioMes, fimMes },
+      )
+      .getMany();
+
+    const agendamentosHoje = await doEstabelecimento()
+      .andWhere(
+        'agendamento.dataHoraInicio >= :inicioHoje AND agendamento.dataHoraInicio < :fimHoje',
+        { inicioHoje, fimHoje },
+      )
+      .andWhere('agendamento.status != :cancelado', { cancelado: StatusAgendamento.CANCELADO })
+      .getCount();
+
+    const ativos = agendamentosDoMes.filter(
+      (agendamento) => agendamento.status !== StatusAgendamento.CANCELADO,
+    );
+
+    return {
+      servicosRealizados: agendamentosDoMes.filter(
+        (agendamento) => agendamento.status === StatusAgendamento.CONCLUIDO,
+      ).length,
+      agendamentos: ativos.length,
+      faturamentoEstimado: ativos.reduce(
+        (total, agendamento) => total + (agendamento.servico?.preco ?? 0),
+        0,
+      ),
+      agendamentosHoje,
+    };
   }
 
   // Só muda o status para cancelado; o horário volta a ficar livre.

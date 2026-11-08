@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Alert } from '../../components/Alert'
+import { FotoEstabelecimento } from '../../components/FotoEstabelecimento'
+import { GaleriaAmpliada } from '../../components/GaleriaAmpliada'
+import { GaleriaFotos } from '../../components/GaleriaFotos'
 import { Icone } from '../../components/Icone'
 import {
   buscarEstabelecimentoPorId,
@@ -10,6 +13,7 @@ import {
 } from '../../services/estabelecimentoService'
 import { listarProfissionaisPublicos, type ProfissionalDaLista } from '../../services/profissionaisService'
 import { listarDisponibilidadesPublicas } from '../../services/agendaProfissionalService'
+import { listarFotosGaleria, type FotoGaleria } from '../../services/galeriaService'
 import styles from './Estabelecimento.module.css'
 
 type Estado =
@@ -34,6 +38,23 @@ export function Estabelecimento() {
   const [servicoSelecionado, setServicoSelecionado] = useState('')
   const [profissionalSelecionado, setProfissionalSelecionado] = useState('')
   const [profissionaisDisponiveis, setProfissionaisDisponiveis] = useState<string[]>([])
+  const [galeria, setGaleria] = useState<{ id: string; fotos: FotoGaleria[] }>()
+  const [ampliada, setAmpliada] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!id) return
+    let ativo = true
+    listarFotosGaleria(id)
+      .then((fotos) => {
+        if (ativo) setGaleria({ id, fotos })
+      })
+      .catch(() => {
+        if (ativo) setGaleria({ id, fotos: [] })
+      })
+    return () => {
+      ativo = false
+    }
+  }, [id])
 
   useEffect(() => {
     if (!id) return
@@ -96,12 +117,22 @@ export function Estabelecimento() {
   const { estabelecimento } = estado
   const profissional = profissionais.find((item) => item.id === profissionalSelecionado)
   const servico = servicos.find((item) => item.id === servicoSelecionado) ?? profissional?.servicos[0] ?? servicos[0]
+  const fotosGaleria = galeria?.id === estabelecimento.id ? galeria.fotos : []
 
   return (
     <section className={styles.pagina}>
       <Link to="/buscar" className={styles.voltar}>
-        ← Voltar para a busca
+        <Icone nome="voltar" tamanho={16} />
+        Voltar para a busca
       </Link>
+
+      <FotoEstabelecimento
+        className={styles.capa}
+        id={estabelecimento.id}
+        nome={estabelecimento.nome}
+        fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
+        tamanhoIcone={56}
+      />
 
       <header className={styles.cabecalho}>
         <div className={styles.tituloLinha}>
@@ -115,10 +146,10 @@ export function Estabelecimento() {
         )}
       </header>
 
-      <div className={styles.galeria}>
+      <div className={styles.faixaFotos}>
         {(estabelecimento.fotos ?? []).length > 0 ? estabelecimento.fotos?.map((foto) => (
           <img key={foto} src={foto} alt={`Foto de ${estabelecimento.nome}`} />
-        )) : <div className={styles.galeriaVazia} aria-hidden="true">{estabelecimento.nome.slice(0, 2).toUpperCase()}</div>}
+        )) : <div className={styles.faixaFotosVazia} aria-hidden="true">{estabelecimento.nome.slice(0, 2).toUpperCase()}</div>}
       </div>
 
       <div className={styles.cartao}>
@@ -172,6 +203,22 @@ export function Estabelecimento() {
           </div>
         )}
       </div>
+
+      {fotosGaleria.length > 0 && (
+        <section className={styles.galeria} aria-labelledby="titulo-galeria">
+          <h2 id="titulo-galeria" className={styles.tituloGaleria}>
+            Fotos
+          </h2>
+          <GaleriaFotos idEstabelecimento={estabelecimento.id} fotos={fotosGaleria} aoAbrir={setAmpliada} />
+          <GaleriaAmpliada
+            idEstabelecimento={estabelecimento.id}
+            nome={estabelecimento.nome}
+            fotos={fotosGaleria}
+            indice={ampliada}
+            aoFechar={() => setAmpliada(null)}
+          />
+        </section>
+      )}
 
       <section className={styles.escolha}>
         <h2>Nossos serviços</h2>

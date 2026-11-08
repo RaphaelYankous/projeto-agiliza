@@ -4,7 +4,7 @@
 .hoje { background: none; border: 0; color: var(--color-coral); font-weight: 700; cursor: pointer; }
 .hoje:disabled { opacity: .45; cursor: default; }
 .navegacao { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; text-transform: capitalize; font-weight: 600; }
-.navegacao button { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 8px; width: 36px; height: 36px; font-size: 26px; cursor: pointer; }
+.navegacao button { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 8px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-text); cursor: pointer; }
 .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
 .dia { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 16px 4px; border: 1px solid var(--color-border); border-radius: 7px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
 .dia span { color: var(--color-text-muted); text-transform: capitalize; font-size: 12px; }

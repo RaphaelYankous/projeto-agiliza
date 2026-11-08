@@ -106,6 +106,7 @@ describe('Agendamentos — HTTP', () => {
           Object.assign(new Estabelecimento(), {
             id: ESTABELECIMENTO_ID,
             nome: 'Barbearia Central',
+            fotoAtualizadaEm: new Date('2030-10-01T12:00:00'),
           }),
         ];
       }
@@ -126,7 +127,11 @@ describe('Agendamentos — HTTP', () => {
         dataHoraFim: new Date('2030-10-21T10:40:00').toISOString(),
         servico: { id: ID, nome: 'Corte' },
         profissional: { id: ID, nome: 'Carlos', sobrenome: 'Souza' },
-        estabelecimento: { id: ESTABELECIMENTO_ID, nome: 'Barbearia Central' },
+        estabelecimento: {
+          id: ESTABELECIMENTO_ID,
+          nome: 'Barbearia Central',
+          fotoAtualizadaEm: new Date('2030-10-01T12:00:00').toISOString(),
+        },
       },
     ]);
     expect(mocks.manager.findOne).toHaveBeenCalledWith(Cliente, {
