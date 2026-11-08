@@ -36,6 +36,9 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — busca e detalhe de estabelecimento, Painel do gestor, criação/edição do estabelecimento, geolocalização e navegação de gestão | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor e estabelecimento](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Integração das telas de busca e gestão com a API — `estabelecimentoService.ts` e `gestorService.ts`, incluindo busca por localização, resumo do Painel e dados do estabelecimento | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
+| **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento da Agenda da equipe (`/gestor/agenda`), com cards dos profissionais e horários livres, agendados e bloqueados, exclusiva para o gestor | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor](#21-telas-implementadas) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Integração da Agenda da equipe com `agendaProfissionalService.ts` e a rota segura `/agenda-gestor/:profissionalId` | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [x] |
+| **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Telas de Serviços: home com listagem em cards, cadastro, edição e exclusão (issue #173, PRs #194/#198) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — Serviços de integração com a API (`gestorService.ts`, `usuarioService.ts`) e tratamento de DTOs | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 3.2 — Serviços de Chamada à API](#32-servicos-de-chamada-a-api) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `servicosService.ts` (listar, buscar, cadastrar, atualizar e excluir com `ServicoError`) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Serviços](#21-telas-implementadas) | [x] |
@@ -45,6 +48,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Testes de componentes e integração das telas de Perfil e Meus Dados do Gestor (`PerfilGestor.spec.tsx` e `MeusDadosGestor.spec.tsx`) com Vitest e Testing Library | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.1 — Arquivos de Testes](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Vitest, React Testing Library e MSW: funções utilitárias, componentes compartilhados, rotas e layout e todas as telas implementadas com a API simulada, com 94,7% das linhas cobertas (issue #206) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
+| **H37c** | `T3.6` | `ATV3.2` | Testes da Agenda da equipe com Vitest, React Testing Library e MSW: carregamento, miniagendas, seleção de profissional, alteração de data e erro (4 testes) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H35c** | `T3.7` | `ATV3.1` | Configuração de Build, Otimização (Assets, Caching) e Docker | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web) | [ ] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) | [ ] |
 
@@ -67,6 +71,12 @@ A interface usa React com Vite, CSS Modules e componentes próprios, sem framewo
 Abaixo detalhe como as interfaces visuais foram implementadas nos diretórios de código em [src/frontend/](src/frontend/).
 
 ## 2.1. Telas Implementadas
+
+### Telas do gestor: Agenda da equipe
+
+*   **Agenda da equipe** (`/gestor/agenda` — [`src/frontend/agiliza/src/pages/Gestor/AgendaEquipe.tsx`](../src/frontend/agiliza/src/pages/Gestor/AgendaEquipe.tsx)): tela exclusiva do gestor que lista os profissionais da barbearia em cards com miniagenda. O gestor seleciona a data e visualiza horários livres, agendados e bloqueados; a agenda selecionada também apresenta os atendimentos, clientes, serviços e motivos dos bloqueios em modo somente leitura. Profissionais e clientes não têm acesso à rota.
+    *   Consulta `GET /api/estabelecimentos/meus`, `GET /api/estabelecimentos/{id}/profissionais` e `GET /api/agenda-gestor/{profissionalId}?data=AAAA-MM-DD`.
+    *   O item **Agenda da equipe** aparece no menu do gestor logo abaixo de **Painel**.
 
 As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas, integrações, estados de carregamento/erro e regras de acesso. As evidências visuais funcionais disponíveis estão vinculadas nas subseções específicas de cada fluxo.
 
@@ -296,6 +306,8 @@ As requisições são centralizadas em [`src/frontend/agiliza/src/services/api.t
 
 As telas de busca, estabelecimento e gestão usam os serviços [`estabelecimentoService.ts`](../src/frontend/agiliza/src/services/estabelecimentoService.ts) e [`gestorService.ts`](../src/frontend/agiliza/src/services/gestorService.ts). O primeiro concentra listagem, filtros, detalhe, CRUD de estabelecimento, foto principal e galeria; o segundo concentra os dados do Painel, as contagens de serviços/profissionais e o resumo mensal. Cada serviço traduz respostas HTTP em erros específicos para que as telas exibam estados de carregamento, erro, vazio e sucesso sem duplicar a lógica de transporte.
 
+Para a Agenda da equipe, o frontend também usa `agendaProfissionalService.ts` e chama `GET /api/agenda-gestor/{profissionalId}?data=AAAA-MM-DD`. A rota é exclusiva para o perfil `gestor` e valida no backend se o profissional pertence a um estabelecimento administrado pelo usuário autenticado.
+
 ---
 
 # 4. Estratégia e Relatório de Testes Web
@@ -358,6 +370,7 @@ servidor.use(
 | **Escolha de horários** | Integração (API simulada) | Grade pelo funcionamento do estabelecimento, abertura fora da meia hora, horários indisponíveis e escolhíveis, dia sem horários, falta do estabelecimento na URL, confirmação com aviso em Meus agendamentos, recusa com a mensagem do backend e grade atualizada, e mensagens para 400, 403, 404 e 500 (11 testes) | ✔️ Passou |
 | **Minha disponibilidade** (profissional) | Integração (API simulada) | Lista por dia e início, lista vazia, erro ao carregar, adicionar com a lista em ordem, fim antes do início, remover, falha ao remover e voltar à agenda (8 testes) | ✔️ Passou |
 | **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ✔️ Passou |
+| **Agenda da equipe** (gestor) | Integração (API simulada) | Carregamento da equipe, miniagendas com horários livres, agendados e bloqueados, seleção de profissional, alteração de data e erro ao carregar (4 testes) | ✔️ Passou |
 | **Perfil do cliente** | Integração (API simulada) | Nome, e-mail e foto do menu, pontos com barra de progresso, pontos prontos para resgate, sem meta e erros de carregamento (5 testes) | ✔️ Passou |
 | **Meus dados do cliente** | Integração (API simulada) | Pré-carregamento do formulário com dados do cliente, validação de campos obrigatórios, bloqueio de edição de CPF, envio com foto e retorno com feedback (4 testes) | ✔️ Passou |
 | **Painel do gestor** | Integração (API simulada) | Dados, totais e resumo do mês, aberto ou fechado conforme o horário, fidelidade, total que falha e resumo indisponível, gestor sem estabelecimento, "Tentar novamente" e navegação para edição e galeria (6 testes) | ✔️ Passou |
@@ -392,7 +405,7 @@ Total: **236 testes em 35 arquivos**, em cerca de 8 segundos. Os 7 testes de `Me
 | **Busca** | Integração (API simulada) | Lista com nota, distância e preço, textos padrão, busca por nome, troca de ordenação, lista vazia, erro da API, ordenação por distância com a localização do navegador e localização negada (8 testes) | ✔️ Passou |
 | **Meus agendamentos** | Integração (API simulada) | Carregamento, próximos em ordem, histórico, listas vazias, erro ao carregar, cancelamento confirmado, desistência e recusa da API (409) (7 testes) | ✔️ Passou |
 
-Total: **79 testes em 12 arquivos**, em cerca de 5 segundos. Na última execução de `npm run test:coverage`, as telas testadas ficaram entre 84% e 100% das linhas cobertas. A cobertura geral do frontend é de cerca de 25%, porque as demais telas ainda não têm testes.
+Total: **83 testes em 13 arquivos**, em cerca de 5 segundos. Na última execução de `npm run test:coverage`, as telas testadas ficaram entre 84% e 100% das linhas cobertas. A cobertura geral do frontend é de cerca de 25%, porque as demais telas ainda não têm testes.
 
 ---
 
