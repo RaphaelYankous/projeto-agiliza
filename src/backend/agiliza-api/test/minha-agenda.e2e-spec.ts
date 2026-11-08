@@ -11,6 +11,9 @@ describe('Minha agenda — HTTP', () => {
     listarBloqueios: vi.fn(),
     criarBloqueio: vi.fn(),
     removerBloqueio: vi.fn(),
+    listarDisponibilidades: vi.fn(),
+    criarDisponibilidade: vi.fn(),
+    removerDisponibilidade: vi.fn(),
   };
   let contexto: AppTeste;
 
@@ -26,6 +29,9 @@ describe('Minha agenda — HTTP', () => {
     service.listarBloqueios.mockResolvedValue([]);
     service.criarBloqueio.mockResolvedValue({ id: ID });
     service.removerBloqueio.mockResolvedValue(undefined);
+    service.listarDisponibilidades.mockResolvedValue([]);
+    service.criarDisponibilidade.mockResolvedValue({ id: ID });
+    service.removerDisponibilidade.mockResolvedValue(undefined);
   });
   afterAll(async () => contexto?.app.close());
 
@@ -34,6 +40,9 @@ describe('Minha agenda — HTTP', () => {
     { metodo: 'get', caminho: '/api/minha-agenda/bloqueios' },
     { metodo: 'post', caminho: '/api/minha-agenda/bloqueios' },
     { metodo: 'delete', caminho: `/api/minha-agenda/bloqueios/${ID}` },
+    { metodo: 'get', caminho: '/api/minha-agenda/disponibilidades' },
+    { metodo: 'post', caminho: '/api/minha-agenda/disponibilidades' },
+    { metodo: 'delete', caminho: `/api/minha-agenda/disponibilidades/${ID}` },
   ]);
 
   it.each([Role.CLIENTE, Role.GESTOR])('não permite acesso para %s', async (role) => {
@@ -76,5 +85,44 @@ describe('Minha agenda — HTTP', () => {
       .auth(contexto.token(Role.PROFISSIONAL), { type: 'bearer' })
       .send({ data: '2030-10-21', motivo: 'Folga' }).expect(201);
     expect(service.criarBloqueio).toHaveBeenCalledWith(ID, { data: '2030-10-21', motivo: 'Folga' });
+  });
+
+  const disponibilidade = { diaSemana: 1, horaInicio: '09:00', horaFim: '18:00' };
+
+  it.each([Role.CLIENTE, Role.GESTOR])('não permite que %s gerencie disponibilidades', async (role) => {
+    const servidor = contexto.app.getHttpServer();
+    await request(servidor).get('/api/minha-agenda/disponibilidades')
+      .auth(contexto.token(role), { type: 'bearer' }).expect(403);
+    await request(servidor).post('/api/minha-agenda/disponibilidades')
+      .auth(contexto.token(role), { type: 'bearer' }).send(disponibilidade).expect(403);
+    await request(servidor).delete(`/api/minha-agenda/disponibilidades/${ID}`)
+      .auth(contexto.token(role), { type: 'bearer' }).expect(403);
+    expect(service.listarDisponibilidades).not.toHaveBeenCalled();
+    expect(service.criarDisponibilidade).not.toHaveBeenCalled();
+    expect(service.removerDisponibilidade).not.toHaveBeenCalled();
+  });
+
+  it('lista, cadastra e remove disponibilidades do profissional do token', async () => {
+    const servidor = contexto.app.getHttpServer();
+    await request(servidor).get('/api/minha-agenda/disponibilidades')
+      .auth(contexto.token(Role.PROFISSIONAL), { type: 'bearer' }).expect(200);
+    expect(service.listarDisponibilidades).toHaveBeenCalledWith(ID);
+    await request(servidor).post('/api/minha-agenda/disponibilidades')
+      .auth(contexto.token(Role.PROFISSIONAL), { type: 'bearer' }).send(disponibilidade).expect(201);
+    expect(service.criarDisponibilidade).toHaveBeenCalledWith(ID, disponibilidade);
+    await request(servidor).delete(`/api/minha-agenda/disponibilidades/${ID}`)
+      .auth(contexto.token(Role.PROFISSIONAL), { type: 'bearer' }).expect(204);
+    expect(service.removerDisponibilidade).toHaveBeenCalledWith(ID, ID);
+  });
+
+  it.each([
+    ['diaSemana', 7],
+    ['horaInicio', '24:00'],
+    ['horaFim', '9h'],
+  ])('rejeita disponibilidade com %s inválido sem chamar o service', async (campo, valor) => {
+    await request(contexto.app.getHttpServer()).post('/api/minha-agenda/disponibilidades')
+      .auth(contexto.token(Role.PROFISSIONAL), { type: 'bearer' })
+      .send({ ...disponibilidade, [campo]: valor }).expect(400);
+    expect(service.criarDisponibilidade).not.toHaveBeenCalled();
   });
 });

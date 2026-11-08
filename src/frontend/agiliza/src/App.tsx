@@ -26,6 +26,8 @@ import { PerfilCliente } from './pages/PerfilCliente/PerfilCliente'
 import { MeusDadosCliente } from './pages/MeusDadosCliente'
 import { PerfilProfissional } from './pages/PerfilProfissional/PerfilProfissional'
 import { Bloqueios } from './pages/Bloqueios/Bloqueios'
+import { EscolhaHorarios } from './pages/EscolhaHorarios'
+import { HorariosProfissional } from './pages/HorariosProfissional'
 import { RotaPorPerfil } from './routes/RotaPorPerfil'
 import { RotaProtegida } from './routes/RotaProtegida'
 import { RotaProfissional } from './routes/RotaProfissional'
@@ -62,12 +64,14 @@ function App() {
                 <Route path="/cliente/meus-dados" element={<MeusDadosCliente />} />
                 <Route path="/cliente/agendamentos" element={<MeusAgendamentos />} />
                 <Route path="/cliente/agendamentos/:id/avaliar" element={<AvaliarAtendimento />} />
+                <Route path="/cliente/horarios" element={<EscolhaHorarios />} />
               </Route>
 
               <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
 
               <Route element={<RotaProfissional />}>
                 <Route path="/agenda" element={<AgendaProfissional />} />
+                <Route path="/horarios" element={<HorariosProfissional />} />
                 <Route path="/perfil" element={<PerfilProfissional />} />
                 <Route path="/bloqueios" element={<Bloqueios />} />
               </Route>

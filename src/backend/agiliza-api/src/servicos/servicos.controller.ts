@@ -53,6 +53,12 @@ export class ServicosController {
     );
   }
 
+  @Get('publicos')
+  @ApiOperation({ summary: 'Lista os serviços de um estabelecimento para qualquer usuário logado' })
+  findAllPublicos(@Param('estabelecimentoId') estabelecimentoId: string) {
+    return this.servicosService.findAllPublicos(estabelecimentoId);
+  }
+
   @Get(':id')
   @Roles(Role.GESTOR)
   @ApiOperation({ summary: 'Recupera os detalhes de um serviço por ID' })

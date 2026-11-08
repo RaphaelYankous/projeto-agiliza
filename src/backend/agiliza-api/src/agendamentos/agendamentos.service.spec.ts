@@ -15,6 +15,7 @@ import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.en
 import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
+import { NotificacoesService } from '../notificacoes/notificacoes.service.js';
 import { AgendamentosService } from './agendamentos.service.js';
 import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js';
 
@@ -78,13 +79,20 @@ function montarServico(
   } as unknown as DataSource;
   const enviarAgendamentoCriado = vi.fn(async () => true);
   const emailService = { enviarAgendamentoCriado } as unknown as EmailService;
+  const { criarParaAgendamento, notificacoesService } = montarNotificacoes();
 
   return {
-    service: new AgendamentosService(dataSource, emailService, {} as FidelidadeService),
+    service: new AgendamentosService(
+      dataSource,
+      emailService,
+      {} as FidelidadeService,
+      notificacoesService,
+    ),
     manager,
     queryRunner,
     managerEmail,
     enviarAgendamentoCriado,
+    criarParaAgendamento,
   };
 }
 
@@ -98,6 +106,14 @@ function montarManagerEmail() {
       if (entidade === Estabelecimento) return { ...estabelecimento, nome: 'Barbearia Central' };
       throw new Error('entidade inesperada');
     }),
+  };
+}
+
+function montarNotificacoes() {
+  const criarParaAgendamento = vi.fn(async () => undefined);
+  return {
+    criarParaAgendamento,
+    notificacoesService: { criarParaAgendamento } as unknown as NotificacoesService,
   };
 }
 
@@ -143,13 +159,20 @@ describe('AgendamentosService.cancel', () => {
     } as unknown as DataSource;
     const enviarAgendamentoCancelado = vi.fn(async () => true);
     const emailService = { enviarAgendamentoCancelado } as unknown as EmailService;
+    const { criarParaAgendamento, notificacoesService } = montarNotificacoes();
 
     return {
-      service: new AgendamentosService(dataSource, emailService, {} as FidelidadeService),
+      service: new AgendamentosService(
+        dataSource,
+        emailService,
+        {} as FidelidadeService,
+        notificacoesService,
+      ),
       manager,
       queryRunner,
       managerEmail,
       enviarAgendamentoCancelado,
+      criarParaAgendamento,
     };
   }
 
@@ -221,6 +244,16 @@ describe('AgendamentosService.cancel', () => {
 
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
     expect(enviarAgendamentoCancelado).not.toHaveBeenCalled();
+  });
+
+  it('conclui o cancelamento mesmo se registrar a notificação falhar', async () => {
+    const { service, queryRunner, criarParaAgendamento } = montarCancelamento();
+    criarParaAgendamento.mockRejectedValue(new Error('banco fora do ar'));
+
+    await expect(service.cancel('usuario-1', 'agend-1')).resolves.toBeUndefined();
+
+    expect(queryRunner.commitTransaction).toHaveBeenCalled();
+    expect(criarParaAgendamento).toHaveBeenCalledWith('agend-1', 'agendamento_cancelado');
   });
 
   it('não envia e-mail quando o cancelamento é recusado', async () => {
@@ -398,9 +431,43 @@ describe('AgendamentosService.create', () => {
   });
 
   it('aceita terminar exatamente no fechamento', async () => {
-    const { service } = montarServico();
+    const { service } = montarServico({ servico: { ...servico, duracao: 30 } });
 
-    await expect(service.create('usuario-1', dto('2030-10-21T17:20:00'))).resolves.toBeDefined();
+    await expect(service.create('usuario-1', dto('2030-10-21T17:30:00'))).resolves.toBeDefined();
+  });
+
+  it.each(['2030-10-21T10:15:00', '2030-10-21T10:00:30'])(
+    'recusa início %s fora de hora cheia ou meia hora sem abrir transação',
+    async (inicio) => {
+      const { service, queryRunner, manager } = montarServico();
+
+      await expect(service.create('usuario-1', dto(inicio))).rejects.toThrow(
+        'O horário precisa começar em hora cheia ou meia hora.',
+      );
+      expect(queryRunner.connect).not.toHaveBeenCalled();
+      expect(manager.save).not.toHaveBeenCalled();
+    },
+  );
+
+  it('registra a notificação de agendamento criado depois do commit', async () => {
+    const { service, queryRunner, criarParaAgendamento } = montarServico();
+
+    await service.create('usuario-1', dto('2030-10-21T10:00:00'));
+
+    expect(criarParaAgendamento).toHaveBeenCalledWith('agend-1', 'agendamento_criado');
+    expect(queryRunner.commitTransaction.mock.invocationCallOrder[0]).toBeLessThan(
+      criarParaAgendamento.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('devolve o agendamento mesmo se registrar a notificação falhar', async () => {
+    const { service, queryRunner, criarParaAgendamento } = montarServico();
+    criarParaAgendamento.mockRejectedValue(new Error('banco fora do ar'));
+
+    const resultado = await service.create('usuario-1', dto('2030-10-21T10:00:00'));
+
+    expect(resultado.id).toBe('agend-1');
+    expect(queryRunner.commitTransaction).toHaveBeenCalled();
   });
 
   it('consulta a disponibilidade do dia da semana e os bloqueios do dia', async () => {
@@ -542,6 +609,7 @@ describe('AgendamentosService.updateStatus', () => {
         dataSource,
         {} as EmailService,
         fidelidadeService as unknown as FidelidadeService,
+        montarNotificacoes().notificacoesService,
       ),
     };
   }

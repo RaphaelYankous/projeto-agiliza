@@ -6,6 +6,7 @@ import { DisponibilidadeProfissional } from '../src/agenda/entities/disponibilid
 import { BloqueioAgenda } from '../src/agenda/entities/bloqueio-agenda.entity.js';
 import { Agendamento } from '../src/agendamentos/entities/agendamento.entity.js';
 import { Servico } from '../src/servicos/entities/servico.entity.js';
+import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
 import { ID } from './helpers/fixtures.js';
 import { repositoryMock } from './helpers/mocks.js';
 import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
@@ -24,7 +25,16 @@ describe('Agenda — HTTP', () => {
   const bloqueios = repositoryMock(
     Object.assign(new BloqueioAgenda(), { ...bloqueioDto, id: ID, profissionalId: ID }),
   );
-  const servicos = repositoryMock(Object.assign(new Servico(), { id: ID, duracao: 40 }));
+  const servicos = repositoryMock(
+    Object.assign(new Servico(), { id: ID, duracao: 40, estabelecimentoId: ID }),
+  );
+  const estabelecimentos = repositoryMock(
+    Object.assign(new Estabelecimento(), {
+      id: ID,
+      horarioAbertura: '08:00:00',
+      horarioFechamento: '19:00:00',
+    }),
+  );
   const query = {
     where: vi.fn().mockReturnThis(),
     andWhere: vi.fn().mockReturnThis(),
@@ -43,6 +53,7 @@ describe('Agenda — HTTP', () => {
         { provide: getRepositoryToken(DisponibilidadeProfissional), useValue: disponibilidades },
         { provide: getRepositoryToken(BloqueioAgenda), useValue: bloqueios },
         { provide: getRepositoryToken(Servico), useValue: servicos },
+        { provide: getRepositoryToken(Estabelecimento), useValue: estabelecimentos },
         { provide: getRepositoryToken(Agendamento), useValue: { createQueryBuilder: () => query } },
       ],
     });
@@ -65,7 +76,10 @@ describe('Agenda — HTTP', () => {
         Object.assign(new BloqueioAgenda(), { ...bloqueioDto, id: ID, profissionalId: ID }),
       ),
     );
-    Object.assign(servicos, repositoryMock(Object.assign(new Servico(), { id: ID, duracao: 40 })));
+    Object.assign(
+      servicos,
+      repositoryMock(Object.assign(new Servico(), { id: ID, duracao: 40, estabelecimentoId: ID })),
+    );
     query.getMany.mockReset().mockResolvedValue([]);
   });
   afterAll(async () => contexto?.app.close());
@@ -213,15 +227,16 @@ describe('Agenda — HTTP', () => {
       .expect(404);
   });
 
-  it('GET horários usa a data e o serviço da query para calcular slots', async () => {
+  it('GET horários usa a data e o serviço da query para calcular horários de 30 em 30 minutos', async () => {
     bloqueios.find.mockResolvedValueOnce([]);
     const resposta = await request(contexto.app.getHttpServer())
       .get(rotaHorarios)
       .query({ data: '2030-10-21', servicoId: ID })
       .auth(contexto.token(), { type: 'bearer' })
       .expect(200);
-    expect(resposta.body).toEqual(['09:00', '09:40', '10:20']);
+    expect(resposta.body).toEqual(['09:00', '09:30', '10:00']);
     expect(servicos.findOneBy).toHaveBeenCalledWith({ id: ID });
+    expect(estabelecimentos.findOneBy).toHaveBeenCalledWith({ id: ID });
   });
 
   it('GET horários retorna [] sem disponibilidade', async () => {
@@ -232,6 +247,22 @@ describe('Agenda — HTTP', () => {
       .auth(contexto.token(), { type: 'bearer' })
       .expect(200);
     expect(resposta.body).toEqual([]);
+  });
+
+  it('GET horários respeita o horário de funcionamento do estabelecimento', async () => {
+    bloqueios.find.mockResolvedValueOnce([]);
+    estabelecimentos.findOneBy.mockResolvedValueOnce(
+      Object.assign(new Estabelecimento(), {
+        horarioAbertura: '09:30:00',
+        horarioFechamento: '10:30:00',
+      }),
+    );
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rotaHorarios)
+      .query({ data: '2030-10-21', servicoId: ID })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual(['09:30']);
   });
 
   it('GET horários retorna 404 para serviço ausente', async () => {

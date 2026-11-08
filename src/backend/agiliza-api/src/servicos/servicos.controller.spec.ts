@@ -31,6 +31,7 @@ function montarController() {
         ({ id: 'serv-1', ...dto, estabelecimentoId: ESTABELECIMENTO_ID }),
     ),
     findAllByEstabelecimento: vi.fn(async () => [servicoSalvo]),
+    findAllPublicos: vi.fn(async () => [servicoSalvo]),
     findOne: vi.fn(async () => servicoSalvo),
     update: vi.fn(async (_e, _g, _i, dto) => ({ id: 'serv-1', ...dto })),
     remove: vi.fn(async () => undefined),
@@ -86,6 +87,18 @@ describe('ServicosController.findAll', () => {
       ESTABELECIMENTO_ID,
       GESTOR_ID,
     );
+    expect(resultado).toHaveLength(1);
+  });
+});
+
+describe('ServicosController.findAllPublicos', () => {
+  it('lista os serviços do estabelecimento da rota sem depender do usuário logado', async () => {
+    const { controller, servicosService } = montarController();
+
+    const resultado = await controller.findAllPublicos(ESTABELECIMENTO_ID);
+
+    expect(servicosService.findAllPublicos).toHaveBeenCalledWith(ESTABELECIMENTO_ID);
+    expect(servicosService.findAllByEstabelecimento).not.toHaveBeenCalled();
     expect(resultado).toHaveLength(1);
   });
 });

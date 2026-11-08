@@ -71,6 +71,14 @@ export class ProfissionaisController {
     );
   }
 
+  @Get('publicos')
+  @ApiOperation({
+    summary: 'Lista os profissionais do estabelecimento para qualquer usuário logado, sem dados de contato',
+  })
+  findAllPublicos(@Param('estabelecimentoId') estabelecimentoId: string) {
+    return this.profissionaisService.findAllPublicos(estabelecimentoId);
+  }
+
   @Get(':id')
   @Roles(Role.GESTOR)
   @ApiOperation({

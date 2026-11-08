@@ -301,13 +301,15 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/avaliacoes/cliente/minhas` | Avaliações já feitas pelo cliente autenticado | Sim | Raphael Yankous |
 | `GET` | `/api/avaliacoes/agendamento/{agendamentoId}/foto` | Foto que o cliente enviou na avaliação (só o dono) | Sim | Raphael Yankous |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Lista de profissionais do estabelecimento (só o gestor dono) | Sim | [Nome do Aluno] |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/publicos` | Lista de profissionais do estabelecimento para qualquer usuário logado, sem e-mail | Sim | Leticia Beatriz da Silva |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/profissionais` | Criação de profissional no estabelecimento | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Detalhes de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Edição de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/foto` | Troca da foto de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}` | Exclusão lógica de um profissional (só o gestor dono) | Sim | [Nome do Aluno] |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/profissionais/{id}/agendamentos` | Agenda de agendamentos do profissional | Sim | [Nome do Aluno] |
-| `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento | Sim | Julio de Oliveira Nascimento |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Lista de serviços do estabelecimento (só o gestor dono) | Sim | Julio de Oliveira Nascimento |
+| `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos/publicos` | Lista de serviços do estabelecimento para qualquer usuário logado | Sim | Leticia Beatriz da Silva |
 | `POST` | `/api/estabelecimentos/{estabelecimentoId}/servicos` | Criação de serviço no estabelecimento | Sim | Julio de Oliveira Nascimento |
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Detalhes de um serviço | Sim | Julio de Oliveira Nascimento |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Edição parcial de um serviço | Sim | Julio de Oliveira Nascimento |
@@ -336,6 +338,9 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/minha-agenda/bloqueios` | Lista os bloqueios do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `POST` | `/api/minha-agenda/bloqueios` | Cadastra um bloqueio de horário ou de dia inteiro na agenda do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `DELETE` | `/api/minha-agenda/bloqueios/{id}` | Remove um bloqueio do profissional autenticado | Sim | Vinícius Claret Nunes |
+| `GET` | `/api/minha-agenda/disponibilidades` | Lista a disponibilidade semanal do profissional autenticado | Sim | Leticia Beatriz da Silva |
+| `POST` | `/api/minha-agenda/disponibilidades` | Cadastra um horário semanal do profissional autenticado | Sim | Leticia Beatriz da Silva |
+| `DELETE` | `/api/minha-agenda/disponibilidades/{id}` | Remove um horário semanal do profissional autenticado | Sim | Leticia Beatriz da Silva |
 | `GET` | `/api/meu-perfil-profissional` | Perfil e catálogo do estabelecimento do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `PATCH` | `/api/meu-perfil-profissional` | Atualização do nome e sobrenome do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `PATCH` | `/api/meu-perfil-profissional/foto` | Substituição da foto do profissional autenticado (`multipart/form-data`) | Sim | Vinícius Claret Nunes |
@@ -343,6 +348,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/meu-perfil-cliente` | Dados do perfil (nome, sobrenome e e-mail) do cliente autenticado | Sim | João Pedro Lopes  |
 | `GET` | `/api/meu-perfil-cliente/fidelidade` | Pontos de fidelidade e meta do próximo resgate do cliente autenticado | Sim | João Pedro Lopes |
 | `GET` | `/api/usuarios/me/foto` | Foto de perfil do usuário autenticado, de qualquer perfil | Sim | Pedro Dias |
+| `GET` | `/api/notificacoes` | Lista as notificações do usuário autenticado, de qualquer perfil | Sim | Leticia Beatriz da Silva |
+| `PATCH` | `/api/notificacoes/{id}/lida` | Marca uma notificação do usuário autenticado como lida | Sim | Leticia Beatriz da Silva |
 
 O `PATCH /api/agendamentos/{id}` recebe um status inteiro: `0` (pendente), `1`
 (confirmado), `2` (concluído) ou `3` (cancelado). Ao concluir, a API credita os pontos
@@ -532,7 +539,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
   > O arquivo da foto principal **não** vem nesta resposta nem nas listas (`GET /api/estabelecimentos`, `/meus` e `/gestor/{gestorId}`): a coluna `foto_perfil` não é lida nessas consultas (`select: false`). O campo `fotoAtualizadaEm` é `null` quando não há foto e, quando há, é a data do último envio. O frontend monta a URL `GET /api/estabelecimentos/{id}/foto?v=<timestamp de fotoAtualizadaEm>`, que muda a cada troca e evita mostrar a foto antiga guardada em cache. A busca (`GET /api/estabelecimentos/busca`) e `GET /api/agendamentos/meus` também devolvem `fotoAtualizadaEm`, para os cards mostrarem a foto.
   >
-  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias (`/api/estabelecimentos/{id}/servicos` e, só para o gestor dono, `/api/estabelecimentos/{id}/profissionais`).
+  > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias: `/api/estabelecimentos/{id}/servicos/publicos` e `/api/estabelecimentos/{id}/profissionais/publicos` para qualquer usuário logado, e `/api/estabelecimentos/{id}/servicos` e `/api/estabelecimentos/{id}/profissionais` só para o gestor dono.
 - **Erro (`404 Not Found`)**:
   ```json
   {
@@ -722,6 +729,24 @@ Cada tópico abaixo pode ser expandido individualmente.
   - `401 Unauthorized`: sem token ou token inválido.
   - `403 Forbidden`: perfil diferente de `gestor`, ou estabelecimento de outro gestor (`"Este estabelecimento não pertence ao gestor."`).
   - `404 Not Found`: estabelecimento inexistente.
+
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais/publicos` (Lista pública de profissionais)
+- **Método**: `GET`
+- **Autenticação**: Sim, qualquer perfil logado. Não confere o dono do estabelecimento.
+- **Funcionamento**: mesma lista e mesma ordem da rota do gestor, usada pela página do estabelecimento na área do cliente. O resumo vem de `resumirProfissionalPublico` e **não** inclui e-mail nem outros dados de contato.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000000",
+      "nome": "Mariana",
+      "sobrenome": "Costa",
+      "foto": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
+      "servicos": [{ "id": "c1d2e3f4-0000-4000-8000-000000000000", "nome": "Corte Clássico" }]
+    }
+  ]
+  ```
+- **Respostas de Erro**: `401 Unauthorized` sem token ou com token inválido.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/profissionais` (Criação de profissional)
 - **Método**: `POST`
@@ -923,7 +948,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos` (Lista de serviços do estabelecimento)
 - **Método**: `GET`
-- **Autenticação**: Sim (qualquer perfil autenticado)
+- **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token (`403` para outro gestor, `404` para estabelecimento inexistente). Para o cliente, use a rota `/publicos` abaixo.
 - **Resposta Sucesso (`200 OK`)**: **array** com todos os serviços do estabelecimento — sem paginação e **sem** o envelope `{ total, servicos }` previsto no início do projeto. Sem serviços, a resposta é `[]` (não há `404`).
   ```json
   [
@@ -940,6 +965,12 @@ Cada tópico abaixo pode ser expandido individualmente.
     }
   ]
   ```
+
+#### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos/publicos` (Lista pública de serviços)
+- **Método**: `GET`
+- **Autenticação**: Sim, qualquer perfil logado. Não confere o dono do estabelecimento.
+- **Funcionamento**: devolve os serviços do estabelecimento no mesmo formato da rota do gestor (nenhum campo é dado pessoal). É usada pela Home do cliente (nomes dos serviços nos cards) e pela página do estabelecimento.
+- **Respostas de Erro**: `401 Unauthorized` sem token ou com token inválido.
 
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos` (Criação de serviço)
 - **Método**: `POST`
@@ -1274,9 +1305,10 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
   }
   ```
 - **Erros**:
-  - `400 Bad Request`: horário no passado, serviço e profissional de estabelecimentos diferentes, fora do horário de funcionamento, fora da agenda do profissional, agenda bloqueada ou corpo inválido.
+  - `400 Bad Request`: horário no passado, início fora de hora cheia ou meia hora (`"O horário precisa começar em hora cheia ou meia hora."`, também quando há segundos), serviço e profissional de estabelecimentos diferentes, fora do horário de funcionamento, fora da agenda do profissional, agenda bloqueada ou corpo inválido.
   - `404 Not Found`: profissional, serviço ou cliente não encontrado.
   - `409 Conflict`: `"O horário selecionado não está mais disponível."` Um agendamento cancelado não ocupa o horário.
+- **Notificação no aplicativo**: depois do commit, o agendamento gera notificações ([seção 3.2.13](#3213-notificações-no-aplicativo)). Se o registro falhar, o erro só vai para o log e a resposta continua `201`. O mesmo vale para o cancelamento.
 
 #### Endpoint: `/api/agendamentos/meus` (Agendamentos do cliente autenticado)
 - **Método**: `GET`
@@ -1785,9 +1817,14 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 * Parâmetros de Caminho: `profissionalId` (obrigatório)
 * Parâmetros de Consulta:
    * `data` (obrigatório): data desejada, formato `AAAA-MM-DD`.
-   * `servicoId` (obrigatório): serviço que será agendado. Sua duração define o tamanho de cada horário oferecido.
+   * `servicoId` (obrigatório): serviço que será agendado. Sua duração define se o atendimento cabe a partir de cada horário.
 * Exemplo de chamada: `/api/profissionais/9eefa7e7-e085-4c64-90e0-6feb8895bdac/horarios-disponiveis?data=2026-10-12&servicoId=ID-DO-SERVICO`
-* Regra de cálculo: parte da disponibilidade do profissional naquele dia da semana, divide em intervalos do tamanho da duração do serviço e remove os que colidem com bloqueios ou com agendamentos não cancelados.
+* Regra de cálculo:
+   * Os horários de início vão de 30 em 30 minutos e caem sempre em hora cheia ou meia hora (`:00` ou `:30`), seja qual for a duração do serviço.
+   * Cada janela de disponibilidade do profissional naquele dia da semana é recortada pelo horário de funcionamento do estabelecimento do serviço. Uma janela que começa às 08:15 oferece a partir das 08:30.
+   * Um horário só é oferecido se o serviço inteiro couber na janela recortada e não colidir com bloqueios nem com agendamentos não cancelados.
+   * Horários que já passaram (no relógio do servidor) não são oferecidos.
+   * A lista vem em ordem crescente. São as mesmas regras que `POST /api/agendamentos` aplica na confirmação.
 * Resposta Sucesso (`200 OK`), exemplo para um serviço de 30 minutos, profissional com disponibilidade das 09:00 às 18:00 e bloqueio das 13:00 às 14:00:
 ```
 [
@@ -1805,6 +1842,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
   "statusCode": 404
 }
 ```
+  O mesmo `404` acontece com a mensagem `Estabelecimento não encontrado` quando o estabelecimento do serviço não existe.
 
 </details>
 
@@ -1923,6 +1961,14 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
   { "statusCode": 404, "message": "Bloqueio não encontrado." }
   ```
   A exclusão considera o `profissional_id` do token; um bloqueio de outro profissional também resulta em `404`.
+
+#### Endpoint: `/api/minha-agenda/disponibilidades` (Disponibilidade semanal)
+- **Métodos**: `GET` (lista), `POST` (cadastra) e `DELETE /{id}` (remove).
+- **Autenticação**: Sim (perfil `profissional`). O profissional vem do token; cliente e gestor recebem `403`, e um usuário sem vínculo de profissional recebe `404`.
+- **Payload do `POST`**: `{ "diaSemana": 1, "horaInicio": "09:00", "horaFim": "18:00" }`, com `diaSemana` de `0` (domingo) a `6` (sábado) e horários no formato `HH:mm`. Valores fora disso respondem `400`.
+- **Resposta do `GET` (`200 OK`)**: as janelas do profissional ordenadas por dia e início, cada uma com `id`, `diaSemana`, `horaInicio`, `horaFim` e `ativo`.
+- **Resposta do `POST`**: `201 Created` com a janela criada. **Resposta do `DELETE`**: `204 No Content`; uma janela de outro profissional resulta em `404` (`"Disponibilidade não encontrada."`).
+- Usado pela tela "Disponibilidade" do profissional (`/horarios`). O cálculo de horários disponíveis (`/api/profissionais/{id}/horarios-disponiveis`) usa essas janelas.
 
 #### Endpoint: `/api/meu-perfil-profissional` (Perfil do profissional)
 - **Método**: `GET`
@@ -2101,6 +2147,43 @@ O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço,
 </details>
 
 ---
+
+<details>
+
+<summary><b>3.2.13. Notificações no aplicativo</b></summary>
+
+### 3.2.13. Notificações no aplicativo
+
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/notificacoes/`](../src/backend/agiliza-api/src/notificacoes/), tabela `notificacoes` (*migration* `1791600000000-CreateNotificacoesTable`).
+
+- **Quando são criadas**: depois do commit de `POST /api/agendamentos` (tipo `agendamento_criado`, título "Novo agendamento") e de `DELETE /api/agendamentos/{id}` (tipo `agendamento_cancelado`, título "Agendamento cancelado"). Cada evento gera uma notificação para o cliente, uma para o profissional e uma para o gestor do estabelecimento, com a mensagem `"<serviço> em <data e hora> foi criado."` ou `"... foi cancelado."`. Se o registro falhar, o erro só vai para o log e o agendamento ou o cancelamento continua valendo. São independentes do e-mail da [seção 3.2.12](#3212-notificações-por-e-mail-sendgrid), que vai só para o cliente.
+
+#### Endpoint: `/api/notificacoes` (Lista)
+- **Método**: `GET`
+- **Autenticação**: Sim, qualquer perfil. Lista só as notificações do usuário do token.
+- **Resposta Sucesso (`200 OK`)**: as 50 mais recentes, da mais nova para a mais antiga.
+  ```json
+  [
+    {
+      "id": "b4c1...",
+      "tipo": "agendamento_criado",
+      "titulo": "Novo agendamento",
+      "mensagem": "Corte em 21/10/2030 10:00 foi criado.",
+      "lida": false,
+      "criadaEm": "2030-10-20T08:00:00.000Z"
+    }
+  ]
+  ```
+
+#### Endpoint: `/api/notificacoes/{id}/lida` (Marcar como lida)
+- **Método**: `PATCH`
+- **Autenticação**: Sim, qualquer perfil.
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erro (`404 Not Found`)**: `"Notificação não encontrada."`, também quando a notificação é de outro usuário.
+
+</details>
+
+---
  
 
 ### 3.3. Segurança e Autorização
@@ -2188,7 +2271,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 - **Acompanhamento de Cobertura:** os relatórios devem ser analisados por linhas, branches e funções, junto aos cenários do quadro abaixo. Percentuais devem identificar a suíte e os arquivos medidos; não há limiar automático configurado atualmente.
 
 ### Evidência de Testes
-Na verificação passaram **660 testes unitários em 40 arquivos e 506 de 521 testes HTTP em 13 arquivos**. Os 15 que falham estão em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202).
+Na verificação passaram **746 de 750 testes unitários em 44 arquivos e 567 de 602 testes HTTP em 15 arquivos**. Os 4 unitários que falham validam o limite de tamanho do telefone nos DTOs e já falham na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de agendamento: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2204,15 +2287,16 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
 | Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por gestor, listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408 e erro 500 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204, lista pública para qualquer perfil sem e-mail e lista do gestor restrita ao dono | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408, erro 500 e lista pública para qualquer perfil, com a lista do gestor barrada para cliente e profissional | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Clientes | Unitário + contrato HTTP | Cadastro transacional, hash e foto, duplicidade (409), chamadas de commit/rollback com mocks, CRUD, validações, atualização parcial, manutenção do próprio email/CPF, serialização sem senha, exclusão do usuário vinculado | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, cálculo de slots pela duração, bloqueios integrais/parciais, 400/401/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, horários de 30 em 30 min alinhados ao relógio, recorte pelo funcionamento do estabelecimento, horários que já passaram, bloqueios integrais/parciais, 400/401/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, disponibilidade semanal do próprio profissional (listar, cadastrar com validação e remover), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Perfil profissional | Unitário + contrato HTTP | Consulta sem dados sensíveis, atualização de nome, upload de foto (JPG/PNG/WebP e limite de 2 MB), avaliações e nota média, 400/401/403/404/413 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de notificação após o commit | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, início em hora cheia ou meia hora, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de e-mail ou de notificação após o commit sem derrubar a operação | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
 | E-mail | Unitário (12 testes) | Montagem dos e-mails de criado e de cancelado, escape de HTML, envio ao SendGrid (`fetch` simulado), uso de `SENDGRID_API_URL`, não envio sem chave ou sem remetente, resposta 401 e 500, falha de rede ou tempo esgotado sem lançar erro e chave nunca escrita no log | ✔️ Unitários entregues |
+| Notificações no aplicativo | Unitário + contrato HTTP | Três notificações (cliente, profissional e gestor) ao criar e ao cancelar, nada criado sem agendamento ou estabelecimento, lista das 50 mais recentes só do usuário do token, marcar como lida só a própria (404 para a de outro), 401 | ✔️ Unitários e HTTP entregues |
 | Foto do usuário | Unitário + contrato HTTP | Foto do usuário do token para os três perfis, foto nula, 401, leitura só da coluna de foto e das fotos da lista de profissionais numa só consulta, foto fora da resposta de `GET /usuarios` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Galeria do estabelecimento | Unitário + contrato HTTP | Lista em ordem de envio sem ler o arquivo, imagem pública com cache imutável, envio de várias fotos numa transação com trava, recusa do envio inteiro por arquivo inválido, tamanho ou limite de 10 (inclusive 11 arquivos numa requisição), 403 para outro perfil ou gestor, 404 da foto de outro estabelecimento e remoção | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Perfil do cliente | Unitário + contrato HTTP | Consulta do perfil sem dados sensíveis (apenas nome, sobrenome e e-mail), pontos de fidelidade somados pelo cliente do token com a meta de resgate, saldo zero, titular resolvido pelo token com id enviado na requisição ignorado, 401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |

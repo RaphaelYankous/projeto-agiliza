@@ -5,6 +5,7 @@ import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
 import { CreateMeuBloqueioDto } from './dto/create-meu-bloqueio.dto.js';
+import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
 
 function minutos(hora: string): number {
   const [h, m] = hora.split(':').map(Number);
@@ -85,6 +86,32 @@ export class MinhaAgendaService {
     return bloqueios.map((b) => ({
       id: b.id, data: b.data, horaInicio: b.horaInicio, horaFim: b.horaFim, motivo: b.motivo ?? null,
     }));
+  }
+
+  async listarDisponibilidades(usuarioId: string) {
+    const profissional = await this.profissional(usuarioId);
+    return this.dataSource.manager.find(DisponibilidadeProfissional, {
+      where: { profissionalId: profissional.id },
+      order: { diaSemana: 'ASC', horaInicio: 'ASC' },
+    });
+  }
+
+  async criarDisponibilidade(usuarioId: string, dto: CreateDisponibilidadeDto) {
+    const profissional = await this.profissional(usuarioId);
+    const disponibilidade = this.dataSource.manager.create(DisponibilidadeProfissional, {
+      ...dto,
+      profissionalId: profissional.id,
+    });
+    return this.dataSource.manager.save(disponibilidade);
+  }
+
+  async removerDisponibilidade(usuarioId: string, id: string): Promise<void> {
+    const profissional = await this.profissional(usuarioId);
+    const resultado = await this.dataSource.manager.delete(DisponibilidadeProfissional, {
+      id,
+      profissionalId: profissional.id,
+    });
+    if (!resultado.affected) throw new NotFoundException('Disponibilidade não encontrada.');
   }
 
   async criarBloqueio(usuarioId: string, dto: CreateMeuBloqueioDto) {

@@ -10,12 +10,17 @@ import { criarToken } from './test/token'
 
 vi.mock('react-leaflet', () => ({ MapContainer: () => null, TileLayer: () => null, Marker: () => null, Popup: () => null }))
 
-function abrir(rota: string, perfil?: string, { foto = null as string | null } = {}) {
+function abrir(
+  rota: string,
+  perfil?: string,
+  { foto = null as string | null, notificacoes = [] as object[] } = {},
+) {
   if (perfil) localStorage.setItem('agiliza.token', criarToken({ perfil, email: `${perfil}@email.com` }))
   servidor.use(
     http.get(`${API}/usuarios/me/foto`, () => HttpResponse.json({ foto })),
     http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([])),
     http.get(`${API}/estabelecimentos/busca`, () => HttpResponse.json([])),
+    http.get(`${API}/notificacoes`, () => HttpResponse.json(notificacoes)),
   )
   window.history.pushState({}, '', rota)
   return render(<App />)
@@ -57,7 +62,7 @@ describe('Aplicação: rotas e layout', () => {
     localStorage.clear()
 
     const segundo = abrir('/', 'profissional')
-    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Início', 'Agenda', 'Bloqueios'])
+    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Início', 'Agenda', 'Disponibilidade', 'Bloqueios'])
     segundo.unmount()
     localStorage.clear()
 
@@ -148,5 +153,61 @@ describe('Aplicação: rotas e layout', () => {
     expect(window.location.pathname).toBe('/bloqueios')
     expect(screen.getByRole('button', { name: 'Abrir menu' })).toBeInTheDocument()
     await screen.findByText('Nenhum bloqueio registrado.')
+  })
+
+  describe('notificações', () => {
+    const NOVA = {
+      id: 'n1',
+      tipo: 'agendamento_criado',
+      titulo: 'Novo agendamento',
+      mensagem: 'Corte em 21/10/2030 10:00 foi criado.',
+      lida: false,
+      criadaEm: '2030-10-20T08:00:00.000Z',
+    }
+    const LIDA = { ...NOVA, id: 'n2', titulo: 'Agendamento cancelado', mensagem: 'Barba foi cancelado.', lida: true }
+
+    it('mostra o ponto de não lida e lista as notificações ao abrir o sino', async () => {
+      abrir('/buscar', 'cliente', { notificacoes: [NOVA, LIDA] })
+
+      const sino = screen.getByRole('button', { name: 'Notificações' })
+      await vi.waitFor(() => expect(sino.querySelector('.pontoNotificacao')).toBeInTheDocument())
+      expect(sino).toHaveAttribute('aria-expanded', 'false')
+
+      await userEvent.click(sino)
+
+      expect(sino).toHaveAttribute('aria-expanded', 'true')
+      expect(screen.getByRole('button', { name: /Novo agendamento/ })).toHaveTextContent(NOVA.mensagem)
+      expect(screen.getByRole('button', { name: /Agendamento cancelado/ }).closest('li')).toHaveClass('notificacaoLida')
+    })
+
+    it('marca como lida ao clicar e tira o ponto quando não sobra nenhuma não lida', async () => {
+      const marcadas: string[] = []
+      servidor.use(
+        http.patch(`${API}/notificacoes/:id/lida`, ({ params }) => {
+          marcadas.push(String(params.id))
+          return new HttpResponse(null, { status: 204 })
+        }),
+      )
+      abrir('/buscar', 'cliente', { notificacoes: [NOVA, LIDA] })
+      const sino = screen.getByRole('button', { name: 'Notificações' })
+      await vi.waitFor(() => expect(sino.querySelector('.pontoNotificacao')).toBeInTheDocument())
+
+      await userEvent.click(sino)
+      await userEvent.click(screen.getByRole('button', { name: /Agendamento cancelado/ }))
+      await userEvent.click(screen.getByRole('button', { name: /Novo agendamento/ }))
+
+      await vi.waitFor(() => expect(marcadas).toEqual(['n1']))
+      expect(sino.querySelector('.pontoNotificacao')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Novo agendamento/ }).closest('li')).toHaveClass('notificacaoLida')
+    })
+
+    it('avisa quando não há notificações', async () => {
+      abrir('/buscar', 'cliente')
+
+      await userEvent.click(screen.getByRole('button', { name: 'Notificações' }))
+
+      expect(await screen.findByText('Você não tem notificações novas.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Notificações' }).querySelector('.pontoNotificacao')).not.toBeInTheDocument()
+    })
   })
 })
