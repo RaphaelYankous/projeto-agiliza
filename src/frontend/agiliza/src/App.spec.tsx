@@ -16,6 +16,7 @@ function abrir(rota: string, perfil?: string, { foto = null as string | null } =
     http.get(`${API}/usuarios/me/foto`, () => HttpResponse.json({ foto })),
     http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([])),
     http.get(`${API}/estabelecimentos/busca`, () => HttpResponse.json([])),
+    http.get(`${API}/notificacoes`, () => HttpResponse.json([])),
   )
   window.history.pushState({}, '', rota)
   return render(<App />)
@@ -57,7 +58,7 @@ describe('Aplicação: rotas e layout', () => {
     localStorage.clear()
 
     const segundo = abrir('/', 'profissional')
-    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Início', 'Agenda', 'Bloqueios'])
+    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Início', 'Agenda', 'Disponibilidade', 'Bloqueios'])
     segundo.unmount()
     localStorage.clear()
 

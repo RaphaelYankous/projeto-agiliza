@@ -250,7 +250,7 @@ export function Estabelecimento() {
           type="button"
           className={styles.botaoAgendar}
           disabled={!profissional || !servico}
-          onClick={() => profissional && servico && navigate(`/cliente/horarios?profissionalId=${profissional.id}&servicoId=${servico.id}`, { state: { origem: `/estabelecimentos/${estabelecimento.id}` } })}
+          onClick={() => profissional && servico && navigate(`/cliente/horarios?estabelecimentoId=${estabelecimento.id}&profissionalId=${profissional.id}&servicoId=${servico.id}`, { state: { origem: `/estabelecimentos/${estabelecimento.id}` } })}
         >
           {profissional && servico ? 'Agendar horário' : 'Agendamento indisponível'}
         </button>

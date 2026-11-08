@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { Route } from 'react-router'
+import { Route, useLocation } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { renderizarComRotas } from '../../test/renderizar'
 import { API, servidor } from '../../test/servidor'
@@ -30,15 +30,46 @@ const FOTOS = [
   { id: 'f3', criadaEm: '2026-11-03T10:00:00.000Z' },
 ]
 
-function responder({ detalhe = DETALHE as object, fotos = FOTOS as object[] } = {}) {
+const SERVICO = { id: 'serv-1', nome: 'Corte', duracao: 30, preco: 4000 }
+const PROFISSIONAL = {
+  id: 'prof-1',
+  nome: 'Ângela',
+  sobrenome: 'Ferreira',
+  email: 'angela@email.com',
+  foto: null,
+  servicos: [{ id: 'serv-1', nome: 'Corte' }],
+}
+
+function responder({
+  detalhe = DETALHE as object,
+  fotos = FOTOS as object[],
+  servicos = [] as object[],
+  profissionais = [] as object[],
+} = {}) {
   servidor.use(
     http.get(`${API}/estabelecimentos/est-1`, () => HttpResponse.json(detalhe)),
     http.get(`${API}/estabelecimentos/est-1/fotos`, () => HttpResponse.json(fotos)),
+    http.get(`${API}/estabelecimentos/est-1/servicos`, () => HttpResponse.json(servicos)),
+    http.get(`${API}/estabelecimentos/est-1/profissionais`, () => HttpResponse.json(profissionais)),
+    http.get(`${API}/profissionais/prof-1/disponibilidades`, () =>
+      HttpResponse.json([{ id: 'disp-1', diaSemana: 1, horaInicio: '09:00', horaFim: '18:00', ativo: true }]),
+    ),
   )
 }
 
+function TelaDeHorarios() {
+  const { pathname, search } = useLocation()
+  return <p>Horários em {pathname + search}</p>
+}
+
 const renderizar = () =>
-  renderizarComRotas(<Route path="/estabelecimentos/:id" element={<Estabelecimento />} />, { rota: '/estabelecimentos/est-1' })
+  renderizarComRotas(
+    <>
+      <Route path="/estabelecimentos/:id" element={<Estabelecimento />} />
+      <Route path="/cliente/horarios" element={<TelaDeHorarios />} />
+    </>,
+    { rota: '/estabelecimentos/est-1' },
+  )
 
 describe('Detalhe do estabelecimento', () => {
   it('mostra a capa, os dados de contato e o selo de fidelidade', async () => {
@@ -96,6 +127,18 @@ describe('Detalhe do estabelecimento', () => {
     renderizar()
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByRole('region', { name: 'Fotos' })).not.toBeInTheDocument()
+  })
+
+  it('leva o estabelecimento, o profissional e o serviço para a tela de horários', async () => {
+    responder({ servicos: [SERVICO], profissionais: [PROFISSIONAL] })
+    renderizar()
+
+    const botao = await screen.findByRole('button', { name: 'Agendar horário' })
+    await userEvent.click(botao)
+
+    expect(
+      await screen.findByText('Horários em /cliente/horarios?estabelecimentoId=est-1&profissionalId=prof-1&servicoId=serv-1'),
+    ).toBeInTheDocument()
   })
 
   it('mostra o erro e o link de volta quando o estabelecimento não carrega', async () => {
