@@ -106,10 +106,6 @@ As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas,
 
 <img width="500" alt="image" src="https://github.com/user-attachments/assets/fe8b9713-b262-4467-907d-feb051be10f5" />
 
-> 📷 **Screenshot pendente:** Recuperar senha com a mensagem de confirmação. Arquivo sugerido: `img/recuperar-senha.png`.
-
-> 📷 **Screenshot pendente:** Redefinir senha com os campos de nova senha. Arquivo sugerido: `img/redefinir-senha.png`.
-
 ### Menu do usuário e notificações
 
 *   **Menu do usuário:** o avatar no topo ([`components/MenuUsuario/`](../src/frontend/agiliza/src/components/MenuUsuario/)) mostra a foto de qualquer perfil (cliente, gestor ou profissional) e o ícone padrão quando não há foto. A foto é carregada uma vez pelo `FotoPerfilProvider` ([`contexts/FotoPerfilProvider.tsx`](../src/frontend/agiliza/src/contexts/FotoPerfilProvider.tsx)) em `GET /api/usuarios/me/foto` ([`services/usuarioService.ts`](../src/frontend/agiliza/src/services/usuarioService.ts)). Quando o profissional troca a foto em "Meu perfil", a tela atualiza o contexto com `definirFoto` e o menu muda na hora.
@@ -348,12 +344,6 @@ flowchart TD
 *   **Chamadas à API:** em [`services/estabelecimentoService.ts`](../src/frontend/agiliza/src/services/estabelecimentoService.ts): `enviarFotoEstabelecimento` (traduz os erros 400, 403 e 413 em `FotoEstabelecimentoError`), `enviarFotoDoNovoEstabelecimento` (usada pelas duas telas na criação) e `urlFotoEstabelecimento`, que monta a URL da imagem com a versão `?v=<timestamp de fotoAtualizadaEm>` para não mostrar uma foto antiga guardada em cache.
 *   **Itens acrescentados a componentes compartilhados:** as props opcionais `dica`, `legenda` (padrão "Foto (opcional)") e `icone` (padrão `pessoa`) do `CampoFoto`, e o ícone `loja` no `Icone`. Os outros formulários que usam o `CampoFoto` não mudam.
 *   **Exibição:** o componente [`FotoEstabelecimento`](../src/frontend/agiliza/src/components/FotoEstabelecimento/FotoEstabelecimento.tsx) mostra a foto principal pela URL de `urlFotoEstabelecimento` ou, sem foto, o ícone `loja` sobre fundo neutro (o mesmo visual do `CampoFoto`). Se a imagem falhar ao carregar, ele também volta ao ícone. Cada tela define o tamanho pela `className`: os cards da **Home do cliente** (100×80), da **Busca** (52×52, no lugar das antigas iniciais) e de **Meus agendamentos** (70×64), todos com `loading="lazy"` e `alt=""` porque o nome está ao lado, e a **capa** da página de detalhe (`/estabelecimentos/:id`), logo depois do cabeçalho (nome, selo de fidelidade e descrição), com a largura do conteúdo, 220px de altura (160px no celular) e `alt="Foto de {nome}"`.
-
-*Screenshots funcionais da foto principal do estabelecimento (pendentes):*
-
-> 📷 **Screenshot pendente:** Campo da foto principal no formulário do estabelecimento. Arquivo sugerido: `img/estabelecimento-foto-principal.png`.
-
-> 📷 **Screenshot pendente:** Cards da Home do cliente com a foto principal dos estabelecimentos. Arquivo sugerido: `img/estabelecimento-foto-cards.png`.
 
 ### Galeria do estabelecimento
 
