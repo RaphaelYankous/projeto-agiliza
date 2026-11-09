@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   STATUS_AGENDAMENTO,
   type AgendamentoDoCliente,
@@ -50,6 +50,10 @@ const servicosNaLista = () =>
     .map((titulo) => titulo.parentElement!.querySelector('p:last-child')!.textContent)
 
 describe('Tela Meus agendamentos', () => {
+  beforeEach(() => {
+    servidor.use(http.get(`${API}/avaliacoes/cliente/minhas`, () => HttpResponse.json([])))
+  })
+
   it('mostra os próximos agendamentos do mais perto para o mais longe', async () => {
     responderLista(LISTA)
     renderizar()

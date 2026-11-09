@@ -44,9 +44,7 @@ describe('Tela de Recuperar Senha', () => {
   });
 
   it('deve exibir mensagem de sucesso ao submeter e-mail válido', async () => {
-    vi.mocked(authService.solicitarRecuperacaoSenha).mockResolvedValueOnce({
-      message: 'Instruções enviadas com sucesso.',
-    });
+    vi.mocked(authService.solicitarRecuperacaoSenha).mockResolvedValueOnce();
 
     renderComponent();
     const inputEmail = screen.getByPlaceholderText(/seuemail@exemplo.com/i);
