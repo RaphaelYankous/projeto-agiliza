@@ -10,12 +10,30 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 3 | `98%` | `42` |
 | Etapa 2 | `96%` | `30` |
 | Etapa 1 | `98%` | `40` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 3 - Etapa 3: Interface Web Responsiva
+*   **Participação**: `98%` — Commits: `42`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - RF-001 Login e cadastro: Login, cadastro com foto, AuthProvider e rotas por perfil — commit(s) `0bf1aba`, `dfdb61e`, `f314c9b`
+    - RF-003 Profissionais: Lista, cadastro, edição, exclusão, foto e horários — commit(s) `cafa848`, `b96bf00`, `ae00a40`, `fe0a492`
+    - RF-002 Estabelecimento: Foto principal e galeria — commit(s) `f5ca688`, `178e519`, `91eb74f`
+    - RF-005/RF-006 Agendamento: Escolha de serviço/profissional e grade pelo funcionamento (ajustes) — commit(s) `0337efd`, `6decf88`
+    - RF-007 Agenda: Horários do profissional para o gestor, validação de horários — commit(s) `512dbdd`, `405e02a`
+*   **Atividades Entregues**:
+    - Login, cadastro, layout padrão, `api.ts` e gerenciamento de sessão (H37b/H35b) — `0bf1aba`, `dfdb61e`, `d838ab4`, `b9386f5`.
+    - Módulo de profissionais e fotos/galeria do estabelecimento (H37b/H35b) — `cafa848`, `f5ca688`, `178e519`.
+    - Suíte de testes com Vitest, Testing Library e MSW (H37c) — `b7effc5`, `37cb57b`, `5e98a4f`, `03dfb23`.
+    - Revisão e consolidação do `docs/frontend-web.md` (prints, tabelas, testes) — `c6ed553`, `c69d366`.
+*   **Atividades Pendentes/Incompletas**:
+    - A atribuição da tela Escolha de Horários (RF-005) no quadro excede o comprovado: a tela original é de outro aluno; sua contribuição foi de ajuste.
+*   **Parecer do Professor**: Maior contribuição do grupo: autenticação, módulo de profissionais, fotos, testes e documentação, distribuídos de 28/10 a 08/11. Um ponto de autoria no quadro precisa ser corrigido.
 
 ### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
 *   **Participação**: `96%` — Commits: `30`

@@ -10,12 +10,26 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 3 | `95%` | `7` |
 | Etapa 2 | `92%` | `13` |
 | Etapa 1 | `97%` | `8` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 3 - Etapa 3: Interface Web Responsiva
+*   **Participação**: `95%` — Commits: `7`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - RF-009 Cancelamento de agendamento: Tela Meus Agendamentos com abas e cancelamento — commit(s) `7b46748`, `2177409`
+    - RF-013 Avaliações: Tela Avaliar atendimento (nota, comentário, foto, bloqueio de repetição) — commit(s) `6abc410`, `66e8724`
+*   **Atividades Entregues**:
+    - Meus Agendamentos (H37b) — `7b46748`, `2177409`: lista Próximos/Histórico e cancelamento.
+    - Avaliar atendimento e componentes `SeletorEstrelas`/`AnexoFoto` (H37b) — `6abc410`, `66e8724`: ~930 linhas autorais.
+    - Serviços `agendamentosService.ts` e `avaliacoesService.ts` (H35b) com testes e prints atualizados — `66e8724`.
+*   **Atividades Pendentes/Incompletas**:
+    - Nenhuma pendência relevante no escopo declarado.
+*   **Parecer do Professor**: Implementou RF-009 e RF-013 de ponta a ponta, com componentes reutilizáveis, serviços e testes, concentrados em 07/11 e 08/11. Declarado e comprovado coincidem.
 
 ### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
 *   **Participação**: `92%` — Commits: `13`

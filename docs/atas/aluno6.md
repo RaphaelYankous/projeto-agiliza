@@ -10,12 +10,28 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 3 | `92%` | `6` |
 | Etapa 2 | `74%` | `7` |
 | Etapa 1 | `82%` | `12` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 3 - Etapa 3: Interface Web Responsiva
+*   **Participação**: `92%` — Commits: `6`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - RF-007 Agenda do profissional: Tela AgendaProfissional — commit(s) `49c2dc6`
+    - RF-008 Bloqueios de agenda: Tela Bloqueios — commit(s) `49c2dc6`
+    - RF-013 Avaliações (leitura): Perfil profissional com avaliações recebidas e componente Modal — commit(s) `49c2dc6`, `00c1c6e`
+*   **Atividades Entregues**:
+    - Agenda do profissional, Bloqueios e Perfil profissional (H37b) — `49c2dc6`, `00c1c6e`: ~850 linhas, com `perfilProfissionalService.ts`, `FotoPerfilProvider` e componente `Modal`.
+    - Ajuste de mocks de testes — `8eb5a87`.
+    - Registro de tarefas no quadro de contribuição — `d3ed9d8` (feito em `backend-apis.md`).
+*   **Atividades Pendentes/Incompletas**:
+    - As telas de agenda/bloqueios/perfil não estão no Quadro da Etapa 3 do `frontend-web.md` (consta só o serviço de API).
+    - Sem commits de código entre 04/11 e 08/11, apenas ajuste de teste e vídeo.
+*   **Parecer do Professor**: Implementou as telas do profissional (RF-007, RF-008) em dois dias de trabalho e corrigiu pontos de revisão. Falta registrar essas telas no quadro correto e ampliar os testes.
 
 ### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
 *   **Participação**: `74%` — Commits: `7`

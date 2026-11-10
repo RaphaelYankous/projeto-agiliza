@@ -10,12 +10,28 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 3 | `93%` | `11` |
 | Etapa 2 | `70%` | `6` |
 | Etapa 1 | `97%` | `16` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 3 - Etapa 3: Interface Web Responsiva
+*   **Participação**: `93%` — Commits: `11`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - RF-011 Home do cliente: Home com vitrine e geolocalização — commit(s) `a229a17`
+    - RF-014 Pontos de fidelidade: Perfil do cliente e Meus Dados (exibição de pontos; resgate não implementado) — commit(s) `ce80090`, `e4c56e0`
+    - RF-001 Acesso: Recuperação e redefinição de senha, ajuste no Login — commit(s) `a79afca`, `f6e5901`
+    - RF-002 Gestor: Perfil e Meus Dados do gestor — commit(s) `f39b7dd`
+*   **Atividades Entregues**:
+    - Telas Home, Perfil/Meus Dados do cliente, Perfil/Meus Dados do gestor e Recuperar/Redefinir senha (H37b) — `a229a17`, `ce80090`, `e4c56e0`, `f39b7dd`, `a79afca`: código funcional integrado à API (`perfilClienteService.ts`, `gestorService.ts`, `authService.ts`).
+    - Testes das telas de gestor e de senha (H37c) — `f39b7dd`, `16c45b0`: specs com Vitest e Testing Library.
+    - Atualização da documentação da etapa (seções 2.1 e 4.1) — `16c45b0`.
+*   **Atividades Pendentes/Incompletas**:
+    - Resgate de pontos (RF-014) não implementado no front-end.
+*   **Parecer do Professor**: Implementou Home, perfil do cliente, telas do gestor e o fluxo de recuperação de senha, com testes, em quatro momentos distintos (31/10 a 08/11). Participação consistente; falta o fluxo de resgate de pontos.
 
 ### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
 *   **Participação**: `70%` — Commits: `6`
