@@ -25,7 +25,7 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 ## Etapa 3
 
 - [João Pedro Lopes da Silva](https://youtu.be/1v7Yu_XWTTI)
-- [Raphael Yankous Machado Clemente](https://youtu.be/)
+- [Raphael Yankous Machado Clemente](https://youtu.be/2QjHIqMYmiY)
 - [Kelven Rodrigues da Silva](https://youtu.be/WzNhapgMwPs)
 - [Leticia Beatriz da Silva](https://youtu.be/)
 - [Pedro Ivo Dias Ferreira da Silva](https://www.youtube.com/watch?v=IKVmaJnHu-Q)
