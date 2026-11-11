@@ -1,56 +1,56 @@
-# Welcome to your Expo app 👋
+# Agiliza: app mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo móvel do Agiliza, feito em React Native com Expo (SDK 58), TypeScript e Expo Router. Ele consome a API do backend em `src/backend/agiliza-api`.
 
-## Get started
+## Requisitos
 
-1. Install dependencies
+- Node.js 22.13 ou superior, com npm.
+- Expo Go no celular, na versão do SDK 58 (App Store ou Google Play).
+- Uma conta Expo. O Expo Go do iOS exige login na mesma conta no app e no terminal (`npx expo login`).
+- Backend rodando, por padrão na porta 3000. As instruções estão em `src/backend/README.md`.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Como rodar
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env
+npm start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+No `.env`, troque `SEU_IP` pelo IP da máquina na rede Wi-Fi (por exemplo, `http://192.168.0.10:3000/api`). No celular, `localhost` aponta para o próprio aparelho, então o app só alcança a API pelo IP. O celular e a máquina precisam estar na mesma rede.
 
-### Other setup steps
+O `npm start` mostra um QR code. Leia com a câmera (iOS) ou com o Expo Go (Android) para abrir o app.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Depois de alterar o `.env`, reinicie com `npx expo start -c`. O `-c` limpa o cache, e as variáveis só entram no app nesse momento.
 
-## Learn more
+## Navegador
 
-To learn more about developing your project with Expo, look at the following resources:
+O app também abre no navegador, com `npm run web` (ou a tecla `w` no terminal do `npm start`), em `http://localhost:8081`. O backend precisa aceitar essa origem: inclua `http://localhost:8081` no `CORS_ORIGIN` do backend, separado por vírgula das outras origens.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funcionam nele, então toda entrega precisa ser testada no Expo Go, no celular.
 
-## Join the community
+| Comando | O que faz |
+|---------|-----------|
+| `npm start` | Servidor de desenvolvimento (Metro) com QR code para o Expo Go |
+| `npm run web` | Abre o app no navegador |
+| `npm run android` | Abre no Android (emulador ou aparelho conectado) |
+| `npm run ios` | Abre no simulador do iOS (só no macOS) |
+| `npm run lint` | Verifica o padrão de código (ESLint) |
+| `npm run typecheck` | Confere os tipos do TypeScript |
+| `npm test` | Roda os testes uma vez (Jest) |
+| `npm run test:watch` | Roda os testes de novo a cada alteração |
 
-Join our community of developers creating universal apps.
+## Testes
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A API é simulada com `jest.mock`, então não é preciso subir o backend. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`. Arquivos de teste nunca ficam em `src/app/`, porque o Expo Router trata todo arquivo dessa pasta como tela.
+
+## Estrutura
+
+```text
+src/
+├── app/        # Rotas (Expo Router): cada arquivo é uma tela, e _layout.tsx define a navegação
+│   ├── (publico)/   # Telas sem login
+│   └── (logado)/    # Telas que exigem login
+├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado
+└── services/   # Comunicação com a API (axios)
+```

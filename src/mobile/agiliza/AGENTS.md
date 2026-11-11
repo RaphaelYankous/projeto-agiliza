@@ -1,5 +1,12 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Regras do projeto Agiliza
+
+- Depois de adicionar ou alterar uma funcionalidade, confira e atualize a documentação: `src/mobile/agiliza/README.md`, `src/mobile/README.md` e `docs/frontend-mobile.md`.
+- Ao desenvolver uma tela, priorize os componentes que já existem em `src/components/`. Se o componente necessário não existir, crie-o reutilizável, em `src/components/`, em vez de estilizar algo só para aquela tela.
+- Ao adicionar ou alterar uma funcionalidade ou uma tela, adicione ou atualize os testes. Os testes ficam ao lado do arquivo testado, com o sufixo `.spec.tsx` (ou `.spec.ts`), nunca dentro de `src/app/`.
+- Depois de qualquer alteração no código, rode `npm test`, `npm run lint` e `npm run typecheck` e confirme que tudo passa.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
