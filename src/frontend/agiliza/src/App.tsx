@@ -20,6 +20,7 @@ import { EditarServico } from './pages/EditarServico'
 import { NovoServico } from './pages/NovoServico'
 import { Servicos } from './pages/Servicos'
 import { Home } from './pages/Home'
+import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
 import { RecuperarSenha } from './pages/RecuperarSenha'
 import { RedefinirSenha } from './pages/RedefinirSenha'
@@ -43,7 +44,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route element={<RotaProtegida />}>
+          <Route element={<RotaProtegida paginaVisitante={<Landing />} />}>
             <Route element={<FotoPerfilProvider><AppLayout /></FotoPerfilProvider>}>
               <Route path="/" element={<Home />} />
               <Route path="/buscar" element={<Buscar />} />

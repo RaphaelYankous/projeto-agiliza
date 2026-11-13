@@ -102,6 +102,26 @@ describe('Tela de cadastro', () => {
     expect(corpo).toMatch(/name="foto"; filename="eu\.png"\r\nContent-Type: image\/png/)
   })
 
+  it('abre no perfil indicado em ?perfil= e em "Cliente" sem o parâmetro ou com valor inválido', () => {
+    const perfilMarcado = () =>
+      screen.getAllByRole('radio').find((opcao) => opcao.getAttribute('aria-checked') === 'true')?.textContent
+
+    const gestor = renderizarComRotas(rotas, { rota: '/cadastro?perfil=gestor' })
+    expect(perfilMarcado()).toBe('Gestor de estabelecimento')
+    gestor.unmount()
+
+    const cliente = renderizarComRotas(rotas, { rota: '/cadastro?perfil=cliente' })
+    expect(perfilMarcado()).toBe('Cliente')
+    cliente.unmount()
+
+    const invalido = renderizarComRotas(rotas, { rota: '/cadastro?perfil=admin' })
+    expect(perfilMarcado()).toBe('Cliente')
+    invalido.unmount()
+
+    renderizarComRotas(rotas, { rota: '/cadastro' })
+    expect(perfilMarcado()).toBe('Cliente')
+  })
+
   it('recusa foto em formato inválido antes de enviar', async () => {
     renderizarComRotas(rotas, { rota: '/cadastro' })
 
