@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { AuthLayout } from '../../components/AuthLayout'
@@ -9,6 +9,7 @@ import { TextField } from '../../components/TextField'
 import {
   CadastroError,
   cadastrarUsuario,
+  lerPerfilCadastro,
   type DadosCadastro,
   type PerfilCadastro,
 } from '../../services/cadastroService'
@@ -57,7 +58,8 @@ function validar(campos: Campos): Erros {
 
 export function Cadastro() {
   const navigate = useNavigate()
-  const [perfil, setPerfil] = useState<PerfilCadastro>('cliente')
+  const [searchParams] = useSearchParams()
+  const [perfil, setPerfil] = useState<PerfilCadastro>(() => lerPerfilCadastro(searchParams.get('perfil')))
   const [campos, setCampos] = useState<Campos>(CAMPOS_VAZIOS)
   const [foto, setFoto] = useState<File>()
   const [erros, setErros] = useState<Erros>({})
