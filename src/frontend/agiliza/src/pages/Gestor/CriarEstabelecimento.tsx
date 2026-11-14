@@ -1,10 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import type { AvisoNavegacao } from '../../components/AppLayout'
 import { CampoFoto } from '../../components/CampoFoto'
 import { TextField } from '../../components/TextField'
+import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGestor'
 import {
   AVISO_FOTO_NAO_SALVA,
   cadastrarEstabelecimento,
@@ -97,6 +98,27 @@ function validar(campos: Campos): Erros {
 }
 
 export function CriarEstabelecimento() {
+  const estado = useEstabelecimentoDoGestor()
+
+  if (estado.status === 'pronto') return <Navigate to="/gestor" replace />
+
+  if (estado.status === 'semEstabelecimento') return <FormularioCriacao />
+
+  return (
+    <div className={styles.tela}>
+      <h2>Criar Estabelecimento</h2>
+      {estado.status === 'carregando' ? (
+        <p role="status" className={styles.carregando}>Carregando…</p>
+      ) : (
+        <Alert variant="error">
+          Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.
+        </Alert>
+      )}
+    </div>
+  )
+}
+
+function FormularioCriacao() {
   const navigate = useNavigate()
   const [campos, setCampos] = useState<Campos>(CAMPOS_OBRIGATORIOS)
   const [erros, setErros] = useState<Record<string, string>>({})

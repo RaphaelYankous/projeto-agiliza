@@ -4,13 +4,13 @@ import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AVISO_FOTO_NAO_SALVA } from '../../services/estabelecimentoService'
-import { arquivoPng } from '../../test/dados'
+import { arquivoPng, estabelecimentoGestor } from '../../test/dados'
 import { DADOS_PREENCHIDOS, preencherEstabelecimento } from '../../test/formularioEstabelecimento'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { CriarEstabelecimento } from './CriarEstabelecimento'
 
-const renderizar = () =>
+const abrir = () =>
   renderizarComRotas(
     <>
       <Route path="/gestor/criar-estabelecimento" element={<CriarEstabelecimento />} />
@@ -19,16 +19,53 @@ const renderizar = () =>
     { rota: '/gestor/criar-estabelecimento' },
   )
 
+async function renderizar() {
+  abrir()
+  await screen.findByRole('button', { name: 'Criar estabelecimento' })
+}
+
 const criar = () => userEvent.click(screen.getByRole('button', { name: 'Criar estabelecimento' }))
 
 describe('Tela Criar estabelecimento', () => {
   beforeEach(() => {
     URL.createObjectURL = vi.fn(() => 'blob:previa')
     URL.revokeObjectURL = vi.fn()
+    servidor.use(meuEstabelecimento(null))
+  })
+
+  it('confere se o gestor já tem estabelecimento antes de mostrar o formulário', async () => {
+    abrir()
+
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando…')
+    expect(screen.queryByRole('button', { name: 'Criar estabelecimento' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Criar estabelecimento' })).toBeInTheDocument()
+    expect(screen.queryByText('Carregando…')).not.toBeInTheDocument()
+  })
+
+  it('leva ao painel sem mostrar o formulário quando o gestor já tem estabelecimento', async () => {
+    servidor.use(meuEstabelecimento(estabelecimentoGestor()))
+    abrir()
+
+    expect(await screen.findByText('Painel em /gestor')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Criar estabelecimento' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['erro do servidor', () => HttpResponse.json({}, { status: 500 })],
+    ['falha de rede', () => HttpResponse.error()],
+  ])('mostra erro sem o formulário quando a conferência falha por %s', async (_caso, resposta) => {
+    servidor.use(http.get(`${API}/estabelecimentos/meu`, resposta))
+    abrir()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.',
+    )
+    expect(screen.queryByRole('button', { name: 'Criar estabelecimento' })).not.toBeInTheDocument()
   })
 
   it('mostra os erros de cada campo sem chamar a API', async () => {
-    renderizar()
+    await renderizar()
 
     await userEvent.type(screen.getByLabelText('Latitude'), '100')
     await criar()
@@ -51,7 +88,7 @@ describe('Tela Criar estabelecimento', () => {
         return HttpResponse.json({ id: 'novo' }, { status: 201 })
       }),
     )
-    renderizar()
+    await renderizar()
 
     await preencherEstabelecimento()
     expect(screen.getByLabelText('CNPJ')).toHaveValue('11222333000181')
@@ -70,7 +107,7 @@ describe('Tela Criar estabelecimento', () => {
         return HttpResponse.json({ fotoAtualizadaEm: '2026-11-07T12:00:00.000Z' })
       }),
     )
-    renderizar()
+    await renderizar()
 
     await userEvent.upload(screen.getByLabelText('Escolher foto principal (opcional)', { selector: 'input' }), arquivoPng())
     await preencherEstabelecimento()
@@ -85,7 +122,7 @@ describe('Tela Criar estabelecimento', () => {
       http.post(`${API}/estabelecimentos`, () => HttpResponse.json({ id: 'novo' }, { status: 201 })),
       http.patch(`${API}/estabelecimentos/:id/foto`, () => HttpResponse.json({}, { status: 500 })),
     )
-    renderizar()
+    await renderizar()
 
     await userEvent.upload(screen.getByLabelText('Escolher foto principal (opcional)', { selector: 'input' }), arquivoPng())
     await preencherEstabelecimento()
@@ -95,7 +132,7 @@ describe('Tela Criar estabelecimento', () => {
   })
 
   it('recusa foto em formato inválido', async () => {
-    renderizar()
+    await renderizar()
 
     await userEvent.upload(
       screen.getByLabelText('Escolher foto principal (opcional)', { selector: 'input' }),
@@ -108,7 +145,7 @@ describe('Tela Criar estabelecimento', () => {
 
   it('mostra um alerta quando a API recusa o cadastro', async () => {
     servidor.use(http.post(`${API}/estabelecimentos`, () => HttpResponse.json({}, { status: 400 })))
-    renderizar()
+    await renderizar()
 
     await preencherEstabelecimento()
     await criar()

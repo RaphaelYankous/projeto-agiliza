@@ -13,6 +13,11 @@
   margin: 0 auto;
 }
 
+.carregando {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
 .telaSucesso {
   padding: 40px;
   text-align: center;
