@@ -5,12 +5,12 @@ import { Route } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { arquivoPng } from '../../test/dados'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { NovoProfissional } from '.'
 
 function responder({ servicos = [{ id: 's1', nome: 'Corte' }, { id: 's2', nome: 'Barba' }] } = {}) {
   servidor.use(
-    http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([{ id: 'est-1', nome: 'Barbearia', horarioAbertura: '09:00:00', horarioFechamento: '19:00:00' }])),
+    meuEstabelecimento({ id: 'est-1', nome: 'Barbearia', horarioAbertura: '09:00:00', horarioFechamento: '19:00:00' }),
     http.get(`${API}/estabelecimentos/est-1/servicos`, () => HttpResponse.json(servicos)),
   )
 }

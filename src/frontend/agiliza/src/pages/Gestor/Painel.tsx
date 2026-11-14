@@ -60,7 +60,8 @@ export function PainelGestor() {
 
     async function carregar() {
       try {
-        const dados = await carregarPainelGestor()
+        const resumo = await carregarPainelGestor()
+        const dados = resumo ? [resumo] : []
         if (!cancelado) {
           setResumos(dados)
           const indicadores = await Promise.all(
