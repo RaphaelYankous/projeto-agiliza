@@ -5,6 +5,11 @@ import { MENSAGEM_TAMANHO_FOTO, MENSAGEM_TIPO_FOTO } from '../utils/validacao'
 
 export type PerfilCadastro = 'cliente' | 'gestor'
 
+// Lê o perfil vindo da URL (?perfil=); ausente ou inválido vira cliente.
+export function lerPerfilCadastro(valor: string | null): PerfilCadastro {
+  return valor === 'gestor' ? 'gestor' : 'cliente'
+}
+
 export type DadosCadastro = {
   nome: string
   sobrenome: string
