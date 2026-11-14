@@ -40,7 +40,10 @@ describe('Estabelecimentos — HTTP', () => {
       ],
     });
   });
-  beforeEach(() => Object.assign(repository, repositoryMock(estabelecimento())));
+  beforeEach(() => {
+    Object.assign(repository, repositoryMock(estabelecimento()));
+    repository.existsBy.mockResolvedValue(false);
+  });
   afterAll(async () => contexto?.app.close());
 
   testarRotasProtegidas(
@@ -63,6 +66,35 @@ describe('Estabelecimentos — HTTP', () => {
       .expect(201);
     expect(resposta.body).toEqual({ ...dadosEstabelecimento, id: ESTABELECIMENTO_ID });
     expect(repository.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('POST retorna 409 quando o gestor já tem estabelecimento', async () => {
+    repository.existsBy.mockResolvedValueOnce(true);
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(Role.GESTOR, ID), { type: 'bearer' })
+      .send(dadosEstabelecimento)
+      .expect(409);
+    expect(resposta.body.message).toBe('Você já possui um estabelecimento cadastrado.');
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['IDX_estabelecimentos_cnpj', 'CNPJ já cadastrado.'],
+    ['IDX_estabelecimentos_email', 'E-mail já cadastrado.'],
+  ])('POST retorna 409 para duplicidade de %s', async (indice, mensagem) => {
+    repository.save.mockRejectedValueOnce(
+      Object.assign(new Error('Duplicate entry'), {
+        code: 'ER_DUP_ENTRY',
+        sqlMessage: `Duplicate entry 'x' for key 'estabelecimentos.${indice}'`,
+      }),
+    );
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(dadosEstabelecimento)
+      .expect(409);
+    expect(resposta.body.message).toBe(mensagem);
   });
 
   it.each([

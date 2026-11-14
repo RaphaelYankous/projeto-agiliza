@@ -54,6 +54,14 @@ type NotasEstabelecimento = {
 
 const RAIO_TERRA_KM = 6371;
 
+const MENSAGEM_GESTOR_COM_ESTABELECIMENTO = 'Você já possui um estabelecimento cadastrado.';
+
+const MENSAGENS_DUPLICIDADE: Record<string, string> = {
+  IDX_estabelecimentos_gestor_id: MENSAGEM_GESTOR_COM_ESTABELECIMENTO,
+  IDX_estabelecimentos_cnpj: 'CNPJ já cadastrado.',
+  IDX_estabelecimentos_email: 'E-mail já cadastrado.',
+};
+
 function numero(valor?: string): number | null {
   if (valor === undefined || valor === null || valor === '') return null;
   const convertido = Number(valor);
@@ -91,15 +99,15 @@ export class EstabelecimentosService {
   ) {}
 
   async create(createDto: CreateEstabelecimentoDto): Promise<Estabelecimento> {
+    if (await this.estabelecimentoRepository.existsBy({ gestorId: createDto.gestorId })) {
+      throw new ConflictException(MENSAGEM_GESTOR_COM_ESTABELECIMENTO);
+    }
+
     try {
       const estabelecimento = this.estabelecimentoRepository.create(createDto);
       return await this.estabelecimentoRepository.save(estabelecimento);
     } catch (error: any) {
-      if (error.code === 'ER_DUP_ENTRY') {
-        throw new ConflictException('CNPJ ou e-mail já cadastrado.');
-      }
-
-      throw error;
+      throw this.traduzirDuplicidade(error);
     }
   }
 
@@ -210,11 +218,7 @@ export class EstabelecimentosService {
     try {
       return await this.estabelecimentoRepository.save(estabelecimentoAtualizado);
     } catch (error: any) {
-      if (error.code === 'ER_DUP_ENTRY') {
-        throw new ConflictException('CNPJ ou e-mail já cadastrado.');
-      }
-
-      throw error;
+      throw this.traduzirDuplicidade(error);
     }
   }
 
@@ -258,6 +262,16 @@ export class EstabelecimentosService {
     }
 
     return estabelecimento;
+  }
+
+  private traduzirDuplicidade(error: any): unknown {
+    if (error?.code !== 'ER_DUP_ENTRY') return error;
+
+    const mensagem = String(error.sqlMessage ?? error.message ?? '');
+    const indice = Object.keys(MENSAGENS_DUPLICIDADE).find((nome) => mensagem.includes(nome));
+    return new ConflictException(
+      indice ? MENSAGENS_DUPLICIDADE[indice] : 'CNPJ ou e-mail já cadastrado.',
+    );
   }
 
   private async carregarAvaliacoes(profissionais: Profissional[]): Promise<Avaliacao[]> {

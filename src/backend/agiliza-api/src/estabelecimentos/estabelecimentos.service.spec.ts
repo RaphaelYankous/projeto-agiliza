@@ -1,5 +1,10 @@
 import 'reflect-metadata';
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import type { Model } from 'mongoose';
 import type { Repository } from 'typeorm';
 import { EstabelecimentosService } from './estabelecimentos.service.js';
@@ -18,6 +23,7 @@ import { repositoryMock } from '../../test/helpers/mocks.js';
 function montar() {
   const registro = estabelecimento();
   const repository = repositoryMock(registro);
+  repository.existsBy.mockResolvedValue(false);
   const servicoRepository = { find: vi.fn(async () => []) };
   const profissionalRepository = { find: vi.fn(async () => []) };
   const avaliacaoModel = { find: vi.fn(() => ({ exec: async () => [] })) };
@@ -31,11 +37,51 @@ function montar() {
 }
 
 describe('EstabelecimentosService', () => {
-  it('cadastra os dados recebidos e retorna o resultado persistido', async () => {
+  it('cadastra quando o gestor não tem estabelecimento e retorna o resultado persistido', async () => {
     const { service, repository, registro } = montar();
     repository.save.mockResolvedValueOnce(registro);
     await expect(service.create(dadosEstabelecimento)).resolves.toBe(registro);
     expect(repository.create).toHaveBeenCalledWith(dadosEstabelecimento);
+  });
+
+  it('recusa um segundo estabelecimento do mesmo gestor sem gravar', async () => {
+    const { service, repository } = montar();
+    repository.existsBy.mockResolvedValueOnce(true);
+    const erro = await service.create(dadosEstabelecimento).catch((e) => e);
+    expect(erro).toBeInstanceOf(ConflictException);
+    expect(erro.message).toBe('Você já possui um estabelecimento cadastrado.');
+    expect(repository.existsBy).toHaveBeenCalledWith({ gestorId: ID });
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  function erroDuplicidade(indice: string) {
+    return Object.assign(new Error('Duplicate entry'), {
+      code: 'ER_DUP_ENTRY',
+      sqlMessage: `Duplicate entry 'x' for key 'estabelecimentos.${indice}'`,
+    });
+  }
+
+  it('traduz a duplicidade de gestor_id que passou da checagem', async () => {
+    const { service, repository } = montar();
+    repository.save.mockRejectedValueOnce(erroDuplicidade('IDX_estabelecimentos_gestor_id'));
+    const erro = await service.create(dadosEstabelecimento).catch((e) => e);
+    expect(erro).toBeInstanceOf(ConflictException);
+    expect(erro.message).toBe('Você já possui um estabelecimento cadastrado.');
+  });
+
+  it.each([
+    ['IDX_estabelecimentos_cnpj', 'CNPJ já cadastrado.'],
+    ['IDX_estabelecimentos_email', 'E-mail já cadastrado.'],
+  ])('traduz a duplicidade de %s no cadastro e na edição', async (indice, mensagem) => {
+    const { service, repository } = montar();
+    repository.save.mockRejectedValueOnce(erroDuplicidade(indice));
+    const noCadastro = await service.create(dadosEstabelecimento).catch((e) => e);
+    repository.save.mockRejectedValueOnce(erroDuplicidade(indice));
+    const naEdicao = await service.update(ESTABELECIMENTO_ID, ID, { cnpj: '1' }).catch((e) => e);
+    for (const erro of [noCadastro, naEdicao]) {
+      expect(erro).toBeInstanceOf(ConflictException);
+      expect(erro.message).toBe(mensagem);
+    }
   });
 
   it('lista estabelecimentos e aceita catálogo vazio', async () => {
