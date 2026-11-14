@@ -7,6 +7,7 @@ import { CampoFoto } from '../../components/CampoFoto'
 import { TextField } from '../../components/TextField'
 import {
   AVISO_FOTO_NAO_SALVA,
+  EstabelecimentoError,
   FotoEstabelecimentoError,
   atualizarEstabelecimento,
   cadastrarEstabelecimento,
@@ -246,8 +247,12 @@ export function EditarEstabelecimento() {
 
       setSucesso(true)
       navigate('/gestor', { replace: true })
-    } catch {
-      setErros({ submit: 'Não foi possível salvar o estabelecimento. Tente novamente.' })
+    } catch (erro) {
+      setErros(
+        erro instanceof EstabelecimentoError
+          ? { [erro.campo ?? 'submit']: erro.message }
+          : { submit: 'Não foi possível salvar o estabelecimento. Tente novamente.' },
+      )
     } finally {
       setEnviando(false)
     }

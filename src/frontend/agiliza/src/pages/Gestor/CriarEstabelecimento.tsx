@@ -9,6 +9,7 @@ import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGest
 import {
   AVISO_FOTO_NAO_SALVA,
   cadastrarEstabelecimento,
+  EstabelecimentoError,
   enviarFotoDoNovoEstabelecimento,
 } from '../../services/estabelecimentoService'
 import { validarArquivoFoto, validarEmail, validarTelefone } from '../../utils/validacao'
@@ -195,8 +196,12 @@ function FormularioCriacao() {
       }
       setSucesso(true)
       navigate('/gestor')
-    } catch {
-      setErros({ submit: 'Não foi possível salvar o estabelecimento. Tente novamente.' })
+    } catch (erro) {
+      setErros(
+        erro instanceof EstabelecimentoError
+          ? { [erro.campo ?? 'submit']: erro.message }
+          : { submit: 'Não foi possível salvar o estabelecimento. Tente novamente.' },
+      )
     } finally {
       setEnviando(false)
     }

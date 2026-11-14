@@ -153,4 +153,34 @@ describe('Tela Criar estabelecimento', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível salvar o estabelecimento. Tente novamente.')
     expect(screen.getByRole('button', { name: 'Criar estabelecimento' })).toBeEnabled()
   })
+
+  it.each([
+    ['CNPJ já cadastrado.', 'CNPJ'],
+    ['E-mail já cadastrado.', 'E-mail'],
+  ])('mostra "%s" no campo %s', async (mensagem, campo) => {
+    servidor.use(http.post(`${API}/estabelecimentos`, () => HttpResponse.json({ message: mensagem }, { status: 409 })))
+    await renderizar()
+
+    await preencherEstabelecimento()
+    await criar()
+
+    expect(await screen.findByLabelText(campo)).toHaveAccessibleDescription(mensagem)
+    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, corrija os erros abaixo:')
+  })
+
+  it('mostra no alerta e mantém na tela quando o gestor já tem estabelecimento', async () => {
+    servidor.use(
+      http.post(`${API}/estabelecimentos`, () =>
+        HttpResponse.json({ message: 'Você já possui um estabelecimento cadastrado.' }, { status: 409 }),
+      ),
+    )
+    await renderizar()
+
+    await preencherEstabelecimento()
+    await criar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Você já possui um estabelecimento cadastrado.')
+    expect(screen.getByRole('button', { name: 'Criar estabelecimento' })).toBeEnabled()
+    expect(screen.queryByText('Painel em /gestor')).not.toBeInTheDocument()
+  })
 })

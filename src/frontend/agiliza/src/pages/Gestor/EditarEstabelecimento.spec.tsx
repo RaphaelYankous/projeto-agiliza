@@ -106,6 +106,21 @@ describe('Tela Editar estabelecimento', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível salvar o estabelecimento. Tente novamente.')
   })
 
+  it.each([
+    ['CNPJ já cadastrado.', 'CNPJ'],
+    ['E-mail já cadastrado.', 'E-mail'],
+  ])('mostra "%s" no campo %s', async (mensagem, campo) => {
+    servidor.use(
+      http.patch(`${API}/estabelecimentos/est-1`, () => HttpResponse.json({ message: mensagem }, { status: 409 })),
+    )
+    renderizar(estabelecimentoGestor())
+
+    await salvar()
+
+    expect(await screen.findByLabelText(campo)).toHaveAccessibleDescription(mensagem)
+    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, corrija os erros abaixo:')
+  })
+
   it('sem dados recebidos, funciona como cadastro de um estabelecimento novo', async () => {
     let corpo: unknown
     servidor.use(
