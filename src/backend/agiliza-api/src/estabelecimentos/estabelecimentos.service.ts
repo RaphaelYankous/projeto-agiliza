@@ -199,6 +199,18 @@ export class EstabelecimentosService {
     return estabelecimento;
   }
 
+  async findMeu(gestorId: string): Promise<Estabelecimento> {
+    const estabelecimento = await this.estabelecimentoRepository.findOne({
+      where: { gestorId },
+    });
+
+    if (!estabelecimento) {
+      throw new NotFoundException('Você ainda não possui um estabelecimento cadastrado.');
+    }
+
+    return estabelecimento;
+  }
+
   async findByGestorId(gestorId: string): Promise<Estabelecimento[]> {
     return this.estabelecimentoRepository.find({
       where: { gestorId },

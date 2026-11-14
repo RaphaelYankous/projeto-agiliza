@@ -91,6 +91,18 @@ describe('EstabelecimentosService', () => {
     await expect(service.findAll()).resolves.toEqual([]);
   });
 
+  it('devolve o estabelecimento do gestor logado', async () => {
+    const { service, repository, registro } = montar();
+    await expect(service.findMeu(ID)).resolves.toBe(registro);
+    expect(repository.findOne).toHaveBeenCalledWith({ where: { gestorId: ID } });
+  });
+
+  it('responde 404 quando o gestor logado não tem estabelecimento', async () => {
+    const { service, repository } = montar();
+    repository.findOne.mockResolvedValueOnce(null);
+    await expect(service.findMeu(ID)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
   it('filtra pelo gestor informado', async () => {
     const { service, repository } = montar();
     await service.findByGestorId(ID);
