@@ -58,6 +58,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Vitest, React Testing Library e MSW: funções utilitárias, componentes compartilhados, rotas e layout e as telas implementadas, com a API simulada (issue #206) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.6` | `ATV3.2` | Testes da Agenda da equipe com Vitest, React Testing Library e MSW: carregamento, miniagendas, seleção de profissional, alteração de data e erro (4 testes) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web — hospedagem estática com *rewrite* para o React Router, pipeline com `npm ci`, lint, testes e build, e `VITE_API_URL` por ambiente (commit `6fb653c`) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automação-de-builds) | [x] |
+| **H37b** | `T3.2` | `ATV3.1` | Wireframes da landing page (issue #267) — versões "Sou cliente" e "Tenho um estabelecimento" no computador e no celular, com as seções numeradas, legenda e proposta de textos de cada seção | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 1.2](#12-wireframes-da-landing-page) | [x] |
 
 ---
 
@@ -68,6 +69,80 @@ O frontend web entregue é uma SPA em React 19 com Vite e TypeScript. Ele se con
 ## 1.1. Identidade Visual da Interface Web
 
 A interface usa React com Vite, CSS Modules e componentes próprios, sem framework visual externo. A identidade combina azul-marinho para títulos e ações principais, coral para ações de destaque, dourado para avaliações e superfícies claras com bordas neutras. Os estilos são responsivos e priorizam cartões, espaçamento consistente, foco visível, rótulos acessíveis e adaptação para telas estreitas.
+
+## 1.2. Wireframes da Landing Page
+
+Wireframes da página de apresentação que o visitante vê em `/` sem estar logado (issue [#266](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/266), wireframe na issue [#267](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/267)). Há uma versão para cada opção do seletor, **Sou cliente** e **Tenho um estabelecimento**, no computador (1440px) e no celular (375px). Os wireframes seguem a identidade visual da seção 1.1: azul-marinho nas faixas de destaque, coral nos botões e rótulos, superfícies claras e cartões com bordas neutras. O logo, os ícones e as prévias do app aparecem como blocos tracejados.
+
+**Legenda das seções** (os números aparecem nos círculos coral das imagens):
+
+| Nº | Seção | O que tem |
+| :---: | :--- | :--- |
+| 1 | Cabeçalho | Logo, atalhos para as seções (só no computador), **Entrar** e **Criar conta** |
+| 2 | Destaque | Seletor de perfil, rótulo, título com destaque em coral, chamada, **Criar conta grátis**, **Ver como funciona**, garantias e a prévia do app (celular do cliente ou painel do gestor) |
+| 3 | O que muda com o Agiliza | Colunas "Sem o Agiliza" e "Com o Agiliza" |
+| 4 | Recursos | Cartão principal com um visual pequeno e três cartões menores |
+| 5 | Como funciona | Três passos numerados |
+| 6 | Preço | Plano Gratuito — **só no gestor** |
+| 7 | Sobre nós | Texto da empresa, missão e valores; os números do setor (Sebrae) aparecem **só no gestor** |
+| 8 | Perguntas frequentes | Cartão "É profissional?" e perguntas de cada perfil |
+| 9 | Chamada final | Título, texto e **Criar conta** |
+| 10 | Rodapé | Logo, atalhos das seções e links de acesso |
+
+Cada página foi dividida em partes por grupo de seções, para as imagens não ficarem compridas demais. Clique em cada item para abrir. Clicando na imagem, o GitHub abre em tamanho real.
+
+<details>
+<summary><strong>Computador — Sou cliente</strong> (2 partes)</summary>
+
+<img width="800" alt="Wireframe da landing no computador, Sou cliente, seções 1 a 4" src="img/landing-cliente-computador-1.png" />
+
+<img width="800" alt="Wireframe da landing no computador, Sou cliente, seções 5 a 10" src="img/landing-cliente-computador-2.png" />
+
+</details>
+
+<details>
+<summary><strong>Computador — Tenho um estabelecimento</strong> (2 partes)</summary>
+
+<img width="800" alt="Wireframe da landing no computador, Tenho um estabelecimento, seções 1 a 4" src="img/landing-gestor-computador-1.png" />
+
+<img width="800" alt="Wireframe da landing no computador, Tenho um estabelecimento, seções 5 a 10" src="img/landing-gestor-computador-2.png" />
+
+</details>
+
+<details>
+<summary><strong>Celular — Sou cliente e Tenho um estabelecimento lado a lado</strong> (5 partes)</summary>
+
+<img width="600" alt="Wireframe da landing no celular, seções 1 e 2: cabeçalho e destaque" src="img/landing-celular-1.png" />
+
+<img width="600" alt="Wireframe da landing no celular, seções 3 e 4: o que muda e recursos" src="img/landing-celular-2.png" />
+
+<img width="600" alt="Wireframe da landing no celular, seções 5 e 6: como funciona e preço" src="img/landing-celular-3.png" />
+
+<img width="600" alt="Wireframe da landing no celular, seção 7: sobre nós" src="img/landing-celular-4.png" />
+
+<img width="600" alt="Wireframe da landing no celular, seções 8 a 10: perguntas, chamada final e rodapé" src="img/landing-celular-5.png" />
+
+</details>
+
+**Proposta de textos de cada seção:**
+
+| Seção | Sou cliente | Tenho um estabelecimento |
+| :--- | :--- | :--- |
+| Rótulo | Para clientes | Para negócios de beleza |
+| Título | Seu próximo horário, **sem ligar para ninguém** | Sua agenda organizada, **sem caderno nem WhatsApp** |
+| Chamada | Encontre salões, barbearias, esmalterias e espaços de estética perto de você, veja quem está livre agora e agende em poucos toques. Sem esperar resposta no WhatsApp. | Cadastre sua equipe e seus serviços, deixe o cliente agendar sozinho a qualquer hora e acompanhe tudo em um painel feito para o dia a dia do seu estabelecimento. |
+| Garantias | Grátis para clientes · Confirmação por e-mail · Cancele quando precisar | Sem mensalidade · Equipe e serviços ilimitados · Pronto em minutos |
+| Recursos (título) | Tudo o que você precisa para agendar sem complicação | Feito para quem toca o estabelecimento |
+| Recursos (cartões) | Só horários realmente livres · Perto de você · Avaliações reais · Pontos de fidelidade | Painel com o que importa · Equipe e serviços · Agenda da equipe · Fidelidade |
+| Como funciona | 1. Crie sua conta · 2. Escolha o horário · 3. Compareça e avalie | 1. Crie sua conta de gestor · 2. Monte sua equipe · 3. Receba agendamentos |
+| Preço | — | Comece sem pagar nada — Plano de lançamento **Gratuito**, R$ 0/mês |
+| Chamada final | Seu próximo horário está a poucos toques | Leve seu estabelecimento para o Agiliza |
+
+Textos comuns aos dois perfis:
+*   **Sobre nós:** "Tecnologia simples para quem vive de agenda cheia". Missão: "Fazer o horário certo encontrar o cliente certo, sem ligação, sem espera e sem confusão." Valores: Simplicidade, Transparência e Perto de você.
+*   **Profissional:** "É profissional? Você não precisa criar conta. O gestor do estabelecimento cadastra o seu acesso: é só entrar com o e-mail e a senha que ele passou." Link: **Entrar como profissional**.
+
+Os textos completos de cada seção, incluindo as colunas "Sem × Com o Agiliza" e as respostas das perguntas frequentes, ficam em `pages/Landing/conteudo.ts`, junto com a implementação da landing (issue #266).
 
 ---
 
