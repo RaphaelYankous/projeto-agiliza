@@ -88,7 +88,7 @@ export function PerfilGestor() {
               className={styles.opcao}
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
-              <span>Meus estabelecimentos</span>
+              <span>Meu estabelecimento</span>
               <Icone nome="seta-direita" tamanho={18} />
             </Link>
           </li>
