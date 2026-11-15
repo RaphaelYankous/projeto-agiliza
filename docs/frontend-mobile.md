@@ -28,7 +28,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H38b** | `T4.1` | `ATV4.1` | Configuração Inicial e Estrutura do App (Expo, Flutter CLI, etc.) | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/mobile/README.md) | [ ] |
+| **H38b** | `T4.1` | `ATV4.1` | Configuração Inicial e Estrutura do App (Expo, Flutter CLI, etc.) | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Instalação/README](../src/mobile/README.md) | [ ] |
 | **H38b** | `T4.2` | `ATV4.1` | Desenvolvimento da Navegação Nativa (Tabs, Drawer, Stack) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [ ] |
 | **H38b** | `T4.3` | `ATV4.1` | Implementação das Interfaces de Usuário Principais do App | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [ ] |
 | **H38b** | `T4.4` | `ATV4.1` | Integração com Recursos Físicos (GPS, Câmera, Local Storage) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 2.2](#22-integracao-de-hardware-e-recursos-nativos) | [ ] |
@@ -41,7 +41,13 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 # 1. Escopo e Diretrizes da Interface Móvel
 
-[Insira aqui uma breve descrição do escopo técnico do produto móvel que foi entregue. Qual tecnologia de desenvolvimento híbrido ou nativo foi adotada (ex: React Native com Expo, Flutter), como o aplicativo móvel interage com o ecossistema distribuído de APIs e quais foram os pilares de usabilidade focados no contexto touch (gestos, acessibilidade, facilidade de uso com uma mão).]
+O aplicativo móvel do Agiliza é desenvolvido em **React Native com Expo (SDK 58)**, em TypeScript, e fica em [src/mobile/agiliza/](../src/mobile/agiliza/). O grupo testa o app pelo **Expo Go**, que abre o projeto no celular (iOS e Android) a partir do servidor de desenvolvimento, sem gerar um build nativo. O app também abre no navegador, como apoio ao desenvolvimento.
+
+A navegação usa o **Expo Router**, em que cada arquivo de `src/app/` é uma tela. As rotas ficam em dois grupos: `(publico)`, para as telas sem login, e `(logado)`, para as telas que exigem login. A área logada fica protegida por `Stack.Protected` e, enquanto o login não existe, não pode ser aberta.
+
+O app se comunica com a mesma API REST do backend usada pelo front web, por meio de um cliente **axios** (`src/services/api.ts`). O endereço da API vem da variável `EXPO_PUBLIC_API_URL`, definida no `.env` com o IP da máquina que roda o backend, já que no celular `localhost` aponta para o próprio aparelho. Hoje a tela inicial é provisória e só testa a conexão com a API.
+
+As instruções de instalação, execução e testes estão no [README do app](../src/mobile/agiliza/README.md).
 
 ---
 
