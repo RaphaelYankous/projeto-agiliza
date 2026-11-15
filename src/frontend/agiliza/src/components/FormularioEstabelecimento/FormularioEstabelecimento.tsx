@@ -78,6 +78,7 @@ type FormularioEstabelecimentoProps = {
   textoEnviar: string
   textoEnviando: string
   aoEnviar: (valores: ValoresEstabelecimento, foto?: File) => Promise<void>
+  aoCancelar: () => void
 }
 
 function validarCoordenada(
@@ -147,6 +148,7 @@ export function FormularioEstabelecimento({
   textoEnviar,
   textoEnviando,
   aoEnviar,
+  aoCancelar,
 }: FormularioEstabelecimentoProps) {
   const descricaoId = useId()
   const fidelidadeId = useId()
@@ -403,9 +405,14 @@ export function FormularioEstabelecimento({
         />
       </div>
 
-      <ActionButton type="submit" fullWidth loading={enviando} loadingText={textoEnviando}>
-        {textoEnviar}
-      </ActionButton>
+      <div className={styles.acoes}>
+        <ActionButton variant="secondary" disabled={enviando} onClick={aoCancelar}>
+          Cancelar
+        </ActionButton>
+        <ActionButton type="submit" loading={enviando} loadingText={textoEnviando}>
+          {textoEnviar}
+        </ActionButton>
+      </div>
     </form>
   )
 }

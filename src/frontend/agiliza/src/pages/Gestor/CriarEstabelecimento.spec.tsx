@@ -198,4 +198,12 @@ describe('Tela Criar estabelecimento', () => {
     expect(screen.getByRole('button', { name: 'Criar estabelecimento' })).toBeEnabled()
     expect(screen.queryByText('Painel em /gestor')).not.toBeInTheDocument()
   })
+
+  it('volta para o painel ao cancelar', async () => {
+    await renderizar()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(await screen.findByText('Painel em /gestor')).toBeInTheDocument()
+  })
 })

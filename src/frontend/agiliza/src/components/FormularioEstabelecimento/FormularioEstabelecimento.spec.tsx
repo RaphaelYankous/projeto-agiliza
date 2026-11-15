@@ -9,6 +9,7 @@ import { FormularioEstabelecimento, type ValoresIniciaisEstabelecimento } from '
 function renderizar(
   aoEnviar = vi.fn(async () => {}),
   valoresIniciais?: ValoresIniciaisEstabelecimento,
+  aoCancelar = vi.fn(),
 ) {
   render(
     <FormularioEstabelecimento
@@ -16,6 +17,7 @@ function renderizar(
       textoEnviar="Salvar"
       textoEnviando="Salvando…"
       aoEnviar={aoEnviar}
+      aoCancelar={aoCancelar}
     />,
   )
   return aoEnviar
@@ -170,5 +172,16 @@ describe('FormularioEstabelecimento', () => {
       'Não foi possível salvar o estabelecimento. Tente novamente.',
     )
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled()
+  })
+
+  it('cancela sem enviar', async () => {
+    const aoEnviar = vi.fn(async () => {})
+    const aoCancelar = vi.fn()
+    renderizar(aoEnviar, undefined, aoCancelar)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(aoCancelar).toHaveBeenCalledTimes(1)
+    expect(aoEnviar).not.toHaveBeenCalled()
   })
 })

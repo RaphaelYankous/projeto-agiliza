@@ -158,4 +158,12 @@ describe('Tela Editar estabelecimento', () => {
 
     expect(await screen.findByText('Cadastro em /gestor/criar-estabelecimento')).toBeInTheDocument()
   })
+
+  it('volta para o painel ao cancelar', async () => {
+    renderizar(estabelecimentoGestor())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(await screen.findByText('Painel em /gestor')).toBeInTheDocument()
+  })
 })

@@ -64,6 +64,7 @@ export function EditarEstabelecimento() {
         textoEnviar="Salvar alterações"
         textoEnviando="Salvando alterações…"
         aoEnviar={salvar}
+        aoCancelar={() => navigate('/gestor')}
       />
     </div>
   )

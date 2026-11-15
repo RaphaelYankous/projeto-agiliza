@@ -69,6 +69,7 @@ function FormularioCriacao() {
         textoEnviar="Criar estabelecimento"
         textoEnviando="Criando estabelecimento…"
         aoEnviar={criar}
+        aoCancelar={() => navigate('/gestor')}
       />
     </div>
   )
