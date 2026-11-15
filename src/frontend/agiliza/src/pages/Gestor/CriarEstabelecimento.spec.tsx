@@ -70,7 +70,7 @@ describe('Tela Criar estabelecimento', () => {
     await userEvent.type(screen.getByLabelText('Latitude'), '100')
     await criar()
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, corrija os erros abaixo:')
+    expect(screen.getByLabelText('Nome fantasia')).toHaveFocus()
     expect(screen.getByText('Nome é obrigatório')).toBeInTheDocument()
     expect(screen.getByText('Razão social é obrigatória')).toBeInTheDocument()
     expect(screen.getByText('CNPJ é obrigatório')).toBeInTheDocument()
@@ -180,7 +180,7 @@ describe('Tela Criar estabelecimento', () => {
     await criar()
 
     expect(await screen.findByLabelText(campo)).toHaveAccessibleDescription(mensagem)
-    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, corrija os erros abaixo:')
+    expect(screen.getByLabelText(campo)).toHaveFocus()
   })
 
   it('mostra no alerta e mantém na tela quando o gestor já tem estabelecimento', async () => {

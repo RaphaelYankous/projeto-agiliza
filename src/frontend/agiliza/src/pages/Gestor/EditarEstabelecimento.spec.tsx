@@ -37,7 +37,7 @@ describe('Tela Editar estabelecimento', () => {
     expect(screen.getByLabelText('Telefone')).toHaveValue('(31) 98888-1001')
     expect(screen.getByLabelText('Horário de abertura')).toHaveValue('09:00')
     expect(screen.getByLabelText('Horário de fechamento')).toHaveValue('19:00')
-    expect(screen.getByRole('checkbox', { name: 'Participa do programa de fidelidade' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Sim' })).toBeChecked()
     expect(screen.getByLabelText('Descrição (opcional)')).toHaveValue('Cortes clássicos.')
     expect(screen.getByRole('checkbox', { name: 'Segunda' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Domingo' })).not.toBeChecked()
@@ -150,7 +150,7 @@ describe('Tela Editar estabelecimento', () => {
     await salvar()
 
     expect(await screen.findByLabelText(campo)).toHaveAccessibleDescription(mensagem)
-    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, corrija os erros abaixo:')
+    expect(screen.getByLabelText(campo)).toHaveFocus()
   })
 
   it('sem dados recebidos, vai para o cadastro', async () => {

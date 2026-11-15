@@ -43,7 +43,8 @@
   background-color: var(--color-bg, #f5f5f5);
 }
 
-.checkbox input[type='checkbox'] {
+.checkbox input[type='checkbox'],
+.checkbox input[type='radio'] {
   width: 16px;
   height: 16px;
   cursor: pointer;
@@ -79,4 +80,18 @@
 .descricao:focus {
   border-color: var(--color-navy);
   box-shadow: 0 0 0 3px rgba(7, 47, 59, 0.12);
+}
+
+.dica {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.pergunta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 14px;
 }

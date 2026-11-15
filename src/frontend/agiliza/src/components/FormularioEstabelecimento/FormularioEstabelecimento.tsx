@@ -1,4 +1,4 @@
-import { useId, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ActionButton } from '../ActionButton'
 import { Alert } from '../Alert'
 import { CampoFoto } from '../CampoFoto'
@@ -149,12 +149,21 @@ export function FormularioEstabelecimento({
   aoEnviar,
 }: FormularioEstabelecimentoProps) {
   const descricaoId = useId()
+  const fidelidadeId = useId()
+  const formRef = useRef<HTMLFormElement>(null)
+  const focarPrimeiroErro = useRef(false)
   const [campos, setCampos] = useState<Campos>(() => camposIniciais(valoresIniciais))
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
   const [enviando, setEnviando] = useState(false)
   const [foto, setFoto] = useState<File>()
   const [erroFoto, setErroFoto] = useState<string>()
+
+  useEffect(() => {
+    if (!focarPrimeiroErro.current) return
+    focarPrimeiroErro.current = false
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [erros])
 
   const escolherFoto = (arquivo: File) => {
     const erro = validarArquivoFoto(arquivo)
@@ -191,8 +200,12 @@ export function FormularioEstabelecimento({
     setErroServidor(undefined)
 
     const novosErros = validar(campos)
-    setErros(novosErros)
-    if (Object.keys(novosErros).length > 0) return
+    if (Object.keys(novosErros).length > 0) {
+      focarPrimeiroErro.current = true
+      setErros(novosErros)
+      return
+    }
+    setErros({})
 
     setEnviando(true)
     try {
@@ -219,6 +232,7 @@ export function FormularioEstabelecimento({
         setFoto(undefined)
         setErroFoto(erro.message)
       } else if (erro instanceof EstabelecimentoError && erro.campo) {
+        focarPrimeiroErro.current = true
         setErros({ [erro.campo]: erro.message })
       } else {
         setErroServidor(erro instanceof EstabelecimentoError ? erro.message : MENSAGEM_GENERICA)
@@ -228,13 +242,11 @@ export function FormularioEstabelecimento({
     }
   }
 
-  const temErroDeCampo = Object.keys(erros).length > 0
-
   return (
-    <form className={styles.form} onSubmit={aoSubmeter} noValidate>
-      {(erroServidor || temErroDeCampo) && (
+    <form ref={formRef} className={styles.form} onSubmit={aoSubmeter} noValidate>
+      {erroServidor && (
         <Alert variant="error">
-          <strong>{erroServidor ?? 'Por favor, corrija os erros abaixo:'}</strong>
+          <strong>{erroServidor}</strong>
         </Alert>
       )}
 
@@ -352,16 +364,30 @@ export function FormularioEstabelecimento({
         </div>
       </fieldset>
 
-      <label className={styles.checkbox}>
-        <input
-          type="checkbox"
-          checked={campos.fidelidade}
-          onChange={(evento) =>
-            setCampos((atuais) => ({ ...atuais, fidelidade: evento.target.checked }))
-          }
-        />
-        <span>Participa do programa de fidelidade</span>
-      </label>
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.legend}>Programa de fidelidade</legend>
+        <p className={styles.dica}>
+          Seus clientes acumulam pontos a cada atendimento concluído e podem trocá-los por prêmios do
+          estabelecimento.
+        </p>
+        <div className={styles.pergunta} role="radiogroup" aria-labelledby={fidelidadeId}>
+          <span id={fidelidadeId}>Deseja participar?</span>
+          {[
+            { rotulo: 'Sim', valor: true },
+            { rotulo: 'Não', valor: false },
+          ].map(({ rotulo, valor }) => (
+            <label key={rotulo} className={styles.checkbox}>
+              <input
+                type="radio"
+                name="fidelidade"
+                checked={campos.fidelidade === valor}
+                onChange={() => setCampos((atuais) => ({ ...atuais, fidelidade: valor }))}
+              />
+              <span>{rotulo}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className={styles.campo}>
         <label htmlFor={descricaoId} className={styles.rotulo}>

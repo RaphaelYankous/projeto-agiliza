@@ -88,10 +88,14 @@ describe('FormularioEstabelecimento', () => {
     expect(aoEnviar).not.toHaveBeenCalled()
   })
 
-  it('começa sem fidelidade e sem descrição', () => {
+  it('mostra o programa de fidelidade com explicação e "Não" marcado, e a descrição vazia', () => {
     renderizar()
 
-    expect(screen.getByRole('checkbox', { name: 'Participa do programa de fidelidade' })).not.toBeChecked()
+    const fidelidade = screen.getByRole('group', { name: 'Programa de fidelidade' })
+    expect(fidelidade).toHaveTextContent('Seus clientes acumulam pontos a cada atendimento concluído')
+    expect(screen.getByRole('radiogroup', { name: 'Deseja participar?' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Não' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Sim' })).not.toBeChecked()
     expect(screen.getByLabelText('Descrição (opcional)')).toHaveValue('')
   })
 
@@ -102,7 +106,7 @@ describe('FormularioEstabelecimento', () => {
     expect(screen.getByLabelText('Telefone')).toHaveValue('(31) 3333-1001')
     expect(screen.getByLabelText('Horário de abertura')).toHaveValue('09:00')
     expect(screen.getByLabelText('Horário de fechamento')).toHaveValue('19:00')
-    expect(screen.getByRole('checkbox', { name: 'Participa do programa de fidelidade' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Sim' })).toBeChecked()
     expect(screen.getByLabelText('Descrição (opcional)')).toHaveValue('Cortes clássicos.')
   })
 
@@ -110,7 +114,7 @@ describe('FormularioEstabelecimento', () => {
     const aoEnviar = renderizar()
     await preencherEstabelecimento()
     await trocar('CNPJ', '12abc34501de35')
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Participa do programa de fidelidade' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Sim' }))
     await userEvent.type(screen.getByLabelText('Descrição (opcional)'), '  Cortes e barba.  ')
 
     await enviar()
@@ -131,7 +135,18 @@ describe('FormularioEstabelecimento', () => {
     await enviar()
 
     expect(await screen.findByLabelText(rotulo)).toHaveAccessibleDescription(mensagem)
-    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, corrija os erros abaixo:')
+    expect(screen.getByLabelText(rotulo)).toHaveFocus()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('leva o foco ao primeiro campo com erro, sem alerta no topo', async () => {
+    renderizar()
+    await userEvent.type(screen.getByLabelText('Nome fantasia'), 'Barbearia')
+
+    await enviar()
+
+    expect(screen.getByLabelText('Razão social')).toHaveFocus()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('mostra no alerta o erro do servidor sem campo', async () => {
