@@ -36,6 +36,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H38c** | `T4.6` | `ATV4.2` | Desenvolvimento de Testes Móveis de Componentes ou Usabilidade | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.1](#41-suite-de-testes-mobile) | [ ] |
 | **H35c** | `T4.7` | `ATV4.1` | Proposta de Pipeline de Build Móvel e Provisionamento | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-proposta-de-pipeline-de-build-e-empacotamento-nativo) | [ ] |
 | **H38c** | `T4.8` | `ATV4.2` | Roteiro de Emulação e Instruções de Execução Local do App | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-disponibilizacao-de-ambiente-de-teste-e-emulacao-local) | [ ] |
+| **H38b** | `T4.3` | `ATV4.1` | Wireframes do fluxo de fidelidade no app (issue #265) — lista de estabelecimentos com saldo, prêmios com **Resgatar** e **Faltam X pts**, confirmação do resgate em bottom sheet e comprovante na tela, além da lista de prêmios do gestor, do formulário de criar e editar e da confirmação de exclusão, incluindo os estados vazio, programa pausado, fidelidade desligada e ausência de serviços | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 2.1](#wireframes-do-fluxo-de-fidelidade) | [x] |
 
 ---
 
@@ -68,6 +69,58 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 ```
 [Insira aqui fotos/capturas do app móvel para evidência física de telas e transições]
 ```
+
+### Wireframes do fluxo de fidelidade
+
+Wireframes das telas de fidelidade do app (issue [#265](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/265)), em tela de celular de 375px. Eles servem de base para as issues de implementação do app e cobrem as mesmas funcionalidades do web: o cliente vê o saldo em cada estabelecimento e resgata prêmios, e o gestor cadastra, edita e exclui os prêmios do seu estabelecimento (regras nas issues [#262](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/262) e [#263](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/263)).
+
+As cores seguem o tema do app, que reproduz os tokens do `global.css` do web: azul-marinho no cabeçalho, coral nas ações principais e dourado em tudo que é fidelidade. As telas não mostram barra de abas nem menu lateral, porque o tipo de navegação do app ainda está em aberto; cada tela tem só o cabeçalho com título e, quando abre em pilha, a seta de voltar.
+
+**Telas do cliente:**
+
+<details>
+<summary><strong>Celular — cliente (3 partes)</strong></summary>
+
+<img width="700" alt="Wireframe da lista de estabelecimentos com o saldo de pontos de cada um, incluindo um programa pausado, e do estado vazio" src="img/fidelidade-app-cliente-1.png" />
+
+<img width="700" alt="Wireframe dos prêmios de um estabelecimento com saldo de 320 pts, dois prêmios com Resgatar e dois com Faltam 80 pts e Faltam 280 pts, e da tela de um programa pausado" src="img/fidelidade-app-cliente-2.png" />
+
+<img width="700" alt="Wireframe da confirmação do resgate em bottom sheet e da tela de prêmios com o comprovante do resgate e o saldo atualizado" src="img/fidelidade-app-cliente-3.png" />
+
+</details>
+
+**Telas do gestor:**
+
+<details>
+<summary><strong>Celular — gestor (2 partes)</strong></summary>
+
+<img width="900" alt="Wireframe da lista de prêmios do gestor com editar e excluir, do aviso de fidelidade desligada e do Novo prêmio desabilitado sem serviços" src="img/fidelidade-app-gestor-1.png" />
+
+<img width="900" alt="Wireframe das telas de novo prêmio com mensagens de validação, de edição do prêmio e da confirmação de exclusão em bottom sheet" src="img/fidelidade-app-gestor-2.png" />
+
+</details>
+
+| Imagem | Nº | Tela | Conteúdo |
+| :--- | :---: | :--- | :--- |
+| `fidelidade-app-cliente-1.png` | 1 | Fidelidade | Estabelecimentos com vínculo, cada um com foto, nome e saldo, inclusive com **0 pts**. Um deles tem o selo **Programa pausado**. Não há total geral, porque os pontos só valem onde foram ganhos |
+| | 2 | Fidelidade (vazia) | **Nenhum ponto ainda**, com a explicação de que os pontos aparecem depois do primeiro atendimento concluído num estabelecimento com fidelidade |
+| `fidelidade-app-cliente-2.png` | 3 | Prêmios do estabelecimento | Saldo no topo (**320 pts**). Os prêmios de **150** e **200 pts** têm **Resgatar**; os de **400** e **600 pts** aparecem desabilitados, com **Faltam 80 pts** e **Faltam 280 pts** |
+| | 4 | Prêmios (programa pausado) | Saldo guardado e o aviso de que o programa está pausado. Os prêmios não aparecem |
+| `fidelidade-app-cliente-3.png` | 5 | Confirmação do resgate | Bottom sheet com estabelecimento, serviço, desconto, pontos gastos e saldo depois do resgate, e os botões **Confirmar resgate** e **Cancelar** |
+| | 6 | Resgate confirmado | O cliente continua nos prêmios. No topo fica o comprovante (estabelecimento, serviço, desconto, pontos usados, data e hora) com **Apresente este comprovante no balcão**, até ele fechar o cartão. O saldo cai para **120 pts** e os prêmios são recalculados |
+| `fidelidade-app-gestor-1.png` | 7 | Fidelidade (gestor) | Prêmios com serviço, desconto e pontos, os botões de editar e excluir e a ação **Novo prêmio** |
+| | 8 | Fidelidade desligada | Aviso no topo de que os clientes não veem os prêmios, com o link **Editar estabelecimento**. A lista e os botões continuam funcionando |
+| | 9 | Sem serviços | **Novo prêmio** desabilitado e o aviso para cadastrar um serviço antes, com o link **Ir para Serviços** |
+| `fidelidade-app-gestor-2.png` | 10 | Novo prêmio | Tela em pilha com a escolha do serviço, o desconto (%) e os pontos para resgate, mostrando as mensagens de validação embaixo dos campos e o botão **Salvar prêmio** fixo na base |
+| | 11 | Editar prêmio | A mesma tela com os dados do prêmio preenchidos e o botão **Salvar alterações** |
+| | 12 | Excluir prêmio | Bottom sheet com os dados do prêmio e os botões **Excluir prêmio** e **Cancelar** |
+
+**Padrões de interação:**
+
+*   **Confirmações em bottom sheet:** o resgate e a exclusão abrem um painel que sobe da base, com os dados em linhas e os botões ao alcance do polegar. O painel pode ser feito com o `Modal` do React Native (`transparent` e `animationType="slide"`), que funciona no Expo Go e no navegador e fecha por **Cancelar**, por toque no fundo e pelo botão voltar do Android.
+*   **Formulário do prêmio em tela cheia:** criar e editar abrem uma tela em pilha, como a de Dados do Estabelecimento (Tela 14 da Etapa 1). Desconto e pontos abrem o teclado numérico, e o botão de salvar fica fixo na base, acima do teclado.
+*   **Comprovante na própria tela:** os dados do resgate ficam visíveis na tela de prêmios, para o cliente mostrar no balcão mesmo que o e-mail do comprovante não chegue.
+*   Os dados são fictícios (Barbearia Agiliza, prêmios de 150 a 600 pts), e as fotos dos estabelecimentos aparecem como blocos tracejados.
 
 ## 2.2. Integração de Hardware e Recursos Nativos
 
