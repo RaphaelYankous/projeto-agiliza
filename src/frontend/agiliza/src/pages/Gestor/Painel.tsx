@@ -159,11 +159,7 @@ function CartaoEstabelecimento({
       <div className={styles.acoes}>
         <ActionButton
           variant="secondary"
-          onClick={() =>
-            navigate('/gestor/editar-estabelecimento', {
-              state: { estabelecimento },
-            })
-          }
+          onClick={() => navigate('/gestor/editar-estabelecimento')}
         >
           <Icone nome="painel" tamanho={18} />
           Dados do estabelecimento

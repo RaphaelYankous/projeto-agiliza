@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
-import { Alert } from '../../components/Alert'
 import type { AvisoNavegacao } from '../../components/AppLayout'
 import {
   FormularioEstabelecimento,
@@ -14,6 +13,7 @@ import {
   enviarFotoDoNovoEstabelecimento,
 } from '../../services/estabelecimentoService'
 import styles from './CriarEstabelecimento.module.css'
+import { EstadoDoEstabelecimento } from './EstadoDoEstabelecimento'
 
 export function CriarEstabelecimento() {
   const estado = useEstabelecimentoDoGestor()
@@ -22,18 +22,7 @@ export function CriarEstabelecimento() {
 
   if (estado.status === 'semEstabelecimento') return <FormularioCriacao />
 
-  return (
-    <div className={styles.tela}>
-      <h2>Criar Estabelecimento</h2>
-      {estado.status === 'carregando' ? (
-        <p role="status" className={styles.carregando}>Carregando…</p>
-      ) : (
-        <Alert variant="error">
-          Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.
-        </Alert>
-      )}
-    </div>
-  )
+  return <EstadoDoEstabelecimento titulo="Criar Estabelecimento" status={estado.status} />
 }
 
 function FormularioCriacao() {

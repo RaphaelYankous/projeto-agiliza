@@ -1,22 +1,17 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { Route, useLocation } from 'react-router'
+import { Route } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { estabelecimentoGestor } from '../../test/dados'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
 import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { PainelGestor } from './Painel'
 
-function EstadoRecebido() {
-  const { state } = useLocation()
-  return <p>Editar com {(state as { estabelecimento?: { nome: string } } | null)?.estabelecimento?.nome}</p>
-}
-
 const rotas = (
   <>
     <Route path="/gestor" element={<PainelGestor />} />
-    <Route path="/gestor/editar-estabelecimento" element={<EstadoRecebido />} />
+    <Route path="/gestor/editar-estabelecimento" element={<PaginaAtual nome="Edição" />} />
     <Route path="/gestor/galeria" element={<PaginaAtual nome="Galeria" />} />
     <Route path="/gestor/criar-estabelecimento" element={<PaginaAtual nome="Criar" />} />
   </>
@@ -114,13 +109,13 @@ describe('Painel do gestor', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('leva para a edição com os dados do estabelecimento e para a galeria', async () => {
+  it('leva para a edição e para a galeria', async () => {
     responderPainel()
     const { unmount } = renderizar()
     await screen.findByRole('article')
 
     await userEvent.click(screen.getByRole('button', { name: 'Dados do estabelecimento' }))
-    expect(screen.getByText('Editar com Barbearia do Pedro')).toBeInTheDocument()
+    expect(screen.getByText(/^Edição em \/gestor\/editar-estabelecimento/)).toBeInTheDocument()
     unmount()
 
     renderizar()

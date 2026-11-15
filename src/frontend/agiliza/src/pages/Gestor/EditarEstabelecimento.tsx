@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import {
   FormularioEstabelecimento,
   type ValoresEstabelecimento,
-  type ValoresIniciaisEstabelecimento,
 } from '../../components/FormularioEstabelecimento'
+import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGestor'
+import type { EstabelecimentoGestor } from '../../services/gestorService'
 import {
   FotoEstabelecimentoError,
   atualizarEstabelecimento,
@@ -13,22 +14,24 @@ import {
   urlFotoEstabelecimento,
 } from '../../services/estabelecimentoService'
 import styles from './CriarEstabelecimento.module.css'
-
-type EstabelecimentoRecebido = ValoresIniciaisEstabelecimento & {
-  id: string | number
-  fotoAtualizadaEm?: string | null
-}
+import { EstadoDoEstabelecimento } from './EstadoDoEstabelecimento'
 
 export function EditarEstabelecimento() {
-  const location = useLocation()
+  const estado = useEstabelecimentoDoGestor()
+
+  if (estado.status === 'semEstabelecimento') {
+    return <Navigate to="/gestor/criar-estabelecimento" replace />
+  }
+
+  if (estado.status === 'pronto') return <FormularioEdicao estabelecimento={estado.estabelecimento} />
+
+  return <EstadoDoEstabelecimento titulo="Editar Estabelecimento" status={estado.status} />
+}
+
+function FormularioEdicao({ estabelecimento }: { estabelecimento: EstabelecimentoGestor }) {
   const navigate = useNavigate()
   const [sucesso, setSucesso] = useState(false)
-  const estabelecimento = (location.state?.estabelecimento ??
-    null) as EstabelecimentoRecebido | null
-
-  if (!estabelecimento) return <Navigate to="/gestor/criar-estabelecimento" replace />
-
-  const id = String(estabelecimento.id)
+  const id = estabelecimento.id
 
   const salvar = async (valores: ValoresEstabelecimento, foto?: File) => {
     if (foto) {
