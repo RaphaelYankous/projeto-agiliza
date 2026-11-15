@@ -7,8 +7,23 @@ import {
 } from '@expo-google-fonts/inter'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { useAuth } from '@/contexts/AuthContext'
+import { AuthProvider } from '@/contexts/AuthProvider'
 
-const usuarioLogado = false
+function Rotas() {
+  const { usuario } = useAuth()
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!usuario}>
+        <Stack.Screen name="(publico)/index" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!usuario}>
+        <Stack.Screen name="(logado)/inicio" />
+      </Stack.Protected>
+    </Stack>
+  )
+}
 
 export default function RootLayout() {
   const [fontesCarregadas, erroFontes] = useFonts({
@@ -21,13 +36,9 @@ export default function RootLayout() {
   if (!fontesCarregadas && !erroFontes) return null
 
   return (
-    <>
+    <AuthProvider>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={usuarioLogado}>
-          <Stack.Screen name="(logado)/inicio" />
-        </Stack.Protected>
-      </Stack>
-    </>
+      <Rotas />
+    </AuthProvider>
   )
 }

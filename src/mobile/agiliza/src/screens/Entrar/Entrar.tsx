@@ -4,6 +4,7 @@ import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
 import { LayoutAutenticacao } from '@/components/LayoutAutenticacao/LayoutAutenticacao'
+import { useAuth } from '@/contexts/AuthContext'
 import { LoginError, entrar } from '@/services/authService'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { validarEmail, validarObrigatorio } from '@/utils/validacao'
@@ -19,7 +20,10 @@ function validar(campos: Campos): Erros {
   return Object.fromEntries(Object.entries(erros).filter(([, mensagem]) => mensagem)) as Erros
 }
 
+const MENSAGEM_INESPERADA = 'Ocorreu um erro inesperado. Tente novamente.'
+
 export function Entrar() {
+  const { entrar: iniciarSessao } = useAuth()
   const senhaRef = useRef<TextInputInstance>(null)
   const [campos, setCampos] = useState<Campos>({ email: '', senha: '' })
   const [erros, setErros] = useState<Erros>({})
@@ -41,10 +45,11 @@ export function Entrar() {
 
     setEnviando(true)
     try {
-      await entrar(campos.email, campos.senha)
+      const token = await entrar(campos.email, campos.senha)
+      if (!iniciarSessao(token)) setErroServidor(MENSAGEM_INESPERADA)
     } catch (erro) {
       setErroServidor(
-        erro instanceof LoginError ? erro.message : 'Ocorreu um erro inesperado. Tente novamente.',
+        erro instanceof LoginError ? erro.message : MENSAGEM_INESPERADA,
       )
       setCampos((atuais) => ({ ...atuais, senha: '' }))
     } finally {

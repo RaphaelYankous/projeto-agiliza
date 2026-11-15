@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { TextInput } from 'react-native'
+import { AuthContext } from '@/contexts/AuthContext'
 import { LoginError, entrar } from '@/services/authService'
 import { Entrar } from './Entrar'
 
@@ -9,6 +10,15 @@ jest.mock('@/services/authService', () => {
 })
 
 const entrarMock = jest.mocked(entrar)
+const iniciarSessaoMock = jest.fn((_token: string) => true)
+
+async function renderizar() {
+  await render(
+    <AuthContext.Provider value={{ usuario: null, entrar: iniciarSessaoMock, sair: jest.fn() }}>
+      <Entrar />
+    </AuthContext.Provider>,
+  )
+}
 
 async function preencher(email: string, senha: string) {
   await fireEvent.changeText(screen.getByLabelText('E-mail'), email)
@@ -22,10 +32,12 @@ async function tocarEmEntrar() {
 describe('Entrar', () => {
   beforeEach(() => {
     entrarMock.mockReset()
+    iniciarSessaoMock.mockClear()
+    iniciarSessaoMock.mockReturnValue(true)
   })
 
   it('abre o teclado de e-mail e oculta a senha', async () => {
-    await render(<Entrar />)
+    await renderizar()
 
     expect(screen.getByRole('header', { name: 'Entrar' })).toBeOnTheScreen()
     expect(screen.getByLabelText('E-mail')).toHaveProp('keyboardType', 'email-address')
@@ -33,7 +45,7 @@ describe('Entrar', () => {
   })
 
   it('mostra "Campo obrigatório." nos campos vazios e não envia', async () => {
-    await render(<Entrar />)
+    await renderizar()
 
     await tocarEmEntrar()
 
@@ -42,7 +54,7 @@ describe('Entrar', () => {
   })
 
   it('mostra "Informe um e-mail válido." com o e-mail fora do formato', async () => {
-    await render(<Entrar />)
+    await renderizar()
 
     await preencher('ana@email', 'segredo')
     await tocarEmEntrar()
@@ -52,7 +64,7 @@ describe('Entrar', () => {
   })
 
   it('apaga o erro do campo editado e mantém o do outro', async () => {
-    await render(<Entrar />)
+    await renderizar()
     await tocarEmEntrar()
 
     await fireEvent.changeText(screen.getByLabelText('E-mail'), 'a')
@@ -62,7 +74,7 @@ describe('Entrar', () => {
 
   it('passa do e-mail para a senha pela tecla de ação e envia pela tecla da senha', async () => {
     entrarMock.mockResolvedValue('token-jwt')
-    await render(<Entrar />)
+    await renderizar()
     const campoSenha = screen.getByLabelText('Senha')
     const focar = (TextInput as unknown as { prototype: { focus: jest.Mock } }).prototype.focus
     focar.mockClear()
@@ -80,7 +92,7 @@ describe('Entrar', () => {
 
   it('mostra "Entrando…" e não envia de novo enquanto espera a resposta', async () => {
     entrarMock.mockReturnValue(new Promise(() => {}))
-    await render(<Entrar />)
+    await renderizar()
 
     await preencher('ana@exemplo.com', 'segredo')
     void fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
@@ -98,7 +110,7 @@ describe('Entrar', () => {
     'Não foi possível entrar agora. Tente novamente em instantes.',
   ])('mostra "%s" num alerta e limpa a senha', async (mensagem) => {
     entrarMock.mockRejectedValue(new LoginError(mensagem))
-    await render(<Entrar />)
+    await renderizar()
 
     await preencher('ana@exemplo.com', 'errada')
     await tocarEmEntrar()
@@ -111,7 +123,7 @@ describe('Entrar', () => {
 
   it('mostra uma mensagem genérica num erro inesperado', async () => {
     entrarMock.mockRejectedValue(new Error('falhou'))
-    await render(<Entrar />)
+    await renderizar()
 
     await preencher('ana@exemplo.com', 'segredo')
     await tocarEmEntrar()
@@ -119,19 +131,31 @@ describe('Entrar', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Ocorreu um erro inesperado. Tente novamente.')
   })
 
-  it('volta o botão ao normal depois de um login certo', async () => {
+  it('entra com o token recebido', async () => {
     entrarMock.mockResolvedValue('token-jwt')
-    await render(<Entrar />)
+    await renderizar()
 
     await preencher('ana@exemplo.com', 'segredo')
     await tocarEmEntrar()
 
-    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeEnabled()
+    expect(iniciarSessaoMock).toHaveBeenCalledWith('token-jwt')
     expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
   })
 
+  it('mostra uma mensagem genérica quando o token recebido não pode ser lido', async () => {
+    entrarMock.mockResolvedValue('token-quebrado')
+    iniciarSessaoMock.mockReturnValue(false)
+    await renderizar()
+
+    await preencher('ana@exemplo.com', 'segredo')
+    await tocarEmEntrar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ocorreu um erro inesperado. Tente novamente.')
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled()
+  })
+
   it('mostra "Esqueceu a senha?" desabilitado', async () => {
-    await render(<Entrar />)
+    await renderizar()
 
     const link = screen.getByRole('link', { name: 'Esqueceu a senha?' })
     expect(link).toBeDisabled()
