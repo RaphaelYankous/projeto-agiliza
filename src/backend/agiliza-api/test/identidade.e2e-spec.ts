@@ -1,9 +1,12 @@
 import bcrypt from 'bcrypt';
+import { ConfigService } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
 import type { EntityManager } from 'typeorm';
 import { AuthController } from '../src/auth/auth.controller.js';
 import { AuthService } from '../src/auth/auth.service.js';
+import { TokenRedefinicaoSenha } from '../src/auth/entities/token-redefinicao-senha.entity.js';
+import { EmailService } from '../src/email/email.service.js';
 import { UsuariosController } from '../src/usuarios/usuarios.controller.js';
 import { UsuariosService } from '../src/usuarios/usuarios.service.js';
 import { Usuario, Role } from '../src/usuarios/entities/usuario.entity.js';
@@ -30,6 +33,13 @@ describe('Autenticação e usuários — HTTP', () => {
         AuthService,
         UsuariosService,
         { provide: getRepositoryToken(Usuario), useValue: repository },
+        // Dependências da recuperação de senha; as rotas testadas aqui não as usam.
+        { provide: ConfigService, useValue: { get: vi.fn() } },
+        { provide: EmailService, useValue: { enviarRecuperacaoSenha: vi.fn(async () => true) } },
+        {
+          provide: getRepositoryToken(TokenRedefinicaoSenha),
+          useValue: { create: vi.fn(), save: vi.fn(), findOne: vi.fn() },
+        },
       ],
     });
   });
