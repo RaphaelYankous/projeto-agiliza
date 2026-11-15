@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react'
-import {
-  carregarEstabelecimentoDoGestor,
-  type EstabelecimentoDoGestor,
-} from '../services/profissionaisService'
+import { carregarMeuEstabelecimento, type EstabelecimentoGestor } from '../services/gestorService'
 
 export type EstadoEstabelecimentoDoGestor =
   | { status: 'carregando' }
   | { status: 'erro' }
   | { status: 'semEstabelecimento' }
-  | { status: 'pronto'; estabelecimento: EstabelecimentoDoGestor }
+  | { status: 'pronto'; estabelecimento: EstabelecimentoGestor }
 
 export function useEstabelecimentoDoGestor(): EstadoEstabelecimentoDoGestor {
   const [estado, setEstado] = useState<EstadoEstabelecimentoDoGestor>({ status: 'carregando' })
@@ -16,7 +13,7 @@ export function useEstabelecimentoDoGestor(): EstadoEstabelecimentoDoGestor {
   useEffect(() => {
     let ativo = true
 
-    carregarEstabelecimentoDoGestor()
+    carregarMeuEstabelecimento()
       .then((estabelecimento) => {
         if (!ativo) return
         setEstado(

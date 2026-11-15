@@ -60,9 +60,18 @@ function montarRepository() {
   };
 }
 
+const gestorDono = 'usuario-teste';
+
 function montarEstabelecimentoRepository() {
   return {
     existsBy: vi.fn(async () => true),
+    // As rotas do gestor conferem se o estabelecimento é dele (#202).
+    findOneBy: vi.fn(
+      async (): Promise<Partial<Estabelecimento> | null> => ({
+        id: estabelecimentoId,
+        gestorId: gestorDono,
+      }),
+    ),
   };
 }
 
@@ -86,10 +95,11 @@ describe('Serviços — contrato HTTP atual', () => {
   let jwt: JwtService;
   let token: string;
   let repository: ReturnType<typeof montarRepository>;
+  let estabelecimentoRepository: ReturnType<typeof montarEstabelecimentoRepository>;
 
   beforeAll(async () => {
     repository = montarRepository();
-    const estabelecimentoRepository = montarEstabelecimentoRepository();
+    estabelecimentoRepository = montarEstabelecimentoRepository();
     const agendamentoRepository = montarAgendamentoRepository();
     const module = await Test.createTestingModule({
       imports: [
@@ -128,6 +138,7 @@ describe('Serviços — contrato HTTP atual', () => {
 
   beforeEach(() => {
     Object.assign(repository, montarRepository());
+    Object.assign(estabelecimentoRepository, montarEstabelecimentoRepository());
   });
 
   afterEach(() => {
@@ -319,19 +330,53 @@ describe('Serviços — contrato HTTP atual', () => {
     expect(repository.remove).toHaveBeenCalledWith(novoServico());
   });
 
-  it.each(Object.values(Role))(
-    'permite cadastro pelo perfil %s no contrato atual',
+  it('permite cadastro pelo gestor dono do estabelecimento', async () => {
+    await request(app.getHttpServer())
+      .post(rota)
+      .auth(token, { type: 'bearer' })
+      .send(dadosValidos)
+      .expect(201);
+
+    expect(estabelecimentoRepository.findOneBy).toHaveBeenCalledWith({ id: estabelecimentoId });
+    expect(repository.save).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([Role.CLIENTE, Role.PROFISSIONAL])(
+    'nega cadastro ao perfil %s com 403',
     async (role) => {
-      const tokenPerfil = jwt.sign({ sub: 'usuario-teste', role });
+      const tokenPerfil = jwt.sign({ sub: gestorDono, role });
       await request(app.getHttpServer())
         .post(rota)
         .auth(tokenPerfil, { type: 'bearer' })
         .send(dadosValidos)
-        .expect(201);
+        .expect(403);
 
-      expect(repository.save).toHaveBeenCalledTimes(1);
+      expect(repository.save).not.toHaveBeenCalled();
     },
   );
+
+  it('nega cadastro ao gestor de outro estabelecimento com 403', async () => {
+    const tokenOutroGestor = jwt.sign({ sub: 'outro-gestor', role: Role.GESTOR });
+    const resposta = await request(app.getHttpServer())
+      .post(rota)
+      .auth(tokenOutroGestor, { type: 'bearer' })
+      .send(dadosValidos)
+      .expect(403);
+
+    expect(resposta.body.message).toBe('Este estabelecimento não pertence ao gestor.');
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('retorna 404 quando o estabelecimento não existe', async () => {
+    estabelecimentoRepository.findOneBy.mockResolvedValueOnce(null);
+    await request(app.getHttpServer())
+      .post(rota)
+      .auth(token, { type: 'bearer' })
+      .send(dadosValidos)
+      .expect(404);
+
+    expect(repository.save).not.toHaveBeenCalled();
+  });
 
   it('retorna 500 sem expor detalhes de uma falha inesperada de persistência', async () => {
     repository.save.mockRejectedValueOnce(new Error('Detalhe interno do banco'));

@@ -3,20 +3,25 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { AVISO_FOTO_NAO_SALVA } from '../../services/estabelecimentoService'
 import { arquivoPng, estabelecimentoGestor } from '../../test/dados'
-import { DADOS_PREENCHIDOS, preencherEstabelecimento } from '../../test/formularioEstabelecimento'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { EditarEstabelecimento } from './EditarEstabelecimento'
 
-function renderizar(estabelecimento?: ReturnType<typeof estabelecimentoGestor>) {
+async function renderizar(estabelecimento: ReturnType<typeof estabelecimentoGestor> = estabelecimentoGestor()) {
+  servidor.use(meuEstabelecimento(estabelecimento))
+  abrir()
+  await screen.findByRole('button', { name: 'Salvar alterações' })
+}
+
+function abrir() {
   return renderizarComRotas(
     <>
       <Route path="/gestor/editar-estabelecimento" element={<EditarEstabelecimento />} />
       <Route path="/gestor" element={<PaginaAtual nome="Painel" />} />
+      <Route path="/gestor/criar-estabelecimento" element={<PaginaAtual nome="Cadastro" />} />
     </>,
-    { rota: { pathname: '/gestor/editar-estabelecimento', state: estabelecimento ? { estabelecimento } : undefined } },
+    { rota: '/gestor/editar-estabelecimento' },
   )
 }
 
@@ -28,12 +33,28 @@ describe('Tela Editar estabelecimento', () => {
     URL.revokeObjectURL = vi.fn()
   })
 
-  it('preenche o formulário com os dados recebidos do painel e mostra a foto atual', () => {
-    renderizar(estabelecimentoGestor({ fotoAtualizadaEm: '2026-11-07T12:00:00.000Z' }))
+  it('mostra "Carregando…" enquanto busca o estabelecimento do gestor', async () => {
+    servidor.use(meuEstabelecimento(estabelecimentoGestor()))
+    abrir()
+
+    expect(screen.getByRole('heading', { name: 'Editar Estabelecimento' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando…')
+    expect(await screen.findByRole('button', { name: 'Salvar alterações' })).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('aberta direto pela URL, preenche o formulário com os dados da API e mostra a foto atual', async () => {
+    await renderizar(estabelecimentoGestor({ fotoAtualizadaEm: '2026-11-07T12:00:00.000Z' }))
 
     expect(screen.getByRole('heading', { name: 'Editar Estabelecimento' })).toBeInTheDocument()
     expect(screen.getByLabelText('Nome fantasia')).toHaveValue('Barbearia do Pedro')
     expect(screen.getByLabelText('Latitude')).toHaveValue('-19.92')
+    expect(screen.getByLabelText('CNPJ')).toHaveValue('11.222.333/0001-81')
+    expect(screen.getByLabelText('Telefone')).toHaveValue('(31) 98888-1001')
+    expect(screen.getByLabelText('Horário de abertura')).toHaveValue('09:00')
+    expect(screen.getByLabelText('Horário de fechamento')).toHaveValue('19:00')
+    expect(screen.getByRole('radio', { name: 'Sim' })).toBeChecked()
+    expect(screen.getByLabelText('Descrição (opcional)')).toHaveValue('Cortes clássicos.')
     expect(screen.getByRole('checkbox', { name: 'Segunda' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Domingo' })).not.toBeChecked()
     expect(screen.getByRole('img', { name: 'Prévia da foto principal do estabelecimento' })).toHaveAttribute(
@@ -43,7 +64,7 @@ describe('Tela Editar estabelecimento', () => {
     expect(screen.getByRole('button', { name: 'Trocar foto principal' })).toBeInTheDocument()
   })
 
-  it('salva as alterações e volta para o painel', async () => {
+  it('salva todos os campos, com horários sem segundos, e volta para o painel', async () => {
     let corpo: Record<string, unknown> | undefined
     servidor.use(
       http.patch(`${API}/estabelecimentos/est-1`, async ({ request }) => {
@@ -51,14 +72,28 @@ describe('Tela Editar estabelecimento', () => {
         return HttpResponse.json({ id: 'est-1' })
       }),
     )
-    renderizar(estabelecimentoGestor())
+    await renderizar()
 
     await userEvent.clear(screen.getByLabelText('Nome fantasia'))
     await userEvent.type(screen.getByLabelText('Nome fantasia'), 'Barbearia Renovada')
     await salvar()
 
     expect(await screen.findByText('Painel em /gestor')).toBeInTheDocument()
-    expect(corpo).toMatchObject({ nome: 'Barbearia Renovada', latitude: -19.92, diasFuncionamento: ['segunda', 'terca'] })
+    expect(corpo).toEqual({
+      nome: 'Barbearia Renovada',
+      razaoSocial: 'Pedro Dias Barbearia LTDA',
+      cnpj: '11222333000181',
+      email: 'contato@barbearia.com',
+      endereco: 'Av. Afonso Pena, 1500',
+      latitude: -19.92,
+      longitude: -43.94,
+      telefone: '31988881001',
+      horarioAbertura: '09:00',
+      horarioFechamento: '19:00',
+      diasFuncionamento: ['segunda', 'terca'],
+      fidelidade: true,
+      descricao: 'Cortes clássicos.',
+    })
   })
 
   it('troca a foto antes de salvar os dados', async () => {
@@ -73,7 +108,7 @@ describe('Tela Editar estabelecimento', () => {
         return HttpResponse.json({ id: 'est-1' })
       }),
     )
-    renderizar(estabelecimentoGestor())
+    await renderizar()
 
     await userEvent.upload(screen.getByLabelText('Escolher foto principal (opcional)', { selector: 'input' }), arquivoPng())
     await salvar()
@@ -88,7 +123,7 @@ describe('Tela Editar estabelecimento', () => {
         HttpResponse.json({ message: 'A foto deve ser um arquivo JPG, PNG ou WebP válido.' }, { status: 400 }),
       ),
     )
-    renderizar(estabelecimentoGestor())
+    await renderizar()
 
     await userEvent.upload(screen.getByLabelText('Escolher foto principal (opcional)', { selector: 'input' }), arquivoPng())
     await salvar()
@@ -97,32 +132,66 @@ describe('Tela Editar estabelecimento', () => {
     expect(screen.getByRole('button', { name: 'Escolher foto principal (opcional)' })).toBeInTheDocument()
   })
 
-  it('mostra um alerta quando a API recusa as alterações', async () => {
+  it('mostra no alerta a mensagem da API quando ela recusa as alterações', async () => {
+    servidor.use(
+      http.patch(`${API}/estabelecimentos/est-1`, () =>
+        HttpResponse.json({ message: 'O fechamento deve ser depois da abertura.' }, { status: 400 }),
+      ),
+    )
+    await renderizar()
+
+    await salvar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O fechamento deve ser depois da abertura.')
+  })
+
+  it('mostra a mensagem genérica quando a edição falha por outro motivo', async () => {
     servidor.use(http.patch(`${API}/estabelecimentos/est-1`, () => HttpResponse.json({}, { status: 500 })))
-    renderizar(estabelecimentoGestor())
+    await renderizar()
 
     await salvar()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível salvar o estabelecimento. Tente novamente.')
   })
 
-  it('sem dados recebidos, funciona como cadastro de um estabelecimento novo', async () => {
-    let corpo: unknown
+  it.each([
+    ['Este CNPJ já está cadastrado.', 'CNPJ'],
+    ['Este e-mail já está cadastrado.', 'E-mail'],
+  ])('mostra "%s" no campo %s', async (mensagem, campo) => {
     servidor.use(
-      http.post(`${API}/estabelecimentos`, async ({ request }) => {
-        corpo = await request.json()
-        return HttpResponse.json({ id: 'novo' }, { status: 201 })
-      }),
-      http.patch(`${API}/estabelecimentos/novo/foto`, () => HttpResponse.json({}, { status: 500 })),
+      http.patch(`${API}/estabelecimentos/est-1`, () => HttpResponse.json({ message: mensagem }, { status: 409 })),
     )
-    renderizar()
+    await renderizar()
 
-    expect(screen.getByRole('heading', { name: 'Criar Estabelecimento' })).toBeInTheDocument()
-    await userEvent.upload(screen.getByLabelText('Escolher foto principal (opcional)', { selector: 'input' }), arquivoPng())
-    await preencherEstabelecimento()
-    await userEvent.click(screen.getByRole('button', { name: 'Criar estabelecimento' }))
+    await salvar()
 
-    expect(await screen.findByText(`Painel em /gestor com o aviso: ${AVISO_FOTO_NAO_SALVA}`)).toBeInTheDocument()
-    expect(corpo).toEqual(DADOS_PREENCHIDOS)
+    expect(await screen.findByLabelText(campo)).toHaveAccessibleDescription(mensagem)
+    expect(screen.getByLabelText(campo)).toHaveFocus()
+  })
+
+  it('leva ao cadastro quando o gestor não tem estabelecimento', async () => {
+    servidor.use(meuEstabelecimento(null))
+    abrir()
+
+    expect(await screen.findByText(/^Cadastro em \/gestor\/criar-estabelecimento/)).toBeInTheDocument()
+  })
+
+  it('mostra a mensagem de erro sem formulário quando a consulta falha', async () => {
+    servidor.use(http.get(`${API}/estabelecimentos/meu`, () => HttpResponse.json({}, { status: 500 })))
+    abrir()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.',
+    )
+    expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /tentar novamente/i })).not.toBeInTheDocument()
+  })
+
+  it('volta para o painel ao cancelar', async () => {
+    await renderizar()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(await screen.findByText('Painel em /gestor')).toBeInTheDocument()
   })
 })

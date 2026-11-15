@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { lerToken } from './services/sessao'
-import { API, servidor } from './test/servidor'
+import { API, meuEstabelecimento, servidor } from './test/servidor'
 import { simularTela } from './test/tela'
 import { criarToken } from './test/token'
 
@@ -18,7 +18,7 @@ function abrir(
   if (perfil) localStorage.setItem('agiliza.token', criarToken({ perfil, email: `${perfil}@email.com` }))
   servidor.use(
     http.get(`${API}/usuarios/me/foto`, () => HttpResponse.json({ foto })),
-    http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([])),
+    meuEstabelecimento(null),
     http.get(`${API}/estabelecimentos/busca`, () => HttpResponse.json([])),
     http.get(`${API}/notificacoes`, () => HttpResponse.json(notificacoes)),
   )
@@ -99,7 +99,7 @@ describe('Aplicação: rotas e layout', () => {
 
   it('abre os horários de um profissional só para o gestor', async () => {
     servidor.use(
-      http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([])),
+      meuEstabelecimento(null),
       http.get(`${API}/estabelecimentos`, () => HttpResponse.json([])),
     )
     const { unmount } = abrir('/gestor/profissionais/p1/horarios', 'gestor')

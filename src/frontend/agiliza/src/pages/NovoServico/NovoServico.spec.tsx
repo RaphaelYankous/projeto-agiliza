@@ -4,11 +4,11 @@ import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { NovoServico } from '.'
 
-function responder(estabelecimentos = [{ id: 'est-1', nome: 'Barbearia' }]) {
-  servidor.use(http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json(estabelecimentos)))
+function responder(estabelecimento: object | null = { id: 'est-1', nome: 'Barbearia' }) {
+  servidor.use(meuEstabelecimento(estabelecimento))
 }
 
 const renderizar = () =>
@@ -88,7 +88,7 @@ describe('Tela Novo serviço', () => {
   })
 
   it('pede um estabelecimento antes de cadastrar serviços', async () => {
-    responder([])
+    responder(null)
     renderizar()
 
     expect(await screen.findByRole('status')).toHaveTextContent('Você ainda não possui um estabelecimento.')
