@@ -10,12 +10,26 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 3 | `80%` | `4` |
 | Etapa 2 | `72%` | `7` |
 | Etapa 1 | `97%` | `25` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 3 - Etapa 3: Interface Web Responsiva
+*   **Participação**: `80%` — Commits: `4`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - RF-005 Horários livres: Tela Escolha de Horários — commit(s) `bbdfdd6`
+    - RF-006 Agendamento pelo cliente: Fluxo a partir do detalhe do estabelecimento — commit(s) `bbdfdd6`
+    - RF-010 Notificações: Serviço e exibição de notificações no layout — commit(s) `bbdfdd6`
+*   **Atividades Entregues**:
+    - Tela Escolha de Horários, fluxo de agendamento e notificações (H37b/H35b) — `bbdfdd6`: ~690 linhas (`EscolhaHorarios`, `HorariosProfissional`, `notificacoesService.ts`, `agendaProfissionalService.ts`).
+*   **Atividades Pendentes/Incompletas**:
+    - Não consta no Quadro de Contribuição da Etapa 3 nem na documentação da etapa; a tela Escolha de Horários (RF-005) está atribuída a outro aluno no documento.
+    - Sem testes próprios; trabalho de front-end concentrado em um único commit (07/11).
+*   **Parecer do Professor**: Entregou código substancial do fluxo de agendamento em um único commit, sem registro no quadro e sem testes. Registrar a contribuição no documento da etapa e distribuir o trabalho ao longo do período.
 
 ### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
 *   **Participação**: `72%` — Commits: `7`

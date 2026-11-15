@@ -44,6 +44,23 @@ describe('Aplicação: rotas e layout', () => {
     expect(screen.getByRole('heading', { name: 'Entrar' })).toBeInTheDocument()
   })
 
+  it('mostra a landing em "/" para quem não está logado', () => {
+    abrir('/')
+
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByRole('radiogroup', { name: 'Para quem é o Agiliza' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Seu próximo horário, sem ligar para ninguém' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Menu principal' })).not.toBeInTheDocument()
+  })
+
+  it('manda para o login com aviso quando a sessão venceu, mesmo em "/"', () => {
+    localStorage.setItem('agiliza.token', criarToken({ perfil: 'cliente', expiraEmSegundos: -60 }))
+    abrir('/')
+
+    expect(window.location.pathname).toBe('/login')
+    expect(screen.getByRole('alert')).toHaveTextContent('Sua sessão expirou. Entre novamente.')
+  })
+
   it('avisa quando o token salvo já venceu', () => {
     localStorage.setItem('agiliza.token', criarToken({ perfil: 'cliente', expiraEmSegundos: -60 }))
     abrir('/buscar')

@@ -1,4 +1,4 @@
-<img width="2557" height="1245" alt="image" src="https://github.com/user-attachments/assets/535f0ad4-542a-4e8d-8561-35d6055f9e5b" /># 💻 Etapa 3: Interface Web Responsiva (Front-end Web)
+# 💻 Etapa 3: Interface Web Responsiva (Front-end Web)
 
 Este documento serve como diretriz mestre de interface e repositório de evidências para a **Etapa 3: Desenvolvimento do Front-end Web**. Ele foi estruturado para orientar o desenvolvimento prático do cliente web e permitir o acompanhamento e a auto-gestão das atividades pelos alunos.
 
@@ -46,18 +46,20 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Meus agendamentos: lista com abas Próximos/Histórico e cancelamento (commits 7b46748 e 2177409) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Meus agendamentos](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Avaliar atendimento: nota, comentário e foto, com bloqueio de avaliação repetida (issue #164) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Avaliar atendimento](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `agendamentosService.ts` (listar os agendamentos do cliente e cancelar, com `AgendamentoError`) e `avaliacoesService.ts` (listar, enviar e buscar a foto, com `AvaliacaoError`) | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Telas do cliente: Avaliar atendimento](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Landing page do web (issue #266) — página de apresentação em `/` para visitantes, com seletor cliente/gestor gravado na URL (`?perfil=`), telas do app recriadas em HTML/CSS, Sobre nós, plano Gratuito e perguntas frequentes por perfil; Cadastro abrindo no perfil da URL; testes em `Landing.spec.tsx` | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1 — Landing page](#landing-page-apresentação-do-agiliza) | [x] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Login e Cadastro de conta (cliente e gestor), com validação antes do envio, máscaras e foto de perfil opcional no cadastro (PRs #171 e #200) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 2.1 — Cadastro de conta com foto](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.2` | `ATV3.1` | Layout padrão das telas logadas — `AppLayout` com menu lateral por perfil e menu do celular, `MenuUsuario` com a foto do usuário (`FotoPerfilProvider`), avisos de navegação e ícones com `lucide-react` e revisão dos estilos globais em `styles/global.css` (PRs #171, #200 e #209) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 2.1 — Foto do usuário e Ícones](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Profissionais do gestor: lista em cartões, cadastro, edição e exclusão, com foto do profissional (PRs #186, #187 e #189) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Profissionais](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `profissionaisService.ts` (listar, buscar, cadastrar, atualizar, enviar foto e excluir, com `ProfissionalError`) e hook `useProfissionaisDoEstabelecimento` | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 2.1 — Telas do gestor: Profissionais](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves — Fotos do estabelecimento: foto principal no cadastro, na edição e nos cards, galeria gerenciada pelo gestor e galeria com foto ampliada no detalhe (PR #205) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 2.1 — Foto principal e Galeria](#21-telas-implementadas) | [x] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend — `galeriaService.ts` e envio da foto principal em `estabelecimentoService.ts` (com `GaleriaError` e `FotoEstabelecimentoError`) (PR #205) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 2.1 — Foto principal e Galeria](#21-telas-implementadas) | [x] |
-| **H37b** | `T3.3` | `ATV3.1` | Agendamento pelo cliente (RF-005) — escolha de serviço e profissional no detalhe do estabelecimento (componente `Cartao`), grade da Escolha de horários pelo funcionamento do estabelecimento e separação das listas públicas das listas do gestor (commits `0337efd`, `cc4a4f4` e `6decf88`, PR #215) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 2.1 — Galeria do estabelecimento](#21-telas-implementadas) | [x] |
+| **H37b** | `T3.3` | `ATV3.1` | Agendamento pelo cliente (RF-005) — escolha de serviço e profissional no detalhe do estabelecimento (componente `Cartao`), grade da Escolha de horários pelo funcionamento do estabelecimento e separação das listas públicas das listas do gestor (commits `0337efd`, `cc4a4f4` e `6decf88`, PR #215) | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Seção 2.1 — Galeria do estabelecimento](#21-telas-implementadas) | [x] |
 | **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente — `AuthProvider` com a sessão JWT em `localStorage` (`sessao.ts`), `RotaProtegida`, `RotaPublica` e `RotaPorPerfil`, menu por perfil e volta ao login quando a API responde `401` (PRs #171 e #186) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 2.2](#22-rotas-e-estado-de-autenticação) | [x] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos – Testes de componentes e integração das telas de Perfil/Meus Dados do Gestor, Recuperar Senha e Redefinir Senha (`PerfilGestor.spec.tsx`, `MeusDadosGestor.spec.tsx`, `RecuperarSenha.spec.tsx` e `RedefinirSenha.spec.tsx`) com Vitest e Testing Library | João Pedro Lopes da Silva | `JoaoLopes994` | `✔️ Entregue` | [Seção 4.1 – Arquivos de Testes](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos — Vitest, React Testing Library e MSW: funções utilitárias, componentes compartilhados, rotas e layout e as telas implementadas, com a API simulada (issue #206) | Pedro Dias | `PedroD98` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.6` | `ATV3.2` | Testes da Agenda da equipe com Vitest, React Testing Library e MSW: carregamento, miniagendas, seleção de profissional, alteração de data e erro (4 testes) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web — hospedagem estática com *rewrite* para o React Router, pipeline com `npm ci`, lint, testes e build, e `VITE_API_URL` por ambiente (commit `6fb653c`) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automação-de-builds) | [x] |
+| **H37b** | `T3.2` | `ATV3.1` | Wireframes da landing page (issue #267) — versões "Sou cliente" e "Tenho um estabelecimento" no computador e no celular, com as seções numeradas, legenda e proposta de textos de cada seção | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 1.2](#12-wireframes-da-landing-page) | [x] |
 
 ---
 
@@ -68,6 +70,80 @@ O frontend web entregue é uma SPA em React 19 com Vite e TypeScript. Ele se con
 ## 1.1. Identidade Visual da Interface Web
 
 A interface usa React com Vite, CSS Modules e componentes próprios, sem framework visual externo. A identidade combina azul-marinho para títulos e ações principais, coral para ações de destaque, dourado para avaliações e superfícies claras com bordas neutras. Os estilos são responsivos e priorizam cartões, espaçamento consistente, foco visível, rótulos acessíveis e adaptação para telas estreitas.
+
+## 1.2. Wireframes da Landing Page
+
+Wireframes da página de apresentação que o visitante vê em `/` sem estar logado (issue [#266](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/266), wireframe na issue [#267](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/267)). Há uma versão para cada opção do seletor, **Sou cliente** e **Tenho um estabelecimento**, no computador (1440px) e no celular (375px). Os wireframes seguem a identidade visual da seção 1.1: azul-marinho nas faixas de destaque, coral nos botões e rótulos, superfícies claras e cartões com bordas neutras. O logo, os ícones e as prévias do app aparecem como blocos tracejados.
+
+**Legenda das seções** (os números aparecem nos círculos coral das imagens):
+
+| Nº | Seção | O que tem |
+| :---: | :--- | :--- |
+| 1 | Cabeçalho | Logo, atalhos para as seções (só no computador), **Entrar** e **Criar conta** |
+| 2 | Destaque | Seletor de perfil, rótulo, título com destaque em coral, chamada, **Criar conta grátis**, **Ver como funciona**, garantias e a prévia do app (celular do cliente ou painel do gestor) |
+| 3 | O que muda com o Agiliza | Colunas "Sem o Agiliza" e "Com o Agiliza" |
+| 4 | Recursos | Cartão principal com um visual pequeno e três cartões menores |
+| 5 | Como funciona | Três passos numerados |
+| 6 | Preço | Plano Gratuito — **só no gestor** |
+| 7 | Sobre nós | Texto da empresa, missão e valores; os números do setor (Sebrae) aparecem **só no gestor** |
+| 8 | Perguntas frequentes | Cartão "É profissional?" e perguntas de cada perfil |
+| 9 | Chamada final | Título, texto e **Criar conta** |
+| 10 | Rodapé | Logo, atalhos das seções e links de acesso |
+
+Cada página foi dividida em partes por grupo de seções, para as imagens não ficarem compridas demais. Clique em cada item para abrir. Clicando na imagem, o GitHub abre em tamanho real.
+
+<details>
+<summary><strong>Computador — Sou cliente</strong> (2 partes)</summary>
+
+<img width="800" alt="Wireframe da landing no computador, Sou cliente, seções 1 a 4" src="img/landing-cliente-computador-1.png" />
+
+<img width="800" alt="Wireframe da landing no computador, Sou cliente, seções 5 a 10" src="img/landing-cliente-computador-2.png" />
+
+</details>
+
+<details>
+<summary><strong>Computador — Tenho um estabelecimento</strong> (2 partes)</summary>
+
+<img width="800" alt="Wireframe da landing no computador, Tenho um estabelecimento, seções 1 a 4" src="img/landing-gestor-computador-1.png" />
+
+<img width="800" alt="Wireframe da landing no computador, Tenho um estabelecimento, seções 5 a 10" src="img/landing-gestor-computador-2.png" />
+
+</details>
+
+<details>
+<summary><strong>Celular — Sou cliente e Tenho um estabelecimento lado a lado</strong> (5 partes)</summary>
+
+<img width="600" alt="Wireframe da landing no celular, seções 1 e 2: cabeçalho e destaque" src="img/landing-celular-1.png" />
+
+<img width="600" alt="Wireframe da landing no celular, seções 3 e 4: o que muda e recursos" src="img/landing-celular-2.png" />
+
+<img width="600" alt="Wireframe da landing no celular, seções 5 e 6: como funciona e preço" src="img/landing-celular-3.png" />
+
+<img width="600" alt="Wireframe da landing no celular, seção 7: sobre nós" src="img/landing-celular-4.png" />
+
+<img width="600" alt="Wireframe da landing no celular, seções 8 a 10: perguntas, chamada final e rodapé" src="img/landing-celular-5.png" />
+
+</details>
+
+**Proposta de textos de cada seção:**
+
+| Seção | Sou cliente | Tenho um estabelecimento |
+| :--- | :--- | :--- |
+| Rótulo | Para clientes | Para negócios de beleza |
+| Título | Seu próximo horário, **sem ligar para ninguém** | Sua agenda organizada, **sem caderno nem WhatsApp** |
+| Chamada | Encontre salões, barbearias, esmalterias e espaços de estética perto de você, veja quem está livre agora e agende em poucos toques. Sem esperar resposta no WhatsApp. | Cadastre sua equipe e seus serviços, deixe o cliente agendar sozinho a qualquer hora e acompanhe tudo em um painel feito para o dia a dia do seu estabelecimento. |
+| Garantias | Grátis para clientes · Confirmação por e-mail · Cancele quando precisar | Sem mensalidade · Equipe e serviços ilimitados · Pronto em minutos |
+| Recursos (título) | Tudo o que você precisa para agendar sem complicação | Feito para quem toca o estabelecimento |
+| Recursos (cartões) | Só horários realmente livres · Perto de você · Avaliações reais · Pontos de fidelidade | Painel com o que importa · Equipe e serviços · Agenda da equipe · Fidelidade |
+| Como funciona | 1. Crie sua conta · 2. Escolha o horário · 3. Compareça e avalie | 1. Crie sua conta de gestor · 2. Monte sua equipe · 3. Receba agendamentos |
+| Preço | — | Comece sem pagar nada — Plano de lançamento **Gratuito**, R$ 0/mês |
+| Chamada final | Seu próximo horário está a poucos toques | Leve seu estabelecimento para o Agiliza |
+
+Textos comuns aos dois perfis:
+*   **Sobre nós:** "Tecnologia simples para quem vive de agenda cheia". Missão: "Fazer o horário certo encontrar o cliente certo, sem ligação, sem espera e sem confusão." Valores: Simplicidade, Transparência e Perto de você.
+*   **Profissional:** "É profissional? Você não precisa criar conta. O gestor do estabelecimento cadastra o seu acesso: é só entrar com o e-mail e a senha que ele passou." Link: **Entrar como profissional**.
+
+Os textos completos de cada seção, incluindo as colunas "Sem × Com o Agiliza" e as respostas das perguntas frequentes, ficam em `pages/Landing/conteudo.ts`, junto com a implementação da landing (issue #266).
 
 ---
 
@@ -81,6 +157,36 @@ Abaixo detalhe como as interfaces visuais foram implementadas nos diretórios de
 
 As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas, integrações, estados de carregamento/erro e regras de acesso. As evidências visuais funcionais disponíveis estão vinculadas nas subseções específicas de cada fluxo.
 
+### Landing page (apresentação do Agiliza)
+
+*   **Landing** (`/` para quem não está logado — [`pages/Landing/`](../src/frontend/agiliza/src/pages/Landing/)): página de apresentação para o visitante, que antes caía direto no login sem saber o que o Agiliza oferece. Quem está logado continua vendo a Home em `/`.
+    *   **Escolha de perfil:** um `SegmentedControl` no topo com **Sou cliente** e **Tenho um estabelecimento**. A página abre em "Sou cliente". A troca muda o conteúdo sem recarregar a página e grava a escolha na URL com `useSearchParams` (`/?perfil=gestor`), então o link com o parâmetro já abre no conteúdo do gestor. Valor ausente ou inválido abre em "Sou cliente".
+    *   **Conteúdo de cada perfil:** fica em dados fixos, sem chamar a API, em [`pages/Landing/conteudo.ts`](../src/frontend/agiliza/src/pages/Landing/conteudo.ts). Cada perfil tem rótulo, título com destaque, chamada, garantias, a comparação "Sem o Agiliza × Com o Agiliza", os recursos, 3 passos, perguntas frequentes e chamada final. O seletor só troca a fonte. As dores da comparação vêm das personas da Etapa 1 (agenda no caderno e no WhatsApp, horário duplicado, folgas descobertas em cima da hora, cliente esperando resposta e dando viagem perdida).
+    *   **Estrutura, de cima para baixo:**
+        1.  Cabeçalho fixo com o logo, as âncoras **Recursos**, **Como funciona**, **Sobre nós** e **Perguntas** (rolagem suave, desligada com `prefers-reduced-motion`), **Entrar** e **Criar conta**.
+        2.  Hero em duas colunas: o seletor, o rótulo do perfil, o título, a chamada, os botões **Criar conta grátis** e **Ver como funciona** e as garantias à esquerda; a tela recriada do app à direita.
+        3.  "O que muda com o Agiliza": as colunas "Sem o Agiliza" e "Com o Agiliza".
+        4.  Recursos em grade "bento": um cartão grande, com um visual pequeno (horários livres para o cliente, gráfico de barras para o gestor), e três cartões menores.
+        5.  "Como funciona" em linha do tempo com 3 passos.
+        6.  Plano (só gestor).
+        7.  Sobre nós.
+        8.  Perguntas frequentes em duas colunas, com o cartão "É profissional?", que explica que o profissional não cria conta (o gestor cadastra o acesso dele) e tem o link **Entrar como profissional** para o login.
+        9.  Chamada final.
+        10. Rodapé com as âncoras e os links **Entrar**, **Conta de cliente** e **Conta de estabelecimento**.
+    *   **Telas recriadas** ([`Mockups.tsx`](../src/frontend/agiliza/src/pages/Landing/Mockups.tsx)): o app é mostrado com HTML/CSS e as cores do próprio app, sem imagens.
+        *   **Cliente:** um celular com o cartão de um estabelecimento de exemplo, os serviços, os profissionais e a grade de horários (ocupados riscados e um selecionado), com o aviso "Agendamento confirmado".
+        *   **Gestor:** uma janela do painel com os indicadores do dia e do mês, a agenda da equipe com um bloqueio e o selo de fidelidade, com o aviso "Novo agendamento".
+        *   **Acessibilidade e animação:** cada tela é um `role="img"` com `aria-label` ("Prévia do app para clientes" / "Prévia do painel do gestor"), e o conteúdo interno fica com `aria-hidden`, para os dados de exemplo não serem lidos como dados reais. As animações de entrada respeitam `prefers-reduced-motion`.
+    *   **Sobre nós** ([`SobreNos.tsx`](../src/frontend/agiliza/src/pages/Landing/SobreNos.tsx)): igual para os dois perfis, fala da empresa (por que o Agiliza existe, missão e os valores Simplicidade, Transparência e Perto de você), sem nomes da equipe. Só para o gestor, traz também uma faixa com números do setor de beleza tirados da Etapa 1, com a fonte "Sebrae, 2025", porque esses números falam com quem tem um negócio e não com o cliente.
+    *   **Sem números inventados:** a página não mostra números de usuários, depoimentos ou avaliações do próprio Agiliza. Os únicos números de verdade são os de mercado, com fonte. Os das telas recriadas são exemplos.
+    *   **Plano (só gestor):** um único plano **Gratuito** (R$ 0/mês), com o selo "Plano de lançamento" e todos os recursos. Não há planos pagos, porque o sistema não separa recursos por plano.
+    *   **Perguntas frequentes:** diferentes para cada perfil, com `<details>`/`<summary>` nativos (abrem pelo teclado e pelo leitor de tela sem estado extra). As respostas seguem as regras reais do backend: pontos creditados quando o atendimento é concluído em estabelecimento com fidelidade ativa, cancelamento enquanto o atendimento não foi concluído e avaliação só de atendimentos concluídos.
+    *   **Botões:** "Criar conta grátis" e todo "Criar conta" levam a `/cadastro?perfil=<perfil escolhido>`, e o Cadastro já abre nesse perfil.
+    *   **Responsividade:** usa os tokens do `global.css` e os ícones do `Icone`, sem imagens novas.
+        *   **Até 1024px:** as âncoras do cabeçalho somem e o hero, o Sobre nós, o plano e as perguntas viram uma coluna.
+        *   **Até 768px:** a comparação, a grade de recursos e os números ficam em uma coluna, e a linha do tempo fica vertical.
+        *   **Até 480px:** tudo fica mais compacto, e o painel recriado esconde a barra lateral.
+
 ### Acesso: Login, Cadastro e recuperação de senha
 
 *   **Login** (`/login` — [`pages/Login/index.tsx`](../src/frontend/agiliza/src/pages/Login/index.tsx)): formulário de e-mail e senha, com o botão de mostrar e ocultar a senha do `TextField`, o link **Esqueceu a senha?**, alinhado à esquerda logo acima do botão **Entrar**, que leva a `/recuperar-senha`, e o link **Criar conta**, que leva a `/cadastro`.
@@ -89,6 +195,7 @@ As telas desenvolvidas são descritas abaixo por fluxo e perfil, com suas rotas,
     *   **Recados:** depois do cadastro, a tela mostra "Conta criada com sucesso! Entre com seu e-mail e senha."; quando a sessão vence, mostra "Sua sessão expirou. Entre novamente."; depois da redefinição de senha, mostra "Sua senha foi redefinida com sucesso. Faça login com a nova senha.".
     *   **Controle de acesso:** `/login`, `/cadastro`, `/recuperar-senha` e `/redefinir-senha` ficam dentro de `RotaPublica` ([`routes/RotaPublica.tsx`](../src/frontend/agiliza/src/routes/RotaPublica.tsx)), que leva o usuário já logado para o Início.
 *   **Cadastro** (`/cadastro` — [`src/frontend/agiliza/src/pages/Cadastro/`](../src/frontend/agiliza/src/pages/Cadastro/)): para conta de cliente ou de gestor, o formulário tem no topo, abaixo do seletor de tipo de conta, o `CampoFoto` com o botão de lápis (**Escolher foto**, que vira **Trocar foto** depois da escolha), a legenda "Foto (opcional)" e, com uma foto escolhida, a lixeira (**Remover foto**). Um arquivo fora da regra mostra o erro no próprio campo e impede o envio.
+    *   **Perfil pela URL:** o seletor de tipo de conta abre no perfil indicado em `?perfil=` (`cliente` ou `gestor`), que é como a landing envia o visitante. Sem o parâmetro, ou com valor inválido, abre em "Cliente".
     *   **Envio:** [`services/cadastroService.ts`](../src/frontend/agiliza/src/services/cadastroService.ts) envia `multipart/form-data` para `POST /api/clientes` ou `POST /api/gestores`, com a foto no campo `foto` quando houver. O cadastro é uma etapa só: se a API recusar a foto, a conta não é criada, a mensagem aparece no campo de foto e os demais dados continuam preenchidos. No sucesso, o usuário vai para o login, e a foto aparece no menu do topo depois de entrar.
 *   **Recuperar senha** (`/recuperar-senha` — [`src/frontend/agiliza/src/pages/RecuperarSenha/index.tsx`](../src/frontend/agiliza/src/pages/RecuperarSenha/index.tsx)): interface pública de solicitação de recuperação de credenciais de acesso.
     *   **Formulário e Validações:** campo de e-mail com validação de formato e obrigatoriedade, acompanhado de botão de submissão e atalho de retorno para a tela de Login (`/login`).
@@ -366,7 +473,7 @@ flowchart TD
 
 *   **Perfil do gestor** (`/gestor/perfil` — [`src/frontend/agiliza/src/pages/Gestor/PerfilGestor.tsx`](../src/frontend/agiliza/src/pages/Gestor/PerfilGestor.tsx)): central de conta do usuário com perfil Gestor. 
     *   **Estrutura visual:** consome `GET /api/gestores/perfil` para carregar nome completo, e-mail e distintivo "Gestor Agiliza", reaproveitando a foto de perfil do contexto global.
-    *   **Navegação contextual:** sem o bloco de pontuação de fidelidade (exclusivo de clientes), provê links para edição de dados pessoais (`/gestor/meus-dados`), atalho para o painel de gestão (`/gestor`) e opções institucionais.
+    *   **Navegação contextual:** sem o bloco de pontuação de fidelidade (exclusivo de clientes), provê links para edição de dados pessoais (`/gestor/meus-dados`), atalho **Meu estabelecimento** para o painel de gestão (`/gestor`) e opções institucionais.
 *   **Meus Dados do gestor** (`/gestor/meus-dados` — [`src/frontend/agiliza/src/pages/Gestor/MeusDadosGestor.tsx`](../src/frontend/agiliza/src/pages/Gestor/MeusDadosGestor.tsx)): formulário de manutenção dos dados cadastrais do próprio gestor com verificação de titularidade no backend (403 Forbidden para terceiros).
     *   **Formulário e Upload:** reaproveita a estrutura do `FormularioCliente` com validação de campos obrigatórios, máscaras para CPF e telefone (suportando até 20 caracteres), além do componente de prévia e upload de foto (`multipart/form-data`) via `PATCH /api/gestores/:id`.
     *   **Feedback temporizado:** ao salvar com êxito, redireciona o usuário para `/gestor/perfil` com notificação de confirmação via `location.state`, gerenciada pelo `AppLayout` com descarte automático após 3 segundos.
@@ -381,11 +488,12 @@ flowchart TD
 *   **Biblioteca:** o componente [`Icone`](../src/frontend/agiliza/src/components/Icone/Icone.tsx) usa os desenhos da biblioteca [`lucide-react`](https://lucide.dev/) (ISC), no lugar dos SVGs desenhados à mão. As telas continuam chamando `<Icone nome="..." />` com os mesmos nomes em português, e o componente traduz cada nome para o ícone do Lucide (`lapis` → `Pencil`, `agenda` → `Calendar`, `loja` → `Store` etc.). Os ícones mantêm o tamanho padrão de 20px (prop `tamanho`), traço 2, a cor do texto (`currentColor`) e `aria-hidden`, porque o texto ou o `aria-label` ao lado já descreve a ação.
 *   **Ícone preenchido:** a prop opcional `preenchido` pinta o interior do ícone com a cor do texto. É usada na estrela da nota do profissional.
 *   **Ícones novos:** `seta-esquerda` (`ChevronLeft`) e `voltar` (`ArrowLeft`). Os caracteres de texto que faziam papel de ícone foram trocados pelo `Icone`: a estrela da nota e das avaliações e as setas dos itens de "Meu perfil" do profissional, as setas de semana anterior e próxima da agenda do profissional e a seta de "Voltar para a busca" no detalhe do estabelecimento.
+*   **Ícones da landing:** `email` (`Mail`), `presente` (`Gift`), `equipe` (`Users`), `grafico` (`ChartColumn`), `confirmar` (`Check`), `raio` (`Zap`), `coracao` (`Heart`), `escudo` (`ShieldCheck`), `seta-avancar` (`ArrowRight`) e `erro` (`CircleX`).
 *   **Como acrescentar um ícone:** escolha o desenho em [lucide.dev/icons](https://lucide.dev/icons), importe o componente em `Icone.tsx` e dê a ele um nome em português no objeto `ICONES`.
 
 ## 2.2. Rotas e Estado de Autenticação
 
-O `AuthProvider` mantém o usuário autenticado a partir do JWT salvo em `localStorage`. `RotaProtegida` envia usuários sem sessão para `/login`, enquanto `RotaPorPerfil` restringe as telas aos perfis autorizados e redireciona perfis incompatíveis para `/` com aviso. A rota `/gestor` é protegida exclusivamente para gestores; a tela genérica `/` atende o cliente por meio da Home com mapa e o profissional por meio dos atalhos de Agenda e Bloqueios. Ao receber `401` em uma requisição autenticada, o interceptor do Axios encerra a sessão e direciona o usuário ao login.
+O `AuthProvider` mantém o usuário autenticado a partir do JWT salvo em `localStorage`. `RotaProtegida` envia usuários sem sessão para `/login`, com uma exceção: em `/`, quem não está logado vê a landing (prop `paginaVisitante`). Se a sessão expirou, o usuário vai para `/login` com o aviso "Sua sessão expirou. Entre novamente." mesmo estando em `/`. O botão **Sair** do menu do usuário leva direto para `/login`. Já `RotaPorPerfil` restringe as telas aos perfis autorizados e redireciona perfis incompatíveis para `/` com aviso. A rota `/gestor` é protegida exclusivamente para gestores; a tela genérica `/` atende o cliente por meio da Home com mapa e o profissional por meio dos atalhos de Agenda e Bloqueios. Ao receber `401` em uma requisição autenticada, o interceptor do Axios encerra a sessão e direciona o usuário ao login.
 
 ---
 
@@ -520,9 +628,10 @@ servidor.use(
 | **`GaleriaFotos`** | Unitário | Miniaturas em ordem com "Foto N de M", botão de remover com a posição e botão de ampliar com o índice (3 testes) | ✔️ Passou |
 | **`Cartao`** | Unitário | Cartão como `article` com rodapé e como botão selecionável com `aria-pressed` (2 testes) | ✔️ Passou |
 | **`EditorHorarios`** | Unitário | Funcionamento exibido e formulário começando nele, valores padrão sem funcionamento, lista em ordem de dia e início, carregamento, envio, as três regras recusadas sem enviar, confirmação antes de remover, funcionamento incompleto ignorado, falha ao adicionar e ao remover (12 testes) | ✔️ Passou |
-| **Aplicação (rotas e layout)** | Integração (API simulada) | Usuário sem login e token vencido vão para o login, menu de cada perfil com a página atual marcada, cliente barrado nas telas do gestor, gestor barrado na agenda do profissional, 401 durante o uso, menu do usuário (Perfil, Esc, Sair, foto), menu lateral no celular e sino de notificações (ponto de não lida, lista, marcar como lida e lista vazia) e horários do profissional só para o gestor (14 testes) | ✔️ Passou |
+| **Aplicação (rotas e layout)** | Integração (API simulada) | Landing em `/` para quem não está logado, token vencido em `/` vai para o login com aviso, usuário sem login e token vencido vão para o login, menu de cada perfil com a página atual marcada, cliente barrado nas telas do gestor, gestor barrado na agenda do profissional, 401 durante o uso, menu do usuário (Perfil, Esc, Sair, foto), menu lateral no celular e sino de notificações (ponto de não lida, lista, marcar como lida e lista vazia) e horários do profissional só para o gestor (16 testes) | ✔️ Passou |
+| **Landing page** | Integração | Abre em "Sou cliente" com a prévia do cliente, links de "Criar conta" com o perfil escolhido, "Entrar", "Ver como funciona" e linha do profissional, conteúdo, prévia do painel, plano Gratuito e FAQ do gestor por `?perfil=gestor`, troca pelo seletor gravando a URL, perfil inválido, Sobre nós nos dois perfis e números do setor com a fonte só para o gestor, âncoras do topo e links do rodapé, e pergunta frequente que abre ao clicar (8 testes) | ✔️ Passou |
 | **Login** | Integração (API simulada) | Validação antes de chamar a API, login com token salvo e ida para o início, senha errada (401), servidor fora do ar, recados de conta criada e de sessão expirada, mostrar e esconder a senha, usuário já logado (8 testes) | ✔️ Passou |
-| **Cadastro** | Integração (API simulada) | Erros de cada campo, máscaras, conta de cliente com dados limpos, conta de gestor com foto, foto inválida, e-mail já cadastrado (409) e erro de foto devolvido pela API (7 testes) | ✔️ Passou |
+| **Cadastro** | Integração (API simulada) | Erros de cada campo, máscaras, conta de cliente com dados limpos, conta de gestor com foto, foto inválida, e-mail já cadastrado (409), erro de foto devolvido pela API e perfil inicial por `?perfil=` (8 testes) | ✔️ Passou |
 | **Início** | Integração | Home do cliente para o cliente, gestor levado ao painel e atalhos do menu para o profissional (3 testes) | ✔️ Passou |
 | **Home do cliente** | Integração (API simulada) | Mapa enquadrado nos estabelecimentos ou centrado no usuário, ordem por distância, até 3 serviços e foto por cartão, localização negada ou demorada, filtro sem acentos, categorias, lista vazia, erro e cartão que abre a página do estabelecimento (8 testes) | ✔️ Passou |
 | **Busca** | Integração (API simulada) | Lista com nota, distância e preço, textos padrão, busca por nome, troca de ordenação, lista vazia, erro da API, ordenação por distância com a localização do navegador e localização negada (8 testes) | ✔️ Passou |
@@ -548,12 +657,12 @@ servidor.use(
 | **Agenda do profissional** | Integração (API simulada) | Grade com horários livres, agendados e bloqueados, bloquear horário com motivo, remover bloqueio, detalhe do atendimento, horário ocupado (409), dia sem atendimento com bloqueios, profissional sem vínculo e navegação por semanas e dias (8 testes) | ✔️ Passou |
 | **Bloqueios** | Integração (API simulada) | Lista com período e motivo, lista vazia, bloqueio por horário e de dia inteiro, fim antes do início, conflito (409), remoção confirmada ou cancelada e "Tentar novamente" (9 testes) | ✔️ Passou |
 | **Perfil do profissional** | Integração (API simulada) | Nome, função, iniciais e nota média, sem nota ou avaliações indisponíveis, serviços e avaliações recebidas, editar nome, trocar a foto atualizando o menu, remover a foto depois da confirmação, desistir da remoção, foto inválida, conta sem vínculo e sair (10 testes) | ✔️ Passou |
-| **Perfil do gestor** | Integração (API simulada) | Carregamento inicial, exibição dos dados cadastrais, links para dados e estabelecimentos, tratamento de falhas com alerta (3 testes) | ✔️ Passou |
+| **Perfil do gestor** | Integração (API simulada) | Carregamento inicial, exibição dos dados cadastrais, links para Meus dados e Meu estabelecimento, tratamento de falhas com alerta (3 testes) | ✔️ Passou |
 | **Meus dados do gestor** | Integração (API simulada) | Carga dos dados existentes, alteração de campos, envio via FormData/multipart e redirecionamento com aviso de sucesso temporizado (2 testes) | ✔️ Passou |
 | **Recuperar senha** | Integração (API simulada) | Renderização inicial com link de volta ao login, validação de e-mail obrigatório, mensagem de sucesso e tratamento de erro de serviço (4 testes) | ✔️ Passou |
 | **Redefinir senha** | Integração (API simulada) | Bloqueio por ausência de token na URL, validação de divergência e tamanho mínimo de senha, redefinição com sucesso e erro da API (5 testes) | ✔️ Passou |
 
-Total: **307 testes em 43 arquivos**, em cerca de 8 segundos. Os 7 testes de `MeusAgendamentos.spec.tsx` já falham na main atual e ficam para uma correção à parte. Com essas falhas, `npm run test:coverage` só mostra a cobertura com a opção `--coverage.reportOnFailure`. Na última execução, a cobertura do frontend ficou em **87,07% das linhas**, 84,96% dos statements, 76,87% dos branches e 86,63% das funções. As partes menos cobertas são a tela Meus dados do cliente e o `clientesService.ts`, que não têm testes, o formulário e a foto da tela Avaliar atendimento e o `gestorService.ts`.
+Total: **320 testes em 44 arquivos**, todos passando. Na última execução, a cobertura do frontend ficou em **87,01% das linhas**, 84,87% dos statements, 76,59% dos branches e 86,65% das funções. As partes menos cobertas são a tela Meus dados do cliente e o `clientesService.ts`, que não têm testes, o formulário e a foto da tela Avaliar atendimento e o `gestorService.ts`.
 
 ---
 

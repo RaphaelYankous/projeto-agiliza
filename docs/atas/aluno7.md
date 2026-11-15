@@ -10,12 +10,27 @@
 
 | Etapa | % Participação | Commits |
 | :---: | :---: | :---: |
+| Etapa 3 | `90%` | `12` |
 | Etapa 2 | `87%` | `11` |
 | Etapa 1 | `73%` | `8` |
 
 ---
 
 ## 🔍 Avaliação por Etapa
+
+### 🏗️ ETAPA 3 - Etapa 3: Interface Web Responsiva
+*   **Participação**: `90%` — Commits: `12`
+*   **Funcionalidades em que atuou** (do total de 14 do sistema):
+    - RF-004 Serviços: Cadastro, listagem em cards, edição e exclusão — commit(s) `8f0051e`, `9e72fa2`, `35d0457`
+    - RF-002 Estabelecimento (serviços ofertados): Seleção de estabelecimento nas telas de serviços — commit(s) `8f0051e`
+*   **Atividades Entregues**:
+    - Telas de Serviços (home, cadastro, edição, exclusão) e `servicosService.ts` (H37b/H35b) — `8f0051e`, `9e72fa2`, `35d0457`: ~1.360 linhas.
+    - Documentação das telas com prints e endpoints (seção 2.1) — `c20314c`, `0fd2879`.
+    - Proteção de rotas de serviços no backend — `1cd581f`.
+*   **Atividades Pendentes/Incompletas**:
+    - Sem testes automatizados para as telas de Serviços.
+    - Atuação limitada a um RF no front-end, abaixo da cota justa.
+*   **Parecer do Professor**: Implementou RF-004 completo com serviço de API e documentação com prints, em 02/11, 07/11 e 08/11. Cobertura menor que a cota justa (um RF) e sem testes.
 
 ### 🏗️ ETAPA 2 - Etapa 2: APIs, Web Services e Persistência de Dados Distribuída
 *   **Participação**: `87%` — Commits: `11`

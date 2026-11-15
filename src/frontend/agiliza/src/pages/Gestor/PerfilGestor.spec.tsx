@@ -50,7 +50,7 @@ describe('PerfilGestor', () => {
     })
 
     expect(screen.getByRole('link', { name: /meus dados/i })).toHaveAttribute('href', '/gestor/meus-dados')
-    expect(screen.getByRole('link', { name: /meus estabelecimentos/i })).toHaveAttribute('href', '/gestor')
+    expect(screen.getByRole('link', { name: /meu estabelecimento/i })).toHaveAttribute('href', '/gestor')
   })
 
   it('deve exibir alerta de erro quando a requisição falhar', async () => {

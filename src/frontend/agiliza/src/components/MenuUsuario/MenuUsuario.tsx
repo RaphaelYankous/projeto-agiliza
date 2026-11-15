@@ -1,5 +1,5 @@
 import { useCallback, useId, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
@@ -16,6 +16,7 @@ const CAMINHO_PERFIL: Partial<Record<Perfil, string>> = {
 
 export function MenuUsuario() {
   const { usuario, sair } = useAuth()
+  const navigate = useNavigate()
   const { foto } = useFotoPerfil()
   const [aberto, setAberto] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -31,6 +32,8 @@ export function MenuUsuario() {
   const aoSair = () => {
     fechar()
     sair()
+    // Vai direto para o login: em "/" a rota mostraria a landing.
+    navigate('/login', { replace: true })
   }
 
   return (
