@@ -6,7 +6,7 @@ import { ID } from './helpers/fixtures.js';
 import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
 
 describe('Perfil profissional — HTTP', () => {
-  const service = { consultar: vi.fn(), atualizar: vi.fn(), atualizarFoto: vi.fn(), avaliacoes: vi.fn() };
+  const service = { consultar: vi.fn(), atualizar: vi.fn(), atualizarFoto: vi.fn(), removerFoto: vi.fn(), avaliacoes: vi.fn() };
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==', 'base64');
   let contexto: AppTeste;
   beforeAll(async () => {
@@ -20,6 +20,7 @@ describe('Perfil profissional — HTTP', () => {
     service.consultar.mockResolvedValue({ nome: 'Roberto', servicos: [] });
     service.atualizar.mockResolvedValue({ nome: 'Ana', sobrenome: 'Silva' });
     service.atualizarFoto.mockResolvedValue({ foto: 'data:image/png;base64,imagem' });
+    service.removerFoto.mockResolvedValue({ foto: null });
     service.avaliacoes.mockResolvedValue({ media: null, quantidade: 0, avaliacoes: [] });
   });
   afterAll(async () => contexto?.app.close());
@@ -27,7 +28,7 @@ describe('Perfil profissional — HTTP', () => {
   const rota = '/api/meu-perfil-profissional';
   testarRotasProtegidas(() => contexto, [
     { metodo: 'get', caminho: rota }, { metodo: 'patch', caminho: rota },
-    { metodo: 'patch', caminho: `${rota}/foto` },
+    { metodo: 'patch', caminho: `${rota}/foto` }, { metodo: 'delete', caminho: `${rota}/foto` },
     { metodo: 'get', caminho: `${rota}/avaliacoes` },
   ]);
 
@@ -40,6 +41,8 @@ describe('Perfil profissional — HTTP', () => {
       .auth(contexto.token(role), { type: 'bearer' }).send({ nome: 'A', sobrenome: 'B' }).expect(403);
     await request(contexto.app.getHttpServer()).patch(`${rota}/foto`)
       .auth(contexto.token(role), { type: 'bearer' }).attach('foto', png, { filename: 'foto.png', contentType: 'image/png' }).expect(403);
+    await request(contexto.app.getHttpServer()).delete(`${rota}/foto`)
+      .auth(contexto.token(role), { type: 'bearer' }).expect(403);
     expect(service.consultar).not.toHaveBeenCalled();
   });
 
@@ -79,5 +82,13 @@ describe('Perfil profissional — HTTP', () => {
       .auth(auth, { type: 'bearer' })
       .attach('foto', Buffer.alloc(2 * 1024 * 1024 + 1), { filename: 'grande.png', contentType: 'image/png' })
       .expect(413);
+  });
+
+  it('remove a foto do profissional logado', async () => {
+    const auth = contexto.token(Role.PROFISSIONAL);
+    const resposta = await request(contexto.app.getHttpServer()).delete(`${rota}/foto`)
+      .auth(auth, { type: 'bearer' }).expect(200);
+    expect(resposta.body).toEqual({ foto: null });
+    expect(service.removerFoto).toHaveBeenCalledWith(ID);
   });
 });

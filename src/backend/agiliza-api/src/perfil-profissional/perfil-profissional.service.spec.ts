@@ -109,6 +109,18 @@ describe('PerfilProfissionalService', () => {
     expect(manager.update).not.toHaveBeenCalled();
   });
 
+  it('remove a foto do profissional autenticado e devolve null', async () => {
+    const resposta = await service.removerFoto('usuario-1');
+    expect(manager.update).toHaveBeenCalledWith(Usuario, { id: 'usuario-1' }, { fotoPerfil: null });
+    expect(resposta).toEqual({ foto: null });
+  });
+
+  it('não remove a foto se o usuário não tem vínculo profissional', async () => {
+    manager.findOne.mockResolvedValue(null);
+    await expect(service.removerFoto('outro-usuario')).rejects.toMatchObject({ status: 404 });
+    expect(manager.update).not.toHaveBeenCalled();
+  });
+
   it('filtra avaliações pelo profissional e calcula nota sem expor identificador do cliente', async () => {
     exec.mockResolvedValue([
       { _id: 'a1', nota: 5, comentario: 'Ótimo', clienteId: 'privado' },
