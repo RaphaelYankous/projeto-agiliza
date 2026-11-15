@@ -1,4 +1,5 @@
-import { somenteDigitos } from './mascaras'
+import { cnpj } from 'cpf-cnpj-validator'
+import { somenteAlfanumericos, somenteDigitos } from './mascaras'
 
 export const SENHA_TAMANHO_MINIMO = 6
 
@@ -35,6 +36,13 @@ export function cpfValido(cpf: string): boolean {
 export function validarCpf(cpf: string): string | undefined {
   if (cpf.trim() === '') return 'Campo obrigatório.'
   return cpfValido(cpf) ? undefined : 'Informe um CPF válido.'
+}
+
+export function validarCnpj(valor: string): string | undefined {
+  if (valor.trim() === '') return 'CNPJ é obrigatório'
+  const caracteres = somenteAlfanumericos(valor)
+  const valido = /^[A-Z0-9]{12}\d{2}$/.test(caracteres) && cnpj.isValid(caracteres)
+  return valido ? undefined : 'CNPJ inválido'
 }
 
 export function validarTelefone(telefone: string): string | undefined {

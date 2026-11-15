@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -54,6 +55,14 @@ type NotasEstabelecimento = {
 
 const RAIO_TERRA_KM = 6371;
 
+const MENSAGEM_GESTOR_COM_ESTABELECIMENTO = 'Você já possui um estabelecimento cadastrado.';
+
+const MENSAGENS_DUPLICIDADE: Record<string, string> = {
+  IDX_estabelecimentos_gestor_id: MENSAGEM_GESTOR_COM_ESTABELECIMENTO,
+  IDX_estabelecimentos_cnpj: 'Este CNPJ já está cadastrado.',
+  IDX_estabelecimentos_email: 'Este e-mail já está cadastrado.',
+};
+
 function numero(valor?: string): number | null {
   if (valor === undefined || valor === null || valor === '') return null;
   const convertido = Number(valor);
@@ -91,15 +100,17 @@ export class EstabelecimentosService {
   ) {}
 
   async create(createDto: CreateEstabelecimentoDto): Promise<Estabelecimento> {
+    this.garantirOrdemDosHorarios(createDto.horarioAbertura, createDto.horarioFechamento);
+
+    if (await this.estabelecimentoRepository.existsBy({ gestorId: createDto.gestorId })) {
+      throw new ConflictException(MENSAGEM_GESTOR_COM_ESTABELECIMENTO);
+    }
+
     try {
-      const estabelecimento = this.estabelecimentoRepository.create(createDto);
+      const estabelecimento = this.estabelecimentoRepository.create(this.normalizar(createDto));
       return await this.estabelecimentoRepository.save(estabelecimento);
     } catch (error: any) {
-      if (error.code === 'ER_DUP_ENTRY') {
-        throw new ConflictException('CNPJ ou e-mail já cadastrado.');
-      }
-
-      throw error;
+      throw this.traduzirDuplicidade(error);
     }
   }
 
@@ -191,6 +202,18 @@ export class EstabelecimentosService {
     return estabelecimento;
   }
 
+  async findMeu(gestorId: string): Promise<Estabelecimento> {
+    const estabelecimento = await this.estabelecimentoRepository.findOne({
+      where: { gestorId },
+    });
+
+    if (!estabelecimento) {
+      throw new NotFoundException('Você ainda não possui um estabelecimento cadastrado.');
+    }
+
+    return estabelecimento;
+  }
+
   async findByGestorId(gestorId: string): Promise<Estabelecimento[]> {
     return this.estabelecimentoRepository.find({
       where: { gestorId },
@@ -203,18 +226,18 @@ export class EstabelecimentosService {
     updateDto: UpdateEstabelecimentoDto,
   ): Promise<Estabelecimento> {
     const estabelecimento = await this.somenteDoGestor(id, gestorId);
-    const dados = { ...updateDto };
+    this.garantirOrdemDosHorarios(
+      updateDto.horarioAbertura ?? estabelecimento.horarioAbertura,
+      updateDto.horarioFechamento ?? estabelecimento.horarioFechamento,
+    );
+    const dados = this.normalizar({ ...updateDto });
     delete dados.gestorId;
     const estabelecimentoAtualizado = Object.assign(estabelecimento, dados);
 
     try {
       return await this.estabelecimentoRepository.save(estabelecimentoAtualizado);
     } catch (error: any) {
-      if (error.code === 'ER_DUP_ENTRY') {
-        throw new ConflictException('CNPJ ou e-mail já cadastrado.');
-      }
-
-      throw error;
+      throw this.traduzirDuplicidade(error);
     }
   }
 
@@ -258,6 +281,27 @@ export class EstabelecimentosService {
     }
 
     return estabelecimento;
+  }
+
+  private normalizar<T extends { cnpj?: string }>(dados: T): T {
+    if (dados.cnpj === undefined) return dados;
+    return { ...dados, cnpj: dados.cnpj.toUpperCase() };
+  }
+
+  private garantirOrdemDosHorarios(abertura: string, fechamento: string): void {
+    if (fechamento.slice(0, 5) <= abertura.slice(0, 5)) {
+      throw new BadRequestException('O fechamento deve ser depois da abertura.');
+    }
+  }
+
+  private traduzirDuplicidade(error: any): unknown {
+    if (error?.code !== 'ER_DUP_ENTRY') return error;
+
+    const mensagem = String(error.sqlMessage ?? error.message ?? '');
+    const indice = Object.keys(MENSAGENS_DUPLICIDADE).find((nome) => mensagem.includes(nome));
+    return new ConflictException(
+      indice ? MENSAGENS_DUPLICIDADE[indice] : 'CNPJ ou e-mail já cadastrado.',
+    );
   }
 
   private async carregarAvaliacoes(profissionais: Profissional[]): Promise<Avaliacao[]> {

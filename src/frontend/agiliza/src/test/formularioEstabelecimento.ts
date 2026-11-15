@@ -28,4 +28,6 @@ export const DADOS_PREENCHIDOS = {
   horarioAbertura: '09:00',
   horarioFechamento: '18:00',
   diasFuncionamento: ['segunda', 'sabado'],
+  fidelidade: false,
+  descricao: '',
 }

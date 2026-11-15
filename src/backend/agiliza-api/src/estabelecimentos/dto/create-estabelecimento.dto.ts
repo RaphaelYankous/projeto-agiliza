@@ -7,10 +7,14 @@ import {
   IsOptional,
   IsString,
   IsArray,
+  Matches,
   ArrayMaxSize,
   Max,
   Min,
 } from 'class-validator';
+import { IsCnpj } from '../../common/validators/is-cnpj.validator.js';
+
+const FORMATO_HORARIO = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 export class CreateEstabelecimentoDto {
   @ApiProperty({
@@ -30,11 +34,11 @@ export class CreateEstabelecimentoDto {
   razaoSocial: string;
 
   @ApiProperty({
-    example: '12.345.678/0001-90',
-    description: 'CNPJ do estabelecimento (com ou sem máscara)',
+    example: '12ABC34501DE35',
+    description:
+      'CNPJ sem máscara, com 14 caracteres: 12 letras ou números e 2 dígitos verificadores. Letras minúsculas são convertidas para maiúsculas.',
   })
-  @IsString()
-  @IsNotEmpty()
+  @IsCnpj()
   cnpj: string;
 
   @ApiProperty({
@@ -111,18 +115,18 @@ export class CreateEstabelecimentoDto {
 
   @ApiProperty({
     example: '09:00',
-    description: 'Horário de abertura padrão (formato HH:mm)',
+    description: 'Horário de abertura padrão (formato HH:MM)',
   })
   @IsString()
-  @IsNotEmpty()
+  @Matches(FORMATO_HORARIO, { message: 'O horário de abertura deve estar no formato HH:MM.' })
   horarioAbertura: string;
 
   @ApiProperty({
     example: '20:00',
-    description: 'Horário de fechamento padrão (formato HH:mm)',
+    description: 'Horário de fechamento padrão (formato HH:MM), depois da abertura',
   })
   @IsString()
-  @IsNotEmpty()
+  @Matches(FORMATO_HORARIO, { message: 'O horário de fechamento deve estar no formato HH:MM.' })
   horarioFechamento: string;
 
   @ApiPropertyOptional({

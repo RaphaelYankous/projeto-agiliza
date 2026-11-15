@@ -1,5 +1,10 @@
 import 'reflect-metadata';
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import type { Model } from 'mongoose';
 import type { Repository } from 'typeorm';
 import { EstabelecimentosService } from './estabelecimentos.service.js';
@@ -18,6 +23,7 @@ import { repositoryMock } from '../../test/helpers/mocks.js';
 function montar() {
   const registro = estabelecimento();
   const repository = repositoryMock(registro);
+  repository.existsBy.mockResolvedValue(false);
   const servicoRepository = { find: vi.fn(async () => []) };
   const profissionalRepository = { find: vi.fn(async () => []) };
   const avaliacaoModel = { find: vi.fn(() => ({ exec: async () => [] })) };
@@ -31,11 +37,95 @@ function montar() {
 }
 
 describe('EstabelecimentosService', () => {
-  it('cadastra os dados recebidos e retorna o resultado persistido', async () => {
+  it('cadastra quando o gestor não tem estabelecimento e retorna o resultado persistido', async () => {
     const { service, repository, registro } = montar();
     repository.save.mockResolvedValueOnce(registro);
     await expect(service.create(dadosEstabelecimento)).resolves.toBe(registro);
     expect(repository.create).toHaveBeenCalledWith(dadosEstabelecimento);
+  });
+
+  it('recusa um segundo estabelecimento do mesmo gestor sem gravar', async () => {
+    const { service, repository } = montar();
+    repository.existsBy.mockResolvedValueOnce(true);
+    const erro = await service.create(dadosEstabelecimento).catch((e) => e);
+    expect(erro).toBeInstanceOf(ConflictException);
+    expect(erro.message).toBe('Você já possui um estabelecimento cadastrado.');
+    expect(repository.existsBy).toHaveBeenCalledWith({ gestorId: ID });
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  function erroDuplicidade(indice: string) {
+    return Object.assign(new Error('Duplicate entry'), {
+      code: 'ER_DUP_ENTRY',
+      sqlMessage: `Duplicate entry 'x' for key 'estabelecimentos.${indice}'`,
+    });
+  }
+
+  it('traduz a duplicidade de gestor_id que passou da checagem', async () => {
+    const { service, repository } = montar();
+    repository.save.mockRejectedValueOnce(erroDuplicidade('IDX_estabelecimentos_gestor_id'));
+    const erro = await service.create(dadosEstabelecimento).catch((e) => e);
+    expect(erro).toBeInstanceOf(ConflictException);
+    expect(erro.message).toBe('Você já possui um estabelecimento cadastrado.');
+  });
+
+  it.each([
+    ['IDX_estabelecimentos_cnpj', 'Este CNPJ já está cadastrado.'],
+    ['IDX_estabelecimentos_email', 'Este e-mail já está cadastrado.'],
+  ])('traduz a duplicidade de %s no cadastro e na edição', async (indice, mensagem) => {
+    const { service, repository } = montar();
+    repository.save.mockRejectedValueOnce(erroDuplicidade(indice));
+    const noCadastro = await service.create(dadosEstabelecimento).catch((e) => e);
+    repository.save.mockRejectedValueOnce(erroDuplicidade(indice));
+    const naEdicao = await service.update(ESTABELECIMENTO_ID, ID, { cnpj: '1' }).catch((e) => e);
+    for (const erro of [noCadastro, naEdicao]) {
+      expect(erro).toBeInstanceOf(ConflictException);
+      expect(erro.message).toBe(mensagem);
+    }
+  });
+
+  it('grava o CNPJ em maiúsculas no cadastro e na edição', async () => {
+    const { service, repository, registro } = montar();
+    await service.create({ ...dadosEstabelecimento, cnpj: '12abc34501de35' });
+    expect(repository.create).toHaveBeenCalledWith({
+      ...dadosEstabelecimento,
+      cnpj: '12ABC34501DE35',
+    });
+    await service.update(ESTABELECIMENTO_ID, ID, { cnpj: '12abc34501de35' });
+    expect(registro.cnpj).toBe('12ABC34501DE35');
+  });
+
+  it.each(['18:00', '17:59'])(
+    'recusa cadastro com fechamento %s e abertura 18:00 sem gravar',
+    async (horarioFechamento) => {
+      const { service, repository } = montar();
+      const erro = await service
+        .create({ ...dadosEstabelecimento, horarioAbertura: '18:00', horarioFechamento })
+        .catch((e) => e);
+      expect(erro).toBeInstanceOf(BadRequestException);
+      expect(erro.message).toBe('O fechamento deve ser depois da abertura.');
+      expect(repository.save).not.toHaveBeenCalled();
+    },
+  );
+
+  it('recusa edição só da abertura quando ela não fica antes do fechamento salvo', async () => {
+    const { service, repository, registro } = montar();
+    Object.assign(registro, { horarioAbertura: '09:00:00', horarioFechamento: '18:00:00' });
+    const erro = await service
+      .update(ESTABELECIMENTO_ID, ID, { horarioAbertura: '18:00' })
+      .catch((e) => e);
+    expect(erro).toBeInstanceOf(BadRequestException);
+    expect(erro.message).toBe('O fechamento deve ser depois da abertura.');
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('aceita edição só do fechamento depois da abertura salva', async () => {
+    const { service, repository, registro } = montar();
+    Object.assign(registro, { horarioAbertura: '09:00:00', horarioFechamento: '18:00:00' });
+    await service.update(ESTABELECIMENTO_ID, ID, { horarioFechamento: '09:01' });
+    expect(repository.save).toHaveBeenCalledWith(
+      expect.objectContaining({ horarioFechamento: '09:01' }),
+    );
   });
 
   it('lista estabelecimentos e aceita catálogo vazio', async () => {
@@ -43,6 +133,18 @@ describe('EstabelecimentosService', () => {
     await expect(service.findAll()).resolves.toEqual([registro]);
     repository.find.mockResolvedValueOnce([]);
     await expect(service.findAll()).resolves.toEqual([]);
+  });
+
+  it('devolve o estabelecimento do gestor logado', async () => {
+    const { service, repository, registro } = montar();
+    await expect(service.findMeu(ID)).resolves.toBe(registro);
+    expect(repository.findOne).toHaveBeenCalledWith({ where: { gestorId: ID } });
+  });
+
+  it('responde 404 quando o gestor logado não tem estabelecimento', async () => {
+    const { service, repository } = montar();
+    repository.findOne.mockResolvedValueOnce(null);
+    await expect(service.findMeu(ID)).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('filtra pelo gestor informado', async () => {

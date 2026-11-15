@@ -5,7 +5,7 @@ import { Route } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import type { ProfissionalDaLista } from '../../services/profissionaisService'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { Profissionais } from '.'
 
 const servico = (id: string, nome: string) => ({ id, nome })
@@ -21,9 +21,12 @@ const CARLA: ProfissionalDaLista = {
 }
 const LUCAS: ProfissionalDaLista = { id: 'p2', nome: 'Lucas', sobrenome: 'Lima', email: 'lucas@email.com', foto: null, servicos: [], temHorarios: false }
 
-function responder({ estabelecimentos = [{ id: 'est-1', nome: 'Barbearia' }], profissionais = [CARLA, LUCAS] } = {}) {
+function responder({
+  estabelecimento = { id: 'est-1', nome: 'Barbearia' } as object | null,
+  profissionais = [CARLA, LUCAS],
+} = {}) {
   servidor.use(
-    http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json(estabelecimentos)),
+    meuEstabelecimento(estabelecimento),
     http.get(`${API}/estabelecimentos/est-1/profissionais`, () => HttpResponse.json(profissionais)),
   )
 }
@@ -88,7 +91,7 @@ describe('Tela Profissionais', () => {
   })
 
   it('pede um estabelecimento antes e desativa o cadastro', async () => {
-    responder({ estabelecimentos: [] })
+    responder({ estabelecimento: null })
     renderizar()
 
     expect(await screen.findByRole('status')).toHaveTextContent('Cadastre um estabelecimento antes de cadastrar profissionais.')

@@ -12,10 +12,10 @@ import { estabelecimento, ESTABELECIMENTO_ID, ID } from './helpers/fixtures.js';
 import { repositoryMock } from './helpers/mocks.js';
 import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
 
-describe('Estabelecimentos do gestor logado — HTTP', () => {
+describe('Estabelecimento do gestor logado — HTTP', () => {
   let contexto: AppTeste;
   const repository = repositoryMock(estabelecimento());
-  const rota = '/api/estabelecimentos/meus';
+  const rota = '/api/estabelecimentos/meu';
 
   beforeAll(async () => {
     contexto = await criarAppTeste({
@@ -39,25 +39,34 @@ describe('Estabelecimentos do gestor logado — HTTP', () => {
       .get(rota)
       .auth(contexto.token(perfil), { type: 'bearer' })
       .expect(403);
-    expect(repository.find).not.toHaveBeenCalled();
-  });
-
-  it('retorna os estabelecimentos do gestor do token', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(rota)
-      .auth(contexto.token(Role.GESTOR, ID), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toEqual([expect.objectContaining({ id: ESTABELECIMENTO_ID })]);
-    expect(repository.find).toHaveBeenCalledWith({ where: { gestorId: ID } });
     expect(repository.findOne).not.toHaveBeenCalled();
   });
 
-  it('retorna [] quando o gestor não tem estabelecimento', async () => {
-    repository.find.mockResolvedValueOnce([]);
+  it('retorna o estabelecimento do gestor do token como objeto', async () => {
     const resposta = await request(contexto.app.getHttpServer())
       .get(rota)
       .auth(contexto.token(Role.GESTOR, ID), { type: 'bearer' })
       .expect(200);
-    expect(resposta.body).toEqual([]);
+    expect(resposta.body).toEqual(expect.objectContaining({ id: ESTABELECIMENTO_ID }));
+    expect(repository.findOne).toHaveBeenCalledWith({ where: { gestorId: ID } });
+  });
+
+  it('retorna 404 quando o gestor não tem estabelecimento', async () => {
+    repository.findOne.mockResolvedValueOnce(null);
+    await request(contexto.app.getHttpServer())
+      .get(rota)
+      .auth(contexto.token(Role.GESTOR, ID), { type: 'bearer' })
+      .expect(404);
+  });
+
+  it('não responde /meus como lista dos estabelecimentos do gestor', async () => {
+    repository.findOne.mockResolvedValueOnce(null);
+    const resposta = await request(contexto.app.getHttpServer())
+      .get('/api/estabelecimentos/meus')
+      .auth(contexto.token(Role.GESTOR, ID), { type: 'bearer' })
+      .expect(404);
+    expect(repository.findOne).toHaveBeenCalledWith({ where: { id: 'meus' } });
+    expect(repository.find).not.toHaveBeenCalled();
+    expect(resposta.body).not.toBeInstanceOf(Array);
   });
 });
