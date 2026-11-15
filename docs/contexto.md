@@ -822,6 +822,18 @@ O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **C
 | 12 | Perfil Profissional | Profissional | Avaliações recebidas e dados da conta | — |
 | 13 | Painel do Gestor | Gestor | Resumo diário (atendimentos, faturamento, avaliação) e atalhos de gestão | `RF-002` |
 | 14 | Dados do Estabelecimento | Gestor | Nome, endereço, telefone, horário e dias de funcionamento | `RF-002` |
+| 15 | Fidelidade – Estabelecimentos | Cliente | Saldo de pontos em cada estabelecimento com vínculo | `RF-014` |
+| 16 | Fidelidade – Sem Pontos | Cliente | Estado vazio, antes do primeiro atendimento com pontos | `RF-014` |
+| 17 | Prêmios do Estabelecimento | Cliente | Saldo no estabelecimento e prêmios disponíveis para resgate | `RF-014` |
+| 18 | Prêmios – Programa Pausado | Cliente | Saldo guardado quando o estabelecimento desliga a fidelidade | `RF-014` |
+| 19 | Confirmação do Resgate | Cliente | Dados do prêmio e saldo que vai sobrar antes de resgatar | `RF-014` |
+| 20 | Resgate Confirmado | Cliente | Comprovante do resgate para apresentar no balcão | `RF-014` |
+| 21 | Fidelidade do Gestor | Gestor | Lista de prêmios do estabelecimento, com editar e excluir | `RF-014` |
+| 22 | Fidelidade Desligada | Gestor | Aviso de que os clientes não veem os prêmios | `RF-014` |
+| 23 | Prêmios sem Serviços | Gestor | Criação de prêmio bloqueada até haver um serviço | `RF-014` |
+| 24 | Novo Prêmio | Gestor | Cadastro de prêmio: serviço, desconto e pontos | `RF-014` |
+| 25 | Editar Prêmio | Gestor | Alteração de um prêmio existente | `RF-014` |
+| 26 | Exclusão de Prêmio | Gestor | Confirmação antes de excluir um prêmio | `RF-014` |
 
 ### Diagrama de navegação
 <img width="900" height="588" alt="Fluxograma de Navegação - Agiliza" src="img/fluxograma-navegacao-agiliza.png">
@@ -842,6 +854,18 @@ O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **C
 - **Tela 12 – Perfil Profissional**: reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 (reconfirmação biométrica) para alterações sensíveis de conta.
 - **Tela 13 – Painel do Gestor**: cartões de resumo diário (atendimentos, faturamento, avaliação média) atualizados via *pull-to-refresh*; lista de gestão com o mesmo padrão de linha com *chevron* usado nas telas 9 e 12.
 - **Tela 14 – Dados do Estabelecimento**: campos de horário abrem o mesmo *time picker* nativo da Tela 11 (consistência entre Profissional e Gestor); dias da semana usam *chips* multi-seleção (mesmo padrão da categoria na Home).
+- **Tela 15 – Fidelidade – Estabelecimentos**: lista em `FlatList` com *pull-to-refresh* para atualizar os saldos; o card inteiro é uma área de toque (`Pressable`) que abre a Tela 17 em pilha (`RF-014`).
+- **Tela 16 – Fidelidade – Sem Pontos**: é o estado vazio da mesma lista da Tela 15 (`ListEmptyComponent`), sem trocar de tela.
+- **Tela 17 – Prêmios do Estabelecimento**: lista de prêmios com *pull-to-refresh*; o botão `Resgatar` só fica ativo quando o saldo cobre o prêmio, e os demais itens ficam desabilitados para toque (`RF-014`).
+- **Tela 18 – Prêmios – Programa Pausado**: mesma tela da 17 sem a lista de prêmios; o aviso aparece em faixa logo abaixo do saldo.
+- **Tela 19 – Confirmação do Resgate**: *bottom sheet* feito com o `Modal` nativo (`transparent` e `animationType="slide"`), que desliza de baixo para cima; fecha pelo botão voltar do Android (`onRequestClose`) e pelo toque no fundo escurecido.
+- **Tela 20 – Resgate Confirmado**: *haptic feedback* de sucesso ao confirmar o resgate, no mesmo padrão da Tela 5; o comprovante fica num cartão que o cliente fecha no X quando quiser.
+- **Tela 21 – Fidelidade do Gestor**: lista com *pull-to-refresh*; editar e excluir são botões de ícone no próprio card, com área de toque confortável para o polegar (`RF-014`).
+- **Tela 22 – Fidelidade Desligada**: o link do aviso abre a Tela 14 em pilha, e a volta pelo cabeçalho retorna à lista de prêmios.
+- **Tela 23 – Prêmios sem Serviços**: o botão `Novo prêmio` usa o estado `disabled`, que também é anunciado pelos leitores de tela (VoiceOver/TalkBack).
+- **Tela 24 – Novo Prêmio**: desconto e pontos abrem o teclado numérico (`keyboardType="number-pad"`); o `KeyboardAvoidingView` mantém o botão `Salvar prêmio` acima do teclado; o serviço é escolhido numa lista de opções em vez de um *picker*, para todos ficarem visíveis de uma vez.
+- **Tela 25 – Editar Prêmio**: reaproveita o formulário da Tela 24, já preenchido.
+- **Tela 26 – Exclusão de Prêmio**: reaproveita o *bottom sheet* da Tela 19, com o botão de exclusão em vermelho.
 
 ### 7.2. Wireframes Móveis:
 
