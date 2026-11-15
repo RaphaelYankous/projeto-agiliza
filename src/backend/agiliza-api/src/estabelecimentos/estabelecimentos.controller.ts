@@ -47,11 +47,11 @@ export class EstabelecimentosController {
     return this.estabelecimentosService.findAll();
   }
 
-  @Get('meus')
+  @Get('meu')
   @Roles(Role.GESTOR)
-  @ApiOperation({ summary: 'Lista os estabelecimentos do gestor logado' })
-  findMeus(@CurrentUser() user: JwtPayload) {
-    return this.estabelecimentosService.findByGestorId(user.sub);
+  @ApiOperation({ summary: 'Recupera o estabelecimento do gestor logado' })
+  findMeu(@CurrentUser() user: JwtPayload) {
+    return this.estabelecimentosService.findMeu(user.sub);
   }
 
   @Get('busca')

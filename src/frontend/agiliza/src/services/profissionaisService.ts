@@ -61,23 +61,6 @@ export class ProfissionalError extends Error {
   }
 }
 
-export async function listarEstabelecimentosDoGestor(): Promise<EstabelecimentoDoGestor[]> {
-  const { data } = await api.get<EstabelecimentoDoGestor[]>('/estabelecimentos/meus')
-
-  return data.map(({ id, nome, horarioAbertura, horarioFechamento }) => ({
-    id,
-    nome,
-    horarioAbertura,
-    horarioFechamento,
-  }))
-}
-
-export async function carregarEstabelecimentoDoGestor(): Promise<EstabelecimentoDoGestor | null> {
-  const [estabelecimento] = await listarEstabelecimentosDoGestor()
-
-  return estabelecimento ?? null
-}
-
 export async function listarServicos(estabelecimentoId: string): Promise<ServicoDoEstabelecimento[]> {
   const { data } = await api.get<ServicoDoEstabelecimento[]>(
     `/estabelecimentos/${estabelecimentoId}/servicos`,

@@ -83,6 +83,7 @@ export class Estabelecimento {
   @Column({ type: 'json', nullable: true, name: 'dias_funcionamento' })
   diasFuncionamento?: string[];
 
+  @Index('IDX_estabelecimentos_gestor_id', { unique: true })
   @Column({ name: 'gestor_id', type: 'varchar', length: 36 })
   gestorId: string;
 

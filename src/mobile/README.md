@@ -1,20 +1,29 @@
 # 📱 Módulo Mobile (Aplicação Móvel)
 
-Este diretório deve conter todo o código-fonte da aplicação móvel do projeto desenvolvida para smartphones.
+Este diretório contém o código-fonte do aplicativo móvel do projeto **Agiliza**, construído em React Native com Expo (SDK 58) e testado pelo Expo Go.
 
 ---
 
 ## 🚀 Orientações de Desenvolvimento
 
 Para manter a organização e a qualidade do projeto, garanta que:
-1. O código use as lógicas do ecossistema mobile (ex: React Native via Expo, Flutter) consumindo os endpoints da sua API em [backend](../../src/backend).
-2. O aplicativo seja responsivo, de acordo com os fluxos e wireframes desenhados em [docs/frontend-mobile.md](../../docs/frontend-mobile.md).
-3. Seja descrita a configuração de compilação ou build necessária.
+1. O app consuma as APIs do módulo [backend](../../src/backend), pelo endereço configurado em `EXPO_PUBLIC_API_URL`.
+2. As telas sigam os fluxos descritos em [docs/frontend-mobile.md](../../docs/frontend-mobile.md).
+3. Toda entrega seja testada no Expo Go, no celular.
 
-## 🛠️ Como Executar a Aplicação (Preencher)
+---
 
-*[Estudantes: substituam esta seção pelas instruções reais de emulação e carregamento do aplicativo]*
+## 📁 Estrutura de Pastas (`agiliza/src/`)
 
-1. **Requisitos Prévios**: [Instalar Expo CLI, Flutter SDK, etc]
-2. **Setup do Projeto**: `[npm install | flutter pub get]`
-3. **Execução**: `[npx expo start | flutter run]`
+```text
+src/
+├── app/        # Rotas do Expo Router (telas e layouts de navegação)
+├── screens/    # Telas da aplicação, com os testes ao lado
+└── services/   # Comunicação com a API
+```
+
+---
+
+## 🛠️ Como Executar a Aplicação
+
+Instalação, configuração do `.env`, execução no Expo Go e no navegador e testes estão no [README do app](agiliza/README.md).

@@ -5,7 +5,7 @@ import { Route } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgendaDoDia } from '../../services/agendaProfissionalService'
 import { renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { criarToken } from '../../test/token'
 import { AgendaEquipe } from './AgendaEquipe'
 
@@ -29,7 +29,7 @@ function agenda(data = HOJE, cliente = 'Ana'): AgendaDoDia {
 
 function responderAgenda() {
   servidor.use(
-    http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([{ id: 'est-1', nome: 'Barbearia' }])),
+    meuEstabelecimento({ id: 'est-1', nome: 'Barbearia' }),
     http.get(`${API}/estabelecimentos/est-1/profissionais`, () => HttpResponse.json(profissionais)),
     http.get(`${API}/agenda-gestor/:profissionalId`, ({ params, request }) => {
       const data = new URL(request.url).searchParams.get('data') ?? HOJE
@@ -80,7 +80,7 @@ describe('Agenda da equipe', () => {
   it('consulta novamente as agendas ao mudar a data', async () => {
     const datas: string[] = []
     servidor.use(
-      http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json([{ id: 'est-1', nome: 'Barbearia' }])),
+      meuEstabelecimento({ id: 'est-1', nome: 'Barbearia' }),
       http.get(`${API}/estabelecimentos/est-1/profissionais`, () => HttpResponse.json(profissionais)),
       http.get(`${API}/agenda-gestor/:profissionalId`, ({ request }) => {
         datas.push(new URL(request.url).searchParams.get('data') ?? '')
@@ -97,7 +97,7 @@ describe('Agenda da equipe', () => {
   })
 
   it('mostra erro quando não consegue carregar a equipe', async () => {
-    servidor.use(http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json({}, { status: 500 })))
+    servidor.use(http.get(`${API}/estabelecimentos/meu`, () => HttpResponse.json({}, { status: 500 })))
     renderizar()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a equipe.')

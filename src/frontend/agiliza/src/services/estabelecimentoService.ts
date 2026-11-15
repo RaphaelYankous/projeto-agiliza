@@ -58,7 +58,7 @@ export type Estabelecimento = {
   fotoAtualizadaEm?: string | null
 }
 
-type DadosCriacaoEstabelecimento = {
+export type DadosCriacaoEstabelecimento = {
   nome: string
   razaoSocial: string
   cnpj: string
@@ -70,6 +70,8 @@ type DadosCriacaoEstabelecimento = {
   horarioAbertura: string
   horarioFechamento: string
   diasFuncionamento?: string[]
+  descricao?: string
+  fidelidade?: boolean
 }
 
 type ServicoResumo = {
@@ -84,6 +86,15 @@ export type ServicoPublico = {
 }
 
 export class BuscaError extends Error {}
+
+export class EstabelecimentoError extends Error {
+  readonly campo?: 'cnpj' | 'email'
+
+  constructor(message: string, campo?: 'cnpj' | 'email') {
+    super(message)
+    this.campo = campo
+  }
+}
 
 export async function buscarEstabelecimentos(
   filtros: FiltrosBusca,
@@ -133,13 +144,17 @@ export async function cadastrarEstabelecimento(dados: DadosCriacaoEstabeleciment
     const { data } = await api.post<Estabelecimento>('/estabelecimentos', dados)
     return data
   } catch (erro) {
-    throw new Error(mensagemDeErroAoSalvar(erro), { cause: erro })
+    throw erroAoSalvar(erro)
   }
 }
 
 export async function atualizarEstabelecimento(id: string, dados: Partial<DadosCriacaoEstabelecimento>) {
-  const { data } = await api.patch<Estabelecimento>(`/estabelecimentos/${id}`, dados)
-  return data
+  try {
+    const { data } = await api.patch<Estabelecimento>(`/estabelecimentos/${id}`, dados)
+    return data
+  } catch (erro) {
+    throw erroAoSalvar(erro)
+  }
 }
 
 export class FotoEstabelecimentoError extends Error {}
@@ -207,19 +222,27 @@ function mensagemDeErro(erro: unknown): string {
   return 'Não foi possível concluir a busca agora. Tente novamente em instantes.'
 }
 
-function mensagemDeErroAoSalvar(erro: unknown): string {
-  if (!isAxiosError(erro) || !erro.response) {
-    return 'Não foi possível salvar o estabelecimento. Verifique sua conexão e tente novamente.'
+function erroAoSalvar(erro: unknown): unknown {
+  if (!isAxiosError(erro)) return erro
+  const status = erro.response?.status
+  if (status === 409) return erroDeConflito(erro.response?.data?.message)
+  if (status === 400) return erroDeDadosRecusados(erro.response?.data?.message)
+  return erro
+}
+
+function erroDeConflito(mensagem: unknown): EstabelecimentoError {
+  if (typeof mensagem !== 'string') {
+    return new EstabelecimentoError('O CNPJ ou e-mail informado já está cadastrado.')
   }
+  if (/cnpj/i.test(mensagem)) return new EstabelecimentoError(mensagem, 'cnpj')
+  if (/e-mail/i.test(mensagem)) return new EstabelecimentoError(mensagem, 'email')
+  return new EstabelecimentoError(mensagem)
+}
 
-  const mensagem = typeof erro.response.data?.message === 'string'
-    ? erro.response.data.message
-    : Array.isArray(erro.response.data?.message)
-      ? erro.response.data.message.join(' ')
-      : ''
-
-  if (erro.response.status === 403) return 'Apenas usuários com perfil gestor podem criar estabelecimentos.'
-  if (erro.response.status === 409) return mensagem || 'O CNPJ ou e-mail informado já está cadastrado.'
-  if (erro.response.status === 400) return mensagem || 'Revise os dados informados e tente novamente.'
-  return mensagem || 'Não foi possível salvar o estabelecimento. Tente novamente.'
+function erroDeDadosRecusados(mensagem: unknown): EstabelecimentoError {
+  if (typeof mensagem === 'string' && mensagem) return new EstabelecimentoError(mensagem)
+  if (Array.isArray(mensagem) && mensagem.length > 0) {
+    return new EstabelecimentoError(mensagem.join(' '))
+  }
+  return new EstabelecimentoError('Revise os dados informados e tente novamente.')
 }

@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import { api } from './api'
 
 export type ResumoMensalEstabelecimento = {
@@ -72,10 +73,14 @@ export class GestorError extends Error {
   }
 }
 
-export async function carregarMeusEstabelecimentos(): Promise<EstabelecimentoGestor[]> {
-  const { data } = await api.get<EstabelecimentoGestor[]>('/estabelecimentos/meus')
-
-  return data
+export async function carregarMeuEstabelecimento(): Promise<EstabelecimentoGestor | null> {
+  try {
+    const { data } = await api.get<EstabelecimentoGestor>('/estabelecimentos/meu')
+    return data
+  } catch (erro) {
+    if (isAxiosError(erro) && erro.response?.status === 404) return null
+    throw erro
+  }
 }
 
 export async function contarServicos(estabelecimentoId: string): Promise<number> {
@@ -90,19 +95,16 @@ export async function contarProfissionais(estabelecimentoId: string): Promise<nu
   return data.length
 }
 
-export async function carregarPainelGestor(): Promise<ResumoEstabelecimento[]> {
-  const estabelecimentos = await carregarMeusEstabelecimentos()
+export async function carregarPainelGestor(): Promise<ResumoEstabelecimento | null> {
+  const estabelecimento = await carregarMeuEstabelecimento()
+  if (!estabelecimento) return null
 
-  return Promise.all(
-    estabelecimentos.map(async (estabelecimento) => {
-      const [servicos, profissionais] = await Promise.all([
-        contarServicos(estabelecimento.id).catch(() => null),
-        contarProfissionais(estabelecimento.id).catch(() => null),
-      ])
+  const [servicos, profissionais] = await Promise.all([
+    contarServicos(estabelecimento.id).catch(() => null),
+    contarProfissionais(estabelecimento.id).catch(() => null),
+  ])
 
-      return { estabelecimento, servicos, profissionais }
-    }),
-  )
+  return { estabelecimento, servicos, profissionais }
 }
 
 export async function carregarResumoMensal(
