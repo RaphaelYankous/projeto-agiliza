@@ -21,18 +21,25 @@ function validar(campos: Campos): Erros {
 }
 
 const MENSAGEM_INESPERADA = 'Ocorreu um erro inesperado. Tente novamente.'
+const MENSAGEM_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
 
 export function Entrar() {
-  const { entrar: iniciarSessao } = useAuth()
+  const { entrar: iniciarSessao, sessaoExpirada } = useAuth()
   const senhaRef = useRef<TextInputInstance>(null)
   const [campos, setCampos] = useState<Campos>({ email: '', senha: '' })
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
+  const [avisoSessaoExpirada, setAvisoSessaoExpirada] = useState(sessaoExpirada)
   const [enviando, setEnviando] = useState(false)
 
   const aoAlterar = (campo: keyof Campos) => (valor: string) => {
     setCampos((atuais) => ({ ...atuais, [campo]: valor }))
     if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
+  }
+
+  const mostrarErroServidor = (mensagem: string) => {
+    setErroServidor(mensagem)
+    setAvisoSessaoExpirada(false)
   }
 
   const aoEnviar = async () => {
@@ -46,11 +53,9 @@ export function Entrar() {
     setEnviando(true)
     try {
       const token = await entrar(campos.email, campos.senha)
-      if (!iniciarSessao(token)) setErroServidor(MENSAGEM_INESPERADA)
+      if (!(await iniciarSessao(token))) mostrarErroServidor(MENSAGEM_INESPERADA)
     } catch (erro) {
-      setErroServidor(
-        erro instanceof LoginError ? erro.message : MENSAGEM_INESPERADA,
-      )
+      mostrarErroServidor(erro instanceof LoginError ? erro.message : MENSAGEM_INESPERADA)
       setCampos((atuais) => ({ ...atuais, senha: '' }))
     } finally {
       setEnviando(false)
@@ -60,6 +65,7 @@ export function Entrar() {
   return (
     <LayoutAutenticacao titulo="Entrar">
       <View style={styles.formulario}>
+        {avisoSessaoExpirada && <Alerta variante="erro">{MENSAGEM_SESSAO_EXPIRADA}</Alerta>}
         {erroServidor && <Alerta variante="erro">{erroServidor}</Alerta>}
 
         <CampoTexto

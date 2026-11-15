@@ -3,8 +3,10 @@ import type { UsuarioLogado } from '@/services/sessao'
 
 export type AuthContextValue = {
   usuario: UsuarioLogado | null
-  entrar: (token: string) => boolean
-  sair: () => void
+  carregando: boolean
+  sessaoExpirada: boolean
+  entrar: (token: string) => Promise<boolean>
+  sair: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

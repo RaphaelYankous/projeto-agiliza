@@ -8,7 +8,13 @@ const sairMock = jest.fn()
 async function renderizar(perfil: Perfil) {
   await render(
     <AuthContext.Provider
-      value={{ usuario: { email: 'ana@exemplo.com', perfil }, entrar: jest.fn(), sair: sairMock }}
+      value={{
+        usuario: { email: 'ana@exemplo.com', perfil },
+        carregando: false,
+        sessaoExpirada: false,
+        entrar: jest.fn(),
+        sair: sairMock,
+      }}
     >
       <Inicio />
     </AuthContext.Provider>,

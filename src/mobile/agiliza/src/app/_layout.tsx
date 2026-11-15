@@ -6,12 +6,29 @@ import {
   useFonts,
 } from '@expo-google-fonts/inter'
 import { Stack } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
+import { useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { AuthProvider } from '@/contexts/AuthProvider'
 
+void SplashScreen.preventAutoHideAsync()
+
 function Rotas() {
-  const { usuario } = useAuth()
+  const { usuario, carregando } = useAuth()
+  const [fontesCarregadas, erroFontes] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  })
+  const pronto = (fontesCarregadas || !!erroFontes) && !carregando
+
+  useEffect(() => {
+    if (pronto) void SplashScreen.hideAsync()
+  }, [pronto])
+
+  if (!pronto) return null
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -26,15 +43,6 @@ function Rotas() {
 }
 
 export default function RootLayout() {
-  const [fontesCarregadas, erroFontes] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  })
-
-  if (!fontesCarregadas && !erroFontes) return null
-
   return (
     <AuthProvider>
       <StatusBar style="light" />

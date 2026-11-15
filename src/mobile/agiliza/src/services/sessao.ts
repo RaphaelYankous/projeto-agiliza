@@ -40,3 +40,8 @@ export function decodificarToken(token: string): DadosToken | null {
     return null
   }
 }
+
+export function tokenExpirado(token: string): boolean {
+  const dados = decodificarToken(token)
+  return !dados || dados.expiraEm <= Date.now()
+}

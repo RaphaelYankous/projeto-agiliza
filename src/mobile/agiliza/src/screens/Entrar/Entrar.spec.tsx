@@ -10,11 +10,13 @@ jest.mock('@/services/authService', () => {
 })
 
 const entrarMock = jest.mocked(entrar)
-const iniciarSessaoMock = jest.fn((_token: string) => true)
+const iniciarSessaoMock = jest.fn(async (_token: string) => true)
 
-async function renderizar() {
+async function renderizar({ sessaoExpirada = false } = {}) {
   await render(
-    <AuthContext.Provider value={{ usuario: null, entrar: iniciarSessaoMock, sair: jest.fn() }}>
+    <AuthContext.Provider
+      value={{ usuario: null, carregando: false, sessaoExpirada, entrar: iniciarSessaoMock, sair: jest.fn() }}
+    >
       <Entrar />
     </AuthContext.Provider>,
   )
@@ -33,7 +35,7 @@ describe('Entrar', () => {
   beforeEach(() => {
     entrarMock.mockReset()
     iniciarSessaoMock.mockClear()
-    iniciarSessaoMock.mockReturnValue(true)
+    iniciarSessaoMock.mockResolvedValue(true)
   })
 
   it('abre o teclado de e-mail e oculta a senha', async () => {
@@ -144,7 +146,7 @@ describe('Entrar', () => {
 
   it('mostra uma mensagem genérica quando o token recebido não pode ser lido', async () => {
     entrarMock.mockResolvedValue('token-quebrado')
-    iniciarSessaoMock.mockReturnValue(false)
+    iniciarSessaoMock.mockResolvedValue(false)
     await renderizar()
 
     await preencher('ana@exemplo.com', 'segredo')
@@ -152,6 +154,61 @@ describe('Entrar', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ocorreu um erro inesperado. Tente novamente.')
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled()
+  })
+
+  it('mostra uma mensagem genérica quando o token não pode ser guardado', async () => {
+    entrarMock.mockResolvedValue('token-jwt')
+    iniciarSessaoMock.mockRejectedValue(new Error('falhou'))
+    await renderizar()
+
+    await preencher('ana@exemplo.com', 'segredo')
+    await tocarEmEntrar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ocorreu um erro inesperado. Tente novamente.')
+  })
+
+  it('não mostra o aviso de sessão expirada sem sessão expirada', async () => {
+    await renderizar()
+
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+  })
+
+  it('mostra o aviso de sessão expirada e o mantém depois de um erro de validação', async () => {
+    await renderizar({ sessaoExpirada: true })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Sua sessão expirou. Entre novamente.')
+
+    await tocarEmEntrar()
+
+    expect(screen.getAllByText('Campo obrigatório.')).toHaveLength(2)
+    expect(screen.getByRole('alert')).toHaveTextContent('Sua sessão expirou. Entre novamente.')
+  })
+
+  it('troca o aviso de sessão expirada pelo erro do login, sem dois alertas', async () => {
+    entrarMock.mockRejectedValue(new LoginError('E-mail ou senha inválidos.'))
+    await renderizar({ sessaoExpirada: true })
+
+    await preencher('ana@exemplo.com', 'errada')
+    await tocarEmEntrar()
+
+    const alertas = await screen.findAllByRole('alert')
+    expect(alertas).toHaveLength(1)
+    expect(alertas[0]).toHaveTextContent('E-mail ou senha inválidos.')
+    expect(screen.queryByText('Sua sessão expirou. Entre novamente.')).not.toBeOnTheScreen()
+  })
+
+  it('não traz o aviso de volta numa nova tentativa depois de um erro', async () => {
+    entrarMock.mockRejectedValue(new LoginError('E-mail ou senha inválidos.'))
+    await renderizar({ sessaoExpirada: true })
+    await preencher('ana@exemplo.com', 'errada')
+    await tocarEmEntrar()
+
+    entrarMock.mockReturnValue(new Promise(() => {}))
+    await preencher('ana@exemplo.com', 'segredo')
+    void fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
+
+    await screen.findByRole('button', { name: 'Entrando…' })
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
   })
 
   it('mostra "Esqueceu a senha?" desabilitado', async () => {
