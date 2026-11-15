@@ -36,7 +36,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H38c** | `T4.6` | `ATV4.2` | Desenvolvimento de Testes Móveis de Componentes ou Usabilidade | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.1](#41-suite-de-testes-mobile) | [ ] |
 | **H35c** | `T4.7` | `ATV4.1` | Proposta de Pipeline de Build Móvel e Provisionamento | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-proposta-de-pipeline-de-build-e-empacotamento-nativo) | [ ] |
 | **H38c** | `T4.8` | `ATV4.2` | Roteiro de Emulação e Instruções de Execução Local do App | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-disponibilizacao-de-ambiente-de-teste-e-emulacao-local) | [ ] |
-| **H38b** | `T4.3` | `ATV4.1` | Wireframes do fluxo de fidelidade no app (issue #265) — lista de estabelecimentos com saldo, prêmios com **Resgatar** e **Faltam X pts**, confirmação do resgate em bottom sheet e comprovante na tela, além da lista de prêmios do gestor, do formulário de criar e editar e da confirmação de exclusão, incluindo os estados vazio, programa pausado, fidelidade desligada e ausência de serviços | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Contexto, seção 7.2](contexto.md#wireframes-do-fluxo-de-fidelidade) | [x] |
+| **H38b** | `T4.3` | `ATV4.1` | Wireframes do fluxo de fidelidade no app | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Contexto, seção 7.2](contexto.md#wireframes-do-fluxo-de-fidelidade) | [x] |
 
 ---
 
