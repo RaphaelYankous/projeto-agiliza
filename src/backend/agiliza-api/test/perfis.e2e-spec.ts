@@ -20,6 +20,9 @@ describe.each([
     controller: ClientesController,
     service: ClientesService,
     entidade: Cliente,
+    // Só o próprio cliente acessa os seus dados, e não há listagem de clientes (#210).
+    papel: Role.CLIENTE,
+    temListagem: false,
   },
   {
     nome: 'Gestores',
@@ -28,8 +31,10 @@ describe.each([
     controller: GestoresController,
     service: GestoresService,
     entidade: Gestor,
+    papel: Role.GESTOR,
+    temListagem: true,
   },
-])('$nome — HTTP', ({ tipo, rota, controller, service, entidade }) => {
+])('$nome — HTTP', ({ tipo, rota, controller, service, entidade, papel, temListagem }) => {
   let contexto: AppTeste;
   let mocks: ReturnType<typeof perfisMock>;
   const repository = {};
@@ -57,7 +62,7 @@ describe.each([
   testarRotasProtegidas(
     () => contexto,
     [
-      { metodo: 'get', caminho: rota },
+      ...(temListagem ? [{ metodo: 'get' as const, caminho: rota }] : []),
       { metodo: 'get', caminho: `${rota}/${ID}` },
       { metodo: 'patch', caminho: `${rota}/${ID}` },
       { metodo: 'delete', caminho: `${rota}/${ID}` },
@@ -130,28 +135,30 @@ describe.each([
     expect(mocks.manager.save).not.toHaveBeenCalled();
   });
 
-  it('GET lista perfis sem senha', async () => {
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(rota)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toHaveLength(1);
-    expect(resposta.body[0].usuario).not.toHaveProperty('senha');
-  });
+  if (temListagem) {
+    it('GET lista perfis sem senha', async () => {
+      const resposta = await request(contexto.app.getHttpServer())
+        .get(rota)
+        .auth(contexto.token(papel), { type: 'bearer' })
+        .expect(200);
+      expect(resposta.body).toHaveLength(1);
+      expect(resposta.body[0].usuario).not.toHaveProperty('senha');
+    });
 
-  it('GET aceita lista vazia', async () => {
-    mocks.repository.find.mockResolvedValueOnce([]);
-    const resposta = await request(contexto.app.getHttpServer())
-      .get(rota)
-      .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toEqual([]);
-  });
+    it('GET aceita lista vazia', async () => {
+      mocks.repository.find.mockResolvedValueOnce([]);
+      const resposta = await request(contexto.app.getHttpServer())
+        .get(rota)
+        .auth(contexto.token(papel), { type: 'bearer' })
+        .expect(200);
+      expect(resposta.body).toEqual([]);
+    });
+  }
 
   it('GET /:id carrega o usuário vinculado sem senha', async () => {
     const resposta = await request(contexto.app.getHttpServer())
       .get(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
+      .auth(contexto.token(papel), { type: 'bearer' })
       .expect(200);
     expect(resposta.body).toMatchObject({ usuarioId: ID });
     expect(resposta.body.usuario).not.toHaveProperty('senha');
@@ -160,7 +167,7 @@ describe.each([
   it('PATCH altera dados e retorna o usuário atualizado sem senha', async () => {
     const resposta = await request(contexto.app.getHttpServer())
       .patch(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
+      .auth(contexto.token(papel), { type: 'bearer' })
       .send({ nome: 'Maria' })
       .expect(200);
     expect(resposta.body.usuario).toMatchObject({ nome: 'Maria', email: dadosPessoa.email });
@@ -170,7 +177,7 @@ describe.each([
   it('PATCH rejeita email inválido', async () => {
     await request(contexto.app.getHttpServer())
       .patch(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
+      .auth(contexto.token(papel), { type: 'bearer' })
       .send({ email: 'invalido' })
       .expect(400);
     expect(mocks.manager.save).not.toHaveBeenCalled();
@@ -182,7 +189,7 @@ describe.each([
       mocks.repository.findOne.mockResolvedValueOnce(null);
       await request(contexto.app.getHttpServer())
         [metodo](`${rota}/${ID}`)
-        .auth(contexto.token(), { type: 'bearer' })
+        .auth(contexto.token(papel), { type: 'bearer' })
         .send({})
         .expect(404);
       expect(mocks.manager.save).not.toHaveBeenCalled();
@@ -193,7 +200,7 @@ describe.each([
   it('DELETE remove o usuário vinculado e retorna 204 sem body', async () => {
     const resposta = await request(contexto.app.getHttpServer())
       .delete(`${rota}/${ID}`)
-      .auth(contexto.token(), { type: 'bearer' })
+      .auth(contexto.token(papel), { type: 'bearer' })
       .expect(204);
     expect(resposta.text).toBe('');
     expect(mocks.usuarioRepository.delete).toHaveBeenCalledWith(ID);
@@ -228,11 +235,46 @@ describe.each([
       mocks.dataSource.transaction.mockRejectedValueOnce({ code: 'ER_DUP_ENTRY' });
       await request(contexto.app.getHttpServer())
         .patch(`${rota}/${ID}`)
-        .auth(contexto.token(), { type: 'bearer' })
+        .auth(contexto.token(papel), { type: 'bearer' })
         .send({ email: 'outro@example.com' })
         .expect(409);
     });
   } else {
+    it('GET sem :id responde 404, pois não há listagem de clientes', async () => {
+      await request(contexto.app.getHttpServer())
+        .get(rota)
+        .auth(contexto.token(papel), { type: 'bearer' })
+        .expect(404);
+    });
+
+    it('nega a outro cliente o acesso aos dados de quem não é ele', async () => {
+      for (const metodo of ['get', 'patch', 'delete'] as const) {
+        const resposta = await request(contexto.app.getHttpServer())
+          [metodo](`${rota}/${ID}`)
+          .auth(contexto.token(Role.CLIENTE, 'outro-usuario'), { type: 'bearer' })
+          .send({})
+          .expect(403);
+        expect(resposta.body.message).toBe('Você só pode acessar os seus próprios dados.');
+      }
+      expect(mocks.manager.save).not.toHaveBeenCalled();
+      expect(mocks.usuarioRepository.delete).not.toHaveBeenCalled();
+    });
+
+    it.each([Role.GESTOR, Role.PROFISSIONAL])(
+      'nega todas as operações protegidas ao perfil %s',
+      async (role) => {
+        for (const metodo of ['get', 'patch', 'delete'] as const) {
+          await request(contexto.app.getHttpServer())
+            [metodo](`${rota}/${ID}`)
+            .auth(contexto.token(role), { type: 'bearer' })
+            .send({})
+            .expect(403);
+        }
+        expect(mocks.repository.findOne).not.toHaveBeenCalled();
+        expect(mocks.manager.save).not.toHaveBeenCalled();
+      },
+    );
+
     it.each(['email', 'cpf'])('POST retorna 409 para %s duplicado', async (campo) => {
       mocks.usuarioRepository.findOne.mockImplementation(async (opcoes: unknown) => {
         const where = (opcoes as { where: Record<string, unknown> }).where;
@@ -255,7 +297,7 @@ describe.each([
       );
       await request(contexto.app.getHttpServer())
         .patch(`${rota}/${ID}`)
-        .auth(contexto.token(), { type: 'bearer' })
+        .auth(contexto.token(papel), { type: 'bearer' })
         .send({ email: 'outro@example.com' })
         .expect(409);
       expect(mocks.runner.rollbackTransaction).toHaveBeenCalledTimes(1);
@@ -265,7 +307,7 @@ describe.each([
       mocks.manager.findOne.mockResolvedValueOnce(null);
       await request(contexto.app.getHttpServer())
         .patch(`${rota}/${ID}`)
-        .auth(contexto.token(), { type: 'bearer' })
+        .auth(contexto.token(papel), { type: 'bearer' })
         .send({ nome: 'Maria' })
         .expect(404);
     });
@@ -273,7 +315,7 @@ describe.each([
     const edicaoComFoto = (foto: Buffer, contentType = 'image/png') =>
       request(contexto.app.getHttpServer())
         .patch(`${rota}/${ID}`)
-        .auth(contexto.token(), { type: 'bearer' })
+        .auth(contexto.token(papel), { type: 'bearer' })
         .field('nome', 'Maria')
         .attach('foto', foto, { filename: 'foto.png', contentType });
 
@@ -295,7 +337,7 @@ describe.each([
     it('PATCH ignora o antigo fotoPerfil em base64', async () => {
       await request(contexto.app.getHttpServer())
         .patch(`${rota}/${ID}`)
-        .auth(contexto.token(), { type: 'bearer' })
+        .auth(contexto.token(papel), { type: 'bearer' })
         .send({ fotoPerfil: 'Zm90bw==' })
         .expect(200);
       expect(mocks.manager.update).not.toHaveBeenCalled();
