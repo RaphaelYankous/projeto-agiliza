@@ -97,12 +97,19 @@ describe('EmailService', () => {
   it.each([401, 500])(
     'devolve false sem lançar erro quando o SendGrid responde %i',
     async (status) => {
-      fetchSimulado.mockResolvedValue({ ok: false, status });
+      fetchSimulado.mockResolvedValue({
+        ok: false,
+        status,
+        text: async () => 'detalhes do SendGrid',
+      });
       const service = montarServico(configCompleta);
 
       await expect(service.enviarAgendamentoCriado(dados)).resolves.toBe(false);
 
       expect(erros).toHaveBeenCalledWith(expect.stringContaining(`HTTP ${status}`));
+      expect(erros).toHaveBeenCalledWith(
+        expect.stringContaining('Detalhes: detalhes do SendGrid'),
+      );
     },
   );
 
@@ -120,7 +127,7 @@ describe('EmailService', () => {
     const service = montarServico(configCompleta);
 
     await service.enviarAgendamentoCriado(dados);
-    fetchSimulado.mockResolvedValue({ ok: false, status: 401 });
+    fetchSimulado.mockResolvedValue({ ok: false, status: 401, text: async () => 'não autorizado' });
     await service.enviarAgendamentoCriado(dados);
 
     const registros = [...avisos.mock.calls, ...erros.mock.calls].flat().join(' ');
