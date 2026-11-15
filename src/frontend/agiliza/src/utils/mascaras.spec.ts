@@ -5,6 +5,7 @@ import {
   mascararInteiro,
   mascararMoeda,
   mascararTelefone,
+  somenteAlfanumericos,
   somenteDigitos,
 } from './mascaras'
 
@@ -62,5 +63,30 @@ describe('mascararInteiro', () => {
 describe('mascararCnpj', () => {
   it('formata o CNPJ completo', () => {
     expect(mascararCnpj('11222333000181')).toBe('11.222.333/0001-81')
+  })
+
+  it('formata o CNPJ alfanumérico e converte as letras para maiúsculas', () => {
+    expect(mascararCnpj('12abc34501de35')).toBe('12.ABC.345/01DE-35')
+  })
+
+  it.each([
+    ['1', '1'],
+    ['123', '12.3'],
+    ['12345', '12.345'],
+    ['123456', '12.345.6'],
+    ['123456789', '12.345.678/9'],
+    ['1234567800019', '12.345.678/0001-9'],
+  ])('formata o CNPJ parcial %s', (valor, esperado) => {
+    expect(mascararCnpj(valor)).toBe(esperado)
+  })
+
+  it('descarta símbolos e para em 14 caracteres', () => {
+    expect(mascararCnpj('12.ABC.345/01DE-35-99')).toBe('12.ABC.345/01DE-35')
+  })
+})
+
+describe('somenteAlfanumericos', () => {
+  it('remove a máscara e converte para maiúsculas', () => {
+    expect(somenteAlfanumericos('12.abc.345/01de-35')).toBe('12ABC34501DE35')
   })
 })

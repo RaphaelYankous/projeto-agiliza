@@ -3,9 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { AVISO_FOTO_NAO_SALVA } from '../../services/estabelecimentoService'
 import { arquivoPng, estabelecimentoGestor } from '../../test/dados'
-import { DADOS_PREENCHIDOS, preencherEstabelecimento } from '../../test/formularioEstabelecimento'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
 import { API, servidor } from '../../test/servidor'
 import { EditarEstabelecimento } from './EditarEstabelecimento'
@@ -15,6 +13,7 @@ function renderizar(estabelecimento?: ReturnType<typeof estabelecimentoGestor>) 
     <>
       <Route path="/gestor/editar-estabelecimento" element={<EditarEstabelecimento />} />
       <Route path="/gestor" element={<PaginaAtual nome="Painel" />} />
+      <Route path="/gestor/criar-estabelecimento" element={<PaginaAtual nome="Cadastro" />} />
     </>,
     { rota: { pathname: '/gestor/editar-estabelecimento', state: estabelecimento ? { estabelecimento } : undefined } },
   )
@@ -34,6 +33,12 @@ describe('Tela Editar estabelecimento', () => {
     expect(screen.getByRole('heading', { name: 'Editar Estabelecimento' })).toBeInTheDocument()
     expect(screen.getByLabelText('Nome fantasia')).toHaveValue('Barbearia do Pedro')
     expect(screen.getByLabelText('Latitude')).toHaveValue('-19.92')
+    expect(screen.getByLabelText('CNPJ')).toHaveValue('11.222.333/0001-81')
+    expect(screen.getByLabelText('Telefone')).toHaveValue('(31) 98888-1001')
+    expect(screen.getByLabelText('Horário de abertura')).toHaveValue('09:00')
+    expect(screen.getByLabelText('Horário de fechamento')).toHaveValue('19:00')
+    expect(screen.getByRole('checkbox', { name: 'Participa do programa de fidelidade' })).toBeChecked()
+    expect(screen.getByLabelText('Descrição (opcional)')).toHaveValue('Cortes clássicos.')
     expect(screen.getByRole('checkbox', { name: 'Segunda' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Domingo' })).not.toBeChecked()
     expect(screen.getByRole('img', { name: 'Prévia da foto principal do estabelecimento' })).toHaveAttribute(
@@ -43,7 +48,7 @@ describe('Tela Editar estabelecimento', () => {
     expect(screen.getByRole('button', { name: 'Trocar foto principal' })).toBeInTheDocument()
   })
 
-  it('salva as alterações e volta para o painel', async () => {
+  it('salva todos os campos, com horários sem segundos, e volta para o painel', async () => {
     let corpo: Record<string, unknown> | undefined
     servidor.use(
       http.patch(`${API}/estabelecimentos/est-1`, async ({ request }) => {
@@ -58,7 +63,21 @@ describe('Tela Editar estabelecimento', () => {
     await salvar()
 
     expect(await screen.findByText('Painel em /gestor')).toBeInTheDocument()
-    expect(corpo).toMatchObject({ nome: 'Barbearia Renovada', latitude: -19.92, diasFuncionamento: ['segunda', 'terca'] })
+    expect(corpo).toEqual({
+      nome: 'Barbearia Renovada',
+      razaoSocial: 'Pedro Dias Barbearia LTDA',
+      cnpj: '11222333000181',
+      email: 'contato@barbearia.com',
+      endereco: 'Av. Afonso Pena, 1500',
+      latitude: -19.92,
+      longitude: -43.94,
+      telefone: '31988881001',
+      horarioAbertura: '09:00',
+      horarioFechamento: '19:00',
+      diasFuncionamento: ['segunda', 'terca'],
+      fidelidade: true,
+      descricao: 'Cortes clássicos.',
+    })
   })
 
   it('troca a foto antes de salvar os dados', async () => {
@@ -97,7 +116,20 @@ describe('Tela Editar estabelecimento', () => {
     expect(screen.getByRole('button', { name: 'Escolher foto principal (opcional)' })).toBeInTheDocument()
   })
 
-  it('mostra um alerta quando a API recusa as alterações', async () => {
+  it('mostra no alerta a mensagem da API quando ela recusa as alterações', async () => {
+    servidor.use(
+      http.patch(`${API}/estabelecimentos/est-1`, () =>
+        HttpResponse.json({ message: 'O fechamento deve ser depois da abertura.' }, { status: 400 }),
+      ),
+    )
+    renderizar(estabelecimentoGestor())
+
+    await salvar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O fechamento deve ser depois da abertura.')
+  })
+
+  it('mostra a mensagem genérica quando a edição falha por outro motivo', async () => {
     servidor.use(http.patch(`${API}/estabelecimentos/est-1`, () => HttpResponse.json({}, { status: 500 })))
     renderizar(estabelecimentoGestor())
 
@@ -107,8 +139,8 @@ describe('Tela Editar estabelecimento', () => {
   })
 
   it.each([
-    ['CNPJ já cadastrado.', 'CNPJ'],
-    ['E-mail já cadastrado.', 'E-mail'],
+    ['Este CNPJ já está cadastrado.', 'CNPJ'],
+    ['Este e-mail já está cadastrado.', 'E-mail'],
   ])('mostra "%s" no campo %s', async (mensagem, campo) => {
     servidor.use(
       http.patch(`${API}/estabelecimentos/est-1`, () => HttpResponse.json({ message: mensagem }, { status: 409 })),
@@ -121,23 +153,9 @@ describe('Tela Editar estabelecimento', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Por favor, corrija os erros abaixo:')
   })
 
-  it('sem dados recebidos, funciona como cadastro de um estabelecimento novo', async () => {
-    let corpo: unknown
-    servidor.use(
-      http.post(`${API}/estabelecimentos`, async ({ request }) => {
-        corpo = await request.json()
-        return HttpResponse.json({ id: 'novo' }, { status: 201 })
-      }),
-      http.patch(`${API}/estabelecimentos/novo/foto`, () => HttpResponse.json({}, { status: 500 })),
-    )
+  it('sem dados recebidos, vai para o cadastro', async () => {
     renderizar()
 
-    expect(screen.getByRole('heading', { name: 'Criar Estabelecimento' })).toBeInTheDocument()
-    await userEvent.upload(screen.getByLabelText('Escolher foto principal (opcional)', { selector: 'input' }), arquivoPng())
-    await preencherEstabelecimento()
-    await userEvent.click(screen.getByRole('button', { name: 'Criar estabelecimento' }))
-
-    expect(await screen.findByText(`Painel em /gestor com o aviso: ${AVISO_FOTO_NAO_SALVA}`)).toBeInTheDocument()
-    expect(corpo).toEqual(DADOS_PREENCHIDOS)
+    expect(await screen.findByText('Cadastro em /gestor/criar-estabelecimento')).toBeInTheDocument()
   })
 })

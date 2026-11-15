@@ -1,0 +1,82 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-color);
+}
+
+.fieldset {
+  border: 1px solid var(--border-color, #ccc);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 0;
+}
+
+.legend {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 8px;
+}
+
+.diasGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.checkbox:hover {
+  background-color: var(--color-bg, #f5f5f5);
+}
+
+.checkbox input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-coral, #e85d4c);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rotulo {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.descricao {
+  min-height: 96px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--color-text);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.descricao:focus {
+  border-color: var(--color-navy);
+  box-shadow: 0 0 0 3px rgba(7, 47, 59, 0.12);
+}

@@ -80,7 +80,7 @@ describe('Tela Criar estabelecimento', () => {
     expect(screen.getByText('Horário de abertura é obrigatório')).toBeInTheDocument()
   })
 
-  it('cria o estabelecimento com CNPJ e telefone só com números e volta para o painel', async () => {
+  it('cria o estabelecimento com CNPJ e telefone sem máscara e volta para o painel', async () => {
     let corpo: unknown
     servidor.use(
       http.post(`${API}/estabelecimentos`, async ({ request }) => {
@@ -91,7 +91,8 @@ describe('Tela Criar estabelecimento', () => {
     await renderizar()
 
     await preencherEstabelecimento()
-    expect(screen.getByLabelText('CNPJ')).toHaveValue('11222333000181')
+    expect(screen.getByLabelText('CNPJ')).toHaveValue('11.222.333/0001-81')
+    expect(screen.getByLabelText('Telefone')).toHaveValue('(31) 98888-1001')
     await criar()
 
     expect(await screen.findByText('Painel em /gestor')).toBeInTheDocument()
@@ -143,20 +144,34 @@ describe('Tela Criar estabelecimento', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('A foto deve ser um arquivo JPG, PNG ou WebP válido.')
   })
 
-  it('mostra um alerta quando a API recusa o cadastro', async () => {
-    servidor.use(http.post(`${API}/estabelecimentos`, () => HttpResponse.json({}, { status: 400 })))
+  it('mostra no alerta a mensagem da API quando ela recusa os dados', async () => {
+    servidor.use(
+      http.post(`${API}/estabelecimentos`, () =>
+        HttpResponse.json({ message: ['O horário de abertura deve estar no formato HH:MM.'] }, { status: 400 }),
+      ),
+    )
+    await renderizar()
+
+    await preencherEstabelecimento()
+    await criar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O horário de abertura deve estar no formato HH:MM.')
+    expect(screen.getByRole('button', { name: 'Criar estabelecimento' })).toBeEnabled()
+  })
+
+  it('mostra a mensagem genérica quando o cadastro falha por outro motivo', async () => {
+    servidor.use(http.post(`${API}/estabelecimentos`, () => HttpResponse.json({}, { status: 500 })))
     await renderizar()
 
     await preencherEstabelecimento()
     await criar()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível salvar o estabelecimento. Tente novamente.')
-    expect(screen.getByRole('button', { name: 'Criar estabelecimento' })).toBeEnabled()
   })
 
   it.each([
-    ['CNPJ já cadastrado.', 'CNPJ'],
-    ['E-mail já cadastrado.', 'E-mail'],
+    ['Este CNPJ já está cadastrado.', 'CNPJ'],
+    ['Este e-mail já está cadastrado.', 'E-mail'],
   ])('mostra "%s" no campo %s', async (mensagem, campo) => {
     servidor.use(http.post(`${API}/estabelecimentos`, () => HttpResponse.json({ message: mensagem }, { status: 409 })))
     await renderizar()
