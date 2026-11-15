@@ -70,8 +70,8 @@ describe('EstabelecimentosService', () => {
   });
 
   it.each([
-    ['IDX_estabelecimentos_cnpj', 'CNPJ já cadastrado.'],
-    ['IDX_estabelecimentos_email', 'E-mail já cadastrado.'],
+    ['IDX_estabelecimentos_cnpj', 'Este CNPJ já está cadastrado.'],
+    ['IDX_estabelecimentos_email', 'Este e-mail já está cadastrado.'],
   ])('traduz a duplicidade de %s no cadastro e na edição', async (indice, mensagem) => {
     const { service, repository } = montar();
     repository.save.mockRejectedValueOnce(erroDuplicidade(indice));
@@ -82,6 +82,50 @@ describe('EstabelecimentosService', () => {
       expect(erro).toBeInstanceOf(ConflictException);
       expect(erro.message).toBe(mensagem);
     }
+  });
+
+  it('grava o CNPJ em maiúsculas no cadastro e na edição', async () => {
+    const { service, repository, registro } = montar();
+    await service.create({ ...dadosEstabelecimento, cnpj: '12abc34501de35' });
+    expect(repository.create).toHaveBeenCalledWith({
+      ...dadosEstabelecimento,
+      cnpj: '12ABC34501DE35',
+    });
+    await service.update(ESTABELECIMENTO_ID, ID, { cnpj: '12abc34501de35' });
+    expect(registro.cnpj).toBe('12ABC34501DE35');
+  });
+
+  it.each(['18:00', '17:59'])(
+    'recusa cadastro com fechamento %s e abertura 18:00 sem gravar',
+    async (horarioFechamento) => {
+      const { service, repository } = montar();
+      const erro = await service
+        .create({ ...dadosEstabelecimento, horarioAbertura: '18:00', horarioFechamento })
+        .catch((e) => e);
+      expect(erro).toBeInstanceOf(BadRequestException);
+      expect(erro.message).toBe('O fechamento deve ser depois da abertura.');
+      expect(repository.save).not.toHaveBeenCalled();
+    },
+  );
+
+  it('recusa edição só da abertura quando ela não fica antes do fechamento salvo', async () => {
+    const { service, repository, registro } = montar();
+    Object.assign(registro, { horarioAbertura: '09:00:00', horarioFechamento: '18:00:00' });
+    const erro = await service
+      .update(ESTABELECIMENTO_ID, ID, { horarioAbertura: '18:00' })
+      .catch((e) => e);
+    expect(erro).toBeInstanceOf(BadRequestException);
+    expect(erro.message).toBe('O fechamento deve ser depois da abertura.');
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('aceita edição só do fechamento depois da abertura salva', async () => {
+    const { service, repository, registro } = montar();
+    Object.assign(registro, { horarioAbertura: '09:00:00', horarioFechamento: '18:00:00' });
+    await service.update(ESTABELECIMENTO_ID, ID, { horarioFechamento: '09:01' });
+    expect(repository.save).toHaveBeenCalledWith(
+      expect.objectContaining({ horarioFechamento: '09:01' }),
+    );
   });
 
   it('lista estabelecimentos e aceita catálogo vazio', async () => {

@@ -18,7 +18,7 @@ export const dadosPessoa = {
 export const dadosEstabelecimento = {
   nome: 'Barbearia Central',
   razaoSocial: 'Barbearia Central LTDA',
-  cnpj: '12345678000190',
+  cnpj: '12345678000195',
   email: 'contato@example.com',
   endereco: 'Rua Central, 10',
   latitude: -19.9,
