@@ -49,9 +49,6 @@ export function MenuUsuario() {
 
       {aberto && (
         <div id={menuId} className={styles.menu} role="menu" aria-label="Menu do usuário">
-          <p className={styles.email} title={usuario.email}>
-            {usuario.email}
-          </p>
           {caminhoPerfil ? (
             <Link to={caminhoPerfil} role="menuitem" className={styles.item} onClick={fechar}>
               <Icone nome="pessoa" tamanho={18} />
