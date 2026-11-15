@@ -60,6 +60,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37c** | `T3.6` | `ATV3.2` | Testes da Agenda da equipe com Vitest, React Testing Library e MSW: carregamento, miniagendas, seleção de profissional, alteração de data e erro (4 testes) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web — hospedagem estática com *rewrite* para o React Router, pipeline com `npm ci`, lint, testes e build, e `VITE_API_URL` por ambiente (commit `6fb653c`) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automação-de-builds) | [x] |
 | **H37b** | `T3.2` | `ATV3.1` | Wireframes da landing page (issue #267) — versões "Sou cliente" e "Tenho um estabelecimento" no computador e no celular, com as seções numeradas, legenda e proposta de textos de cada seção | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 1.2](#12-wireframes-da-landing-page) | [x] |
+| **H37b** | `T3.2` | `ATV3.1` | Wireframes do fluxo de fidelidade (issue #264) — lista de estabelecimentos com saldo, tela de prêmios com **Resgatar** e **Faltam X pts**, modal de resgate e comprovante, além do painel `/gestor/fidelidade` com criar, editar e excluir prêmio, incluindo os estados vazio, programa pausado, fidelidade desligada e ausência de serviços | Vinícius Claret Nunes | `ViniciusClaretNunes` | `✔️ Entregue` | [Seção 1.3](#13-wireframes-do-fluxo-de-fidelidade) | [x] |
 
 ---
 
@@ -144,6 +145,94 @@ Textos comuns aos dois perfis:
 *   **Profissional:** "É profissional? Você não precisa criar conta. O gestor do estabelecimento cadastra o seu acesso: é só entrar com o e-mail e a senha que ele passou." Link: **Entrar como profissional**.
 
 Os textos completos de cada seção, incluindo as colunas "Sem × Com o Agiliza" e as respostas das perguntas frequentes, ficam em `pages/Landing/conteudo.ts`, junto com a implementação da landing (issue #266).
+
+## 1.3. Wireframes do fluxo de fidelidade
+
+Wireframes do fluxo de fidelidade por **prêmios** (issue [#264](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/264)), no computador (1440px). O desenho segue a identidade da seção 1.1 e usa a mesma linguagem das telas já implementadas: lista de cartões, formulários em modal, avisos em faixa e o dourado para tudo que é fidelidade.
+
+O tema desta etapa é o **resgate de prêmios**: o cliente vê o saldo que tem em cada estabelecimento, entra nos prêmios daquele estabelecimento, resgata o que já alcança e recebe um comprovante; o gestor cadastra, edita e exclui esses prêmios. As telas de **prêmios, resgate e comprovante ainda não existem no código** (dependem das issues #259, #262 e #263) e por isso são uma **proposta de desenho** — o que já está implementado e foi reaproveitado está listado nas observações.
+
+**Telas do cliente:**
+
+<details>
+<summary><strong>Computador — cliente (3 partes)</strong></summary>
+
+<img width="900" alt="Wireframe da lista de estabelecimentos com saldo de pontos: programa com 320 pts, estado vazio e programa pausado" src="img/fidelidade-cliente-1.png" />
+
+<img width="900" alt="Wireframe dos prêmios de um estabelecimento: saldo de 320 pts no topo, prêmios de 200 e 300 pts com o botão Resgatar e prêmios de 400 e 600 pts com Faltam 80 pts e Faltam 280 pts" src="img/fidelidade-cliente-2.png" />
+
+<img width="900" alt="Wireframe do modal de confirmação do resgate e da mensagem de sucesso com o comprovante do prêmio" src="img/fidelidade-cliente-3.png" />
+
+</details>
+
+**Telas do gestor:**
+
+<details>
+<summary><strong>Computador — gestor (2 partes)</strong></summary>
+
+<img width="900" alt="Wireframe do painel de fidelidade do gestor: lista de prêmios com editar e excluir, aviso de fidelidade desligada e Novo prêmio desabilitado sem serviços" src="img/fidelidade-gestor-1.png" />
+
+<img width="900" alt="Wireframe dos modais de novo prêmio, editar prêmio e confirmação de exclusão" src="img/fidelidade-gestor-2.png" />
+
+</details>
+
+**Telas e o que cada uma mostra:**
+
+| Imagem | Tela | Conteúdo |
+| :--- | :--- | :--- |
+| `fidelidade-cliente-1.png` | Meus pontos | **1.** Lista de estabelecimentos com foto, nome e saldo (**320 pts**) e a ação **Ver prêmios**. **2.** Estado vazio (**Nenhum ponto ainda**) com o atalho para a busca. **3.** Programa **pausado**, com o saldo guardado e o aviso de que os prêmios voltam quando a fidelidade for reativada |
+| `fidelidade-cliente-2.png` | Prêmios do estabelecimento | **4.** Saldo no topo (**320 pts**) e a lista de prêmios: **200 pts** e **300 pts** com **Resgatar**; **400 pts** com **Faltam 80 pts** e **600 pts** com **Faltam 280 pts**, desabilitados |
+| `fidelidade-cliente-3.png` | Resgate | **5.** Modal **Resgatar prêmio?** com o prêmio, o estabelecimento, o saldo de hoje e o saldo depois do resgate. **6.** Mensagem **Resgate confirmado** com o comprovante (prêmio, estabelecimento, data e hora, pontos usados, saldo restante e código) |
+| `fidelidade-gestor-1.png` | `/gestor/fidelidade` | **7.** Lista de prêmios com **Editar** e **Excluir** e a ação **+ Novo prêmio**. **8.** Aviso de **fidelidade desligada**, com os prêmios pausados. **9.** Sem serviços cadastrados: **+ Novo prêmio** desabilitado e o convite para cadastrar um serviço |
+| `fidelidade-gestor-2.png` | Prêmios do gestor | **10.** Modal **Novo prêmio** com serviço, desconto e pontos necessários. **11.** Modal **Editar prêmio** com os mesmos campos preenchidos. **12.** Confirmação de **exclusão** do prêmio |
+
+**Como os critérios da issue aparecem:**
+
+| Critério | Onde está |
+| :--- | :--- |
+| Lista de estabelecimentos com foto, nome e saldo | Imagem 1, painel 1 (três estabelecimentos com **320**, **160** e **80 pts**) |
+| Lista vazia (cliente sem pontos) | Imagem 1, painel 2 — **Nenhum ponto ainda** e **Buscar estabelecimentos** |
+| Programa pausado | Imagem 1, painel 3 — selo **Programa pausado**, saldo guardado e aviso em amarelo |
+| Saldo no topo da tela de prêmios | Imagem 2 — cartão dourado **Seu saldo aqui · 320 pts** |
+| Prêmios alcançáveis com **Resgatar** | Imagem 2 — **R$ 10 de desconto** (200 pts) e **Barba grátis** (300 pts) |
+| Prêmios não alcançáveis com **Faltam X pts** | Imagem 2 — **Corte grátis** (400 pts, faltam 80) e **Combo corte + barba** (600 pts, faltam 280) |
+| Modal de confirmação do resgate | Imagem 3, painel 1 — prêmio, estabelecimento, saldo antes e depois, **Cancelar** e **Confirmar resgate** |
+| Mensagem de sucesso com comprovante | Imagem 3, painel 2 — **Resgate confirmado** e o comprovante com código |
+| Painel `/gestor/fidelidade` com prêmios, editar e excluir | Imagem 4, painel 1 |
+| Aviso de fidelidade desligada | Imagem 4, painel 2 — **Fidelidade desligada** e prêmios **Pausado** |
+| **Novo prêmio** desabilitado sem serviços | Imagem 4, painel 3 — botão acinzentado e aviso **Cadastre um serviço antes de criar um prêmio** |
+| Modal de criar/editar prêmio (serviço, desconto, pontos) | Imagem 5, painéis 1 e 2 |
+| Confirmação antes de excluir | Imagem 5, painel 3 |
+
+**Proposta de textos:**
+
+| Elemento | Texto |
+| :--- | :--- |
+| Título e subtítulo da lista | Meus pontos · "Saldo do programa de fidelidade em cada estabelecimento." |
+| Ação do estabelecimento | Ver prêmios › |
+| Estado vazio | Nenhum ponto ainda · "Os pontos aparecem aqui quando você concluir um atendimento em um estabelecimento com fidelidade." |
+| Selo e aviso de programa pausado | Programa pausado · "Este programa está pausado. Seus 320 pts continuam guardados e os prêmios voltam a aparecer quando o estabelecimento reativar a fidelidade." |
+| Saldo na tela de prêmios | Seu saldo aqui · "Pontos disponíveis para resgate" |
+| Prêmio alcançável | Resgatar |
+| Prêmio não alcançável | Faltam 80 pts · Faltam 280 pts |
+| Regra dos botões | O botão **Resgatar** aparece só quando o saldo cobre o prêmio. Os demais mostram quanto falta e ficam desabilitados. |
+| Confirmação do resgate | Resgatar prêmio? · "Confira os dados antes de confirmar. Os pontos são descontados na hora." · **Confirmar resgate** / **Cancelar** |
+| Resgate concluído | Resgate confirmado · "Apresente o comprovante no estabelecimento para usar o prêmio." |
+| Título e subtítulo do gestor | Fidelidade · "Prêmios que os clientes podem resgatar com pontos." |
+| Estado do programa | Programa ativo · Programa desligado |
+| Aviso de fidelidade desligada | "Fidelidade desligada. Os clientes não veem os prêmios nem acumulam pontos. Ative o programa para voltar a aparecer." |
+| Sem serviços | "Cadastre um serviço antes de criar um prêmio. O prêmio é vinculado a um serviço do estabelecimento." |
+| Formulário do prêmio | Serviço · Desconto · Pontos necessários · **Salvar prêmio** / **Salvar alterações** |
+| Exclusão | Excluir prêmio · "Excluir o prêmio “R$ 10 de desconto”? Ele deixa de aparecer para os clientes." · "Resgates já feitos não são afetados: o comprovante continua valendo." |
+
+**Observações:**
+
+*   **Nada de prêmios ou resgate existe no código hoje**: a busca por `prêmio` no frontend e no backend não retorna nada, e as rotas de fidelidade só creditam e somam pontos. As telas acima são a proposta visual das issues #259, #262 e #263 e não descrevem funcionalidade entregue.
+*   O que **já existe** e foi reaproveitado: `fidelidade` no estabelecimento (Painel e busca), `pontoFidelidade` por serviço, o crédito apenas na conclusão do atendimento e o total de pontos do cliente em `GET /api/meu-perfil-cliente/fidelidade` (que devolve `pontos` e `meta`).
+*   O saldo **por estabelecimento** da imagem 1 já é gravado em `ClienteEstabelecimento`, mas a API ainda expõe só o total do cliente; a lista por estabelecimento depende de #263.
+*   A rota do gestor é a definida na issue, `/gestor/fidelidade`. A tela do cliente aparece como **Meus pontos** porque ainda não há rota implementada para ela.
+*   Conforme o escopo da issue, esta seção **não substitui a tela 9 da Etapa 1** (perfil com fidelidade) e **não cobre o aplicativo móvel**, que fica na issue #265. A meta de 400 pontos usada nos exemplos é a constante provisória `META_RESGATE_PONTOS` em [`fidelidade.constants.ts`](../src/backend/agiliza-api/src/fidelidade/fidelidade.constants.ts).
+*   Os dados são fictícios (Ana Souza, Barbearia Agiliza, prêmios de 200 a 600 pts). Como na seção 1.2, fotos, logo e avatar aparecem como blocos tracejados, e as telas usam os tokens do `global.css` (azul-marinho, coral, dourado e superfícies claras).
 
 ---
 
