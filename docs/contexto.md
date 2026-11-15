@@ -925,57 +925,77 @@ Tela de entrada do perfil Gestor (RF-002): cartões de resumo do dia seguidos de
 
 Transição em pilha a partir do Painel (voltar no cabeçalho); formulário com campos de texto, dois seletores de horário lado a lado e chips de dia da semana com multi-seleção; botão `Salvar alterações` fixo na base, com a mesma folga de respiro das demais telas.
 
-### Wireframes do fluxo de fidelidade
+**15. Fidelidade – Estabelecimentos**
 
-Wireframes das telas de fidelidade do app (issue [#265](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/265)), em tela de celular de 375px. Eles servem de base para as issues de implementação do app e cobrem as mesmas funcionalidades do web: o cliente vê o saldo em cada estabelecimento e resgata prêmios, e o gestor cadastra, edita e exclui os prêmios do seu estabelecimento (regras nas issues [#262](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/262) e [#263](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/263)).
+<img width="220" height="463" alt="Tela 15 - Fidelidade/Estabelecimentos" src="img/15-fidelidade-estabelecimentos.png">
 
-As cores seguem o tema do app, que reproduz os tokens do `global.css` do web: azul-marinho no cabeçalho, coral nas ações principais e dourado em tudo que é fidelidade. As telas não mostram barra de abas nem menu lateral, porque o tipo de navegação do app ainda está em aberto; cada tela tem só o cabeçalho com título e, quando abre em pilha, a seta de voltar. Os números marcados nas imagens são próprios deste fluxo e não seguem a numeração das telas 1 a 14.
+Tela de entrada da fidelidade do Cliente (RF-014): cada estabelecimento com vínculo aparece num card com foto, nome e saldo, inclusive com 0 pts. Não há total geral, já que os pontos só valem onde foram ganhos. O selo "Programa pausado" marca o estabelecimento que desligou a fidelidade, e o card inteiro é alvo de toque para abrir os prêmios em pilha. Como a forma de chegar a esta tela (abas ou menu lateral) ainda não foi definida, o wireframe não mostra a navegação principal.
 
-**Telas do cliente:**
+**16. Fidelidade – Sem Pontos**
 
-<details>
-<summary><strong>Celular — cliente (3 partes)</strong></summary>
+<img width="220" height="463" alt="Tela 16 - Fidelidade/Sem pontos" src="img/16-fidelidade-sem-pontos.png">
 
-<img width="700" alt="Wireframe da lista de estabelecimentos com o saldo de pontos de cada um, incluindo um programa pausado, e do estado vazio" src="img/fidelidade-app-cliente-1.png" />
+Estado vazio da Tela 15: ícone de presente e o aviso de que os pontos aparecem depois do primeiro atendimento concluído num estabelecimento com programa de fidelidade.
 
-<img width="700" alt="Wireframe dos prêmios de um estabelecimento com saldo de 320 pts, dois prêmios com Resgatar e dois com Faltam 80 pts e Faltam 280 pts, e da tela de um programa pausado" src="img/fidelidade-app-cliente-2.png" />
+**17. Prêmios do Estabelecimento**
 
-<img width="700" alt="Wireframe da confirmação do resgate em bottom sheet e da tela de prêmios com o comprovante do resgate e o saldo atualizado" src="img/fidelidade-app-cliente-3.png" />
+<img width="220" height="463" alt="Tela 17 - Prêmios do estabelecimento" src="img/17-premios-do-estabelecimento.png">
 
-</details>
+Transição em pilha a partir da Tela 15 (voltar no cabeçalho), com o cartão dourado do saldo no topo. Os prêmios que o saldo alcança têm o botão `Resgatar` à direita do card, ao alcance do polegar; os demais aparecem esmaecidos, com "Faltam X pts" no lugar do botão.
 
-**Telas do gestor:**
+**18. Prêmios – Programa Pausado**
 
-<details>
-<summary><strong>Celular — gestor (2 partes)</strong></summary>
+<img width="220" height="463" alt="Tela 18 - Prêmios/Programa pausado" src="img/18-programa-pausado.png">
 
-<img width="900" alt="Wireframe da lista de prêmios do gestor com editar e excluir, do aviso de fidelidade desligada e do Novo prêmio desabilitado sem serviços" src="img/fidelidade-app-gestor-1.png" />
+Mesma tela quando o estabelecimento desligou a fidelidade: o saldo continua visível, em cinza, e um aviso explica que os pontos ficam guardados até o programa voltar. Os prêmios não aparecem.
 
-<img width="900" alt="Wireframe das telas de novo prêmio com mensagens de validação, de edição do prêmio e da confirmação de exclusão em bottom sheet" src="img/fidelidade-app-gestor-2.png" />
+**19. Confirmação do Resgate**
 
-</details>
+<img width="220" height="463" alt="Tela 19 - Confirmação do resgate" src="img/19-confirmar-resgate.png">
 
-| Imagem | Nº | Tela | Conteúdo |
-| :--- | :---: | :--- | :--- |
-| `fidelidade-app-cliente-1.png` | 1 | Fidelidade | Estabelecimentos com vínculo, cada um com foto, nome e saldo, inclusive com **0 pts**. Um deles tem o selo **Programa pausado**. Não há total geral, porque os pontos só valem onde foram ganhos |
-| | 2 | Fidelidade (vazia) | **Nenhum ponto ainda**, com a explicação de que os pontos aparecem depois do primeiro atendimento concluído num estabelecimento com fidelidade |
-| `fidelidade-app-cliente-2.png` | 3 | Prêmios do estabelecimento | Saldo no topo (**320 pts**). Os prêmios de **150** e **200 pts** têm **Resgatar**; os de **400** e **600 pts** aparecem desabilitados, com **Faltam 80 pts** e **Faltam 280 pts** |
-| | 4 | Prêmios (programa pausado) | Saldo guardado e o aviso de que o programa está pausado. Os prêmios não aparecem |
-| `fidelidade-app-cliente-3.png` | 5 | Confirmação do resgate | Bottom sheet com estabelecimento, serviço, desconto, pontos gastos e saldo depois do resgate, e os botões **Confirmar resgate** e **Cancelar** |
-| | 6 | Resgate confirmado | O cliente continua nos prêmios. No topo fica o comprovante (estabelecimento, serviço, desconto, pontos usados, data e hora) com **Apresente este comprovante no balcão**, até ele fechar o cartão. O saldo cai para **120 pts** e os prêmios são recalculados |
-| `fidelidade-app-gestor-1.png` | 7 | Fidelidade (gestor) | Prêmios com serviço, desconto e pontos, os botões de editar e excluir e a ação **Novo prêmio** |
-| | 8 | Fidelidade desligada | Aviso no topo de que os clientes não veem os prêmios, com o link **Editar estabelecimento**. A lista e os botões continuam funcionando |
-| | 9 | Sem serviços | **Novo prêmio** desabilitado e o aviso para cadastrar um serviço antes, com o link **Ir para Serviços** |
-| `fidelidade-app-gestor-2.png` | 10 | Novo prêmio | Tela em pilha com a escolha do serviço, o desconto (%) e os pontos para resgate, mostrando as mensagens de validação embaixo dos campos e o botão **Salvar prêmio** fixo na base |
-| | 11 | Editar prêmio | A mesma tela com os dados do prêmio preenchidos e o botão **Salvar alterações** |
-| | 12 | Excluir prêmio | Bottom sheet com os dados do prêmio e os botões **Excluir prêmio** e **Cancelar** |
+Abre como bottom sheet sobre os prêmios, com estabelecimento, serviço, desconto, pontos gastos e o saldo que vai sobrar. `Confirmar resgate` e `Cancelar` ficam empilhados na base; o toque no fundo escurecido e o voltar do Android também fecham sem resgatar.
 
-**Padrões de interação:**
+**20. Resgate Confirmado**
 
-*   **Confirmações em bottom sheet:** o resgate e a exclusão abrem um painel que sobe da base, com os dados em linhas e os botões ao alcance do polegar. O painel pode ser feito com o `Modal` do React Native (`transparent` e `animationType="slide"`), que funciona no Expo Go e no navegador e fecha por **Cancelar**, por toque no fundo e pelo botão voltar do Android.
-*   **Formulário do prêmio em tela cheia:** criar e editar abrem uma tela em pilha, como a de Dados do Estabelecimento (Tela 14). Desconto e pontos abrem o teclado numérico, e o botão de salvar fica fixo na base, acima do teclado.
-*   **Comprovante na própria tela:** os dados do resgate ficam visíveis na tela de prêmios, para o cliente mostrar no balcão mesmo que o e-mail do comprovante não chegue.
-*   Os dados são fictícios (Barbearia Agiliza, prêmios de 150 a 600 pts), e as fotos dos estabelecimentos aparecem como blocos tracejados.
+<img width="220" height="463" alt="Tela 20 - Resgate confirmado" src="img/20-resgate-confirmado.png">
+
+O cliente continua na tela de prêmios. No topo aparece o comprovante (estabelecimento, serviço, desconto, pontos usados, data e hora) com "Apresente este comprovante no balcão", que fica visível até ser fechado no X; logo abaixo vêm o saldo atualizado e os prêmios recalculados.
+
+**21. Fidelidade do Gestor**
+
+<img width="220" height="463" alt="Tela 21 - Fidelidade do gestor" src="img/21-fidelidade-gestor.png">
+
+Lista de prêmios do estabelecimento (RF-014), cada um com serviço, desconto e pontos, e os botões de editar e excluir no próprio card. `Novo prêmio` fica no topo, em largura total. Como na Tela 15, a navegação principal não aparece.
+
+**22. Fidelidade Desligada**
+
+<img width="220" height="463" alt="Tela 22 - Fidelidade desligada" src="img/22-fidelidade-desligada.png">
+
+Com a fidelidade desligada, um aviso no topo explica que os clientes não veem os prêmios e leva à edição do estabelecimento (Tela 14). A lista e os botões continuam funcionando, para o gestor deixar os prêmios prontos antes de ligar o programa.
+
+**23. Prêmios sem Serviços**
+
+<img width="220" height="463" alt="Tela 23 - Prêmios sem serviços" src="img/23-premio-sem-servicos.png">
+
+Sem serviços cadastrados, `Novo prêmio` fica desabilitado, e um aviso com o link "Ir para Serviços" explica que cada prêmio é um desconto num serviço do estabelecimento.
+
+**24. Novo Prêmio**
+
+<img width="220" height="463" alt="Tela 24 - Novo prêmio" src="img/24-novo-premio.png">
+
+Transição em pilha a partir da Tela 21 (voltar no cabeçalho). O serviço é escolhido numa lista de opções com o preço ao lado, e desconto e pontos abrem o teclado numérico. As mensagens de validação aparecem embaixo de cada campo, e `Salvar prêmio` fica fixo na base, acima do teclado.
+
+**25. Editar Prêmio**
+
+<img width="220" height="463" alt="Tela 25 - Editar prêmio" src="img/25-editar-premio.png">
+
+Mesma tela da 24, com os dados do prêmio preenchidos e o botão `Salvar alterações`.
+
+**26. Exclusão de Prêmio**
+
+<img width="220" height="463" alt="Tela 26 - Exclusão de prêmio" src="img/26-excluir-premio.png">
+
+Bottom sheet de confirmação sobre a lista, no mesmo padrão da Tela 19, com os dados do prêmio; `Excluir prêmio`, em vermelho, e `Cancelar` ficam empilhados na base.
 
 
 # 8. Referências Acadêmicas e de Engenharia
