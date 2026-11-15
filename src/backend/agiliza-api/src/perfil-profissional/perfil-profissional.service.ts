@@ -77,6 +77,15 @@ export class PerfilProfissionalService {
     return { foto: fotoPerfil(foto) };
   }
 
+  async removerFoto(usuarioId: string) {
+    const profissional = await this.profissional(usuarioId);
+    const resultado = await this.dataSource.manager.update(Usuario, { id: profissional.usuarioId }, {
+      fotoPerfil: null,
+    });
+    if (!resultado.affected) throw new NotFoundException('Perfil profissional não encontrado.');
+    return { foto: null };
+  }
+
   async avaliacoes(usuarioId: string) {
     const profissional = await this.profissional(usuarioId);
     const avaliacoes = await this.avaliacoesModel.find({ profissionalId: profissional.id })

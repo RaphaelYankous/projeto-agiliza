@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import {
-  consultarPerfil, consultarAvaliacoes, atualizarFoto, atualizarNome,
+  consultarPerfil, consultarAvaliacoes, atualizarFoto, atualizarNome, removerFoto,
   type PerfilProfissional as DadosPerfil, type AvaliacoesProfissional,
 } from '../../services/perfilProfissionalService'
 import { Icone } from '../../components/Icone'
@@ -33,6 +33,8 @@ export function PerfilProfissional() {
   const [salvando, setSalvando] = useState(false)
   const [erroEdicao, setErroEdicao] = useState('')
   const [enviandoFoto, setEnviandoFoto] = useState(false)
+  const [removendoFoto, setRemovendoFoto] = useState(false)
+  const [confirmandoRemocao, setConfirmandoRemocao] = useState(false)
   const [erroFoto, setErroFoto] = useState('')
 
   useEffect(() => {
@@ -85,8 +87,22 @@ export function PerfilProfissional() {
     }
   }
 
-  async function salvarNome(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault()
+  async function excluirFoto() {
+    setRemovendoFoto(true)
+    setErroFoto('')
+    try {
+      const atualizado = await removerFoto()
+      setPerfil((atual) => atual ? { ...atual, ...atualizado } : atual)
+      definirFoto(null)
+      setConfirmandoRemocao(false)
+    } catch {
+      setErroFoto('Não foi possível remover a foto. Tente novamente.')
+    } finally {
+      setRemovendoFoto(false)
+    }
+  }
+
+  async function salvarNome(evento: FormEvent<HTMLFormElement>) {    evento.preventDefault()
     if (!nome.trim() || !sobrenome.trim()) { setErroEdicao('Informe nome e sobrenome.'); return }
     setSalvando(true)
     setErroEdicao('')
@@ -111,13 +127,20 @@ export function PerfilProfissional() {
     {perfil && <>
       <div className={styles.resumo}>
         <div className={styles.fotoContainer}>
-          {perfil.foto ? <img className={styles.foto} src={perfil.foto} alt={`Foto de ${perfil.nome}`} /> :
-            <span className={styles.avatar} aria-hidden="true">{perfil.nome.charAt(0)}{perfil.sobrenome.charAt(0)}</span>}
-          <label className={styles.botaoFoto}>
-            {enviandoFoto ? 'Enviando...' : perfil.foto ? 'Alterar foto' : 'Adicionar foto'}
-            <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Selecionar foto do perfil"
-              disabled={enviandoFoto} onChange={(evento) => void selecionarFoto(evento)} />
-          </label>
+          <div className={styles.fotoComAcao}>
+            {perfil.foto ? <img className={styles.foto} src={perfil.foto} alt={`Foto de ${perfil.nome}`} /> :
+              <span className={styles.avatar} aria-hidden="true">{perfil.nome.charAt(0)}{perfil.sobrenome.charAt(0)}</span>}
+            <label className={styles.botaoFoto} title={perfil.foto ? 'Alterar foto' : 'Adicionar foto'} aria-busy={enviandoFoto}>
+              <span aria-hidden="true"><Icone nome="lapis" tamanho={16} /></span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Selecionar foto do perfil"
+                disabled={enviandoFoto} onChange={(evento) => void selecionarFoto(evento)} />
+            </label>
+            {perfil.foto && <button type="button" className={`${styles.botaoFoto} ${styles.botaoRemover}`}
+              title="Remover foto" aria-label="Remover foto" onClick={() => setConfirmandoRemocao(true)}>
+              <Icone nome="lixeira" tamanho={16} />
+            </button>}
+          </div>
+          {enviandoFoto && <span role="status" className={styles.enviando}>Enviando foto...</span>}
         </div>
         <div className={styles.info}>
           <div className={styles.linhaNome}><h2>{perfil.nome} {perfil.sobrenome}</h2>
@@ -154,13 +177,6 @@ export function PerfilProfissional() {
                   <span><strong className={styles.notaAvaliacao}><Icone nome="estrela" tamanho={14} preenchido />{avaliacao.nota}/5</strong><small>{avaliacao.comentario || 'Sem comentário'}</small></span>
                 </li>)}</ul>}
           </div>}
-          {[
-            ['Dados bancários', 'Em breve: você poderá informar seus dados para recebimentos.'],
-            ['Notificações', 'Em breve: você poderá escolher quais avisos deseja receber.'],
-            ['Ajuda', 'Indisponível: central de suporte ainda não configurada.'],
-          ].map(([titulo, descricao]) => <div key={titulo} className={[styles.opcao, styles.indisponivel].join(' ')}>
-            <span><strong>{titulo}</strong><small>{descricao}</small></span>
-          </div>)}
           <button type="button" className={styles.opcao} onClick={sairDaConta}>
             <span><strong>Sair</strong><small>Encerrar sessão</small></span><span aria-hidden="true"><Icone nome="seta-direita" /></span>
           </button>
@@ -180,6 +196,18 @@ export function PerfilProfissional() {
       {erroEdicao && <p role="alert" className={styles.erro}>{erroEdicao}</p>}
       <div className={styles.acoes}><button type="button" disabled={salvando} onClick={() => setEdicaoNome(false)}>Cancelar</button>
         <button type="submit" className={styles.salvar} disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</button></div>
+    </Modal>}
+
+    {confirmandoRemocao && <Modal
+      titulo="Remover foto"
+      className={styles.modal}
+      aoFechar={() => setConfirmandoRemocao(false)}
+      aoEnviar={(evento) => { evento.preventDefault(); void excluirFoto() }}
+      fechamentoBloqueado={removendoFoto}
+    >
+      <p>Deseja remover sua foto de perfil? As iniciais voltam a aparecer no lugar.</p>
+      <div className={styles.acoes}><button type="button" disabled={removendoFoto} onClick={() => setConfirmandoRemocao(false)}>Cancelar</button>
+        <button type="submit" className={styles.remover} disabled={removendoFoto}>{removendoFoto ? 'Removendo...' : 'Remover foto'}</button></div>
     </Modal>}
   </section>
 }
