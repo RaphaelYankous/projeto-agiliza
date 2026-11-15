@@ -136,12 +136,12 @@ describe('Aplicação: rotas e layout', () => {
     expect(lerToken()).toBeNull()
   })
 
-  it('abre o menu do usuário com o e-mail, o perfil e a opção de sair', async () => {
+  it('abre o menu do usuário com o perfil e a opção de sair, sem mostrar o e-mail', async () => {
     abrir('/', 'profissional')
 
     await userEvent.click(screen.getByRole('button', { name: 'Menu do usuário' }))
     const menu = screen.getByRole('menu', { name: 'Menu do usuário' })
-    expect(menu).toHaveTextContent('profissional@email.com')
+    expect(menu).not.toHaveTextContent('profissional@email.com')
     expect(within(menu).getByRole('menuitem', { name: 'Perfil' })).toHaveAttribute('href', '/perfil')
 
     await userEvent.keyboard('{Escape}')

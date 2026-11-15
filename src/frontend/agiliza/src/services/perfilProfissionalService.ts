@@ -40,3 +40,8 @@ export async function atualizarFoto(arquivo: File): Promise<Pick<PerfilProfissio
   })
   return data
 }
+
+export async function removerFoto(): Promise<Pick<PerfilProfissional, 'foto'>> {
+  const { data } = await api.delete<Pick<PerfilProfissional, 'foto'>>('/meu-perfil-profissional/foto')
+  return data
+}

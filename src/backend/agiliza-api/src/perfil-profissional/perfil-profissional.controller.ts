@@ -1,4 +1,4 @@
-import { Body, Controller, Get, ParseFilePipe, Patch, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, ParseFilePipe, Patch, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -43,5 +43,11 @@ export class PerfilProfissionalController {
   @ApiOperation({ summary: 'Lista avaliações e calcula a nota do profissional autenticado' })
   avaliacoes(@CurrentUser() user: JwtPayload) {
     return this.service.avaliacoes(user.sub);
+  }
+
+  @Delete('foto')
+  @ApiOperation({ summary: 'Remove a foto do profissional autenticado' })
+  removerFoto(@CurrentUser() user: JwtPayload) {
+    return this.service.removerFoto(user.sub);
   }
 }

@@ -134,8 +134,41 @@ describe('Perfil do profissional', () => {
     expect(screen.getByText('Foto no menu: data:image/png;base64,AAA')).toBeInTheDocument()
   })
 
-  it('recusa foto em formato inválido sem enviar', async () => {
-    responder()
+  it('remove a foto depois da confirmação e volta para as iniciais', async () => {
+    responder({ perfil: { ...PERFIL, foto: 'data:image/png;base64,AAA' } })
+    servidor.use(http.get(`${API}/usuarios/me/foto`, () => HttpResponse.json({ foto: 'data:image/png;base64,AAA' })))
+    let chamou = false
+    servidor.use(http.delete(`${API}/meu-perfil-profissional/foto`, () => {
+      chamou = true
+      return HttpResponse.json({ foto: null })
+    }))
+    renderizar()
+    await screen.findByRole('img', { name: 'Foto de Carla' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remover foto' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Remover foto' })
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Remover foto' }))
+
+    expect(await screen.findByText('CM')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Foto de Carla' })).not.toBeInTheDocument()
+    expect(chamou).toBe(true)
+    expect(screen.getByText('Foto no menu: nenhuma')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('mantém a foto quando o usuário desiste da remoção', async () => {
+    responder({ perfil: { ...PERFIL, foto: 'data:image/png;base64,AAA' } })
+    renderizar()
+    await screen.findByRole('img', { name: 'Foto de Carla' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remover foto' }))
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Remover foto' })).getByRole('button', { name: 'Cancelar' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Foto de Carla' })).toBeInTheDocument()
+  })
+
+  it('recusa foto em formato inválido sem enviar', async () => {    responder()
     renderizar()
     await screen.findByRole('heading', { name: 'Carla Mendes' })
 
