@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { HorariosDoProfissional } from './HorariosDoProfissional'
 
 const ESTABELECIMENTO = { id: 'est-1', nome: 'Barbearia', horarioAbertura: '09:00:00', horarioFechamento: '19:00:00' }
@@ -12,12 +12,12 @@ const SEGUNDA = { id: 'd1', diaSemana: 1, horaInicio: '09:00:00', horaFim: '12:0
 const BRUNO = { id: 'p1', nome: 'Bruno', sobrenome: 'Carvalho', email: 'b@x.com', cpf: '1', telefone: '1', foto: null, servicos: [] }
 
 function responder({
-  estabelecimentos = [ESTABELECIMENTO] as object[],
+  estabelecimento = ESTABELECIMENTO as object | null,
   profissional = { status: 200, corpo: BRUNO as object },
   horarios = [SEGUNDA] as object[],
 } = {}) {
   servidor.use(
-    http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json(estabelecimentos)),
+    meuEstabelecimento(estabelecimento),
     http.get(`${API}/estabelecimentos/est-1/profissionais/p1`, () =>
       HttpResponse.json(profissional.corpo, { status: profissional.status }),
     ),
@@ -176,7 +176,7 @@ describe('Horários do profissional (gestor)', () => {
   })
 
   it('pede um estabelecimento quando o gestor ainda não tem', async () => {
-    responder({ estabelecimentos: [] })
+    responder({ estabelecimento: null })
     renderizar()
 
     expect(await screen.findByRole('status')).toHaveTextContent(

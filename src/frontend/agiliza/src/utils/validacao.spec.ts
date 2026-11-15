@@ -4,6 +4,7 @@ import {
   MENSAGEM_TIPO_FOTO,
   cpfValido,
   validarArquivoFoto,
+  validarCnpj,
   validarConfirmacaoSenha,
   validarCpf,
   validarEmail,
@@ -44,6 +45,26 @@ describe('cpfValido e validarCpf', () => {
     expect(validarCpf('123.456.789-00')).toBe('Informe um CPF válido.')
     expect(validarCpf('529.982.247-25')).toBeUndefined()
   })
+})
+
+describe('validarCnpj', () => {
+  it('exige o CNPJ', () => {
+    expect(validarCnpj('  ')).toBe('CNPJ é obrigatório')
+  })
+
+  it.each(['11.222.333/0001-81', '11222333000181', '12.ABC.345/01DE-35', '12abc34501de35'])(
+    'aceita o CNPJ %s',
+    (valor) => {
+      expect(validarCnpj(valor)).toBeUndefined()
+    },
+  )
+
+  it.each(['11.222.333/0001-82', '11.222.333/0001', '00.000.000/0000-00', '12.ABC.345/01DE-3A'])(
+    'recusa o CNPJ %s',
+    (valor) => {
+      expect(validarCnpj(valor)).toBe('CNPJ inválido')
+    },
+  )
 })
 
 describe('validarTelefone', () => {

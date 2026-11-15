@@ -6,15 +6,18 @@ import { describe, expect, it } from 'vitest'
 import type { FotoGaleria } from '../../services/galeriaService'
 import { arquivoPng } from '../../test/dados'
 import { renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { Galeria } from './Galeria'
 
 const fotos = (quantidade: number): FotoGaleria[] =>
   Array.from({ length: quantidade }, (_, i) => ({ id: `f${i + 1}`, criadaEm: `2026-11-0${(i % 9) + 1}T10:00:00.000Z` }))
 
-function responder({ estabelecimentos = [{ id: 'est-1', nome: 'Barbearia' }], galeria = fotos(2) } = {}) {
+function responder({
+  estabelecimento = { id: 'est-1', nome: 'Barbearia' } as object | null,
+  galeria = fotos(2),
+} = {}) {
   servidor.use(
-    http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json(estabelecimentos)),
+    meuEstabelecimento(estabelecimento),
     http.get(`${API}/estabelecimentos/est-1/fotos`, () => HttpResponse.json(galeria)),
   )
 }
@@ -41,7 +44,7 @@ describe('Tela Fotos do estabelecimento', () => {
   })
 
   it('pede para cadastrar um estabelecimento antes de adicionar fotos', async () => {
-    responder({ estabelecimentos: [] })
+    responder({ estabelecimento: null })
     renderizar()
 
     expect(await screen.findByRole('status')).toHaveTextContent('Cadastre um estabelecimento antes de adicionar fotos.')
@@ -49,7 +52,7 @@ describe('Tela Fotos do estabelecimento', () => {
   })
 
   it('mostra um alerta quando não consegue carregar o estabelecimento ou as fotos', async () => {
-    servidor.use(http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json({}, { status: 500 })))
+    servidor.use(http.get(`${API}/estabelecimentos/meu`, () => HttpResponse.json({}, { status: 500 })))
     const { unmount } = renderizar()
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o seu estabelecimento.')
     unmount()
