@@ -516,7 +516,7 @@ Cada tópico abaixo pode ser expandido individualmente.
       "id": "a1b2c3d4-0000-0000-0000-000000000000",
       "nome": "Barbearia Clássica",
       "razaoSocial": "Barbearia Clássica LTDA",
-      "cnpj": "12.345.678/0001-90",
+      "cnpj": "12345678000195",
       "email": "contato@clasica.com.br",
       "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
       "latitude": -19.920382,
@@ -542,7 +542,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   {
     "nome": "Barbearia Clássica",
     "razaoSocial": "Barbearia Clássica LTDA",
-    "cnpj": "12.345.678/0001-90",
+    "cnpj": "12345678000195",
     "email": "contato@clasica.com.br",
     "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
     "latitude": -19.920382,
@@ -558,15 +558,21 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
   - `endereco` é um **texto único** (a rua/número/cidade num campo só) e `latitude`/`longitude` são campos separados — é o que permite a busca por proximidade (RF-011).
   - `redeSocial` é uma **lista** de URLs (máximo 5).
+  - `cnpj` vai **sem máscara**, com 14 caracteres: os 12 primeiros podem ser letras ou números (CNPJ alfanumérico da Receita Federal, IN RFB 2.229/2024) e os 2 últimos são os dígitos verificadores, sempre números. CNPJs só com números continuam válidos. Letras minúsculas são aceitas e gravadas em maiúsculas. A API confere o dígito verificador e recusa CNPJ com todos os caracteres iguais.
+  - `horarioAbertura` e `horarioFechamento` vão no formato `HH:MM` (24 horas, sem segundos), e o fechamento precisa ser depois da abertura.
   - A foto principal não vai neste payload: ela é enviada depois, em `PATCH /api/estabelecimentos/{id}/foto` (abaixo). As fotos da galeria também ficam fora deste payload: elas têm rotas próprias (`/api/estabelecimentos/{id}/fotos`, abaixo).
 - **Resposta Sucesso (`201 Created`)**: retorna o registro criado, no mesmo formato do `GET /api/estabelecimentos/{id}` abaixo.
-- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**: os erros de validação dos campos vêm numa lista:
   ```json
   {
     "statusCode": 400,
-    "message": ["nome não deve ser vazio", "razaoSocial não deve ser vazio"],
+    "message": ["nome não deve ser vazio", "CNPJ inválido.", "O horário de abertura deve estar no formato HH:MM."],
     "error": "Bad Request"
   }
+  ```
+  O fechamento igual ou anterior à abertura vem com a mensagem em texto, não em lista:
+  ```json
+  { "statusCode": 400, "message": "O fechamento deve ser depois da abertura.", "error": "Bad Request" }
   ```
 - **Erro (`401 Unauthorized` - sem token)**:
   ```json
@@ -580,10 +586,10 @@ Cada tópico abaixo pode ser expandido individualmente.
   { "statusCode": 409, "message": "Você já possui um estabelecimento cadastrado.", "error": "Conflict" }
   ```
   ```json
-  { "statusCode": 409, "message": "CNPJ já cadastrado.", "error": "Conflict" }
+  { "statusCode": 409, "message": "Este CNPJ já está cadastrado.", "error": "Conflict" }
   ```
   ```json
-  { "statusCode": 409, "message": "E-mail já cadastrado.", "error": "Conflict" }
+  { "statusCode": 409, "message": "Este e-mail já está cadastrado.", "error": "Conflict" }
   ```
   Cada gestor tem no máximo um estabelecimento. A API confere isso antes de gravar, e o índice único `IDX_estabelecimentos_gestor_id` garante a regra também quando dois cadastros do mesmo gestor chegam ao mesmo tempo. Depois de excluir o estabelecimento, o gestor pode cadastrar outro.
 
@@ -596,7 +602,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "id": "a1b2c3d4-0000-0000-0000-000000000000",
     "nome": "Barbearia Clássica",
     "razaoSocial": "Barbearia Clássica LTDA",
-    "cnpj": "12.345.678/0001-90",
+    "cnpj": "12345678000195",
     "email": "contato@clasica.com.br",
     "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
     "latitude": -19.920382,
@@ -635,7 +641,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "id": "a1b2c3d4-0000-0000-0000-000000000000",
     "nome": "Barbearia Clássica",
     "razaoSocial": "Barbearia Clássica LTDA",
-    "cnpj": "12.345.678/0001-90",
+    "cnpj": "12345678000195",
     "email": "contato@clasica.com.br",
     "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
     "latitude": -19.920382,
@@ -681,7 +687,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{id}` (Edição de estabelecimento)
 - **Método**: `PATCH` (atualização parcial — a rota `PUT` prevista inicialmente não foi implementada)
 - **Autenticação**: Sim
-- **Payload de Requisição**: subconjunto dos campos do `POST` "Criação de estabelecimento"; todos são opcionais e apenas os enviados são alterados.
+- **Payload de Requisição**: subconjunto dos campos do `POST` "Criação de estabelecimento"; todos são opcionais e apenas os enviados são alterados. Os campos enviados seguem as mesmas regras do `POST` (CNPJ e formato dos horários). Quando só um dos horários é enviado, a API compara com o outro horário já salvo: o fechamento continua precisando ser depois da abertura.
   ```json
   {
     "telefone": "(31) 3222-9900",
@@ -690,13 +696,16 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 - **Resposta Sucesso (`200 OK`)**: retorna o registro completo atualizado, no mesmo formato do `GET /api/estabelecimentos/{id}`.
-- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+- **Erro (`400 Bad Request` - parâmetro inválido)**:
   ```json
   {
     "statusCode": 400,
-    "message": ["horarioAbertura não deve ser vazio"],
+    "message": ["O horário de abertura deve estar no formato HH:MM."],
     "error": "Bad Request"
   }
+  ```
+  ```json
+  { "statusCode": 400, "message": "O fechamento deve ser depois da abertura.", "error": "Bad Request" }
   ```
 - **Erro (`404 Not Found`)**:
   ```json
@@ -707,10 +716,10 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
 - **Erro (`409 Conflict`)** — o CNPJ ou o e-mail já pertencem a outro estabelecimento:
   ```json
-  { "statusCode": 409, "message": "CNPJ já cadastrado.", "error": "Conflict" }
+  { "statusCode": 409, "message": "Este CNPJ já está cadastrado.", "error": "Conflict" }
   ```
   ```json
-  { "statusCode": 409, "message": "E-mail já cadastrado.", "error": "Conflict" }
+  { "statusCode": 409, "message": "Este e-mail já está cadastrado.", "error": "Conflict" }
   ```
 
 #### Endpoint: `/api/estabelecimentos/{id}` (Exclusão do estabelecimento)
@@ -2395,7 +2404,7 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Usuários | Unitário + contrato HTTP | Cadastro público, hash e serialização, unicidade no DTO (400) e no banco simulado (409), validação do perfil, listagem autenticada | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Gestores | Unitário + contrato HTTP | Cadastro público transacional, CRUD restrito a gestor, hash, atualização parcial, duplicidade (409), recurso ausente (404), exclusão (204) | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
-| Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por gestor, estabelecimento do gestor logado (`/meu`: 200, 401, 403, 404), um estabelecimento por gestor e CNPJ/e-mail repetidos (409), listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por gestor, estabelecimento do gestor logado (`/meu`: 200, 401, 403, 404), CNPJ alfanumérico (dígito verificador, conversão para maiúsculas, 400), formato e ordem dos horários (inclusive no `PATCH` parcial, 400), um estabelecimento por gestor e CNPJ/e-mail repetidos (409), listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204, lista pública para qualquer perfil sem e-mail, lista do gestor restrita ao dono e `temHorarios` só com horário ativo, numa consulta só | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408, erro 500 e lista pública para qualquer perfil, com a lista do gestor barrada para cliente e profissional | ✔️ Unitários e HTTP entregues; integração com banco pendente |
