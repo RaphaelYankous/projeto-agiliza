@@ -51,6 +51,9 @@ src/
 ├── app/        # Rotas (Expo Router): cada arquivo é uma tela, e _layout.tsx define a navegação
 │   ├── (publico)/   # Telas sem login
 │   └── (logado)/    # Telas que exigem login
+├── components/ # Componentes reutilizáveis (campo de texto, botão, alerta, ícone, layout das telas sem login)
 ├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado
-└── services/   # Comunicação com a API (axios)
+├── services/   # Comunicação com a API (axios)
+├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos e raios, iguais aos do web
+└── utils/      # Funções de apoio, como as validações dos formulários
 ```

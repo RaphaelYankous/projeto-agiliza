@@ -43,9 +43,11 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 O aplicativo móvel do Agiliza é desenvolvido em **React Native com Expo (SDK 58)**, em TypeScript, e fica em [src/mobile/agiliza/](../src/mobile/agiliza/). O grupo testa o app pelo **Expo Go**, que abre o projeto no celular (iOS e Android) a partir do servidor de desenvolvimento, sem gerar um build nativo. O app também abre no navegador, como apoio ao desenvolvimento.
 
-A navegação usa o **Expo Router**, em que cada arquivo de `src/app/` é uma tela. As rotas ficam em dois grupos: `(publico)`, para as telas sem login, e `(logado)`, para as telas que exigem login. A área logada fica protegida por `Stack.Protected` e, enquanto o login não existe, não pode ser aberta.
+A navegação usa o **Expo Router**, em que cada arquivo de `src/app/` é uma tela. As rotas ficam em dois grupos: `(publico)`, para as telas sem login, e `(logado)`, para as telas que exigem login. A área logada fica protegida por `Stack.Protected` e ainda não pode ser aberta, porque a sessão do usuário não foi implementada.
 
-O app se comunica com a mesma API REST do backend usada pelo front web, por meio de um cliente **axios** (`src/services/api.ts`). O endereço da API vem da variável `EXPO_PUBLIC_API_URL`, definida no `.env` com o IP da máquina que roda o backend, já que no celular `localhost` aponta para o próprio aparelho. Hoje a tela inicial é provisória e só testa a conexão com a API.
+O app se comunica com a mesma API REST do backend usada pelo front web, por meio de um cliente **axios** (`src/services/api.ts`). O endereço da API vem da variável `EXPO_PUBLIC_API_URL`, definida no `.env` com o IP da máquina que roda o backend, já que no celular `localhost` aponta para o próprio aparelho. A primeira tela é a de login.
+
+O visual segue o do front web. As cores, os tamanhos de fonte, os espaçamentos e os raios de borda ficam em `src/styles/tema.ts`, com os valores do `global.css` do web. A fonte é a Inter, carregada pelo `@expo-google-fonts/inter`, e os ícones vêm do `lucide-react-native`, a versão para React Native da biblioteca usada no web. As telas são montadas com componentes reutilizáveis de `src/components/`: `CampoTexto`, `Botao`, `Alerta`, `Icone` e `LayoutAutenticacao`.
 
 As instruções de instalação, execução e testes estão no [README do app](../src/mobile/agiliza/README.md).
 
@@ -61,7 +63,7 @@ Abaixo detalhe como as interfaces visuais e os comportamentos nativos físicos f
 
 Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi construído na prática.
 
-*   **Página 1: Login / Autenticação Móvel**: [Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
+*   **Página 1: Login / Autenticação Móvel**: a tela "Entrar" é a primeira de quem não está logado. Ela tem os campos e-mail, que abre o teclado de e-mail, e senha, com o texto oculto e um botão de olho para mostrá-lo. A tecla de ação do teclado passa do e-mail para a senha e, na senha, envia o formulário. Ao tocar em "Entrar", o app confere os campos com as mesmas regras do web ("Campo obrigatório." e "Informe um e-mail válido.") e mostra o erro embaixo de cada um. O erro some quando o campo é editado. Com os campos válidos, o botão mostra "Entrando…", fica desabilitado e o app envia e-mail e senha para `POST /api/auth/login`. Se o servidor recusar o login, não responder ou devolver outro erro, a mensagem aparece num alerta no topo do formulário e a senha é apagada. O link "Esqueceu a senha?" aparece desabilitado. O conteúdo fica numa área rolável que se ajusta ao teclado, para ele não cobrir o campo em edição.
 *   **Página 2: Visualizador Operacional com Mapa / GPS**: ...
 
 *Insira ou anexe Screenshots funcionais do aplicativo rodando em um emulador ou aparelho real:*
@@ -112,15 +114,18 @@ sequenceDiagram
 
 ## 4.1. Suíte de Testes Mobile
 
-- **Ferramenta de Teste Utilizada**: (Ex: `Jest`, `React Native Testing Library`, `Maestro`, `Appium`).
-- **Comando de Execução**: `npm run test` ou correspondente.
+- **Ferramenta de Teste Utilizada**: `Jest` (preset `jest-expo`) e `React Native Testing Library`. A API é simulada com `jest.mock`.
+- **Comando de Execução**: `npm test`, na pasta `src/mobile/agiliza`.
 
 ### Tabela de Cobertura de Testes Mobile:
 
 | Tela / Módulo Móvel | Tipo de Teste (Unitário/Instumentado) | Comportamento Validado | Status da Suíte |
 | :--- | :--- | :--- | :---: |
-| **Sincronizador Offline** | Unitário | Gravação em cache local e leitura com dados mocado | ✔️ Passou |
-| **Tela de Login** | Automatizado de Componente | Renderização de inputs na tela e clique do botão | ✔️ Passou |
+| **Componentes base** (`CampoTexto`, `Botao`, `Alerta`, `Icone`, `LayoutAutenticacao`) | Automatizado de Componente | Rótulo e erro do campo, botão de olho da senha, estado de carregamento do botão, papel de alerta, logo e área rolável que se ajusta ao teclado | ✔️ Passou |
+| **Validação** (`utils/validacao.ts`) | Unitário | Campo obrigatório e formato do e-mail | ✔️ Passou |
+| **Serviço de login** (`services/authService.ts`) | Unitário | Envio de e-mail e senha, token devolvido e mensagens de `401`, falta de conexão e outros erros | ✔️ Passou |
+| **Tela de Login** | Automatizado de Componente | Teclados, validações, tecla de ação, "Entrando…" sem envio duplicado, alertas de erro com a senha apagada e link "Esqueceu a senha?" desabilitado | ✔️ Passou |
+| **Rotas** | Automatizado de Navegação | O endereço do Expo Go abre o login, e a área logada não abre sem login | ✔️ Passou |
 
 ---
 

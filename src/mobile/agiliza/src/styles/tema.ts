@@ -1,0 +1,43 @@
+export const cores = {
+  navy: '#072f3b',
+  navyEscuro: '#04212a',
+  coral: '#f15e4c',
+  coralClaro: '#fdecea',
+  fundo: '#fbfbfb',
+  superficie: '#ffffff',
+  borda: '#dbdbd9',
+  texto: '#072f3b',
+  textoSuave: '#7a7e81',
+  perigo: '#c62828',
+  perigoFundo: '#fdecec',
+  sucesso: '#2e7d32',
+  sucessoFundo: '#edf7ee',
+  branco: '#ffffff',
+}
+
+export const fontes = {
+  regular: 'Inter_400Regular',
+  media: 'Inter_500Medium',
+  seminegrito: 'Inter_600SemiBold',
+  negrito: 'Inter_700Bold',
+}
+
+export const tamanhosFonte = {
+  pequeno: 13,
+  medio: 14,
+  normal: 16,
+  titulo: 24,
+}
+
+export const espacos = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+}
+
+export const raios = {
+  padrao: 8,
+  cartao: 12,
+}
