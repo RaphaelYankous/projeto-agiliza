@@ -106,12 +106,13 @@ describe('Perfil cliente — resposta HTTP com o service real', () => {
   });
   afterAll(async () => contexto?.app.close());
 
-  it('devolve só nome, sobrenome e e-mail, sem senha, CPF nem telefone', async () => {
+  it('devolve só id, nome, sobrenome e e-mail, sem senha, CPF nem telefone', async () => {
     const resposta = await request(contexto.app.getHttpServer())
       .get(rota)
       .auth(contexto.token(Role.CLIENTE), { type: 'bearer' })
       .expect(200);
     expect(resposta.body).toEqual({
+      id: 'cliente-1',
       nome: dadosPessoa.nome,
       sobrenome: dadosPessoa.sobrenome,
       email: dadosPessoa.email,

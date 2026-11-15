@@ -2390,7 +2390,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 
 ### Evidência de Testes
 
-Na verificação passaram **todos os 787 testes unitários, em 44 arquivos**; os 6 que antes falhavam (limite de tamanho do telefone nos DTOs e mock de erro do SendGrid) foram corrigidos na #255, sem alterar o código de produção. Nos testes HTTP, 35 de 635 falham, falhas já anteriores a esta correção: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
+Na verificação passaram **todos os 836 testes unitários, em 45 arquivos, e todos os 650 testes HTTP, em 15 arquivos**. As suítes acompanham as regras atuais da API, como o limite de telefone nos DTOs, o tratamento de erro do SendGrid e a recuperação de senha (#255 e #277), e cobrem as regras de dono: só o próprio cliente acessa os seus dados (#210) e só o gestor dono do estabelecimento gerencia os serviços (#202).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
