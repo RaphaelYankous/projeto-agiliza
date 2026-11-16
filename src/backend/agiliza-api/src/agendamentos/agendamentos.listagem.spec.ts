@@ -18,7 +18,7 @@ function agendamentoDoCliente(dados: Partial<Agendamento> & { estabelecimentoId?
   const { estabelecimentoId = ESTABELECIMENTO_ID, ...resto } = dados;
   return Object.assign(new Agendamento(), {
     id: ID,
-    status: StatusAgendamento.CONFIRMADO,
+    status: StatusAgendamento.PENDENTE,
     clienteId: ID,
     dataHoraInicio: new Date(INICIO),
     dataHoraFim: new Date('2030-10-21T10:40:00'),
@@ -90,7 +90,7 @@ describe('AgendamentosService — listagem do cliente logado', () => {
     expect(lista).toEqual([
       {
         id: ID,
-        status: StatusAgendamento.CONFIRMADO,
+        status: StatusAgendamento.PENDENTE,
         dataHoraInicio: new Date(INICIO),
         dataHoraFim: new Date('2030-10-21T10:40:00'),
         clienteId: ID,

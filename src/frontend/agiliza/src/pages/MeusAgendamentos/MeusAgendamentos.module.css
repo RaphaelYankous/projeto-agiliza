@@ -153,11 +153,6 @@
   color: var(--color-navy);
 }
 
-.statusConfirmado {
-  background-color: var(--color-info-bg);
-  color: var(--color-navy);
-}
-
 .statusConcluido {
   background-color: var(--color-success-bg);
   color: var(--color-success);
@@ -166,6 +161,11 @@
 .statusCancelado {
   background-color: var(--color-danger-bg);
   color: var(--color-danger);
+}
+
+.statusNaoCompareceu {
+  background-color: var(--color-neutral-200);
+  color: var(--color-text-muted);
 }
 
 .dataHora {

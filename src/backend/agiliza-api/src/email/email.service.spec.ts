@@ -83,6 +83,26 @@ describe('EmailService', () => {
     expect(JSON.parse(opcoes.body as string).subject).toBe('Agendamento cancelado - Agiliza');
   });
 
+  it('envia o e-mail de concluído com o assunto de conclusão', async () => {
+    const service = montarServico(configCompleta);
+
+    await expect(
+      service.enviarAgendamentoConcluido({
+        destinatarioEmail: dados.destinatarioEmail,
+        destinatarioNome: dados.destinatarioNome,
+        servicoNome: dados.servicoNome,
+        estabelecimentoNome: dados.estabelecimentoNome,
+        dataHoraInicio: dados.dataHoraInicio,
+        linkAvaliacao: 'http://localhost:5173/cliente/agendamentos/agend-1/avaliar',
+        pontosGanhos: 10,
+        saldoPontos: 20,
+      }),
+    ).resolves.toBe(true);
+
+    const [, opcoes] = fetchSimulado.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(opcoes.body as string).subject).toBe('Atendimento concluído - Agiliza');
+  });
+
   it('usa SENDGRID_API_URL quando informada', async () => {
     const service = montarServico({
       ...configCompleta,

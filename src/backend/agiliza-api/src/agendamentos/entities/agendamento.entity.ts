@@ -15,9 +15,9 @@ import { Servico } from '../../servicos/entities/servico.entity.js';
 
 export enum StatusAgendamento {
   PENDENTE = 0,
-  CONFIRMADO = 1,
   CONCLUIDO = 2,
   CANCELADO = 3,
+  NAO_COMPARECEU = 4,
 }
 
 @Entity('agendamentos')
@@ -50,7 +50,7 @@ export class Agendamento {
   @Column({
     type: 'int',
     default: StatusAgendamento.PENDENTE,
-    comment: '0=pendente, 1=confirmado, 2=concluido, 3=cancelado',
+    comment: '0=pendente, 2=concluido, 3=cancelado, 4=nao_compareceu',
   })
   status: StatusAgendamento;
 
@@ -59,6 +59,9 @@ export class Agendamento {
 
   @Column({ name: 'data_hora_fim', type: 'datetime' })
   dataHoraFim: Date;
+
+  @Column({ name: 'pontos_processados_em', type: 'datetime', nullable: true, default: null })
+  pontosProcessadosEm: Date | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

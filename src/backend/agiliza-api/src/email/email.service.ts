@@ -2,10 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   montarEmailAgendamentoCancelado,
+  montarEmailAgendamentoConcluido,
   montarEmailAgendamentoCriado,
   montarEmailRecuperacaoSenha,
   type ConteudoEmail,
   type DadosEmailAgendamento,
+  type DadosEmailAgendamentoConcluido,
   type DadosEmailRecuperacaoSenha,
 } from './email.templates.js';
 
@@ -24,6 +26,14 @@ export class EmailService {
 
   enviarAgendamentoCancelado(dados: DadosEmailAgendamento): Promise<boolean> {
     return this.enviar(dados.destinatarioEmail, dados.destinatarioNome, montarEmailAgendamentoCancelado(dados));
+  }
+
+  enviarAgendamentoConcluido(dados: DadosEmailAgendamentoConcluido): Promise<boolean> {
+    return this.enviar(
+      dados.destinatarioEmail,
+      dados.destinatarioNome,
+      montarEmailAgendamentoConcluido(dados),
+    );
   }
 
   enviarRecuperacaoSenha(dados: DadosEmailRecuperacaoSenha): Promise<boolean> {

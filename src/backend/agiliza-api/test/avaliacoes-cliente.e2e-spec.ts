@@ -173,7 +173,7 @@ describe('Avaliações do cliente — HTTP', () => {
 
   it('POST retorna 409 se o atendimento não foi concluído', async () => {
     agendamentos.findOne.mockResolvedValueOnce(
-      Object.assign(concluido(), { status: StatusAgendamento.CONFIRMADO }),
+      Object.assign(concluido(), { status: StatusAgendamento.PENDENTE }),
     );
     const resposta = await request(contexto.app.getHttpServer())
       .post(ROTA)
