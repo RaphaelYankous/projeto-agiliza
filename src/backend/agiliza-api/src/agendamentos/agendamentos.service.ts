@@ -482,6 +482,8 @@ export class AgendamentosService {
   // dos dias anteriores que ainda não tiveram os pontos processados.
   @Cron('0 0 * * *', { timeZone: 'America/Sao_Paulo' })
   async processarConcluidosDoFimDoDia(): Promise<void> {
+    await this.concluirAgendamentosVencidos();
+
     const agora = new Date();
     const inicioDoDia = inicioDoDiaEmBrasilia(agora);
 
@@ -496,7 +498,14 @@ export class AgendamentosService {
     });
 
     for (const item of pendentes) {
-      await this.processarAgendamentoConcluido(item.id, agora);
+      try {
+        await this.processarAgendamentoConcluido(item.id, agora);
+      } catch (erro) {
+        const motivo = erro instanceof Error ? erro.message : String(erro);
+        this.logger.error(
+          `Não foi possível processar o agendamento ${item.id} no fim do dia: ${motivo}`,
+        );
+      }
     }
   }
 

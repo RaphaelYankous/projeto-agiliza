@@ -982,7 +982,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   - `profissionais.deleted_at` é preenchido (`softDelete` do TypeORM).
 
   Agendamentos e avaliações não são alterados. O profissional excluído deixa de aparecer em todas as consultas do TypeORM (lista, detalhes, criação de agendamento, "Meu perfil", "Minha agenda"). A busca de estabelecimentos usa `withDeleted: true` para continuar contando as avaliações dele na nota do estabelecimento. **Consultas de histórico** (por exemplo, futuras telas de agendamentos passados) também precisam de `withDeleted: true` para carregar o profissional excluído.
-- **Bloqueio**: a exclusão é recusada se o profissional tiver agendamento `pendente` ou `confirmado` com início no futuro. Agendamentos passados, concluídos ou cancelados não bloqueiam.
+- **Bloqueio**: a exclusão é recusada se o profissional tiver agendamento `pendente` com início no futuro. Agendamentos passados, concluídos, cancelados ou em que o cliente não compareceu não bloqueiam.
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
 - **Respostas de Erro**:
   - `401`, `403` e `404`: como no `GET` de detalhes.
@@ -999,7 +999,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   {
     "profissional_id": 1,
     "agendamentos": [
-      { "id": 10, "cliente": "Usuário Um", "servico": "Corte Clássico", "dataHora": "2026-09-08T14:00:00-03:00", "status": "confirmado" }
+      { "id": 10, "cliente": "Usuário Um", "servico": "Corte Clássico", "dataHora": "2026-09-08T14:00:00-03:00", "status": "pendente" }
     ]
   }
   ```
@@ -1481,7 +1481,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 
 #### Rotinas Agendadas (`@nestjs/schedule`)
 - **Conclusão automática (`@Cron('*/30 0-1,8-23 * * *', { timeZone: 'America/Sao_Paulo' })`)**: roda de 30 em 30 minutos (em `:00` e `:30`, entre 08h da manhã e 01h da manhã no horário de Brasília) e atualiza para `2` (`CONCLUIDO`) todos os agendamentos `0` (`PENDENTE`) cujo `dataHoraFim` já ficou no passado. Assim que concluído, o cliente já pode avaliar o atendimento. Esta rotina não credita pontos nem envia e-mail.
-- **Processamento do fim do dia (`@Cron('0 0 * * *', { timeZone: 'America/Sao_Paulo' })`)**: roda à meia-noite no horário de Brasília e busca agendamentos `CONCLUIDO` com `pontos_processados_em` nulo e `dataHoraFim` anterior ao início do dia atual em Brasília. Em transação individual (`READ COMMITTED` com trava `pessimistic_write`), credita os pontos de `servico.pontoFidelidade` em `cliente_estabelecimentos` (se `estabelecimento.fidelidade` estiver ativo e `pontoFidelidade > 0`) e preenche `pontos_processados_em`, garantindo processamento único mesmo após reinicializações. Após o commit, envia o e-mail de agradecimento ao cliente ([seção 3.2.12](#3212-notificações-por-e-mail-sendgrid)). Agendamentos `CANCELADO` (`3`) ou `NAO_COMPARECEU` (`4`) não recebem pontos.
+- **Processamento do fim do dia (`@Cron('0 0 * * *', { timeZone: 'America/Sao_Paulo' })`)**: roda à meia-noite no horário de Brasília. Primeiro executa `concluirAgendamentosVencidos()` para garantir que qualquer atendimento encerrado até as 23:59 já esteja `CONCLUIDO` antes da consulta (evitando condição de corrida à meia-noite) e, em seguida, busca os agendamentos `CONCLUIDO` com `pontos_processados_em` nulo e `dataHoraFim` anterior ao início do dia atual em Brasília. Cada agendamento é processado de forma isolada (`try/catch` por item, para que uma falha em um registro não interrompa os demais da fila) numa transação individual (`READ COMMITTED` com trava `pessimistic_write`), creditando os pontos de `servico.pontoFidelidade` em `cliente_estabelecimentos` (se `estabelecimento.fidelidade` estiver ativo e `pontoFidelidade > 0`) e preenchendo `pontos_processados_em`, o que garante processamento único mesmo após reinicializações. Após o commit, envia o e-mail de agradecimento ao cliente ([seção 3.2.12](#3212-notificações-por-e-mail-sendgrid)). Agendamentos `CANCELADO` (`3`) ou `NAO_COMPARECEU` (`4`) não recebem pontos.
 
 #### Endpoint: `/api/agendamentos/{id}` (Cancelamento do agendamento)
 - **Método**: `DELETE`
@@ -1957,7 +1957,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 - **Autenticação**: Sim (perfil `profissional`)
 - **Parâmetros de Consulta**:
   - `data` (obrigatório): data desejada no formato `AAAA-MM-DD`.
-- **Resposta Sucesso (`200 OK`)**: disponibilidades ativas do dia da semana, bloqueios e agendamentos não cancelados do profissional autenticado. `status` do agendamento é numérico (`0` pendente, `1` confirmado, `2` concluído, `3` cancelado).
+- **Resposta Sucesso (`200 OK`)**: disponibilidades ativas do dia da semana, bloqueios e agendamentos não cancelados do profissional autenticado. `status` do agendamento é numérico (`0` pendente, `2` concluído, `3` cancelado, `4` não compareceu).
   ```json
   {
     "data": "2026-11-04",
@@ -1974,7 +1974,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
         "horaFim": "2026-11-04T14:40:00",
         "cliente": "João",
         "servico": "Corte Clássico",
-        "status": 1
+        "status": 0
       }
     ]
   }
@@ -2248,7 +2248,7 @@ O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço 
 - **Falha não derruba o agendamento:** o `EmailService` nunca lança erro. Ele devolve `true` quando o SendGrid aceitou e `false` quando não (resposta de erro, rede fora do ar ou tempo esgotado), e o motivo vai só para o log. A chave da API nunca é escrita no log.
 - **Configuração:** em `src/config/development.env`, que não vai para o Git: `SENDGRID_API_KEY`, `SENDGRID_FROM` (remetente) e, opcional, `SENDGRID_API_URL` (troca o endereço do SendGrid, útil em testes). Sem a chave ou o remetente, nenhum e-mail é enviado e só um aviso vai para o log.
 - **Limitações:** o envio é síncrono, então a resposta do `POST` e do `DELETE` espera o SendGrid (até 5 segundos); não há reenvio automático; e não existe lembrete antes do horário. O escopo da seção 1 cita lembretes e Axios, mas o código usa `fetch` e envia só os e-mails de criado e de cancelado.
-- **Testes:** `email.service.spec.ts` e `email.templates.spec.ts` (12 testes), com `fetch` simulado. Cenários na [seção 4](#4-estratégia-e-relatório-de-testes-automatizados).
+- **Testes:** `email.service.spec.ts` e `email.templates.spec.ts` (15 testes), com `fetch` simulado. Cenários na [seção 4](#4-estratégia-e-relatório-de-testes-automatizados).
 
 </details>
 
@@ -2378,7 +2378,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 
 ### Evidência de Testes
 
-Na verificação passaram **todos os 836 testes unitários, em 45 arquivos, e todos os 650 testes HTTP, em 15 arquivos**. As suítes acompanham as regras atuais da API, como o limite de telefone nos DTOs, o tratamento de erro do SendGrid e a recuperação de senha (#255 e #277), e cobrem as regras de dono: só o próprio cliente acessa os seus dados (#210) e só o gestor dono do estabelecimento gerencia os serviços (#202).
+Na verificação passaram **todos os 819 testes unitários, em 44 arquivos, e todos os 632 testes HTTP, em 15 arquivos**. As suítes acompanham as regras atuais da API, como o limite de telefone nos DTOs, o tratamento de erro do SendGrid, a recuperação de senha (#255 e #277) e as rotinas agendadas de conclusão automática e processamento diário de fidelidade e e-mail pós-atendimento (#259), além de cobrirem as regras de dono: só o próprio cliente acessa os seus dados (#210) e só o gestor dono do estabelecimento gerencia os serviços (#202).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2400,9 +2400,9 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, horários de 30 em 30 min alinhados ao relógio, recorte pelo funcionamento do estabelecimento, horários que já passaram, bloqueios integrais/parciais, escrita e lista de bloqueios só pelo gestor dono (403 para cliente, profissional e gestor de outro estabelecimento), lista de disponibilidades e horários livres abertos a qualquer perfil, regras do horário (fim depois do início, dentro do funcionamento, sem sobreposição no mesmo dia, desativação de horário antigo sem passar pelas regras), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, disponibilidade semanal do próprio profissional (listar, cadastrar com as regras do horário e remover), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Perfil profissional | Unitário + contrato HTTP | Consulta sem dados sensíveis, atualização de nome, upload de foto (JPG/PNG/WebP e limite de 2 MB), remoção da foto, avaliações e nota média, 400/401/403/404/413 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, início em hora cheia ou meia hora, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de e-mail ou de notificação após o commit sem derrubar a operação | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
-| E-mail | Unitário (12 testes) | Montagem dos e-mails de criado e de cancelado, escape de HTML, envio ao SendGrid (`fetch` simulado), uso de `SENDGRID_API_URL`, não envio sem chave ou sem remetente, resposta 401 e 500, falha de rede ou tempo esgotado sem lançar erro e chave nunca escrita no log | ✔️ Unitários entregues |
+| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, início em hora cheia ou meia hora, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico (`PENDENTE`, `CONCLUIDO`, `CANCELADO`, `NAO_COMPARECEU`), rotina `@Cron` de conclusão automática, rotina `@Cron` de fim do dia (conclusão prévia evitando corrida à meia-noite, crédito de fidelidade com e sem programa ativo/pontos, processamento único com `pontos_processados_em`, recuperação de dias anteriores, isolamento de falha por agendamento na fila e envio de e-mail após o commit) e falha de e-mail ou de notificação sem derrubar a operação | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Fidelidade | Unitário + rotina de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo de crédito aprovados; integração com banco pendente |
+| E-mail | Unitário (15 testes) | Montagem dos e-mails de criado, cancelado e concluído (com e sem trecho de pontos e convite para avaliação), escape de HTML, envio ao SendGrid (`fetch` simulado), uso de `SENDGRID_API_URL`, não envio sem chave ou sem remetente, resposta 401 e 500, falha de rede ou tempo esgotado sem lançar erro e chave nunca escrita no log | ✔️ Unitários entregues |
 | Notificações no aplicativo | Unitário + contrato HTTP | Três notificações (cliente, profissional e gestor) ao criar e ao cancelar, nada criado sem agendamento ou estabelecimento, lista das 50 mais recentes só do usuário do token, marcar como lida só a própria (404 para a de outro), 401 | ✔️ Unitários e HTTP entregues |
 | Foto do usuário | Unitário + contrato HTTP | Foto do usuário do token para os três perfis, foto nula, 401, leitura só da coluna de foto e das fotos da lista de profissionais numa só consulta, foto fora da resposta de `GET /usuarios` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Galeria do estabelecimento | Unitário + contrato HTTP | Lista em ordem de envio sem ler o arquivo, imagem pública com cache imutável, envio de várias fotos numa transação com trava, recusa do envio inteiro por arquivo inválido, tamanho ou limite de 10 (inclusive 11 arquivos numa requisição), 403 para outro perfil ou gestor, 404 da foto de outro estabelecimento e remoção | ✔️ Unitários e HTTP entregues; integração com banco pendente |

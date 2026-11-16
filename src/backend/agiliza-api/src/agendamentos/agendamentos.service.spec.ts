@@ -665,6 +665,7 @@ describe('AgendamentosService.processarConcluidosDoFimDoDia', () => {
     };
 
     const managerGeral = {
+      update: vi.fn(async () => ({ affected: 0 })),
       find: vi.fn(async () => pendentesIds.map((id) => ({ id }))),
       findOneOrFail: vi.fn(async (entidade: unknown) => {
         if (entidade === Cliente) return { ...cliente, usuario: usuarioCliente };
@@ -702,6 +703,24 @@ describe('AgendamentosService.processarConcluidosDoFimDoDia', () => {
       ),
     };
   }
+
+  it('conclui agendamentos vencidos antes de buscar os concluídos do fim do dia (evita corrida à meia-noite)', async () => {
+    const { service, managerGeral } = montarFimDoDia({ pendentesIds: [] });
+
+    await service.processarConcluidosDoFimDoDia();
+
+    expect(managerGeral.update).toHaveBeenCalledWith(
+      Agendamento,
+      {
+        status: StatusAgendamento.PENDENTE,
+        dataHoraFim: LessThan(MEIA_NOITE_BRASILIA),
+      },
+      { status: StatusAgendamento.CONCLUIDO },
+    );
+    expect(managerGeral.update.mock.invocationCallOrder[0]).toBeLessThan(
+      managerGeral.find.mock.invocationCallOrder[0],
+    );
+  });
 
   it('busca apenas agendamentos CONCLUIDO com pontosProcessadosEm nulo e dataHoraFim antes do início do dia em Brasília', async () => {
     const { service, managerGeral } = montarFimDoDia({ pendentesIds: [] });
@@ -840,5 +859,52 @@ describe('AgendamentosService.processarConcluidosDoFimDoDia', () => {
     expect(fidelidadeService.creditarPontosNaTransacao).toHaveBeenCalledTimes(1);
     expect(queryRunner.commitTransaction).toHaveBeenCalledTimes(1);
     expect(queryRunner.rollbackTransaction).not.toHaveBeenCalled();
+  });
+
+  it('continua processando os próximos agendamentos da fila quando um deles falha', async () => {
+    const {
+      service,
+      registros,
+      managerTransacao,
+      queryRunner,
+      fidelidadeService,
+      enviarAgendamentoConcluido,
+    } = montarFimDoDia({
+      pendentesIds: ['agend-falha', 'agend-sucesso'],
+      pontos: 10,
+      fidelidade: true,
+      saldoResultante: 30,
+    });
+
+    let consultasEstabelecimento = 0;
+    managerTransacao.findOne.mockImplementation(
+      async (entidade: unknown, filtro?: { where?: { id?: string } }) => {
+        if (entidade === Agendamento) {
+          return registros.get(filtro?.where?.id ?? '') ?? null;
+        }
+        if (entidade === Estabelecimento) {
+          consultasEstabelecimento += 1;
+          if (consultasEstabelecimento === 1) return null;
+          return { id: 'estab-1', nome: 'Barbearia Central', fidelidade: true };
+        }
+        return null;
+      },
+    );
+
+    await expect(service.processarConcluidosDoFimDoDia()).resolves.toBeUndefined();
+
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalledTimes(1);
+    expect(queryRunner.commitTransaction).toHaveBeenCalledTimes(1);
+    expect(registros.get('agend-falha')?.pontosProcessadosEm).toBeNull();
+    expect(registros.get('agend-sucesso')?.pontosProcessadosEm).toEqual(MEIA_NOITE_BRASILIA);
+    expect(fidelidadeService.creditarPontosNaTransacao).toHaveBeenCalledTimes(1);
+    expect(enviarAgendamentoConcluido).toHaveBeenCalledTimes(1);
+    expect(enviarAgendamentoConcluido).toHaveBeenCalledWith(
+      expect.objectContaining({
+        linkAvaliacao: 'http://localhost:5173/cliente/agendamentos/agend-sucesso/avaliar',
+        pontosGanhos: 10,
+        saldoPontos: 30,
+      }),
+    );
   });
 });
