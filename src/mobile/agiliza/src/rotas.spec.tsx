@@ -1,21 +1,195 @@
-import { renderRouter, screen } from 'expo-router/testing-library'
+import { act, fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library'
+import * as SplashScreen from 'expo-splash-screen'
+import { AppState, type AppStateStatus } from 'react-native'
+import { api } from '@/services/api'
+import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
+import { entrar } from '@/services/authService'
+import { respondendo } from '@/testes/api'
+import { criarToken, tokenDoPerfil } from '@/testes/token'
 
-jest.mock('@/services/conexaoService', () => ({
-  enderecoApi: 'http://192.168.0.10:3000/api',
-  verificarConexao: jest.fn(() => new Promise(() => {})),
+jest.mock('@/services/authService', () => {
+  const real = jest.requireActual('@/services/authService')
+  return { ...real, entrar: jest.fn() }
+})
+
+jest.mock('@/services/armazenamentoToken', () => ({
+  lerToken: jest.fn(),
+  salvarToken: jest.fn(),
+  removerToken: jest.fn(),
 }))
 
-describe('rotas', () => {
-  it('abre a tela de conexão pelo endereço que o Expo Go usa', async () => {
-    await renderRouter('./src/app', { initialUrl: 'exp://192.168.0.69:8081' })
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),
+  hideAsync: jest.fn(() => Promise.resolve()),
+}))
 
-    expect(screen.getByText('Teste de conexão (provisório)')).toBeOnTheScreen()
+const entrarMock = jest.mocked(entrar)
+const lerTokenMock = jest.mocked(lerToken)
+const hideAsyncMock = jest.mocked(SplashScreen.hideAsync)
+const AVISO_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
+
+let tokenGuardado: string | null = null
+
+async function fazerLogin() {
+  await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
+  await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
+  await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
+  await screen.findByRole('header', { name: 'Início' })
+}
+
+async function abrirApp(initialUrl = '/') {
+  const rotas = await renderRouter('./src/app', { initialUrl })
+  await screen.findByRole('header', { name: /Entrar|Início/ })
+  return rotas
+}
+
+async function voltarAoApp() {
+  const chamadas = jest.mocked(AppState.addEventListener).mock.calls
+  const ouvintes = chamadas.filter(([evento]) => evento === 'change').map(([, ouvinte]) => ouvinte)
+  await act(async () => {
+    ouvintes.forEach((ouvinte) => (ouvinte as (estado: AppStateStatus) => void)('active'))
+  })
+}
+
+describe('rotas', () => {
+  beforeEach(() => {
+    entrarMock.mockReset()
+    hideAsyncMock.mockClear()
+    jest.mocked(AppState.addEventListener).mockClear()
+    tokenGuardado = null
+    lerTokenMock.mockReset()
+    lerTokenMock.mockImplementation(async () => tokenGuardado)
+    jest.mocked(salvarToken).mockImplementation(async (token) => {
+      tokenGuardado = token
+    })
+    jest.mocked(removerToken).mockImplementation(async () => {
+      tokenGuardado = null
+    })
   })
 
-  it('não abre a área logada sem login', async () => {
-    const rotas = await renderRouter('./src/app', { initialUrl: '/inicio' })
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('abre a tela de login pelo endereço que o Expo Go usa', async () => {
+    await abrirApp('exp://192.168.0.69:8081')
+
+    expect(screen.getByRole('header', { name: 'Entrar' })).toBeOnTheScreen()
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+  })
+
+  it('não abre a tela inicial sem login, nem por link direto', async () => {
+    const rotas = await abrirApp('/inicio')
 
     expect(rotas.getPathname()).toBe('/')
-    expect(screen.queryByText('Área logada (provisória)')).not.toBeOnTheScreen()
+    expect(screen.queryByRole('header', { name: 'Início' })).not.toBeOnTheScreen()
+  })
+
+  it.each([
+    ['cliente', 'Cliente'],
+    ['profissional', 'Profissional'],
+    ['gestor', 'Gestor'],
+  ])('entra como %s e abre a tela inicial sem a tela de login no histórico', async (perfil, rotulo) => {
+    entrarMock.mockResolvedValue(tokenDoPerfil(perfil))
+    const rotas = await abrirApp()
+
+    await fazerLogin()
+
+    expect(rotas.getPathname()).toBe('/inicio')
+    expect(screen.getByText(rotulo)).toBeOnTheScreen()
+    expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('sai sem confirmação e não deixa a tela inicial no histórico', async () => {
+    entrarMock.mockResolvedValue(tokenDoPerfil('cliente'))
+    const rotas = await abrirApp()
+    await fazerLogin()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Sair' }))
+
+    expect(await screen.findByRole('header', { name: 'Entrar' })).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/')
+    expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('segura a tela de abertura enquanto lê o token', async () => {
+    lerTokenMock.mockReturnValue(new Promise(() => {}))
+
+    await renderRouter('./src/app', { initialUrl: '/' })
+
+    expect(SplashScreen.preventAutoHideAsync).toHaveBeenCalled()
+    expect(screen.queryByRole('header')).not.toBeOnTheScreen()
+    expect(hideAsyncMock).not.toHaveBeenCalled()
+  })
+
+  it('reabre direto na tela inicial com o token guardado ainda válido', async () => {
+    tokenGuardado = tokenDoPerfil('gestor')
+
+    const rotas = await abrirApp()
+
+    expect(rotas.getPathname()).toBe('/inicio')
+    expect(screen.getByText('Gestor')).toBeOnTheScreen()
+    expect(screen.queryByRole('header', { name: 'Entrar' })).not.toBeOnTheScreen()
+    expect(hideAsyncMock).toHaveBeenCalled()
+  })
+
+  it('reabre na tela de login depois de sair', async () => {
+    entrarMock.mockResolvedValue(tokenDoPerfil('cliente'))
+    await abrirApp()
+    await fazerLogin()
+    await fireEvent.press(screen.getByRole('button', { name: 'Sair' }))
+    await screen.findByRole('header', { name: 'Entrar' })
+
+    const rotas = await abrirApp()
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+  })
+
+  it.each([
+    ['vencido', criarToken({ email: 'ana@exemplo.com', role: 'cliente', exp: 1 })],
+    ['ilegível', 'token-quebrado'],
+  ])('abre na tela de login com o aviso quando o token guardado está %s', async (_, token) => {
+    tokenGuardado = token
+
+    const rotas = await abrirApp('/inicio')
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(screen.getByRole('alert')).toHaveTextContent(AVISO_SESSAO_EXPIRADA)
+    expect(tokenGuardado).toBeNull()
+  })
+
+  it('leva para a tela de login com o aviso quando o token vence com o app em segundo plano', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+    const rotas = await abrirApp()
+
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 2 * 60 * 60 * 1000)
+    await voltarAoApp()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(AVISO_SESSAO_EXPIRADA)
+    expect(rotas.getPathname()).toBe('/')
+    expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('leva para a tela de login com o aviso num 401 da primeira chamada autenticada', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+    const rotas = await abrirApp()
+
+    await act(async () => {
+      await api.get('/agendamentos', { adapter: respondendo(401) }).catch(() => {})
+    })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(AVISO_SESSAO_EXPIRADA)
+    expect(rotas.getPathname()).toBe('/')
+    expect(tokenGuardado).toBeNull()
+  })
+
+  it('não volta para a tela de login quem está logado, nem por link direto', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+
+    const rotas = await abrirApp('/')
+
+    expect(rotas.getPathname()).toBe('/inicio')
+    expect(testRouter.canGoBack()).toBe(false)
   })
 })

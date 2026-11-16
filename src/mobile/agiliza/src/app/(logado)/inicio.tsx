@@ -1,3 +1,3 @@
-import { AreaLogada } from '@/screens/AreaLogada/AreaLogada'
+import { Inicio } from '@/screens/Inicio/Inicio'
 
-export default AreaLogada
+export default Inicio

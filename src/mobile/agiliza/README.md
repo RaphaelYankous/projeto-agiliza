@@ -27,7 +27,7 @@ Depois de alterar o `.env`, reinicie com `npx expo start -c`. O `-c` limpa o cac
 
 O app também abre no navegador, com `npm run web` (ou a tecla `w` no terminal do `npm start`), em `http://localhost:8081`. O backend precisa aceitar essa origem: inclua `http://localhost:8081` no `CORS_ORIGIN` do backend, separado por vírgula das outras origens.
 
-O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funcionam nele, então toda entrega precisa ser testada no Expo Go, no celular.
+O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funcionam nele, então toda entrega precisa ser testada no Expo Go, no celular. No navegador, o token da sessão fica no `localStorage`, e não no armazenamento seguro do celular.
 
 | Comando | O que faz |
 |---------|-----------|
@@ -51,6 +51,11 @@ src/
 ├── app/        # Rotas (Expo Router): cada arquivo é uma tela, e _layout.tsx define a navegação
 │   ├── (publico)/   # Telas sem login
 │   └── (logado)/    # Telas que exigem login
+├── contexts/   # Estado compartilhado entre as telas, como a sessão do usuário (AuthProvider e useAuth)
+├── components/ # Componentes reutilizáveis (campo de texto, botão, alerta, ícone, layout das telas sem login)
 ├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado
-└── services/   # Comunicação com a API (axios)
+├── services/   # Comunicação com a API (axios), leitura do token e armazenamento do token no aparelho
+├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos e raios, iguais aos do web
+├── testes/     # Funções de apoio aos testes, como a criação de tokens
+└── utils/      # Funções de apoio, como as validações dos formulários
 ```
