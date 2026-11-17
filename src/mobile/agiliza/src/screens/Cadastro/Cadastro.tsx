@@ -9,6 +9,7 @@ import { LayoutAutenticacao } from '@/components/LayoutAutenticacao/LayoutAutent
 import { RodapeLink } from '@/components/RodapeLink/RodapeLink'
 import { SeletorSegmentado } from '@/components/SeletorSegmentado/SeletorSegmentado'
 import { CadastroError, cadastrarUsuario, type PerfilCadastro } from '@/services/cadastroService'
+import type { FotoEscolhida } from '@/services/fotoAparelho'
 import { mascararCpf, mascararTelefone } from '@/utils/mascaras'
 import {
   validarConfirmacaoSenha,
@@ -28,7 +29,7 @@ type Campos = {
   senha: string
   confirmacaoSenha: string
 }
-type Erros = Partial<Record<keyof Campos, string>>
+type Erros = Partial<Record<keyof Campos | 'foto', string>>
 
 const CAMPOS_VAZIOS: Campos = {
   nome: '',
@@ -72,6 +73,7 @@ export function Cadastro() {
   const confirmacaoSenhaRef = useRef<TextInputInstance>(null)
   const [perfil, setPerfil] = useState<PerfilCadastro>('cliente')
   const [campos, setCampos] = useState<Campos>(CAMPOS_VAZIOS)
+  const [foto, setFoto] = useState<FotoEscolhida>()
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
   const [enviando, setEnviando] = useState(false)
@@ -85,20 +87,39 @@ export function Cadastro() {
     if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
   }
 
+  const aoEscolherFoto = (escolhida: FotoEscolhida) => {
+    setFoto(escolhida)
+    setErros((atuais) => ({ ...atuais, foto: undefined }))
+  }
+
+  const aoRemoverFoto = () => {
+    setFoto(undefined)
+    setErros((atuais) => ({ ...atuais, foto: undefined }))
+  }
+
+  const aoFalharFoto = (mensagem: string) => {
+    setFoto(undefined)
+    setErros((atuais) => ({ ...atuais, foto: mensagem }))
+  }
+
   const aoEnviar = async () => {
     if (enviando) return
     setErroServidor(undefined)
 
     const novosErros = validar(campos)
-    setErros(novosErros)
+    setErros({ ...novosErros, foto: erros.foto })
     if (Object.keys(novosErros).length > 0) return
 
     setEnviando(true)
     try {
-      await cadastrarUsuario(perfil, campos)
+      await cadastrarUsuario(perfil, { ...campos, foto })
       router.dismissTo({ pathname: '/', params: { contaCriada: '1' } })
     } catch (erro) {
-      setErroServidor(erro instanceof CadastroError ? erro.message : MENSAGEM_INESPERADA)
+      if (erro instanceof CadastroError && erro.campo === 'foto') {
+        aoFalharFoto(erro.message)
+      } else {
+        setErroServidor(erro instanceof CadastroError ? erro.message : MENSAGEM_INESPERADA)
+      }
       rolagemRef.current?.scrollTo({ y: 0 })
     } finally {
       setEnviando(false)
@@ -117,7 +138,14 @@ export function Cadastro() {
 
         {erroServidor && <Alerta variante="erro">{erroServidor}</Alerta>}
 
-        <CampoFoto rotulo="Escolher foto" />
+        <CampoFoto
+          rotulo={foto ? 'Trocar foto' : 'Escolher foto'}
+          foto={foto}
+          erro={erros.foto}
+          aoEscolher={aoEscolherFoto}
+          aoRemover={aoRemoverFoto}
+          aoFalhar={aoFalharFoto}
+        />
 
         <CampoTexto
           rotulo="Nome"

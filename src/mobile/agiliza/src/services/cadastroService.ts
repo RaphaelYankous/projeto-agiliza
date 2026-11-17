@@ -1,6 +1,8 @@
 import { isAxiosError } from 'axios'
 import { somenteDigitos } from '@/utils/mascaras'
 import { api } from './api'
+import type { FotoEscolhida } from './fotoAparelho'
+import { fotoParaEnvio } from './fotoParaEnvio'
 
 export type PerfilCadastro = 'cliente' | 'gestor'
 
@@ -11,6 +13,7 @@ export type DadosCadastro = {
   cpf: string
   telefone: string
   senha: string
+  foto?: FotoEscolhida
 }
 
 const ENDPOINT_POR_PERFIL: Record<PerfilCadastro, string> = {
@@ -18,7 +21,16 @@ const ENDPOINT_POR_PERFIL: Record<PerfilCadastro, string> = {
   gestor: '/gestores',
 }
 
-export class CadastroError extends Error {}
+export class CadastroError extends Error {
+  readonly campo?: 'foto'
+
+  constructor(message: string, campo?: 'foto') {
+    super(message)
+    this.campo = campo
+  }
+}
+
+const MENSAGENS_FOTO = ['A foto deve ser um arquivo JPG, PNG ou WebP válido.', 'A foto deve ter no máximo 2 MB.']
 
 export async function cadastrarUsuario(perfil: PerfilCadastro, dados: DadosCadastro): Promise<void> {
   const formulario = new FormData()
@@ -28,12 +40,17 @@ export async function cadastrarUsuario(perfil: PerfilCadastro, dados: DadosCadas
   formulario.append('cpf', somenteDigitos(dados.cpf))
   formulario.append('telefone', somenteDigitos(dados.telefone))
   formulario.append('senha', dados.senha)
+  if (dados.foto) formulario.append('foto', await fotoParaEnvio(dados.foto))
 
   try {
     await api.post(ENDPOINT_POR_PERFIL[perfil], formulario, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
   } catch (erro) {
+    const mensagemFoto = isAxiosError(erro) ? erro.response?.data?.message : undefined
+    if (MENSAGENS_FOTO.includes(mensagemFoto)) {
+      throw new CadastroError(mensagemFoto, 'foto')
+    }
     throw new CadastroError(mensagemDeErro(erro))
   }
 }

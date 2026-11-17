@@ -57,6 +57,48 @@ describe('cadastrarUsuario', () => {
     })
   })
 
+  it('acrescenta a foto ao formulário no formato do aparelho', async () => {
+    const acrescentar = jest.spyOn(FormData.prototype, 'append')
+    usarAdapter(respondendo(201))
+
+    await cadastrarUsuario('cliente', { ...DADOS, foto: { uri: 'file:///ajustada.jpg' } })
+
+    expect(acrescentar).toHaveBeenCalledWith('foto', {
+      uri: 'file:///ajustada.jpg',
+      name: 'foto.jpg',
+      type: 'image/jpeg',
+    })
+    acrescentar.mockRestore()
+  })
+
+  it('não envia a parte "foto" sem foto', async () => {
+    const adapter = usarAdapter(respondendo(201))
+
+    await cadastrarUsuario('cliente', DADOS)
+
+    expect((requisicao(adapter).data as FormData).has('foto')).toBe(false)
+  })
+
+  it.each(['A foto deve ser um arquivo JPG, PNG ou WebP válido.', 'A foto deve ter no máximo 2 MB.'])(
+    'marca o erro "%s" como da foto',
+    async (mensagem) => {
+      usarAdapter(respondendo(400, { message: mensagem }))
+
+      const erro = await cadastrarUsuario('cliente', DADOS).catch((motivo: unknown) => motivo)
+
+      expect(erro).toEqual(new CadastroError(mensagem))
+      expect((erro as CadastroError).campo).toBe('foto')
+    },
+  )
+
+  it('não marca os outros erros como da foto', async () => {
+    usarAdapter(respondendo(400, { message: ['cpf inválido'] }))
+
+    const erro = await cadastrarUsuario('cliente', DADOS).catch((motivo: unknown) => motivo)
+
+    expect((erro as CadastroError).campo).toBeUndefined()
+  })
+
   it.each([
     ['400 com e-mail em uso', 400, { message: ['email já está em uso'] }, 'Este e-mail já está cadastrado.'],
     ['400 com CPF em uso', 400, { message: ['cpf já está em uso'] }, 'Este CPF já está cadastrado.'],

@@ -1,8 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { router } from 'expo-router'
-import { ScrollView, TextInput } from 'react-native'
+import { Alert, ScrollView, TextInput } from 'react-native'
 import { CadastroError, cadastrarUsuario } from '@/services/cadastroService'
+import { escolherFoto } from '@/services/fotoAparelho'
 import { Cadastro } from './Cadastro'
+
+jest.mock('@/components/PainelInferior/PainelInferior', () => jest.requireActual('@/testes/PainelInferiorFalso'))
+jest.mock('@/services/fotoAparelho', () => ({ escolherFoto: jest.fn() }))
 
 jest.mock('@/services/cadastroService', () => {
   const real = jest.requireActual('@/services/cadastroService')
@@ -15,6 +19,7 @@ jest.mock('expo-router', () => {
 })
 
 const cadastrarMock = jest.mocked(cadastrarUsuario)
+const escolherFotoMock = jest.mocked(escolherFoto)
 const dismissToMock = jest.mocked(router.dismissTo)
 const rolarMock = (ScrollView as unknown as { prototype: { scrollTo: jest.Mock } }).prototype.scrollTo
 
@@ -40,12 +45,28 @@ async function tocarEmCriarConta() {
   await fireEvent.press(screen.getByRole('button', { name: 'Criar conta' }))
 }
 
+async function escolherDaGaleria(uri: string) {
+  escolherFotoMock.mockResolvedValueOnce({ tipo: 'foto', foto: { uri } })
+  await fireEvent.press(screen.getByRole('button', { name: /^(Escolher|Trocar) foto$/ }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Escolher da galeria' }))
+}
+
+async function tocarNoMenu(campo: string, opcao: string) {
+  await fireEvent.press(screen.getByRole('button', { name: campo }))
+  await fireEvent.press(screen.getByRole('button', { name: opcao }))
+}
+
+function previa() {
+  return screen.queryByRole('image', { name: 'Prévia da sua foto' })
+}
+
 describe('Cadastro', () => {
   beforeEach(() => {
     cadastrarMock.mockReset()
     cadastrarMock.mockResolvedValue()
     dismissToMock.mockClear()
     rolarMock.mockClear()
+    escolherFotoMock.mockReset()
   })
 
   it('abre com o título, o perfil "Cliente" e os campos em ordem', async () => {
@@ -255,5 +276,118 @@ describe('Cadastro', () => {
 
     expect(screen.getByText(/Já tem uma conta\?/)).toBeOnTheScreen()
     expect(screen.getByRole('link', { name: 'Realizar login' })).toBeEnabled()
+  })
+
+  describe('foto', () => {
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it('mostra a prévia da foto escolhida e a envia com o cadastro', async () => {
+      await render(<Cadastro />)
+      await preencher(VALIDOS)
+
+      await escolherDaGaleria('file:///primeira.jpg')
+
+      expect(previa()).toHaveProp('source', [{ uri: 'file:///primeira.jpg' }])
+      expect(screen.getByRole('button', { name: 'Trocar foto' })).toBeOnTheScreen()
+
+      await tocarEmCriarConta()
+
+      expect(cadastrarMock).toHaveBeenCalledWith('cliente', expect.objectContaining({ foto: { uri: 'file:///primeira.jpg' } }))
+    })
+
+    it('troca a prévia ao escolher outra foto', async () => {
+      await render(<Cadastro />)
+
+      await escolherDaGaleria('file:///primeira.jpg')
+      await escolherDaGaleria('file:///segunda.jpg')
+
+      expect(previa()).toHaveProp('source', [{ uri: 'file:///segunda.jpg' }])
+    })
+
+    it('"Remover foto" tira a prévia e o cadastro segue sem foto', async () => {
+      await render(<Cadastro />)
+      await preencher(VALIDOS)
+      await escolherDaGaleria('file:///primeira.jpg')
+
+      await tocarNoMenu('Trocar foto', 'Remover foto')
+
+      expect(previa()).not.toBeOnTheScreen()
+      expect(screen.getByRole('button', { name: 'Escolher foto' })).toBeOnTheScreen()
+      await tocarEmCriarConta()
+      expect(cadastrarMock).toHaveBeenCalledWith('cliente', expect.objectContaining({ foto: undefined }))
+    })
+
+    it('mantém a foto ao trocar de perfil', async () => {
+      await render(<Cadastro />)
+      await escolherDaGaleria('file:///primeira.jpg')
+
+      await fireEvent.press(screen.getByRole('radio', { name: 'Gestor de estabelecimento' }))
+
+      expect(previa()).toHaveProp('source', [{ uri: 'file:///primeira.jpg' }])
+    })
+
+    it('mostra o erro embaixo do campo, sem prévia, quando não consegue usar a foto', async () => {
+      await render(<Cadastro />)
+      await escolherDaGaleria('file:///primeira.jpg')
+      escolherFotoMock.mockResolvedValueOnce({ tipo: 'erro' })
+
+      await tocarNoMenu('Trocar foto', 'Escolher da galeria')
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível usar esta foto. Escolha outra.')
+      expect(previa()).not.toBeOnTheScreen()
+    })
+
+    it('envia o cadastro sem foto, sem bloquear, depois do erro da foto', async () => {
+      escolherFotoMock.mockResolvedValueOnce({ tipo: 'erro' })
+      await render(<Cadastro />)
+      await preencher(VALIDOS)
+      await tocarNoMenu('Escolher foto', 'Escolher da galeria')
+
+      await tocarEmCriarConta()
+
+      expect(cadastrarMock).toHaveBeenCalledWith('cliente', expect.objectContaining({ foto: undefined }))
+    })
+
+    it('envia o cadastro sem foto com a câmera negada', async () => {
+      jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+      escolherFotoMock.mockResolvedValueOnce({ tipo: 'sem-permissao' })
+      await render(<Cadastro />)
+      await preencher(VALIDOS)
+      await tocarNoMenu('Escolher foto', 'Tirar foto')
+
+      await tocarEmCriarConta()
+
+      expect(Alert.alert).toHaveBeenCalledTimes(1)
+      expect(cadastrarMock).toHaveBeenCalledWith('cliente', expect.objectContaining({ foto: undefined }))
+    })
+
+    it('mostra a recusa da foto pelo servidor embaixo do campo, tira a prévia e mantém os dados', async () => {
+      cadastrarMock.mockRejectedValue(new CadastroError('A foto deve ter no máximo 2 MB.', 'foto'))
+      await render(<Cadastro />)
+      await preencher(VALIDOS)
+      await escolherDaGaleria('file:///primeira.jpg')
+
+      await tocarEmCriarConta()
+
+      const alertas = screen.getAllByRole('alert')
+      expect(alertas).toHaveLength(1)
+      expect(alertas[0]).toHaveTextContent('A foto deve ter no máximo 2 MB.')
+      expect(previa()).not.toBeOnTheScreen()
+      expect(screen.getByLabelText('Nome')).toHaveProp('value', 'Ana')
+      expect(screen.getByLabelText('CPF')).toHaveProp('value', '529.982.247-25')
+      expect(dismissToMock).not.toHaveBeenCalled()
+    })
+
+    it('escolher uma nova foto apaga o erro da foto', async () => {
+      escolherFotoMock.mockResolvedValueOnce({ tipo: 'erro' })
+      await render(<Cadastro />)
+      await tocarNoMenu('Escolher foto', 'Escolher da galeria')
+
+      await escolherDaGaleria('file:///primeira.jpg')
+
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+    })
   })
 })
