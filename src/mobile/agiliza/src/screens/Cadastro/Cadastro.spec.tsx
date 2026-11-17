@@ -1,0 +1,150 @@
+import { fireEvent, render, screen } from '@testing-library/react-native'
+import { TextInput } from 'react-native'
+import { Cadastro } from './Cadastro'
+
+const CAMPOS = ['Nome', 'Sobrenome', 'E-mail', 'CPF', 'Telefone', 'Senha', 'Confirmar senha']
+
+const VALIDOS: Record<string, string> = {
+  Nome: 'Ana',
+  Sobrenome: 'Souza',
+  'E-mail': 'ana@exemplo.com',
+  CPF: '52998224725',
+  Telefone: '31988881001',
+  Senha: 'segredo',
+  'Confirmar senha': 'segredo',
+}
+
+async function preencher(valores: Record<string, string>) {
+  for (const [rotulo, valor] of Object.entries(valores)) {
+    await fireEvent.changeText(screen.getByLabelText(rotulo), valor)
+  }
+}
+
+async function tocarEmCriarConta() {
+  await fireEvent.press(screen.getByRole('button', { name: 'Criar conta' }))
+}
+
+describe('Cadastro', () => {
+  it('abre com o título, o perfil "Cliente" e os campos em ordem', async () => {
+    await render(<Cadastro />)
+
+    expect(screen.getByRole('header', { name: 'Criar conta' })).toBeOnTheScreen()
+    expect(screen.getByRole('radio', { name: 'Cliente' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Gestor de estabelecimento' })).not.toBeChecked()
+    expect(screen.getByText('Foto (opcional)')).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Escolher foto' })).toBeOnTheScreen()
+    CAMPOS.forEach((rotulo) => expect(screen.getByLabelText(rotulo)).toHaveProp('value', ''))
+  })
+
+  it('troca para "Gestor de estabelecimento" sem perder os dados digitados', async () => {
+    await render(<Cadastro />)
+    await preencher(VALIDOS)
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Gestor de estabelecimento' }))
+
+    expect(screen.getByRole('radio', { name: 'Gestor de estabelecimento' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Cliente' })).not.toBeChecked()
+    expect(screen.getByLabelText('Nome')).toHaveProp('value', 'Ana')
+    expect(screen.getByLabelText('CPF')).toHaveProp('value', '529.982.247-25')
+    expect(screen.getByLabelText('Senha')).toHaveProp('value', 'segredo')
+  })
+
+  it('abre o teclado de e-mail e o numérico no CPF e no telefone', async () => {
+    await render(<Cadastro />)
+
+    expect(screen.getByLabelText('E-mail')).toHaveProp('keyboardType', 'email-address')
+    expect(screen.getByLabelText('CPF')).toHaveProp('keyboardType', 'number-pad')
+    expect(screen.getByLabelText('Telefone')).toHaveProp('keyboardType', 'number-pad')
+  })
+
+  it('aplica a máscara do CPF e para em 11 dígitos', async () => {
+    await render(<Cadastro />)
+
+    await fireEvent.changeText(screen.getByLabelText('CPF'), '529982247251')
+
+    expect(screen.getByLabelText('CPF')).toHaveProp('value', '529.982.247-25')
+  })
+
+  it.each([
+    ['3133334444', '(31) 3333-4444'],
+    ['31988881001', '(31) 98888-1001'],
+  ])('aplica a máscara do telefone em %s', async (digitado, esperado) => {
+    await render(<Cadastro />)
+
+    await fireEvent.changeText(screen.getByLabelText('Telefone'), digitado)
+
+    expect(screen.getByLabelText('Telefone')).toHaveProp('value', esperado)
+  })
+
+  it('oculta as duas senhas e cada olho mostra só o próprio campo', async () => {
+    await render(<Cadastro />)
+
+    expect(screen.getByLabelText('Senha')).toHaveProp('secureTextEntry', true)
+    expect(screen.getByLabelText('Confirmar senha')).toHaveProp('secureTextEntry', true)
+
+    const [olhoSenha] = screen.getAllByRole('button', { name: 'Mostrar senha' })
+    await fireEvent.press(olhoSenha)
+
+    expect(screen.getByLabelText('Senha')).toHaveProp('secureTextEntry', false)
+    expect(screen.getByLabelText('Confirmar senha')).toHaveProp('secureTextEntry', true)
+  })
+
+  it('leva de um campo ao seguinte pela tecla de ação e valida na confirmação', async () => {
+    await render(<Cadastro />)
+    const focar = (TextInput as unknown as { prototype: { focus: jest.Mock } }).prototype.focus
+
+    for (const rotulo of CAMPOS.slice(0, -1)) {
+      expect(screen.getByLabelText(rotulo)).toHaveProp('returnKeyType', 'next')
+      focar.mockClear()
+      await fireEvent(screen.getByLabelText(rotulo), 'submitEditing')
+      expect(focar).toHaveBeenCalledTimes(1)
+    }
+
+    expect(screen.getByLabelText('Confirmar senha')).toHaveProp('returnKeyType', 'go')
+    await fireEvent(screen.getByLabelText('Confirmar senha'), 'submitEditing')
+    expect(screen.getAllByText('Campo obrigatório.')).toHaveLength(7)
+  })
+
+  it('mostra "Campo obrigatório." nos sete campos vazios', async () => {
+    await render(<Cadastro />)
+
+    await tocarEmCriarConta()
+
+    expect(screen.getAllByText('Campo obrigatório.')).toHaveLength(7)
+  })
+
+  it.each([
+    ['E-mail', 'ana@email', 'Informe um e-mail válido.'],
+    ['CPF', '52998224724', 'Informe um CPF válido.'],
+    ['CPF', '11111111111', 'Informe um CPF válido.'],
+    ['Telefone', '319888810', 'Informe um telefone completo com DDD.'],
+    ['Senha', '12345', 'A senha deve ter pelo menos 6 caracteres.'],
+    ['Confirmar senha', 'outra-senha', 'As senhas não coincidem.'],
+  ])('com %s "%s" mostra só "%s"', async (rotulo, valor, mensagem) => {
+    await render(<Cadastro />)
+    await preencher({ ...VALIDOS, [rotulo]: valor })
+
+    await tocarEmCriarConta()
+
+    expect(screen.getByText(mensagem)).toBeOnTheScreen()
+    expect(screen.queryByText('Campo obrigatório.')).not.toBeOnTheScreen()
+  })
+
+  it('não mostra erro com todos os campos válidos', async () => {
+    await render(<Cadastro />)
+    await preencher(VALIDOS)
+
+    await tocarEmCriarConta()
+
+    expect(screen.queryByText(/obrigatório|válido|completo|pelo menos|coincidem/)).not.toBeOnTheScreen()
+  })
+
+  it('apaga só o erro do campo editado', async () => {
+    await render(<Cadastro />)
+    await tocarEmCriarConta()
+
+    await fireEvent.changeText(screen.getByLabelText('Nome'), 'A')
+
+    expect(screen.getAllByText('Campo obrigatório.')).toHaveLength(6)
+  })
+})

@@ -192,4 +192,26 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe('/inicio')
     expect(testRouter.canGoBack()).toBe(false)
   })
+  it('abre a tela "Criar conta" pelo link da tela de login', async () => {
+    const rotas = await abrirApp()
+
+    await fireEvent.press(screen.getByRole('link', { name: 'Criar conta' }))
+
+    expect(await screen.findByRole('header', { name: 'Criar conta' })).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/cadastro')
+  })
+
+  it('abre o formulário vazio ao voltar para a tela "Criar conta"', async () => {
+    await abrirApp()
+    await fireEvent.press(screen.getByRole('link', { name: 'Criar conta' }))
+    await screen.findByRole('header', { name: 'Criar conta' })
+    await fireEvent.changeText(screen.getByLabelText('Nome'), 'Ana')
+
+    await act(async () => testRouter.back())
+    await screen.findByRole('header', { name: 'Entrar' })
+    await fireEvent.press(screen.getByRole('link', { name: 'Criar conta' }))
+
+    expect(await screen.findByRole('header', { name: 'Criar conta' })).toBeOnTheScreen()
+    expect(screen.getByLabelText('Nome')).toHaveProp('value', '')
+  })
 })

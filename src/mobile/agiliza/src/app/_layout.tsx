@@ -34,6 +34,7 @@ function Rotas() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!usuario}>
         <Stack.Screen name="(publico)/index" />
+        <Stack.Screen name="(publico)/cadastro" />
       </Stack.Protected>
       <Stack.Protected guard={!!usuario}>
         <Stack.Screen name="(logado)/inicio" />

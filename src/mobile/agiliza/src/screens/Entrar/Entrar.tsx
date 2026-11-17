@@ -1,3 +1,4 @@
+import { Link } from 'expo-router'
 import { useRef, useState } from 'react'
 import { StyleSheet, Text, View, type TextInputInstance } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
@@ -109,6 +110,15 @@ export function Entrar() {
         <Botao larguraTotal carregando={enviando} textoCarregando="Entrando…" onPress={aoEnviar}>
           Entrar
         </Botao>
+
+        <Text style={styles.separador}>ou</Text>
+
+        <Text style={styles.rodape}>
+          Novo por aqui?{' '}
+          <Link href="/cadastro" accessibilityRole="link" style={styles.link}>
+            Criar conta
+          </Link>
+        </Text>
       </View>
     </LayoutAutenticacao>
   )
@@ -123,5 +133,22 @@ const styles = StyleSheet.create({
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.medio,
     color: cores.textoSuave,
+  },
+  separador: {
+    marginVertical: -espacos.xs,
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.pequeno,
+    color: cores.textoSuave,
+    textAlign: 'center',
+  },
+  rodape: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.medio,
+    color: cores.textoSuave,
+    textAlign: 'center',
+  },
+  link: {
+    fontFamily: fontes.seminegrito,
+    color: cores.coral,
   },
 })

@@ -218,4 +218,12 @@ describe('Entrar', () => {
     expect(link).toBeDisabled()
     expect(link).not.toHaveProp('onPress')
   })
+
+  it('mostra o link "Criar conta" depois do separador "ou"', async () => {
+    await renderizar()
+
+    expect(screen.getByText('ou')).toBeOnTheScreen()
+    expect(screen.getByText(/Novo por aqui\?/)).toBeOnTheScreen()
+    expect(screen.getByRole('link', { name: 'Criar conta' })).toBeEnabled()
+  })
 })
