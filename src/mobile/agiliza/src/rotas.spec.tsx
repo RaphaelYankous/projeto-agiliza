@@ -3,13 +3,19 @@ import * as SplashScreen from 'expo-splash-screen'
 import { AppState, type AppStateStatus } from 'react-native'
 import { api } from '@/services/api'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
-import { entrar } from '@/services/authService'
+import { LoginError, entrar } from '@/services/authService'
+import { cadastrarUsuario } from '@/services/cadastroService'
 import { respondendo } from '@/testes/api'
 import { criarToken, tokenDoPerfil } from '@/testes/token'
 
 jest.mock('@/services/authService', () => {
   const real = jest.requireActual('@/services/authService')
   return { ...real, entrar: jest.fn() }
+})
+
+jest.mock('@/services/cadastroService', () => {
+  const real = jest.requireActual('@/services/cadastroService')
+  return { ...real, cadastrarUsuario: jest.fn() }
 })
 
 jest.mock('@/services/armazenamentoToken', () => ({
@@ -26,7 +32,9 @@ jest.mock('expo-splash-screen', () => ({
 const entrarMock = jest.mocked(entrar)
 const lerTokenMock = jest.mocked(lerToken)
 const hideAsyncMock = jest.mocked(SplashScreen.hideAsync)
+const cadastrarMock = jest.mocked(cadastrarUsuario)
 const AVISO_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
+const AVISO_CONTA_CRIADA = 'Conta criada com sucesso! Entre com seu e-mail e senha.'
 
 let tokenGuardado: string | null = null
 
@@ -37,9 +45,36 @@ async function fazerLogin() {
   await screen.findByRole('header', { name: 'Início' })
 }
 
+async function abrirCadastro() {
+  await fireEvent.press(screen.getByRole('link', { name: 'Criar conta' }))
+  await screen.findByRole('header', { name: 'Criar conta' })
+}
+
+async function voltarParaEntrar() {
+  await fireEvent.press(screen.getByRole('link', { name: 'Realizar login' }))
+  await screen.findByRole('header', { name: 'Entrar' })
+}
+
+async function criarConta() {
+  const valores: Record<string, string> = {
+    Nome: 'Ana',
+    Sobrenome: 'Souza',
+    'E-mail': 'ana@exemplo.com',
+    CPF: '52998224725',
+    Telefone: '31988881001',
+    Senha: 'segredo',
+    'Confirmar senha': 'segredo',
+  }
+  for (const [rotulo, valor] of Object.entries(valores)) {
+    await fireEvent.changeText(screen.getByLabelText(rotulo), valor)
+  }
+  await fireEvent.press(screen.getByRole('button', { name: 'Criar conta' }))
+  await screen.findByRole('header', { name: 'Entrar' })
+}
+
 async function abrirApp(initialUrl = '/') {
   const rotas = await renderRouter('./src/app', { initialUrl })
-  await screen.findByRole('header', { name: /Entrar|Início/ })
+  await screen.findByRole('header', { name: /Entrar|Início|Criar conta/ })
   return rotas
 }
 
@@ -54,6 +89,8 @@ async function voltarAoApp() {
 describe('rotas', () => {
   beforeEach(() => {
     entrarMock.mockReset()
+    cadastrarMock.mockReset()
+    cadastrarMock.mockResolvedValue()
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
     tokenGuardado = null
@@ -192,6 +229,7 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe('/inicio')
     expect(testRouter.canGoBack()).toBe(false)
   })
+
   it('abre a tela "Criar conta" pelo link da tela de login', async () => {
     const rotas = await abrirApp()
 
@@ -213,5 +251,82 @@ describe('rotas', () => {
 
     expect(await screen.findByRole('header', { name: 'Criar conta' })).toBeOnTheScreen()
     expect(screen.getByLabelText('Nome')).toHaveProp('value', '')
+  })
+
+  it('volta para a tela "Entrar" com o aviso depois de criar a conta, sem histórico', async () => {
+    const rotas = await abrirApp()
+    await abrirCadastro()
+
+    await criarConta()
+
+    expect(await screen.findByRole('summary')).toHaveTextContent(AVISO_CONTA_CRIADA)
+    expect(rotas.getPathname()).toBe('/')
+    expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('não traz o aviso de conta criada de volta depois de ir ao cadastro e voltar', async () => {
+    await abrirApp()
+    await abrirCadastro()
+    await criarConta()
+    await screen.findByRole('summary')
+
+    await abrirCadastro()
+    await voltarParaEntrar()
+    expect(screen.queryByText(AVISO_CONTA_CRIADA)).not.toBeOnTheScreen()
+
+    await abrirCadastro()
+    await act(async () => testRouter.back())
+    await screen.findByRole('header', { name: 'Entrar' })
+    expect(screen.queryByText(AVISO_CONTA_CRIADA)).not.toBeOnTheScreen()
+  })
+
+  it('tira o aviso de conta criada quando a tentativa de entrar mostra erro do servidor', async () => {
+    entrarMock.mockRejectedValue(new LoginError('E-mail ou senha inválidos.'))
+    await abrirApp()
+    await abrirCadastro()
+    await criarConta()
+    await screen.findByRole('summary')
+
+    await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
+    await fireEvent.changeText(screen.getByLabelText('Senha'), 'errada')
+    await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha inválidos.')
+    expect(screen.queryByText(AVISO_CONTA_CRIADA)).not.toBeOnTheScreen()
+  })
+
+  it('volta para a tela "Entrar" pelo link e pelo voltar, sem acumular telas', async () => {
+    const rotas = await abrirApp()
+
+    await abrirCadastro()
+    await act(async () => testRouter.back())
+    await screen.findByRole('header', { name: 'Entrar' })
+    expect(testRouter.canGoBack()).toBe(false)
+
+    for (let vez = 0; vez < 3; vez++) {
+      await abrirCadastro()
+      await voltarParaEntrar()
+    }
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('chega à tela "Entrar" pelo link "Realizar login" com o cadastro aberto direto', async () => {
+    const rotas = await abrirApp('/cadastro')
+
+    await voltarParaEntrar()
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('não abre a tela "Criar conta" para quem está logado, nem por link direto', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+
+    const rotas = await abrirApp('/cadastro')
+
+    expect(rotas.getPathname()).toBe('/inicio')
+    expect(screen.queryByRole('header', { name: 'Criar conta' })).not.toBeOnTheScreen()
   })
 })

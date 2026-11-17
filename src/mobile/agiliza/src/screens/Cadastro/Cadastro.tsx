@@ -1,10 +1,14 @@
+import { router } from 'expo-router'
 import { useRef, useState } from 'react'
-import { StyleSheet, View, type TextInputInstance } from 'react-native'
+import { StyleSheet, View, type ScrollViewInstance, type TextInputInstance } from 'react-native'
+import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoFoto } from '@/components/CampoFoto/CampoFoto'
 import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
 import { LayoutAutenticacao } from '@/components/LayoutAutenticacao/LayoutAutenticacao'
+import { RodapeLink } from '@/components/RodapeLink/RodapeLink'
 import { SeletorSegmentado } from '@/components/SeletorSegmentado/SeletorSegmentado'
+import { CadastroError, cadastrarUsuario, type PerfilCadastro } from '@/services/cadastroService'
 import { mascararCpf, mascararTelefone } from '@/utils/mascaras'
 import {
   validarConfirmacaoSenha,
@@ -14,8 +18,6 @@ import {
   validarSenha,
   validarTelefone,
 } from '@/utils/validacao'
-
-type PerfilCadastro = 'cliente' | 'gestor'
 
 type Campos = {
   nome: string
@@ -43,6 +45,8 @@ const OPCOES_PERFIL: { valor: PerfilCadastro; rotulo: string }[] = [
   { valor: 'gestor', rotulo: 'Gestor de estabelecimento' },
 ]
 
+const MENSAGEM_INESPERADA = 'Ocorreu um erro inesperado. Tente novamente.'
+
 const TECLA_PROXIMO = { returnKeyType: 'next', submitBehavior: 'submit' } as const
 
 function validar(campos: Campos): Erros {
@@ -59,6 +63,7 @@ function validar(campos: Campos): Erros {
 }
 
 export function Cadastro() {
+  const rolagemRef = useRef<ScrollViewInstance>(null)
   const sobrenomeRef = useRef<TextInputInstance>(null)
   const emailRef = useRef<TextInputInstance>(null)
   const cpfRef = useRef<TextInputInstance>(null)
@@ -68,6 +73,8 @@ export function Cadastro() {
   const [perfil, setPerfil] = useState<PerfilCadastro>('cliente')
   const [campos, setCampos] = useState<Campos>(CAMPOS_VAZIOS)
   const [erros, setErros] = useState<Erros>({})
+  const [erroServidor, setErroServidor] = useState<string>()
+  const [enviando, setEnviando] = useState(false)
 
   const aoAlterar = (campo: keyof Campos) => (texto: string) => {
     let valor = texto
@@ -78,12 +85,28 @@ export function Cadastro() {
     if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
   }
 
-  const aoEnviar = () => {
-    setErros(validar(campos))
+  const aoEnviar = async () => {
+    if (enviando) return
+    setErroServidor(undefined)
+
+    const novosErros = validar(campos)
+    setErros(novosErros)
+    if (Object.keys(novosErros).length > 0) return
+
+    setEnviando(true)
+    try {
+      await cadastrarUsuario(perfil, campos)
+      router.dismissTo({ pathname: '/', params: { contaCriada: '1' } })
+    } catch (erro) {
+      setErroServidor(erro instanceof CadastroError ? erro.message : MENSAGEM_INESPERADA)
+      rolagemRef.current?.scrollTo({ y: 0 })
+    } finally {
+      setEnviando(false)
+    }
   }
 
   return (
-    <LayoutAutenticacao titulo="Criar conta">
+    <LayoutAutenticacao titulo="Criar conta" ref={rolagemRef}>
       <View style={styles.formulario}>
         <SeletorSegmentado
           rotulo="Tipo de conta"
@@ -91,6 +114,8 @@ export function Cadastro() {
           valor={perfil}
           aoAlterar={setPerfil}
         />
+
+        {erroServidor && <Alerta variante="erro">{erroServidor}</Alerta>}
 
         <CampoFoto rotulo="Escolher foto" />
 
@@ -186,9 +211,11 @@ export function Cadastro() {
           erro={erros.confirmacaoSenha}
         />
 
-        <Botao larguraTotal onPress={aoEnviar}>
+        <Botao larguraTotal carregando={enviando} textoCarregando="Criando conta…" onPress={aoEnviar}>
           Criar conta
         </Botao>
+
+        <RodapeLink texto="Já tem uma conta?" rotuloLink="Realizar login" href="/" dismissTo />
       </View>
     </LayoutAutenticacao>
   )

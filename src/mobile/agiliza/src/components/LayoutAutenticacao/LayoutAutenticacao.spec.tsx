@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react-native'
-import { Text } from 'react-native'
+import { createRef } from 'react'
+import { Text, type ScrollViewInstance } from 'react-native'
 import { LayoutAutenticacao } from './LayoutAutenticacao'
 
 describe('LayoutAutenticacao', () => {
@@ -25,5 +26,17 @@ describe('LayoutAutenticacao', () => {
     const evitarTeclado = screen.getByTestId('evitar-teclado')
     const rolagem = within(evitarTeclado).getByTestId('rolagem-autenticacao')
     expect(within(rolagem).getByText('conteúdo')).toBeOnTheScreen()
+  })
+
+  it('entrega a área rolável pelo ref', async () => {
+    const ref = createRef<ScrollViewInstance>()
+
+    await render(
+      <LayoutAutenticacao titulo="Entrar" ref={ref}>
+        <Text>conteúdo</Text>
+      </LayoutAutenticacao>,
+    )
+
+    expect(ref.current?.scrollTo).toEqual(expect.any(Function))
   })
 })

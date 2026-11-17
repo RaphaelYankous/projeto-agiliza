@@ -1,6 +1,22 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import { TextInput } from 'react-native'
+import { router } from 'expo-router'
+import { ScrollView, TextInput } from 'react-native'
+import { CadastroError, cadastrarUsuario } from '@/services/cadastroService'
 import { Cadastro } from './Cadastro'
+
+jest.mock('@/services/cadastroService', () => {
+  const real = jest.requireActual('@/services/cadastroService')
+  return { ...real, cadastrarUsuario: jest.fn() }
+})
+
+jest.mock('expo-router', () => {
+  const real = jest.requireActual('expo-router')
+  return { ...real, router: { ...real.router, dismissTo: jest.fn() } }
+})
+
+const cadastrarMock = jest.mocked(cadastrarUsuario)
+const dismissToMock = jest.mocked(router.dismissTo)
+const rolarMock = (ScrollView as unknown as { prototype: { scrollTo: jest.Mock } }).prototype.scrollTo
 
 const CAMPOS = ['Nome', 'Sobrenome', 'E-mail', 'CPF', 'Telefone', 'Senha', 'Confirmar senha']
 
@@ -25,6 +41,13 @@ async function tocarEmCriarConta() {
 }
 
 describe('Cadastro', () => {
+  beforeEach(() => {
+    cadastrarMock.mockReset()
+    cadastrarMock.mockResolvedValue()
+    dismissToMock.mockClear()
+    rolarMock.mockClear()
+  })
+
   it('abre com o título, o perfil "Cliente" e os campos em ordem', async () => {
     await render(<Cadastro />)
 
@@ -146,5 +169,91 @@ describe('Cadastro', () => {
     await fireEvent.changeText(screen.getByLabelText('Nome'), 'A')
 
     expect(screen.getAllByText('Campo obrigatório.')).toHaveLength(6)
+  })
+
+  it('mostra "Criando conta…" e não envia de novo enquanto espera a resposta', async () => {
+    cadastrarMock.mockReturnValue(new Promise(() => {}))
+    await render(<Cadastro />)
+    await preencher(VALIDOS)
+
+    void fireEvent.press(screen.getByRole('button', { name: 'Criar conta' }))
+
+    const botao = await screen.findByRole('button', { name: 'Criando conta…' })
+    expect(botao).toBeDisabled()
+    void fireEvent.press(botao)
+    void fireEvent(screen.getByLabelText('Confirmar senha'), 'submitEditing')
+    expect(cadastrarMock).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['Cliente', 'cliente'],
+    ['Gestor de estabelecimento', 'gestor'],
+  ])('envia como "%s" os campos digitados', async (rotulo, perfil) => {
+    await render(<Cadastro />)
+    await preencher(VALIDOS)
+    await fireEvent.press(screen.getByRole('radio', { name: rotulo }))
+
+    await tocarEmCriarConta()
+
+    expect(cadastrarMock).toHaveBeenCalledWith(perfil, {
+      nome: 'Ana',
+      sobrenome: 'Souza',
+      email: 'ana@exemplo.com',
+      cpf: '529.982.247-25',
+      telefone: '(31) 98888-1001',
+      senha: 'segredo',
+      confirmacaoSenha: 'segredo',
+    })
+  })
+
+  it('volta para a tela "Entrar" com o aviso de conta criada', async () => {
+    await render(<Cadastro />)
+    await preencher(VALIDOS)
+
+    await tocarEmCriarConta()
+
+    expect(dismissToMock).toHaveBeenCalledWith({ pathname: '/', params: { contaCriada: '1' } })
+  })
+
+  it.each(['Este e-mail já está cadastrado.', 'Este CPF já está cadastrado.'])(
+    'mostra "%s" no alerta e rola até o topo',
+    async (mensagem) => {
+      cadastrarMock.mockRejectedValue(new CadastroError(mensagem))
+      await render(<Cadastro />)
+      await preencher(VALIDOS)
+
+      await tocarEmCriarConta()
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(mensagem)
+      expect(rolarMock).toHaveBeenCalledWith({ y: 0 })
+      expect(dismissToMock).not.toHaveBeenCalled()
+      expect(screen.getByRole('button', { name: 'Criar conta' })).toBeEnabled()
+    },
+  )
+
+  it('mostra uma mensagem genérica num erro inesperado', async () => {
+    cadastrarMock.mockRejectedValue(new Error('falhou'))
+    await render(<Cadastro />)
+    await preencher(VALIDOS)
+
+    await tocarEmCriarConta()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ocorreu um erro inesperado. Tente novamente.')
+  })
+
+  it('não envia com o formulário inválido', async () => {
+    await render(<Cadastro />)
+    await preencher({ ...VALIDOS, CPF: '52998224724' })
+
+    await tocarEmCriarConta()
+
+    expect(cadastrarMock).not.toHaveBeenCalled()
+  })
+
+  it('mostra o link "Realizar login" depois do botão', async () => {
+    await render(<Cadastro />)
+
+    expect(screen.getByText(/Já tem uma conta\?/)).toBeOnTheScreen()
+    expect(screen.getByRole('link', { name: 'Realizar login' })).toBeEnabled()
   })
 })
