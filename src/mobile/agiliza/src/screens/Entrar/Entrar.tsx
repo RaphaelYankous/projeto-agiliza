@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View, type TextInputInstance } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
 import { LayoutAutenticacao } from '@/components/LayoutAutenticacao/LayoutAutenticacao'
+import { RodapeLink } from '@/components/RodapeLink/RodapeLink'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoginError, entrar } from '@/services/authService'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
@@ -22,15 +24,30 @@ function validar(campos: Campos): Erros {
 
 const MENSAGEM_INESPERADA = 'Ocorreu um erro inesperado. Tente novamente.'
 const MENSAGEM_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
+const MENSAGEM_CONTA_CRIADA = 'Conta criada com sucesso! Entre com seu e-mail e senha.'
 
 export function Entrar() {
   const { entrar: iniciarSessao, sessaoExpirada } = useAuth()
+  const { contaCriada } = useLocalSearchParams<{ contaCriada?: string }>()
   const senhaRef = useRef<TextInputInstance>(null)
   const [campos, setCampos] = useState<Campos>({ email: '', senha: '' })
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
   const [avisoSessaoExpirada, setAvisoSessaoExpirada] = useState(sessaoExpirada)
+  const [avisoContaCriada, setAvisoContaCriada] = useState(!!contaCriada)
+  const [contaCriadaAnterior, setContaCriadaAnterior] = useState(contaCriada)
   const [enviando, setEnviando] = useState(false)
+
+  if (contaCriada !== contaCriadaAnterior) {
+    setContaCriadaAnterior(contaCriada)
+    if (contaCriada) setAvisoContaCriada(true)
+  }
+
+  useEffect(() => {
+    if (contaCriada) router.setParams({ contaCriada: undefined })
+  }, [contaCriada])
+
+  useFocusEffect(useCallback(() => () => setAvisoContaCriada(false), []))
 
   const aoAlterar = (campo: keyof Campos) => (valor: string) => {
     setCampos((atuais) => ({ ...atuais, [campo]: valor }))
@@ -40,6 +57,7 @@ export function Entrar() {
   const mostrarErroServidor = (mensagem: string) => {
     setErroServidor(mensagem)
     setAvisoSessaoExpirada(false)
+    setAvisoContaCriada(false)
   }
 
   const aoEnviar = async () => {
@@ -65,6 +83,7 @@ export function Entrar() {
   return (
     <LayoutAutenticacao titulo="Entrar">
       <View style={styles.formulario}>
+        {avisoContaCriada && <Alerta variante="sucesso">{MENSAGEM_CONTA_CRIADA}</Alerta>}
         {avisoSessaoExpirada && <Alerta variante="erro">{MENSAGEM_SESSAO_EXPIRADA}</Alerta>}
         {erroServidor && <Alerta variante="erro">{erroServidor}</Alerta>}
 
@@ -109,6 +128,10 @@ export function Entrar() {
         <Botao larguraTotal carregando={enviando} textoCarregando="Entrando…" onPress={aoEnviar}>
           Entrar
         </Botao>
+
+        <Text style={styles.separador}>ou</Text>
+
+        <RodapeLink texto="Novo por aqui?" rotuloLink="Criar conta" href="/cadastro" />
       </View>
     </LayoutAutenticacao>
   )
@@ -123,5 +146,12 @@ const styles = StyleSheet.create({
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.medio,
     color: cores.textoSuave,
+  },
+  separador: {
+    marginVertical: -espacos.xs,
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.pequeno,
+    color: cores.textoSuave,
+    textAlign: 'center',
   },
 })

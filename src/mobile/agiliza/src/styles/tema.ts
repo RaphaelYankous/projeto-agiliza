@@ -6,6 +6,7 @@ export const cores = {
   fundo: '#fbfbfb',
   superficie: '#ffffff',
   borda: '#dbdbd9',
+  neutro: '#f0f0f0',
   texto: '#072f3b',
   textoSuave: '#7a7e81',
   perigo: '#c62828',
