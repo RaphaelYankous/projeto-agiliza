@@ -6,6 +6,7 @@ import {
   RequestMethod,
 } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ProfissionaisModule } from './profissionais/profissionais.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
@@ -37,6 +38,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
       isGlobal: true,
       envFilePath: './src/config/development.env',
     }),
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

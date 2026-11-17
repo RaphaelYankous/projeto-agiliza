@@ -1,3 +1,3 @@
-import { ConexaoApi } from '@/screens/ConexaoApi/ConexaoApi'
+import { Entrar } from '@/screens/Entrar/Entrar'
 
-export default ConexaoApi
+export default Entrar

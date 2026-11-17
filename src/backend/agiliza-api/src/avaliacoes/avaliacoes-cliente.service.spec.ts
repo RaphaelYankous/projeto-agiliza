@@ -114,7 +114,11 @@ describe('AvaliacoesClienteService — criar', () => {
     expect(vinculoModel.create).not.toHaveBeenCalled();
   });
 
-  it.each([StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO, StatusAgendamento.CANCELADO])(
+  it.each([
+    StatusAgendamento.PENDENTE,
+    StatusAgendamento.CANCELADO,
+    StatusAgendamento.NAO_COMPARECEU,
+  ])(
     'retorna 409 para agendamento com status %s',
     async (status) => {
       const { service, vinculoModel, avaliacaoModel } = montar(agendamento({ status }));

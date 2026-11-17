@@ -29,10 +29,11 @@ function agendamento(id: string, servico: string, status: StatusAgendamento, dia
 }
 
 const LISTA = [
-  agendamento('a1', 'Barba', STATUS_AGENDAMENTO.CONFIRMADO, 5),
+  agendamento('a1', 'Barba', STATUS_AGENDAMENTO.PENDENTE, 5),
   agendamento('a2', 'Corte', STATUS_AGENDAMENTO.PENDENTE, 2),
   agendamento('a3', 'Sobrancelha', STATUS_AGENDAMENTO.CONCLUIDO, -3),
   agendamento('a4', 'Hidratação', STATUS_AGENDAMENTO.CANCELADO, -1),
+  agendamento('a5', 'Luzes', STATUS_AGENDAMENTO.NAO_COMPARECEU, -2),
 ]
 
 function responderLista(lista: AgendamentoDoCliente[]) {
@@ -62,18 +63,18 @@ describe('Tela Meus agendamentos', () => {
     await screen.findByRole('list')
 
     expect(servicosNaLista()).toEqual(['Corte', 'Barba'])
-    expect(screen.getByText('pendente')).toBeInTheDocument()
-    expect(screen.getByText('confirmado')).toBeInTheDocument()
+    expect(screen.getAllByText('pendente')).toHaveLength(2)
   })
 
-  it('mostra no histórico os concluídos e cancelados, do mais recente para o mais antigo', async () => {
+  it('mostra no histórico os concluídos, cancelados e não compareceu, do mais recente para o mais antigo', async () => {
     responderLista(LISTA)
     renderizar()
     await screen.findByRole('list')
 
     await userEvent.click(screen.getByRole('radio', { name: 'Histórico' }))
 
-    expect(servicosNaLista()).toEqual(['Hidratação', 'Sobrancelha'])
+    expect(servicosNaLista()).toEqual(['Hidratação', 'Luzes', 'Sobrancelha'])
+    expect(screen.getByText('não compareceu')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Cancelar agendamento de/ })).not.toBeInTheDocument()
   })
 

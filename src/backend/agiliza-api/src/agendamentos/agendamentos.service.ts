@@ -5,8 +5,11 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
-import { DataSource, In, LessThan, MoreThan, Not } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import { Cron } from '@nestjs/schedule';
+import { DataSource, In, IsNull, LessThan, MoreThan, Not } from 'typeorm';
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
@@ -17,7 +20,6 @@ import { Servico } from '../servicos/entities/servico.entity.js';
 import { CreateAgendamentoDto } from './dto/create-agendamento.dto.js';
 import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js';
 import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
-import { UpdateAgendamentoStatusDto } from './dto/update-agendamento-status.dto.js';
 import { NotificacoesService } from '../notificacoes/notificacoes.service.js';
 import { alinhadoAoPasso } from '../agenda/regras-horario.js';
 
@@ -58,6 +60,17 @@ function dataLocal(data: Date): string {
   return `${data.getFullYear()}-${mes}-${dia}`;
 }
 
+// 00:00:00 do dia atual no fuso de Brasília (America/Sao_Paulo, UTC-03:00).
+function inicioDoDiaEmBrasilia(data = new Date()): Date {
+  const diaEmBrasilia = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(data);
+  return new Date(`${diaEmBrasilia}T00:00:00-03:00`);
+}
+
 @Injectable()
 export class AgendamentosService {
   private readonly logger = new Logger(AgendamentosService.name);
@@ -67,6 +80,7 @@ export class AgendamentosService {
     private readonly emailService: EmailService,
     private readonly fidelidadeService: FidelidadeService,
     private readonly notificacoesService: NotificacoesService,
+    @Optional() private readonly configService?: ConfigService,
   ) {}
 
   // Lista os agendamentos do cliente do token, do mais recente ao mais antigo.
@@ -448,10 +462,64 @@ export class AgendamentosService {
     await this.registrarNotificacao(salvo.id, 'agendamento_criado');
     return salvo;
   }
-  async updateStatus(id: string, dto: UpdateAgendamentoStatusDto): Promise<Agendamento> {
+
+  // Conclui automaticamente os agendamentos pendentes cujo horário de término já passou,
+  // rodando de 30 em 30 minutos entre 08h e 01h (horário de Brasília).
+  // Não credita pontos nem envia e-mail (isso ocorre na rotina do fim do dia).
+  @Cron('*/30 0-1,8-23 * * *', { timeZone: 'America/Sao_Paulo' })
+  async concluirAgendamentosVencidos(): Promise<void> {
+    await this.dataSource.manager.update(
+      Agendamento,
+      {
+        status: StatusAgendamento.PENDENTE,
+        dataHoraFim: LessThan(new Date()),
+      },
+      { status: StatusAgendamento.CONCLUIDO },
+    );
+  }
+
+  // Logo após a meia-noite (horário de Brasília), processa os agendamentos concluídos
+  // dos dias anteriores que ainda não tiveram os pontos processados.
+  @Cron('0 0 * * *', { timeZone: 'America/Sao_Paulo' })
+  async processarConcluidosDoFimDoDia(): Promise<void> {
+    await this.concluirAgendamentosVencidos();
+
+    const agora = new Date();
+    const inicioDoDia = inicioDoDiaEmBrasilia(agora);
+
+    const pendentes = await this.dataSource.manager.find(Agendamento, {
+      where: {
+        status: StatusAgendamento.CONCLUIDO,
+        pontosProcessadosEm: IsNull(),
+        dataHoraFim: LessThan(inicioDoDia),
+      },
+      select: { id: true },
+      loadEagerRelations: false,
+    });
+
+    for (const item of pendentes) {
+      try {
+        await this.processarAgendamentoConcluido(item.id, agora);
+      } catch (erro) {
+        const motivo = erro instanceof Error ? erro.message : String(erro);
+        this.logger.error(
+          `Não foi possível processar o agendamento ${item.id} no fim do dia: ${motivo}`,
+        );
+      }
+    }
+  }
+
+  private async processarAgendamentoConcluido(id: string, processadoEm: Date): Promise<void> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction('READ COMMITTED');
+
+    let dadosParaEmail: {
+      agendamento: Agendamento;
+      estabelecimento: Estabelecimento;
+      pontosGanhos?: number;
+      saldoPontos?: number;
+    } | null = null;
 
     try {
       const manager = queryRunner.manager;
@@ -461,50 +529,81 @@ export class AgendamentosService {
         lock: { mode: 'pessimistic_write' },
       });
 
-      if (!agendamento) {
-        throw new NotFoundException(`Agendamento com ID ${id} não encontrado.`);
+      if (
+        !agendamento ||
+        agendamento.status !== StatusAgendamento.CONCLUIDO ||
+        agendamento.pontosProcessadosEm !== null
+      ) {
+        await queryRunner.rollbackTransaction();
+        return;
       }
 
-      const estadoDefinitivo =
-        agendamento.status === StatusAgendamento.CONCLUIDO ||
-        agendamento.status === StatusAgendamento.CANCELADO;
-      if (estadoDefinitivo && dto.status !== agendamento.status) {
-        throw new ConflictException(
-          'Não é possível alterar o status de um agendamento concluído ou cancelado.',
+      const estabelecimento = await manager.findOne(Estabelecimento, {
+        where: { id: agendamento.profissional.estabelecimentoId },
+      });
+      if (!estabelecimento) {
+        throw new NotFoundException('Estabelecimento do agendamento não encontrado.');
+      }
+
+      let pontosGanhos: number | undefined;
+      let saldoPontos: number | undefined;
+
+      if (estabelecimento.fidelidade && agendamento.servico.pontoFidelidade > 0) {
+        pontosGanhos = agendamento.servico.pontoFidelidade;
+        const vinculo = await this.fidelidadeService.creditarPontosNaTransacao(
+          manager,
+          agendamento.clienteId,
+          estabelecimento.id,
+          pontosGanhos,
         );
+        saldoPontos = vinculo.pontos;
       }
 
-      const concluindo =
-        dto.status === StatusAgendamento.CONCLUIDO &&
-        agendamento.status !== StatusAgendamento.CONCLUIDO;
-
-      agendamento.status = dto.status;
-      const atualizado = await manager.save(Agendamento, agendamento);
-
-      if (concluindo && agendamento.servico.pontoFidelidade > 0) {
-        const estabelecimento = await manager.findOne(Estabelecimento, {
-          where: { id: agendamento.profissional.estabelecimentoId },
-        });
-        if (!estabelecimento) {
-          throw new NotFoundException('Estabelecimento do agendamento não encontrado.');
-        }
-        if (estabelecimento.fidelidade) {
-          await this.fidelidadeService.creditarPontosNaTransacao(
-            manager,
-            agendamento.clienteId,
-            agendamento.profissional.estabelecimentoId,
-            agendamento.servico.pontoFidelidade,
-          );
-        }
-      }
+      agendamento.pontosProcessadosEm = processadoEm;
+      await manager.save(Agendamento, agendamento);
 
       await queryRunner.commitTransaction();
-      return atualizado;
+      dadosParaEmail = { agendamento, estabelecimento, pontosGanhos, saldoPontos };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
+    }
+
+    if (dadosParaEmail) {
+      await this.notificarConcluido(dadosParaEmail);
+    }
+  }
+
+  private async notificarConcluido(dados: {
+    agendamento: Agendamento;
+    estabelecimento: Estabelecimento;
+    pontosGanhos?: number;
+    saldoPontos?: number;
+  }): Promise<void> {
+    try {
+      const { agendamento, estabelecimento, pontosGanhos, saldoPontos } = dados;
+      const clienteComUsuario = await this.dataSource.manager.findOneOrFail(Cliente, {
+        where: { id: agendamento.clienteId },
+      });
+      const frontendUrl =
+        this.configService?.get<string>('FRONTEND_URL') || 'http://localhost:5173';
+      const linkAvaliacao = `${frontendUrl}/cliente/agendamentos/${agendamento.id}/avaliar`;
+
+      await this.emailService.enviarAgendamentoConcluido({
+        destinatarioEmail: clienteComUsuario.usuario.email,
+        destinatarioNome: clienteComUsuario.usuario.nome,
+        servicoNome: agendamento.servico.nome,
+        estabelecimentoNome: estabelecimento.nome,
+        dataHoraInicio: agendamento.dataHoraInicio,
+        linkAvaliacao,
+        pontosGanhos,
+        saldoPontos,
+      });
+    } catch (erro) {
+      const motivo = erro instanceof Error ? erro.message : String(erro);
+      this.logger.error(`Não foi possível enviar o e-mail de agendamento concluído: ${motivo}`);
     }
   }
 }

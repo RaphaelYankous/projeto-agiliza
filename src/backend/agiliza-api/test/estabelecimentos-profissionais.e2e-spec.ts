@@ -40,7 +40,10 @@ describe('Estabelecimentos — HTTP', () => {
       ],
     });
   });
-  beforeEach(() => Object.assign(repository, repositoryMock(estabelecimento())));
+  beforeEach(() => {
+    Object.assign(repository, repositoryMock(estabelecimento()));
+    repository.existsBy.mockResolvedValue(false);
+  });
   afterAll(async () => contexto?.app.close());
 
   testarRotasProtegidas(
@@ -63,6 +66,99 @@ describe('Estabelecimentos — HTTP', () => {
       .expect(201);
     expect(resposta.body).toEqual({ ...dadosEstabelecimento, id: ESTABELECIMENTO_ID });
     expect(repository.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('POST retorna 409 quando o gestor já tem estabelecimento', async () => {
+    repository.existsBy.mockResolvedValueOnce(true);
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(Role.GESTOR, ID), { type: 'bearer' })
+      .send(dadosEstabelecimento)
+      .expect(409);
+    expect(resposta.body.message).toBe('Você já possui um estabelecimento cadastrado.');
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['post', 'IDX_estabelecimentos_cnpj', 'Este CNPJ já está cadastrado.'],
+    ['post', 'IDX_estabelecimentos_email', 'Este e-mail já está cadastrado.'],
+    ['patch', 'IDX_estabelecimentos_cnpj', 'Este CNPJ já está cadastrado.'],
+    ['patch', 'IDX_estabelecimentos_email', 'Este e-mail já está cadastrado.'],
+  ] as const)('%s retorna 409 para duplicidade de %s', async (metodo, indice, mensagem) => {
+    repository.save.mockRejectedValueOnce(
+      Object.assign(new Error('Duplicate entry'), {
+        code: 'ER_DUP_ENTRY',
+        sqlMessage: `Duplicate entry 'x' for key 'estabelecimentos.${indice}'`,
+      }),
+    );
+    const resposta = await request(contexto.app.getHttpServer())
+      [metodo](metodo === 'post' ? rota : `${rota}/${ESTABELECIMENTO_ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(dadosEstabelecimento)
+      .expect(409);
+    expect(resposta.body.message).toBe(mensagem);
+  });
+
+  it('POST aceita CNPJ alfanumérico em minúsculas e grava em maiúsculas', async () => {
+    await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ...dadosEstabelecimento, cnpj: '12abc34501de35' })
+      .expect(201);
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ cnpj: '12ABC34501DE35' }),
+    );
+  });
+
+  it.each([
+    ['post', '12.345.678/0001-95'],
+    ['post', '12345678000190'],
+    ['patch', '1234567800019'],
+    ['patch', '00000000000000'],
+  ] as const)('%s recusa o CNPJ %s com 400 sem salvar', async (metodo, cnpj) => {
+    const resposta = await request(contexto.app.getHttpServer())
+      [metodo](metodo === 'post' ? rota : `${rota}/${ESTABELECIMENTO_ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send(metodo === 'post' ? { ...dadosEstabelecimento, cnpj } : { cnpj })
+      .expect(400);
+    expect(resposta.body.message).toEqual(['CNPJ inválido.']);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['horarioAbertura', 'O horário de abertura deve estar no formato HH:MM.'],
+    ['horarioFechamento', 'O horário de fechamento deve estar no formato HH:MM.'],
+  ])('POST recusa %s fora do formato HH:MM', async (campo, mensagem) => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ...dadosEstabelecimento, [campo]: '9h' })
+      .expect(400);
+    expect(resposta.body.message).toEqual([mensagem]);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('POST recusa fechamento antes da abertura', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .post(rota)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ ...dadosEstabelecimento, horarioAbertura: '18:00', horarioFechamento: '09:00' })
+      .expect(400);
+    expect(resposta.body.message).toBe('O fechamento deve ser depois da abertura.');
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('PATCH só com a abertura recusa horário que não fica antes do fechamento salvo', async () => {
+    repository.findOne.mockResolvedValueOnce(
+      Object.assign(estabelecimento(), { horarioAbertura: '09:00:00', horarioFechamento: '18:00:00' }),
+    );
+    const resposta = await request(contexto.app.getHttpServer())
+      .patch(`${rota}/${ESTABELECIMENTO_ID}`)
+      .auth(contexto.token(), { type: 'bearer' })
+      .send({ horarioAbertura: '18:00' })
+      .expect(400);
+    expect(resposta.body.message).toBe('O fechamento deve ser depois da abertura.');
+    expect(repository.save).not.toHaveBeenCalled();
   });
 
   it.each([

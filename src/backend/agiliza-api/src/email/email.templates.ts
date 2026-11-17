@@ -7,6 +7,17 @@ export interface DadosEmailAgendamento {
   dataHoraInicio: Date;
 }
 
+export interface DadosEmailAgendamentoConcluido {
+  destinatarioEmail: string;
+  destinatarioNome: string;
+  servicoNome: string;
+  estabelecimentoNome: string;
+  dataHoraInicio: Date;
+  linkAvaliacao: string;
+  pontosGanhos?: number;
+  saldoPontos?: number;
+}
+
 export interface DadosEmailRecuperacaoSenha {
   destinatarioEmail: string;
   destinatarioNome: string;
@@ -84,6 +95,55 @@ export function montarEmailAgendamentoCancelado(dados: DadosEmailAgendamento): C
     'Agendamento cancelado - Agiliza',
     'Seu agendamento foi cancelado. O horário abaixo ficou livre novamente.',
   );
+}
+
+export function montarEmailAgendamentoConcluido(
+  dados: DadosEmailAgendamentoConcluido,
+): ConteudoEmail {
+  const assunto = 'Atendimento concluído - Agiliza';
+  const dataHora = formatarDataHora(dados.dataHoraInicio);
+  const temPontos = typeof dados.pontosGanhos === 'number' && dados.pontosGanhos > 0;
+  const saldo = dados.saldoPontos ?? dados.pontosGanhos ?? 0;
+
+  const linhas = [
+    `Olá, ${dados.destinatarioNome}!`,
+    '',
+    'Obrigado pela visita! Seu atendimento foi concluído.',
+    '',
+    `Estabelecimento: ${dados.estabelecimentoNome}`,
+    `Serviço: ${dados.servicoNome}`,
+    `Data e horário: ${dataHora}`,
+  ];
+
+  if (temPontos) {
+    linhas.push(
+      '',
+      `Você ganhou ${dados.pontosGanhos} pontos de fidelidade neste atendimento. Seu saldo em ${dados.estabelecimentoNome} é de ${saldo} pontos.`,
+    );
+  }
+
+  linhas.push(
+    '',
+    `Caso ainda não tenha avaliado o atendimento, conte como foi sua experiência: ${dados.linkAvaliacao}`,
+    '',
+    'Equipe Agiliza',
+  );
+
+  const trechoPontosHtml = temPontos
+    ? `\n<p>Você ganhou <strong>${dados.pontosGanhos} pontos</strong> de fidelidade neste atendimento. Seu saldo em <strong>${escaparHtml(dados.estabelecimentoNome)}</strong> é de <strong>${saldo} pontos</strong>.</p>`
+    : '';
+
+  const html = `<p>Olá, ${escaparHtml(dados.destinatarioNome)}!</p>
+<p>Obrigado pela visita! Seu atendimento foi concluído.</p>
+<ul>
+  <li><strong>Estabelecimento:</strong> ${escaparHtml(dados.estabelecimentoNome)}</li>
+  <li><strong>Serviço:</strong> ${escaparHtml(dados.servicoNome)}</li>
+  <li><strong>Data e horário:</strong> ${escaparHtml(dataHora)}</li>
+</ul>${trechoPontosHtml}
+<p>Caso ainda não tenha avaliado o atendimento, <a href="${escaparHtml(dados.linkAvaliacao)}">conte como foi sua experiência</a>.</p>
+<p>Equipe Agiliza</p>`;
+
+  return { assunto, texto: linhas.join('\n'), html };
 }
 
 export function montarEmailRecuperacaoSenha(dados: DadosEmailRecuperacaoSenha): ConteudoEmail {

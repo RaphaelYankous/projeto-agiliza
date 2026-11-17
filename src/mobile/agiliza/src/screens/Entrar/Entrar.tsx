@@ -1,0 +1,127 @@
+import { useRef, useState } from 'react'
+import { StyleSheet, Text, View, type TextInputInstance } from 'react-native'
+import { Alerta } from '@/components/Alerta/Alerta'
+import { Botao } from '@/components/Botao/Botao'
+import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
+import { LayoutAutenticacao } from '@/components/LayoutAutenticacao/LayoutAutenticacao'
+import { useAuth } from '@/contexts/AuthContext'
+import { LoginError, entrar } from '@/services/authService'
+import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { validarEmail, validarObrigatorio } from '@/utils/validacao'
+
+type Campos = { email: string; senha: string }
+type Erros = Partial<Record<keyof Campos, string>>
+
+function validar(campos: Campos): Erros {
+  const erros: Erros = {
+    email: validarEmail(campos.email),
+    senha: validarObrigatorio(campos.senha),
+  }
+  return Object.fromEntries(Object.entries(erros).filter(([, mensagem]) => mensagem)) as Erros
+}
+
+const MENSAGEM_INESPERADA = 'Ocorreu um erro inesperado. Tente novamente.'
+const MENSAGEM_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
+
+export function Entrar() {
+  const { entrar: iniciarSessao, sessaoExpirada } = useAuth()
+  const senhaRef = useRef<TextInputInstance>(null)
+  const [campos, setCampos] = useState<Campos>({ email: '', senha: '' })
+  const [erros, setErros] = useState<Erros>({})
+  const [erroServidor, setErroServidor] = useState<string>()
+  const [avisoSessaoExpirada, setAvisoSessaoExpirada] = useState(sessaoExpirada)
+  const [enviando, setEnviando] = useState(false)
+
+  const aoAlterar = (campo: keyof Campos) => (valor: string) => {
+    setCampos((atuais) => ({ ...atuais, [campo]: valor }))
+    if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
+  }
+
+  const mostrarErroServidor = (mensagem: string) => {
+    setErroServidor(mensagem)
+    setAvisoSessaoExpirada(false)
+  }
+
+  const aoEnviar = async () => {
+    if (enviando) return
+    setErroServidor(undefined)
+
+    const novosErros = validar(campos)
+    setErros(novosErros)
+    if (Object.keys(novosErros).length > 0) return
+
+    setEnviando(true)
+    try {
+      const token = await entrar(campos.email, campos.senha)
+      if (!(await iniciarSessao(token))) mostrarErroServidor(MENSAGEM_INESPERADA)
+    } catch (erro) {
+      mostrarErroServidor(erro instanceof LoginError ? erro.message : MENSAGEM_INESPERADA)
+      setCampos((atuais) => ({ ...atuais, senha: '' }))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <LayoutAutenticacao titulo="Entrar">
+      <View style={styles.formulario}>
+        {avisoSessaoExpirada && <Alerta variante="erro">{MENSAGEM_SESSAO_EXPIRADA}</Alerta>}
+        {erroServidor && <Alerta variante="erro">{erroServidor}</Alerta>}
+
+        <CampoTexto
+          rotulo="E-mail"
+          placeholder="seuemail@exemplo.com"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => senhaRef.current?.focus()}
+          value={campos.email}
+          onChangeText={aoAlterar('email')}
+          erro={erros.email}
+        />
+        <CampoTexto
+          ref={senhaRef}
+          rotulo="Senha"
+          senha
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={aoEnviar}
+          value={campos.senha}
+          onChangeText={aoAlterar('senha')}
+          erro={erros.senha}
+        />
+
+        <Text
+          style={styles.esqueceuSenha}
+          accessibilityRole="link"
+          accessibilityState={{ disabled: true }}
+        >
+          Esqueceu a senha?
+        </Text>
+
+        <Botao larguraTotal carregando={enviando} textoCarregando="Entrando…" onPress={aoEnviar}>
+          Entrar
+        </Botao>
+      </View>
+    </LayoutAutenticacao>
+  )
+}
+
+const styles = StyleSheet.create({
+  formulario: {
+    gap: 20,
+  },
+  esqueceuSenha: {
+    marginTop: -espacos.sm,
+    fontFamily: fontes.seminegrito,
+    fontSize: tamanhosFonte.medio,
+    color: cores.textoSuave,
+  },
+})

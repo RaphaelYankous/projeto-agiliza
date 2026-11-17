@@ -5,15 +5,18 @@ import { Route } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import type { ServicoDaLista } from '../../services/servicosService'
 import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
-import { API, servidor } from '../../test/servidor'
+import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { Servicos } from '.'
 
 const CORTE: ServicoDaLista = { id: 's1', nome: 'Corte', preco: 4500, descricao: 'Corte clássico', duracao: 35, pontoFidelidade: 1 }
 const AJUSTE: ServicoDaLista = { id: 's2', nome: 'Ajuste', preco: 1000, descricao: 'Pezinho', duracao: 1, pontoFidelidade: 0 }
 
-function responder({ estabelecimentos = [{ id: 'est-1', nome: 'Barbearia' }], servicos = [CORTE, AJUSTE] } = {}) {
+function responder({
+  estabelecimento = { id: 'est-1', nome: 'Barbearia' } as object | null,
+  servicos = [CORTE, AJUSTE],
+} = {}) {
   servidor.use(
-    http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json(estabelecimentos)),
+    meuEstabelecimento(estabelecimento),
     http.get(`${API}/estabelecimentos/est-1/servicos`, () => HttpResponse.json(servicos)),
   )
 }
@@ -47,7 +50,7 @@ describe('Tela Serviços', () => {
   })
 
   it('pede um estabelecimento antes e desativa o cadastro', async () => {
-    responder({ estabelecimentos: [] })
+    responder({ estabelecimento: null })
     renderizar()
 
     expect(await screen.findByRole('status')).toHaveTextContent('Cadastre um estabelecimento antes de')
@@ -55,7 +58,7 @@ describe('Tela Serviços', () => {
   })
 
   it('mostra um alerta quando o estabelecimento ou a lista não carregam', async () => {
-    servidor.use(http.get(`${API}/estabelecimentos/meus`, () => HttpResponse.json({}, { status: 500 })))
+    servidor.use(http.get(`${API}/estabelecimentos/meu`, () => HttpResponse.json({}, { status: 500 })))
     const { unmount } = renderizar()
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o seu estabelecimento.')
     unmount()

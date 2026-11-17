@@ -36,6 +36,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H38c** | `T4.6` | `ATV4.2` | Desenvolvimento de Testes Móveis de Componentes ou Usabilidade | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.1](#41-suite-de-testes-mobile) | [ ] |
 | **H35c** | `T4.7` | `ATV4.1` | Proposta de Pipeline de Build Móvel e Provisionamento | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-proposta-de-pipeline-de-build-e-empacotamento-nativo) | [ ] |
 | **H38c** | `T4.8` | `ATV4.2` | Roteiro de Emulação e Instruções de Execução Local do App | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-disponibilizacao-de-ambiente-de-teste-e-emulacao-local) | [ ] |
+| **H38b** | `T4.3` | `ATV4.1` | Wireframes do fluxo de fidelidade no app | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Contexto, seção 7.2](contexto.md#72-wireframes-móveis) | [x] |
 
 ---
 
@@ -43,9 +44,11 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 O aplicativo móvel do Agiliza é desenvolvido em **React Native com Expo (SDK 58)**, em TypeScript, e fica em [src/mobile/agiliza/](../src/mobile/agiliza/). O grupo testa o app pelo **Expo Go**, que abre o projeto no celular (iOS e Android) a partir do servidor de desenvolvimento, sem gerar um build nativo. O app também abre no navegador, como apoio ao desenvolvimento.
 
-A navegação usa o **Expo Router**, em que cada arquivo de `src/app/` é uma tela. As rotas ficam em dois grupos: `(publico)`, para as telas sem login, e `(logado)`, para as telas que exigem login. A área logada fica protegida por `Stack.Protected` e, enquanto o login não existe, não pode ser aberta.
+A navegação usa o **Expo Router**, em que cada arquivo de `src/app/` é uma tela. As rotas ficam em dois grupos: `(publico)`, para as telas sem login, e `(logado)`, para as telas que exigem login. Cada grupo fica protegido por um `Stack.Protected` ligado à sessão: as telas públicas só existem para quem não está logado, e as logadas só para quem está. Quando a sessão muda, o Expo Router troca de tela sozinho e tira do histórico a tela que deixou de existir, então o botão voltar do Android não leva de volta ao login depois de entrar, nem à área logada depois de sair.
 
-O app se comunica com a mesma API REST do backend usada pelo front web, por meio de um cliente **axios** (`src/services/api.ts`). O endereço da API vem da variável `EXPO_PUBLIC_API_URL`, definida no `.env` com o IP da máquina que roda o backend, já que no celular `localhost` aponta para o próprio aparelho. Hoje a tela inicial é provisória e só testa a conexão com a API.
+O app se comunica com a mesma API REST do backend usada pelo front web, por meio de um cliente **axios** (`src/services/api.ts`). O endereço da API vem da variável `EXPO_PUBLIC_API_URL`, definida no `.env` com o IP da máquina que roda o backend, já que no celular `localhost` aponta para o próprio aparelho. A primeira tela é a de login. Depois de um login certo, o app lê o e-mail e o perfil do token JWT devolvido pela API, com a biblioteca `jwt-decode` (`src/services/sessao.ts`), e guarda o usuário num contexto do React (`src/contexts/AuthProvider.tsx`), que as telas leem pelo hook `useAuth`. O token fica guardado no aparelho, então quem fecha e reabre o app continua logado até o token vencer. Enquanto o app lê o token guardado, a tela de abertura continua visível, e a primeira tela já é a certa: a de login ou a tela inicial.
+
+O visual segue o do front web. As cores, os tamanhos de fonte, os espaçamentos e os raios de borda ficam em `src/styles/tema.ts`, com os valores do `global.css` do web. A fonte é a Inter, carregada pelo `@expo-google-fonts/inter`, e os ícones vêm do `lucide-react-native`, a versão para React Native da biblioteca usada no web. As telas são montadas com componentes reutilizáveis de `src/components/`: `CampoTexto`, `Botao`, `Alerta`, `Icone` e `LayoutAutenticacao`.
 
 As instruções de instalação, execução e testes estão no [README do app](../src/mobile/agiliza/README.md).
 
@@ -61,7 +64,8 @@ Abaixo detalhe como as interfaces visuais e os comportamentos nativos físicos f
 
 Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi construído na prática.
 
-*   **Página 1: Login / Autenticação Móvel**: [Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
+*   **Página 1: Login / Autenticação Móvel**: a tela "Entrar" é a primeira de quem não está logado. Ela tem os campos e-mail, que abre o teclado de e-mail, e senha, com o texto oculto e um botão de olho para mostrá-lo. A tecla de ação do teclado passa do e-mail para a senha e, na senha, envia o formulário. Ao tocar em "Entrar", o app confere os campos com as mesmas regras do web ("Campo obrigatório." e "Informe um e-mail válido.") e mostra o erro embaixo de cada um. O erro some quando o campo é editado. Com os campos válidos, o botão mostra "Entrando…", fica desabilitado e o app envia e-mail e senha para `POST /api/auth/login`. Se o servidor recusar o login, não responder ou devolver outro erro, a mensagem aparece num alerta no topo do formulário e a senha é apagada. O link "Esqueceu a senha?" aparece desabilitado. O conteúdo fica numa área rolável que se ajusta ao teclado, para ele não cobrir o campo em edição. Com o login certo, o app abre a tela inicial. Quando a sessão expira, a tela mostra o alerta "Sua sessão expirou. Entre novamente.", que continua ali até uma tentativa de entrar falhar no servidor. A partir daí aparece só a mensagem desse erro, e os dois alertas nunca aparecem juntos. Errar a senha mostra só "E-mail ou senha inválidos.".
+*   **Tela inicial (provisória)**: mostra o perfil do usuário ("Cliente", "Profissional" ou "Gestor") e o botão "Sair", que volta para a tela "Entrar" sem pedir confirmação. Nela, o botão voltar do Android fecha o app. Quem está logado abre o app direto nesta tela. A sessão termina, com volta para a tela "Entrar" e o aviso de sessão expirada, em três casos: ao abrir o app com o token vencido ou ilegível, ao voltar do segundo plano depois do vencimento do token e quando a API responde `401` a uma chamada autenticada. Ela será substituída pelas telas de cada perfil.
 *   **Página 2: Visualizador Operacional com Mapa / GPS**: ...
 
 *Insira ou anexe Screenshots funcionais do aplicativo rodando em um emulador ou aparelho real:*
@@ -71,7 +75,9 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 
 ## 2.2. Integração de Hardware e Recursos Nativos
 
-[Descreva de forma detalhada de que maneira o aplicativo faz uso ou integra componentes físicos do smartphone. Explique a lógica de códigos para ler dados de: Geolocalização/GPS (como rastreio em tempo real), Câmera/Leitor de código de barras, Armazenamento local leve para modo offline (AsyncStorage, SQLite) ou notificações push.]
+*   **Armazenamento seguro do token**: no celular, o token JWT fica no armazenamento seguro do sistema (Keychain no iOS e Keystore no Android), pela biblioteca `expo-secure-store`, e não em texto puro como no `AsyncStorage`. No navegador, onde esse armazenamento não existe, o token fica no `localStorage`, como no front web. A escolha é feita pelos arquivos por plataforma do Metro: `src/services/armazenamentoToken.ts` para o celular e `armazenamentoToken.web.ts` para o navegador, com as mesmas funções `lerToken`, `salvarToken` e `removerToken`. O token é salvo no login, lido ao abrir o app e apagado ao sair ou quando a sessão expira.
+*   **Tela de abertura**: o `expo-splash-screen` mantém a tela de abertura visível até as fontes carregarem e o token guardado ser lido, para a tela "Entrar" não piscar antes da tela logada.
+*   **Ciclo de vida do app**: com o app em segundo plano, o sistema pausa o JavaScript. Quando o app volta a ficar ativo, o `AppState` do React Native avisa, e o app confere se o token venceu nesse meio-tempo. No navegador, o mesmo aviso vem quando a aba volta a ficar visível.
 
 ---
 
@@ -100,7 +106,13 @@ sequenceDiagram
 
 ## 3.2. Serviço de Integração de Rede
 
-[Descreva como o serviço de chamada à API web trata as oscilações de conectividade de rede características dos dispositivos celulares (re-tentativas automáticas, timeout, ou interceptador de requisições de JWT).]
+O cliente axios (`src/services/api.ts`) tem tempo limite de 15 segundos. Sem resposta nesse tempo, ou sem conexão, a tela mostra "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.", e o usuário tenta de novo pelo próprio botão. Não há novas tentativas automáticas.
+
+O mesmo arquivo registra dois interceptadores do axios assim que o módulo é carregado, antes de qualquer tela existir:
+*   **Requisição:** quando há sessão, põe o cabeçalho `Authorization: Bearer <token>` em toda chamada.
+*   **Resposta:** quando uma chamada que levou o token recebe `401`, avisa o `AuthProvider`, que apaga o token e leva para a tela "Entrar" com o aviso de sessão expirada. O `401` do próprio login (senha errada) não conta.
+
+Como os interceptadores existem desde a carga do módulo, até a primeira chamada da primeira tela passa por eles. O `AuthProvider` só informa o token atual (`definirToken`) e a função que recebe o aviso (`aoSessaoExpirar`).
 
 ---
 
@@ -112,15 +124,22 @@ sequenceDiagram
 
 ## 4.1. Suíte de Testes Mobile
 
-- **Ferramenta de Teste Utilizada**: (Ex: `Jest`, `React Native Testing Library`, `Maestro`, `Appium`).
-- **Comando de Execução**: `npm run test` ou correspondente.
+- **Ferramenta de Teste Utilizada**: `Jest` (preset `jest-expo`) e `React Native Testing Library`. A API é simulada com `jest.mock`.
+- **Comando de Execução**: `npm test`, na pasta `src/mobile/agiliza`.
 
 ### Tabela de Cobertura de Testes Mobile:
 
 | Tela / Módulo Móvel | Tipo de Teste (Unitário/Instumentado) | Comportamento Validado | Status da Suíte |
 | :--- | :--- | :--- | :---: |
-| **Sincronizador Offline** | Unitário | Gravação em cache local e leitura com dados mocado | ✔️ Passou |
-| **Tela de Login** | Automatizado de Componente | Renderização de inputs na tela e clique do botão | ✔️ Passou |
+| **Componentes base** (`CampoTexto`, `Botao`, `Alerta`, `Icone`, `LayoutAutenticacao`) | Automatizado de Componente | Rótulo e erro do campo, botão de olho da senha, estado de carregamento do botão, papel de alerta, logo e área rolável que se ajusta ao teclado | ✔️ Passou |
+| **Validação** (`utils/validacao.ts`) | Unitário | Campo obrigatório e formato do e-mail | ✔️ Passou |
+| **Serviço de login** (`services/authService.ts`) | Unitário | Envio de e-mail e senha, token devolvido e mensagens de `401`, falta de conexão e outros erros | ✔️ Passou |
+| **Armazenamento do token** (`services/armazenamentoToken.ts` e `.web.ts`) | Unitário | Salvar, ler e apagar o token no armazenamento seguro e no `localStorage`, e falhas de leitura e do `localStorage` bloqueado | ✔️ Passou |
+| **Cliente da API** (`services/api.ts`) | Unitário | Cabeçalho com o token e aviso de sessão expirada só no `401` de uma chamada com token, fora do login | ✔️ Passou |
+| **Sessão** (`services/sessao.ts`, `contexts/AuthProvider.tsx`) | Unitário | Leitura do e-mail, do perfil e da validade do token, recusa de token ilegível, entrar e sair salvando e apagando o token, sessão restaurada ao abrir e sessão expirada ao abrir, ao voltar do segundo plano e num `401` | ✔️ Passou |
+| **Tela de Login** | Automatizado de Componente | Teclados, validações, tecla de ação, "Entrando…" sem envio duplicado, alertas de erro com a senha apagada, início da sessão com o token recebido, aviso de sessão expirada que só sai depois de um erro do servidor, sem dois alertas juntos, e link "Esqueceu a senha?" desabilitado | ✔️ Passou |
+| **Tela inicial** | Automatizado de Componente | Perfil do usuário e botão "Sair" | ✔️ Passou |
+| **Rotas** | Automatizado de Navegação | O endereço do Expo Go abre o login, a tela inicial não abre sem login nem por link direto, os três perfis entram, "Sair" volta ao login e nenhuma das duas telas fica no histórico da outra. Tela de abertura segura durante a leitura do token, reabertura logada e depois de sair, aviso de sessão expirada com o token vencido ou ilegível, na volta do segundo plano e num `401`, e o login fechado para quem está logado | ✔️ Passou |
 
 ---
 

@@ -94,7 +94,7 @@ erDiagram
     USUARIOS ||--o| GESTORES : "e um"
     USUARIOS ||--o| PROFISSIONAIS : "e um"
     USUARIOS ||--o| CLIENTES : "e um"
-    GESTORES ||--o{ ESTABELECIMENTOS : gerencia
+    GESTORES ||--o| ESTABELECIMENTOS : gerencia
     ESTABELECIMENTOS ||--o{ PROFISSIONAIS : emprega
     ESTABELECIMENTOS ||--o{ SERVICOS : oferece
     ESTABELECIMENTOS ||--o{ ESTABELECIMENTO_FOTOS : "exibe na galeria"
@@ -140,7 +140,7 @@ erDiagram
     }
     ESTABELECIMENTOS {
         varchar id PK
-        varchar gestor_id FK
+        varchar gestor_id FK, UK
         varchar nome
         varchar razao_social
         varchar cnpj UK
@@ -205,9 +205,10 @@ erDiagram
         varchar cliente_id FK
         varchar profissional_id FK
         varchar servico_id FK
-        int status "0 pendente, 1 confirmado, 2 concluido, 3 cancelado"
+        int status "0 pendente, 2 concluido, 3 cancelado, 4 nao_compareceu"
         datetime data_hora_inicio
         datetime data_hora_fim
+        datetime pontos_processados_em "nulo ate processar no fim do dia"
         datetime created_at
         datetime updated_at
     }
@@ -228,13 +229,13 @@ erDiagram
 | `gestores` | Marca que o usuário é dono/gerente (gestor). | PK é o próprio `usuario_id`, que é FK para `usuarios`. | RF-001 | Implementada |
 | `clientes` | Marca que o usuário é cliente e liga agendamentos e fidelidade a ele. | `usuario_id` FK única para `usuarios`. | RF-001 | Implementada |
 | `profissionais` | Profissional vinculado a um estabelecimento. | `usuario_id` FK única; `estabelecimento_id` FK; `deleted_at` marca a exclusão lógica (*migration* `1791400000000-AdicionarDeletedAtProfissionais`). | RF-003 | Implementada |
-| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK; `cnpj` e `email` únicos; `foto_perfil` (foto principal) e `foto_atualizada_em` opcionais (*migration* `1791600000000-AdicionarFotoAtualizadaEmEstabelecimentos`). A antiga coluna JSON `fotos`, nunca usada, foi removida pela *migration* `1791700000000-CriarEstabelecimentoFotos`. `dias_funcionamento` (JSON, opcional) guarda a lista de dias em que o estabelecimento atende (*migration* `1791200000000-AdicionarDiasFuncionamentoEstabelecimentos`). | RF-002, RF-011 | Implementada |
+| `estabelecimentos` | Barbearia/salão, com endereço e coordenadas (latitude e longitude) para a busca por proximidade. | `gestor_id` FK e único (um estabelecimento por gestor, *migration* `1794200000000-AdicionarIndiceUnicoGestorEstabelecimentos`); `cnpj` e `email` únicos; `foto_perfil` (foto principal) e `foto_atualizada_em` opcionais (*migration* `1791600000000-AdicionarFotoAtualizadaEmEstabelecimentos`). A antiga coluna JSON `fotos`, nunca usada, foi removida pela *migration* `1791700000000-CriarEstabelecimentoFotos`. `dias_funcionamento` (JSON, opcional) guarda a lista de dias em que o estabelecimento atende (*migration* `1791200000000-AdicionarDiasFuncionamentoEstabelecimentos`). | RF-002, RF-011 | Implementada |
 | `estabelecimento_fotos` | Galeria do estabelecimento: até 10 fotos além da foto principal, uma linha por foto (*migration* `1791700000000-CriarEstabelecimentoFotos`). | `estabelecimento_id` FK (remove em cascata junto com o estabelecimento); `conteudo` mediumblob fora das consultas comuns (`select: false`); índice (`estabelecimento_id`, `created_at`), que dá a ordem de envio. | RF-002 | Implementada |
 | `servicos` | Catálogo de serviços com preço, duração e pontos de fidelidade. | `estabelecimento_id` FK (a chave estrangeira será criada junto com a tabela `estabelecimentos`). | RF-004 | Implementada |
 | `profissional_servicos` | Relação N:N entre profissionais e serviços que eles realizam (*migration* `1791300000000-CreateProfissionalServicosTable`). | PK composta (`profissional_id`, `servico_id`); FKs para `profissionais` e `servicos` (removem em cascata); índice em `servico_id`. | RF-003 | Implementada |
 | `disponibilidades_profissional` | Expediente semanal de cada profissional (dia da semana, hora de início e fim, ativo ou não). | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `dia_semana`). | RF-003, RF-005 | Implementada |
 | `bloqueios_agenda` | Folgas e bloqueios de agenda. Sem `hora_inicio`/`hora_fim`, o bloqueio vale o dia todo. | `profissional_id` FK (remove em cascata); índice (`profissional_id`, `data`). | RF-008 | Implementada |
-| `agendamentos` | Reservas de horário. O `status` é numérico (0 pendente, 1 confirmado, 2 concluído, 3 cancelado). | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
+| `agendamentos` | Reservas de horário. O `status` é numérico (0 pendente, 2 concluído, 3 cancelado, 4 não compareceu) e `pontos_processados_em` registra quando os pontos de fidelidade e o e-mail de conclusão foram processados (*migration* `1794300000000-AtualizarStatusEPontosProcessadosAgendamentos`). | FKs para cliente, profissional e serviço; índice (`profissional_id`, `data_hora_inicio`) para acelerar a busca de conflitos. | RF-006, RF-009 | Implementada |
 | `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
 | `avaliacoes_vinculos` | Liga um agendamento à sua avaliação feita pelo cliente e guarda a foto opcional da avaliação. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `agendamentoId` (índice **único**), `clienteId`, `avaliacaoId`, `foto` (opcional, fora das consultas comuns) e `timestamps`. O índice único impede avaliar o mesmo atendimento duas vezes, mesmo com dois envios ao mesmo tempo. A foto fica aqui para não alterar a coleção `avaliacoes`. | RF-013 | Implementada (MongoDB) |
 | `cliente_estabelecimentos` | Saldo de pontos de fidelidade de um cliente em cada estabelecimento. | PK composta (`cliente_id`, `estabelecimento_id`); FKs para `clientes` e `estabelecimentos` (`RESTRICT`). | RF-014 | Implementada (saldo e crédito) |
@@ -289,7 +290,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/estabelecimentos` | Listagem de estabelecimentos (sem filtros/paginação nesta versão) | Não | Kelven Rodrigues da Silva |
 | `POST` | `/api/estabelecimentos` | Criação de um novo estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/{id}` | Detalhes de um estabelecimento | Não | Kelven Rodrigues da Silva |
-| `GET` | `/api/estabelecimentos/meus` | Lista de estabelecimentos do gestor autenticado (somente perfil `gestor`) | Sim | Kelven Rodrigues da Silva |
+| `GET` | `/api/estabelecimentos/meu` | Estabelecimento do gestor autenticado (somente perfil `gestor`) | Sim | Kelven Rodrigues da Silva |
 | `GET` | `/api/estabelecimentos/gestor/{gestorId}` | Lista de estabelecimentos de um gestor | Sim | Kelven Rodrigues da Silva |
 | `PATCH` | `/api/estabelecimentos/{id}` | Edição parcial de um estabelecimento | Sim | Kelven Rodrigues da Silva |
 | `DELETE` | `/api/estabelecimentos/{id}` | Exclusão de um estabelecimento | Sim | Kelven Rodrigues da Silva |
@@ -331,7 +332,6 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/agendamentos` | Criação de um novo agendamento (só o perfil cliente; o cliente vem do token) | Sim | Raphael Yankous |
 | `GET` | `/api/agendamentos` | Listagem paginada de agendamentos com filtros | Sim | [Nome do Aluno] |
 | `GET` | `/api/agendamentos/{id}` | Detalhes de um agendamento | Sim | [Nome do Aluno] |
-| `PATCH` | `/api/agendamentos/{id}` | Alteração de status de um agendamento | Sim | [Nome do Aluno] |
 | `DELETE` | `/api/agendamentos/{id}` | Cancelamento de um agendamento pelo cliente dono (cancelamento lógico: o status vira `3` e o horário volta a ficar livre) | Sim | Raphael Yankous |
 | `POST` | `/api/profissionais/{profissionalId}/disponibilidades` | Cadastro de disponibilidade semanal recorrente do profissional (só o gestor dono) | Sim | João Pedro Lopes |
 | `GET` | `/api/profissionais/{profissionalId}/disponibilidades` | Lista de disponibilidades do profissional (qualquer usuário logado) | Sim | João Pedro Lopes |
@@ -359,14 +359,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/notificacoes` | Lista as notificações do usuário autenticado, de qualquer perfil | Sim | Leticia Beatriz da Silva |
 | `PATCH` | `/api/notificacoes/{id}/lida` | Marca uma notificação do usuário autenticado como lida | Sim | Leticia Beatriz da Silva |
 
-O `PATCH /api/agendamentos/{id}` recebe um status inteiro: `0` (pendente), `1`
-(confirmado), `2` (concluído) ou `3` (cancelado). Ao concluir, a API credita os pontos
-do serviço no saldo de `cliente_estabelecimentos` somente quando o programa do
-estabelecimento está ativo e o serviço oferece pontos positivos. Status e crédito
-usam a mesma transação. Concluído e cancelado são estados definitivos: uma tentativa
-de alterá-los para outro estado retorna `409`; repetir o mesmo estado via `PATCH`
-retorna `200` sem novo crédito. A alteração permanece disponível a qualquer usuário
-autenticado, por decisão temporária; as permissões serão revisadas futuramente.
+Os status de agendamento são numéricos: `0` (pendente), `2` (concluído), `3` (cancelado) e `4` (não compareceu). A antiga rota `PATCH /api/agendamentos/{id}` e o status `1` (confirmado) foram removidos. A conclusão ocorre de forma automática por rotina agendada (`@nestjs/schedule`) de 30 em 30 minutos (entre 08h e 01h no horário de Brasília) para agendamentos pendentes cujo horário de término já passou, liberando imediatamente a avaliação pelo cliente. À meia-noite (horário de Brasília, `America/Sao_Paulo`), uma segunda rotina processa os agendamentos concluídos dos dias anteriores (`pontos_processados_em` nulo), creditando os pontos de fidelidade em `cliente_estabelecimentos` (quando o estabelecimento está com fidelidade ativa e o serviço oferece pontos positivos) e enviando o e-mail de conclusão com o convite para avaliar.
 
 ---
 
@@ -517,7 +510,7 @@ Cada tópico abaixo pode ser expandido individualmente.
       "id": "a1b2c3d4-0000-0000-0000-000000000000",
       "nome": "Barbearia Clássica",
       "razaoSocial": "Barbearia Clássica LTDA",
-      "cnpj": "12.345.678/0001-90",
+      "cnpj": "12345678000195",
       "email": "contato@clasica.com.br",
       "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
       "latitude": -19.920382,
@@ -543,7 +536,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   {
     "nome": "Barbearia Clássica",
     "razaoSocial": "Barbearia Clássica LTDA",
-    "cnpj": "12.345.678/0001-90",
+    "cnpj": "12345678000195",
     "email": "contato@clasica.com.br",
     "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
     "latitude": -19.920382,
@@ -559,15 +552,21 @@ Cada tópico abaixo pode ser expandido individualmente.
   ```
   - `endereco` é um **texto único** (a rua/número/cidade num campo só) e `latitude`/`longitude` são campos separados — é o que permite a busca por proximidade (RF-011).
   - `redeSocial` é uma **lista** de URLs (máximo 5).
+  - `cnpj` vai **sem máscara**, com 14 caracteres: os 12 primeiros podem ser letras ou números (CNPJ alfanumérico da Receita Federal, IN RFB 2.229/2024) e os 2 últimos são os dígitos verificadores, sempre números. CNPJs só com números continuam válidos. Letras minúsculas são aceitas e gravadas em maiúsculas. A API confere o dígito verificador e recusa CNPJ com todos os caracteres iguais.
+  - `horarioAbertura` e `horarioFechamento` vão no formato `HH:MM` (24 horas, sem segundos), e o fechamento precisa ser depois da abertura.
   - A foto principal não vai neste payload: ela é enviada depois, em `PATCH /api/estabelecimentos/{id}/foto` (abaixo). As fotos da galeria também ficam fora deste payload: elas têm rotas próprias (`/api/estabelecimentos/{id}/fotos`, abaixo).
 - **Resposta Sucesso (`201 Created`)**: retorna o registro criado, no mesmo formato do `GET /api/estabelecimentos/{id}` abaixo.
-- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**: os erros de validação dos campos vêm numa lista:
   ```json
   {
     "statusCode": 400,
-    "message": ["nome não deve ser vazio", "razaoSocial não deve ser vazio"],
+    "message": ["nome não deve ser vazio", "CNPJ inválido.", "O horário de abertura deve estar no formato HH:MM."],
     "error": "Bad Request"
   }
+  ```
+  O fechamento igual ou anterior à abertura vem com a mensagem em texto, não em lista:
+  ```json
+  { "statusCode": 400, "message": "O fechamento deve ser depois da abertura.", "error": "Bad Request" }
   ```
 - **Erro (`401 Unauthorized` - sem token)**:
   ```json
@@ -576,6 +575,17 @@ Cada tópico abaixo pode ser expandido individualmente.
     "message": "Usuário não autenticado"
   }
   ```
+- **Erro (`409 Conflict`)** — o gestor já tem estabelecimento, ou o CNPJ ou o e-mail já pertencem a outro estabelecimento. A mensagem indica o motivo:
+  ```json
+  { "statusCode": 409, "message": "Você já possui um estabelecimento cadastrado.", "error": "Conflict" }
+  ```
+  ```json
+  { "statusCode": 409, "message": "Este CNPJ já está cadastrado.", "error": "Conflict" }
+  ```
+  ```json
+  { "statusCode": 409, "message": "Este e-mail já está cadastrado.", "error": "Conflict" }
+  ```
+  Cada gestor tem no máximo um estabelecimento. A API confere isso antes de gravar, e o índice único `IDX_estabelecimentos_gestor_id` garante a regra também quando dois cadastros do mesmo gestor chegam ao mesmo tempo. Depois de excluir o estabelecimento, o gestor pode cadastrar outro.
 
 #### Endpoint: `/api/estabelecimentos/{id}` (Detalhes do estabelecimento)
 - **Método**: `GET`
@@ -586,7 +596,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "id": "a1b2c3d4-0000-0000-0000-000000000000",
     "nome": "Barbearia Clássica",
     "razaoSocial": "Barbearia Clássica LTDA",
-    "cnpj": "12.345.678/0001-90",
+    "cnpj": "12345678000195",
     "email": "contato@clasica.com.br",
     "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
     "latitude": -19.920382,
@@ -603,7 +613,7 @@ Cada tópico abaixo pode ser expandido individualmente.
     "updatedAt": "2026-09-16T18:00:00.000Z"
   }
   ```
-  > O arquivo da foto principal **não** vem nesta resposta nem nas listas (`GET /api/estabelecimentos`, `/meus` e `/gestor/{gestorId}`): a coluna `foto_perfil` não é lida nessas consultas (`select: false`). O campo `fotoAtualizadaEm` é `null` quando não há foto e, quando há, é a data do último envio. O frontend monta a URL `GET /api/estabelecimentos/{id}/foto?v=<timestamp de fotoAtualizadaEm>`, que muda a cada troca e evita mostrar a foto antiga guardada em cache. A busca (`GET /api/estabelecimentos/busca`) e `GET /api/agendamentos/meus` também devolvem `fotoAtualizadaEm`, para os cards mostrarem a foto.
+  > O arquivo da foto principal **não** vem nesta resposta nem em `GET /api/estabelecimentos`, `/meu` e `/gestor/{gestorId}`: a coluna `foto_perfil` não é lida nessas consultas (`select: false`). O campo `fotoAtualizadaEm` é `null` quando não há foto e, quando há, é a data do último envio. O frontend monta a URL `GET /api/estabelecimentos/{id}/foto?v=<timestamp de fotoAtualizadaEm>`, que muda a cada troca e evita mostrar a foto antiga guardada em cache. A busca (`GET /api/estabelecimentos/busca`) e `GET /api/agendamentos/meus` também devolvem `fotoAtualizadaEm`, para os cards mostrarem a foto.
   >
   > Os serviços e profissionais do estabelecimento **não** vêm embutidos nesta resposta: são consultados nas rotas próprias: `/api/estabelecimentos/{id}/servicos/publicos` e `/api/estabelecimentos/{id}/profissionais/publicos` para qualquer usuário logado, e `/api/estabelecimentos/{id}/servicos` e `/api/estabelecimentos/{id}/profissionais` só para o gestor dono.
 - **Erro (`404 Not Found`)**:
@@ -614,34 +624,39 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 
-#### Endpoint: `/api/estabelecimentos/meus` (Estabelecimentos do gestor logado)
+#### Endpoint: `/api/estabelecimentos/meu` (Estabelecimento do gestor logado)
 - **Método**: `GET`
 - **Autenticação**: Sim
 - **Autorização**: somente o perfil `gestor`. Cliente e profissional recebem `403 Forbidden`.
-- **Parâmetros**: nenhum. O gestor é obtido do token JWT (`sub`), então um gestor só lista os **próprios** estabelecimentos — não é possível consultar os de outra pessoa.
-- **Resposta Sucesso (`200 OK`)**: array com os estabelecimentos do gestor logado, no mesmo formato do `GET /api/estabelecimentos/{id}`. Se não houver nenhum, a resposta é `[]` (não há `404`).
+- **Parâmetros**: nenhum. O gestor é obtido do token JWT (`sub`), então um gestor só consulta o **próprio** estabelecimento.
+- **Resposta Sucesso (`200 OK`)**: o estabelecimento do gestor logado, como objeto, no mesmo formato do `GET /api/estabelecimentos/{id}`.
   ```json
-  [
-    {
-      "id": "a1b2c3d4-0000-0000-0000-000000000000",
-      "nome": "Barbearia Clássica",
-      "razaoSocial": "Barbearia Clássica LTDA",
-      "cnpj": "12.345.678/0001-90",
-      "email": "contato@clasica.com.br",
-      "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
-      "latitude": -19.920382,
-      "longitude": -43.938004,
-      "telefone": "(31) 3222-4455",
-      "descricao": "Barbearia tradicional com foco em cortes clássicos.",
-      "fidelidade": true,
-      "redeSocial": ["https://instagram.com/barbeariaclassica"],
-      "horarioAbertura": "09:00:00",
-      "horarioFechamento": "20:00:00",
-      "gestorId": "b2c3d4e5-0000-0000-0000-000000000000",
-      "createdAt": "2026-09-16T18:00:00.000Z",
-      "updatedAt": "2026-09-16T18:00:00.000Z"
-    }
-  ]
+  {
+    "id": "a1b2c3d4-0000-0000-0000-000000000000",
+    "nome": "Barbearia Clássica",
+    "razaoSocial": "Barbearia Clássica LTDA",
+    "cnpj": "12345678000195",
+    "email": "contato@clasica.com.br",
+    "endereco": "Av. do Contorno, 500 - Belo Horizonte/MG",
+    "latitude": -19.920382,
+    "longitude": -43.938004,
+    "telefone": "(31) 3222-4455",
+    "descricao": "Barbearia tradicional com foco em cortes clássicos.",
+    "fidelidade": true,
+    "redeSocial": ["https://instagram.com/barbeariaclassica"],
+    "horarioAbertura": "09:00:00",
+    "horarioFechamento": "20:00:00",
+    "gestorId": "b2c3d4e5-0000-0000-0000-000000000000",
+    "createdAt": "2026-09-16T18:00:00.000Z",
+    "updatedAt": "2026-09-16T18:00:00.000Z"
+  }
+  ```
+- **Erro (`404 Not Found`)** — o gestor ainda não cadastrou o estabelecimento:
+  ```json
+  {
+    "statusCode": 404,
+    "message": "Você ainda não possui um estabelecimento cadastrado."
+  }
   ```
 - **Erro (`401 Unauthorized`)** — token ausente, inválido ou expirado:
   ```json
@@ -666,7 +681,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{id}` (Edição de estabelecimento)
 - **Método**: `PATCH` (atualização parcial — a rota `PUT` prevista inicialmente não foi implementada)
 - **Autenticação**: Sim
-- **Payload de Requisição**: subconjunto dos campos do `POST` "Criação de estabelecimento"; todos são opcionais e apenas os enviados são alterados.
+- **Payload de Requisição**: subconjunto dos campos do `POST` "Criação de estabelecimento"; todos são opcionais e apenas os enviados são alterados. Os campos enviados seguem as mesmas regras do `POST` (CNPJ e formato dos horários). Quando só um dos horários é enviado, a API compara com o outro horário já salvo: o fechamento continua precisando ser depois da abertura.
   ```json
   {
     "telefone": "(31) 3222-9900",
@@ -675,13 +690,16 @@ Cada tópico abaixo pode ser expandido individualmente.
   }
   ```
 - **Resposta Sucesso (`200 OK`)**: retorna o registro completo atualizado, no mesmo formato do `GET /api/estabelecimentos/{id}`.
-- **Erro (`400 Bad Request` - parâmetro ausente ou inválido)**:
+- **Erro (`400 Bad Request` - parâmetro inválido)**:
   ```json
   {
     "statusCode": 400,
-    "message": ["horarioAbertura não deve ser vazio"],
+    "message": ["O horário de abertura deve estar no formato HH:MM."],
     "error": "Bad Request"
   }
+  ```
+  ```json
+  { "statusCode": 400, "message": "O fechamento deve ser depois da abertura.", "error": "Bad Request" }
   ```
 - **Erro (`404 Not Found`)**:
   ```json
@@ -689,6 +707,13 @@ Cada tópico abaixo pode ser expandido individualmente.
     "statusCode": 404,
     "message": "Estabelecimento com ID a1b2c3d4-0000-0000-0000-000000000000 não encontrado."
   }
+  ```
+- **Erro (`409 Conflict`)** — o CNPJ ou o e-mail já pertencem a outro estabelecimento:
+  ```json
+  { "statusCode": 409, "message": "Este CNPJ já está cadastrado.", "error": "Conflict" }
+  ```
+  ```json
+  { "statusCode": 409, "message": "Este e-mail já está cadastrado.", "error": "Conflict" }
   ```
 
 #### Endpoint: `/api/estabelecimentos/{id}` (Exclusão do estabelecimento)
@@ -957,7 +982,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   - `profissionais.deleted_at` é preenchido (`softDelete` do TypeORM).
 
   Agendamentos e avaliações não são alterados. O profissional excluído deixa de aparecer em todas as consultas do TypeORM (lista, detalhes, criação de agendamento, "Meu perfil", "Minha agenda"). A busca de estabelecimentos usa `withDeleted: true` para continuar contando as avaliações dele na nota do estabelecimento. **Consultas de histórico** (por exemplo, futuras telas de agendamentos passados) também precisam de `withDeleted: true` para carregar o profissional excluído.
-- **Bloqueio**: a exclusão é recusada se o profissional tiver agendamento `pendente` ou `confirmado` com início no futuro. Agendamentos passados, concluídos ou cancelados não bloqueiam.
+- **Bloqueio**: a exclusão é recusada se o profissional tiver agendamento `pendente` com início no futuro. Agendamentos passados, concluídos, cancelados ou em que o cliente não compareceu não bloqueiam.
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
 - **Respostas de Erro**:
   - `401`, `403` e `404`: como no `GET` de detalhes.
@@ -974,7 +999,7 @@ Cada tópico abaixo pode ser expandido individualmente.
   {
     "profissional_id": 1,
     "agendamentos": [
-      { "id": 10, "cliente": "Usuário Um", "servico": "Corte Clássico", "dataHora": "2026-09-08T14:00:00-03:00", "status": "confirmado" }
+      { "id": 10, "cliente": "Usuário Um", "servico": "Corte Clássico", "dataHora": "2026-09-08T14:00:00-03:00", "status": "pendente" }
     ]
   }
   ```
@@ -1322,7 +1347,7 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 
 ### 3.2.6. Agendamentos
 
-> **Implementação real:** módulo em [`src/backend/agiliza-api/src/agendamentos/`](../src/backend/agiliza-api/src/agendamentos/). Os IDs são UUIDs e o `status` é numérico (`0` pendente, `1` confirmado, `2` concluído, `3` cancelado). Os horários vão e voltam em ISO 8601.
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/agendamentos/`](../src/backend/agiliza-api/src/agendamentos/). Os IDs são UUIDs e o `status` é numérico (`0` pendente, `2` concluído, `3` cancelado, `4` não compareceu). Os horários vão e voltam em ISO 8601.
 
 #### Endpoint: `/api/agendamentos/disponibilidade`
 - **Método**: `GET`
@@ -1382,12 +1407,12 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 - **Método**: `GET`
 - **Autenticação**: Sim, perfil `cliente` (gestor e profissional recebem `403`).
 - **Parâmetros**: nenhum. O cliente é identificado pelo token, nunca por um ID na URL, então um cliente não consegue listar os agendamentos de outro.
-- **Resposta Sucesso (`200 OK`)**: lista do agendamento mais recente para o mais antigo, incluindo cancelados e concluídos (histórico). Lista vazia (`[]`) se o cliente ainda não agendou nada. O `status` é numérico (0 pendente, 1 confirmado, 2 concluído, 3 cancelado).
+- **Resposta Sucesso (`200 OK`)**: lista do agendamento mais recente para o mais antigo, incluindo cancelados, concluídos e não compareceu (histórico). Lista vazia (`[]`) se o cliente ainda não agendou nada. O `status` é numérico (0 pendente, 2 concluído, 3 cancelado, 4 não compareceu).
   ```json
   [
     {
       "id": "a1b2c3d4-0000-0000-0000-000000000010",
-      "status": 1,
+      "status": 0,
       "dataHoraInicio": "2026-09-08T17:00:00.000Z",
       "dataHoraFim": "2026-09-08T17:40:00.000Z",
       "clienteId": "a1b2c3d4-0000-0000-0000-000000000123",
@@ -1454,29 +1479,9 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
   }
   ```
 
-#### Endpoint: `/api/agendamentos/{id}` (Alteração de status do agendamento)
-- **Método**: `PATCH`
-- **Autenticação**: Sim
-- **Payload de Requisição**:
-  ```json
-  { "status": "confirmado" }
-  ```
-- **Resposta Sucesso (`200 OK`)**:
-  ```json
-  {
-    "id": 10,
-    "status": "confirmado",
-    "dataHora": "2026-09-08T14:00:00-03:00"
-  }
-  ```
-- **Erro (`404 Not Found`)**:
-  ```json
-  {
-    "status": 404,
-    "error": "Agendamento não encontrado.",
-    "message": "Not Found"
-  }
-  ```
+#### Rotinas Agendadas (`@nestjs/schedule`)
+- **Conclusão automática (`@Cron('*/30 0-1,8-23 * * *', { timeZone: 'America/Sao_Paulo' })`)**: roda de 30 em 30 minutos (em `:00` e `:30`, entre 08h da manhã e 01h da manhã no horário de Brasília) e atualiza para `2` (`CONCLUIDO`) todos os agendamentos `0` (`PENDENTE`) cujo `dataHoraFim` já ficou no passado. Assim que concluído, o cliente já pode avaliar o atendimento. Esta rotina não credita pontos nem envia e-mail.
+- **Processamento do fim do dia (`@Cron('0 0 * * *', { timeZone: 'America/Sao_Paulo' })`)**: roda à meia-noite no horário de Brasília. Primeiro executa `concluirAgendamentosVencidos()` para garantir que qualquer atendimento encerrado até as 23:59 já esteja `CONCLUIDO` antes da consulta (evitando condição de corrida à meia-noite) e, em seguida, busca os agendamentos `CONCLUIDO` com `pontos_processados_em` nulo e `dataHoraFim` anterior ao início do dia atual em Brasília. Cada agendamento é processado de forma isolada (`try/catch` por item, para que uma falha em um registro não interrompa os demais da fila) numa transação individual (`READ COMMITTED` com trava `pessimistic_write`), creditando os pontos de `servico.pontoFidelidade` em `cliente_estabelecimentos` (se `estabelecimento.fidelidade` estiver ativo e `pontoFidelidade > 0`) e preenchendo `pontos_processados_em`, o que garante processamento único mesmo após reinicializações. Após o commit, envia o e-mail de agradecimento ao cliente ([seção 3.2.12](#3212-notificações-por-e-mail-sendgrid)). Agendamentos `CANCELADO` (`3`) ou `NAO_COMPARECEU` (`4`) não recebem pontos.
 
 #### Endpoint: `/api/agendamentos/{id}` (Cancelamento do agendamento)
 - **Método**: `DELETE`
@@ -1952,7 +1957,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 - **Autenticação**: Sim (perfil `profissional`)
 - **Parâmetros de Consulta**:
   - `data` (obrigatório): data desejada no formato `AAAA-MM-DD`.
-- **Resposta Sucesso (`200 OK`)**: disponibilidades ativas do dia da semana, bloqueios e agendamentos não cancelados do profissional autenticado. `status` do agendamento é numérico (`0` pendente, `1` confirmado, `2` concluído, `3` cancelado).
+- **Resposta Sucesso (`200 OK`)**: disponibilidades ativas do dia da semana, bloqueios e agendamentos não cancelados do profissional autenticado. `status` do agendamento é numérico (`0` pendente, `2` concluído, `3` cancelado, `4` não compareceu).
   ```json
   {
     "data": "2026-11-04",
@@ -1969,7 +1974,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
         "horaFim": "2026-11-04T14:40:00",
         "cliente": "João",
         "servico": "Corte Clássico",
-        "status": 1
+        "status": 0
       }
     ]
   }
@@ -2189,7 +2194,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
     "meta": 400
   }
 ```
-  - `pontos`: soma do saldo do cliente em **todos** os estabelecimentos. Os pontos são creditados quando um agendamento é concluído (`PATCH /api/agendamentos/{id}` com o status de concluído), desde que o serviço tenha `pontoFidelidade` maior que zero e o estabelecimento tenha a fidelidade ativa.
+  - `pontos`: soma do saldo do cliente em **todos** os estabelecimentos. Os pontos são creditados na rotina agendada do fim do dia (à meia-noite em Brasília) para os agendamentos concluídos dos dias anteriores, desde que o serviço tenha `pontoFidelidade` maior que zero e o estabelecimento esteja com a fidelidade ativa no momento do processamento.
   - `meta`: pontos necessários para o próximo resgate. Hoje é um valor **fixo** (`400`), definido na constante `META_RESGATE_PONTOS`, em `src/fidelidade/fidelidade.constants.ts`, até a regra de resgate ser definida.
   - O quanto falta para o resgate (`meta - pontos`) é calculado pela interface.
   - Cliente sem pontos recebe `{ "pontos": 0, "meta": 400 }` (`200 OK`).
@@ -2229,20 +2234,21 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 
 ### 3.2.12. Notificações por e-mail (SendGrid)
 
-> **Implementação real:** módulo em [`src/backend/agiliza-api/src/email/`](../src/backend/agiliza-api/src/email/) (atende ao **RF-010**). Não é um endpoint: é o `EmailService`, chamado pelo `AgendamentosService` depois que a criação ou o cancelamento do agendamento já foi gravado.
+> **Implementação real:** módulo em [`src/backend/agiliza-api/src/email/`](../src/backend/agiliza-api/src/email/) (atende ao **RF-010**). Não é um endpoint: é o `EmailService`, chamado pelo `AgendamentosService` depois que a criação, o cancelamento ou o processamento de conclusão no fim do dia já foi gravado.
 
-| Ação na API | Assunto do e-mail |
+| Ação / Rotina na API | Assunto do e-mail |
 | :--- | :--- |
 | `POST /api/agendamentos` (criação) | `Agendamento realizado - Agiliza` |
 | `DELETE /api/agendamentos/{id}` (cancelamento) | `Agendamento cancelado - Agiliza` |
+| Rotina do fim do dia (`processarConcluidosDoFimDoDia`) | `Atendimento concluído - Agiliza` |
 
-O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço, profissional, data e horário. Os nomes são escapados antes de entrar no HTML.
+O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço e data/horário (além do profissional nos e-mails de criado e cancelado). No e-mail de atendimento concluído, são informados também os pontos ganhos e o saldo acumulado naquele estabelecimento (somente quando houve crédito de pontos) e o convite *"Caso ainda não tenha avaliado o atendimento, …"* com o link direto para a tela de avaliação (`/cliente/agendamentos/{id}/avaliar`). Os nomes são escapados antes de entrar no HTML.
 
 - **Envio:** API v3 do SendGrid, chamada com `fetch` e tempo limite de 5 segundos.
 - **Falha não derruba o agendamento:** o `EmailService` nunca lança erro. Ele devolve `true` quando o SendGrid aceitou e `false` quando não (resposta de erro, rede fora do ar ou tempo esgotado), e o motivo vai só para o log. A chave da API nunca é escrita no log.
 - **Configuração:** em `src/config/development.env`, que não vai para o Git: `SENDGRID_API_KEY`, `SENDGRID_FROM` (remetente) e, opcional, `SENDGRID_API_URL` (troca o endereço do SendGrid, útil em testes). Sem a chave ou o remetente, nenhum e-mail é enviado e só um aviso vai para o log.
 - **Limitações:** o envio é síncrono, então a resposta do `POST` e do `DELETE` espera o SendGrid (até 5 segundos); não há reenvio automático; e não existe lembrete antes do horário. O escopo da seção 1 cita lembretes e Axios, mas o código usa `fetch` e envia só os e-mails de criado e de cancelado.
-- **Testes:** `email.service.spec.ts` e `email.templates.spec.ts` (12 testes), com `fetch` simulado. Cenários na [seção 4](#4-estratégia-e-relatório-de-testes-automatizados).
+- **Testes:** `email.service.spec.ts` e `email.templates.spec.ts` (15 testes), com `fetch` simulado. Cenários na [seção 4](#4-estratégia-e-relatório-de-testes-automatizados).
 
 </details>
 
@@ -2372,7 +2378,7 @@ A configuração `vitest.config.e2e.ts` preserva os metadados dos decorators com
 
 ### Evidência de Testes
 
-Na verificação passaram **781 de 787 testes unitários em 44 arquivos e 600 de 635 testes HTTP em 15 arquivos**. A suíte de autenticação, emissão de tokens e recuperação de credenciais foi aprovada na íntegra. Os 6 testes unitários que falham validam o limite de tamanho do telefone nos DTOs e o mock de erro do SendGrid, falhas já presentes na main. Os 35 testes HTTP que falham também já falhavam antes do fluxo de autenticação e recuperação: 15 em `test/servicos.e2e-spec.ts`, que ainda usa o contrato anterior à proteção das rotas de serviços (#202), e 20 em `test/perfis.e2e-spec.ts` e `test/perfil-cliente.e2e-spec.ts`, que ainda esperam o comportamento anterior à tela "Meus dados" (#210).
+Na verificação passaram **todos os 819 testes unitários, em 44 arquivos, e todos os 632 testes HTTP, em 15 arquivos**. As suítes acompanham as regras atuais da API, como o limite de telefone nos DTOs, o tratamento de erro do SendGrid, a recuperação de senha (#255 e #277) e as rotinas agendadas de conclusão automática e processamento diário de fidelidade e e-mail pós-atendimento (#259), além de cobrirem as regras de dono: só o próprio cliente acessa os seus dados (#210) e só o gestor dono do estabelecimento gerencia os serviços (#202).
 
 A cobertura unitária medida sobre services, guards, política de acesso e validador de unicidade foi de **100% de linhas, statements e funções e 96,56% de branches**.
 
@@ -2386,7 +2392,7 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Usuários | Unitário + contrato HTTP | Cadastro público, hash e serialização, unicidade no DTO (400) e no banco simulado (409), validação do perfil, listagem autenticada | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Gestores | Unitário + contrato HTTP | Cadastro público transacional, CRUD restrito a gestor, hash, atualização parcial, duplicidade (409), recurso ausente (404), exclusão (204) | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Autorização (RBAC) | Unitário + contrato HTTP | JWT válido/ausente/inválido/expirado, rotas públicas, restrições de perfil (403), precedência das políticas e declarações inválidas | ✔️ Unitários e HTTP entregues |
-| Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por gestor, listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Estabelecimentos | Unitário + contrato HTTP | CRUD, limites de coordenadas e redes sociais, transformação de decimais, filtro por gestor, estabelecimento do gestor logado (`/meu`: 200, 401, 403, 404), CNPJ alfanumérico (dígito verificador, conversão para maiúsculas, 400), formato e ordem dos horários (inclusive no `PATCH` parcial, 400), um estabelecimento por gestor e CNPJ/e-mail repetidos (409), listas vazias, atualização parcial, 401/404/500, exclusão 204 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Avaliações (MongoDB) | Unitário + contrato HTTP + validação de schema | CRUD autenticado, limites da nota, campos obrigatórios, ordenação, 400/401/404/500, exclusão com `deleted: true` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Profissionais | Unitário + contrato HTTP | Vínculo com usuário e estabelecimento, CRUD autenticado, filtro por estabelecimento, serialização sem senha, listas vazias, 400/401/404, exclusão 204, lista pública para qualquer perfil sem e-mail, lista do gestor restrita ao dono e `temHorarios` só com horário ativo, numa consulta só | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Serviços | Unitário + contrato HTTP (repositório simulado) | CRUD autenticado, validação dos DTOs, lista vazia, atualização parcial, JWT ausente/inválido/expirado, 404, exclusão 204 sem corpo, timeout 408, erro 500 e lista pública para qualquer perfil, com a lista do gestor barrada para cliente e profissional | ✔️ Unitários e HTTP entregues; integração com banco pendente |
@@ -2394,9 +2400,9 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Agenda (disponibilidades e bloqueios) | Unitário + contrato HTTP | CRUD implementado, dias/horários, intervalos e limites de sobreposição, listas e ordenação, horários de 30 em 30 min alinhados ao relógio, recorte pelo funcionamento do estabelecimento, horários que já passaram, bloqueios integrais/parciais, escrita e lista de bloqueios só pelo gestor dono (403 para cliente, profissional e gestor de outro estabelecimento), lista de disponibilidades e horários livres abertos a qualquer perfil, regras do horário (fim depois do início, dentro do funcionamento, sem sobreposição no mesmo dia, desativação de horário antigo sem passar pelas regras), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Minha agenda (profissional) | Unitário + contrato HTTP | Consulta do dia restrita ao profissional do token, disponibilidades/agendamentos/bloqueios, bloqueio parcial e integral, conflito (409), remoção do próprio bloqueio, disponibilidade semanal do próprio profissional (listar, cadastrar com as regras do horário e remover), 400/401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Perfil profissional | Unitário + contrato HTTP | Consulta sem dados sensíveis, atualização de nome, upload de foto (JPG/PNG/WebP e limite de 2 MB), remoção da foto, avaliações e nota média, 400/401/403/404/413 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, início em hora cheia ou meia hora, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico, estados definitivos, crédito na conclusão e falha de e-mail ou de notificação após o commit sem derrubar a operação | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Fidelidade | Unitário + fluxo HTTP de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito aprovados; integração com banco pendente |
-| E-mail | Unitário (12 testes) | Montagem dos e-mails de criado e de cancelado, escape de HTML, envio ao SendGrid (`fetch` simulado), uso de `SENDGRID_API_URL`, não envio sem chave ou sem remetente, resposta 401 e 500, falha de rede ou tempo esgotado sem lançar erro e chave nunca escrita no log | ✔️ Unitários entregues |
+| Agendamentos | Unitário + contrato HTTP | Criação pelo cliente do JWT, duração/expediente/disponibilidade, início em hora cheia ou meia hora, bloqueios, conflitos (409), chamadas de commit/rollback com mocks, cancelamento lógico, autoria (403), status numérico (`PENDENTE`, `CONCLUIDO`, `CANCELADO`, `NAO_COMPARECEU`), rotina `@Cron` de conclusão automática, rotina `@Cron` de fim do dia (conclusão prévia evitando corrida à meia-noite, crédito de fidelidade com e sem programa ativo/pontos, processamento único com `pontos_processados_em`, recuperação de dias anteriores, isolamento de falha por agendamento na fila e envio de e-mail após o commit) e falha de e-mail ou de notificação sem derrubar a operação | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Fidelidade | Unitário + rotina de agendamentos | Primeiro crédito, incremento e consulta do saldo no service, pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo de crédito aprovados; integração com banco pendente |
+| E-mail | Unitário (15 testes) | Montagem dos e-mails de criado, cancelado e concluído (com e sem trecho de pontos e convite para avaliação), escape de HTML, envio ao SendGrid (`fetch` simulado), uso de `SENDGRID_API_URL`, não envio sem chave ou sem remetente, resposta 401 e 500, falha de rede ou tempo esgotado sem lançar erro e chave nunca escrita no log | ✔️ Unitários entregues |
 | Notificações no aplicativo | Unitário + contrato HTTP | Três notificações (cliente, profissional e gestor) ao criar e ao cancelar, nada criado sem agendamento ou estabelecimento, lista das 50 mais recentes só do usuário do token, marcar como lida só a própria (404 para a de outro), 401 | ✔️ Unitários e HTTP entregues |
 | Foto do usuário | Unitário + contrato HTTP | Foto do usuário do token para os três perfis, foto nula, 401, leitura só da coluna de foto e das fotos da lista de profissionais numa só consulta, foto fora da resposta de `GET /usuarios` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Galeria do estabelecimento | Unitário + contrato HTTP | Lista em ordem de envio sem ler o arquivo, imagem pública com cache imutável, envio de várias fotos numa transação com trava, recusa do envio inteiro por arquivo inválido, tamanho ou limite de 10 (inclusive 11 arquivos numa requisição), 403 para outro perfil ou gestor, 404 da foto de outro estabelecimento e remoção | ✔️ Unitários e HTTP entregues; integração com banco pendente |

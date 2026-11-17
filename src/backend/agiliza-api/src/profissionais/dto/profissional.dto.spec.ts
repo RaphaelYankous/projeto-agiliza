@@ -20,7 +20,7 @@ testarDto({
     ['cpf', '1234567890'],
     ['cpf', '123456789012345'],
     ['telefone', '1234567'],
-    ['telefone', '123456789012345'],
+    ['telefone', '123456789012345678901'],
     ['servicoIds', []],
     ['servicoIds', 'nao-e-lista'],
     ['servicoIds', ['nao-e-uuid']],

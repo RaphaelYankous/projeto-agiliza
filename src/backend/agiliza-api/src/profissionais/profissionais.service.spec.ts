@@ -510,13 +510,13 @@ describe('ProfissionaisService', () => {
       expect(dataSource.transaction).not.toHaveBeenCalled();
     });
 
-    it('conta só agendamentos pendentes ou confirmados com início no futuro', async () => {
+    it('conta só agendamentos pendentes com início no futuro', async () => {
       const { service, agendamentos } = montar();
       const antes = Date.now();
       await service.remove(ESTABELECIMENTO_ID, GESTOR_ID, ID);
       const [{ where }] = agendamentos.count.mock.calls[0] as [{ where: Record<string, { value: unknown }> }];
       expect(where.profissionalId).toBe(ID);
-      expect(where.status.value).toEqual([StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO]);
+      expect(where.status.value).toEqual([StatusAgendamento.PENDENTE]);
       expect((where.dataHoraInicio.value as Date).getTime()).toBeGreaterThanOrEqual(antes);
     });
 

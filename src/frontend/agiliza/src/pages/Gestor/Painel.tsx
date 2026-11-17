@@ -47,12 +47,138 @@ function rotuloStatus(status: StatusFuncionamento) {
   return 'Horário não informado'
 }
 
+function CartaoEstabelecimento({
+  resumo: { estabelecimento, servicos, profissionais },
+  resumoMensal,
+}: {
+  resumo: ResumoEstabelecimento
+  resumoMensal: ResumoMensalEstabelecimento | null
+}) {
+  const navigate = useNavigate()
+  const status = statusFuncionamento(
+    estabelecimento.horarioAbertura,
+    estabelecimento.horarioFechamento,
+  )
+
+  return (
+    <article className={styles.cartao}>
+      <div className={styles.cartaoTopo}>
+        <div>
+          <h2 className={styles.nome}>{estabelecimento.nome}</h2>
+          <p className={styles.razao}>{estabelecimento.razaoSocial}</p>
+        </div>
+        <span
+          className={[
+            styles.selo,
+            status === 'aberto'
+              ? styles.aberto
+              : status === 'fechado'
+                ? styles.fechado
+                : styles.indefinido,
+          ].join(' ')}
+        >
+          {rotuloStatus(status)}
+        </span>
+      </div>
+
+      {estabelecimento.descricao && (
+        <p className={styles.descricao}>{estabelecimento.descricao}</p>
+      )}
+
+      <dl className={styles.informacoes}>
+        <div className={styles.info}>
+          <dt>Endereço</dt>
+          <dd>{estabelecimento.endereco}</dd>
+        </div>
+        <div className={styles.info}>
+          <dt>Telefone</dt>
+          <dd>{mascararTelefone(estabelecimento.telefone)}</dd>
+        </div>
+        <div className={styles.info}>
+          <dt>E-mail</dt>
+          <dd>{estabelecimento.email}</dd>
+        </div>
+        <div className={styles.info}>
+          <dt>Horário</dt>
+          <dd>
+            {formatarHora(estabelecimento.horarioAbertura)} às{' '}
+            {formatarHora(estabelecimento.horarioFechamento)}
+          </dd>
+        </div>
+        <div className={styles.info}>
+          <dt>CNPJ</dt>
+          <dd>{mascararCnpj(estabelecimento.cnpj)}</dd>
+        </div>
+        <div className={styles.info}>
+          <dt>Fidelidade</dt>
+          <dd>{estabelecimento.fidelidade ? 'Ativa' : 'Não utilizada'}</dd>
+        </div>
+      </dl>
+
+      <div className={styles.estatisticas}>
+        <div className={styles.estatistica}>
+          <span className={styles.numero}>{servicos ?? '—'}</span>
+          <span className={styles.rotulo}>Serviços cadastrados</span>
+        </div>
+        <div className={styles.estatistica}>
+          <span className={styles.numero}>{profissionais ?? '—'}</span>
+          <span className={styles.rotulo}>Profissionais na equipe</span>
+        </div>
+      </div>
+      <div className={styles.resumo}>
+        <h3 className={styles.resumoTitulo}>Resumo do mês</h3>
+        {resumoMensal ? (
+          <div className={styles.resumoCards}>
+            <div className={styles.resumoCard}>
+              <span className={styles.resumoIcone}><Icone nome="tesoura" tamanho={20} /></span>
+              <span className={styles.resumoNumero}>{resumoMensal.servicosRealizados}</span>
+              <span className={styles.resumoRotulo}>Serviços realizados no mês</span>
+            </div>
+            <div className={styles.resumoCard}>
+              <span className={styles.resumoIcone}><Icone nome="agenda" tamanho={20} /></span>
+              <span className={styles.resumoNumero}>{resumoMensal.agendamentos}</span>
+              <span className={styles.resumoRotulo}>Agendamentos do mês</span>
+            </div>
+            <div className={styles.resumoCard}>
+              <span className={styles.resumoIcone}><Icone nome="painel" tamanho={20} /></span>
+              <span className={styles.resumoNumero}>
+                {formatarPreco(resumoMensal.faturamentoEstimado)}
+              </span>
+              <span className={styles.resumoRotulo}>Faturamento estimado no mês</span>
+            </div>
+            <div className={styles.resumoCard}>
+              <span className={styles.resumoIcone}><Icone nome="relogio" tamanho={20} /></span>
+              <span className={styles.resumoNumero}>{resumoMensal.agendamentosHoje}</span>
+              <span className={styles.resumoRotulo}>Agendamentos hoje</span>
+            </div>
+          </div>
+        ) : (
+          <p className={styles.resumoIndisponivel}>Resumo indisponível no momento.</p>
+        )}
+      </div>
+      <div className={styles.acoes}>
+        <ActionButton
+          variant="secondary"
+          onClick={() => navigate('/gestor/editar-estabelecimento')}
+        >
+          <Icone nome="painel" tamanho={18} />
+          Dados do estabelecimento
+        </ActionButton>
+        <ActionButton variant="secondary" onClick={() => navigate('/gestor/galeria')}>
+          <Icone nome="loja" tamanho={18} />
+          Fotos do estabelecimento
+        </ActionButton>
+      </div>
+    </article>
+  )
+}
+
 export function PainelGestor() {
   const navigate = useNavigate()
-  const [resumos, setResumos] = useState<ResumoEstabelecimento[]>([])
+  const [resumo, setResumo] = useState<ResumoEstabelecimento | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
-  const [resumosMensais, setResumosMensais] = useState<Record<string, ResumoMensalEstabelecimento | null>>({})
+  const [resumoMensal, setResumoMensal] = useState<ResumoMensalEstabelecimento | null>(null)
   const [tentativa, setTentativa] = useState(0)
 
   useEffect(() => {
@@ -61,19 +187,11 @@ export function PainelGestor() {
     async function carregar() {
       try {
         const dados = await carregarPainelGestor()
-        if (!cancelado) {
-          setResumos(dados)
-          const indicadores = await Promise.all(
-            dados.map(async ({ estabelecimento }) => {
-              try {
-                return [estabelecimento.id, await carregarResumoMensal(estabelecimento.id)] as const
-              } catch {
-                return [estabelecimento.id, null] as const
-              }
-            }),
-          )
-          if (!cancelado) setResumosMensais(Object.fromEntries(indicadores))
-        }
+        if (cancelado) return
+        setResumo(dados)
+        if (!dados) return
+        const mensal = await carregarResumoMensal(dados.estabelecimento.id).catch(() => null)
+        if (!cancelado) setResumoMensal(mensal)
       } catch {
         if (!cancelado) setErro(true)
       } finally {
@@ -94,8 +212,7 @@ export function PainelGestor() {
     setTentativa((atual) => atual + 1)
   }
 
-  const titulo =
-    resumos.length === 1 ? `Painel · ${resumos[0].estabelecimento.nome}` : 'Painel do Gestor'
+  const titulo = resumo ? `Painel · ${resumo.estabelecimento.nome}` : 'Painel do Gestor'
 
   return (
     <section className={styles.pagina}>
@@ -126,7 +243,7 @@ export function PainelGestor() {
         </div>
       )}
 
-      {!carregando && !erro && resumos.length === 0 && (
+      {!carregando && !erro && !resumo && (
         <div className={styles.vazio}>
           <span className={styles.vazioIcone} aria-hidden="true">
             <Icone nome="painel" tamanho={32} />
@@ -143,130 +260,9 @@ export function PainelGestor() {
         </div>
       )}
 
-      {!carregando &&
-        !erro &&
-        resumos.map(({ estabelecimento, servicos, profissionais }) => {
-          const status = statusFuncionamento(
-            estabelecimento.horarioAbertura,
-            estabelecimento.horarioFechamento,
-          )
-
-          return (
-            <article key={estabelecimento.id} className={styles.cartao}>
-              <div className={styles.cartaoTopo}>
-                <div>
-                  <h2 className={styles.nome}>{estabelecimento.nome}</h2>
-                  <p className={styles.razao}>{estabelecimento.razaoSocial}</p>
-                </div>
-                <span
-                  className={[
-                    styles.selo,
-                    status === 'aberto'
-                      ? styles.aberto
-                      : status === 'fechado'
-                        ? styles.fechado
-                        : styles.indefinido,
-                  ].join(' ')}
-                >
-                  {rotuloStatus(status)}
-                </span>
-              </div>
-
-              {estabelecimento.descricao && (
-                <p className={styles.descricao}>{estabelecimento.descricao}</p>
-              )}
-
-              <dl className={styles.informacoes}>
-                <div className={styles.info}>
-                  <dt>Endereço</dt>
-                  <dd>{estabelecimento.endereco}</dd>
-                </div>
-                <div className={styles.info}>
-                  <dt>Telefone</dt>
-                  <dd>{mascararTelefone(estabelecimento.telefone)}</dd>
-                </div>
-                <div className={styles.info}>
-                  <dt>E-mail</dt>
-                  <dd>{estabelecimento.email}</dd>
-                </div>
-                <div className={styles.info}>
-                  <dt>Horário</dt>
-                  <dd>
-                    {formatarHora(estabelecimento.horarioAbertura)} às{' '}
-                    {formatarHora(estabelecimento.horarioFechamento)}
-                  </dd>
-                </div>
-                <div className={styles.info}>
-                  <dt>CNPJ</dt>
-                  <dd>{mascararCnpj(estabelecimento.cnpj)}</dd>
-                </div>
-                <div className={styles.info}>
-                  <dt>Fidelidade</dt>
-                  <dd>{estabelecimento.fidelidade ? 'Ativa' : 'Não utilizada'}</dd>
-                </div>
-              </dl>
-
-              <div className={styles.estatisticas}>
-                <div className={styles.estatistica}>
-                  <span className={styles.numero}>{servicos ?? '—'}</span>
-                  <span className={styles.rotulo}>Serviços cadastrados</span>
-                </div>
-                <div className={styles.estatistica}>
-                  <span className={styles.numero}>{profissionais ?? '—'}</span>
-                  <span className={styles.rotulo}>Profissionais na equipe</span>
-                </div>
-              </div>
-              <div className={styles.resumo}>
-                <h3 className={styles.resumoTitulo}>Resumo do mês</h3>
-                {resumosMensais[estabelecimento.id] ? (
-                  <div className={styles.resumoCards}>
-                    <div className={styles.resumoCard}>
-                      <span className={styles.resumoIcone}><Icone nome="tesoura" tamanho={20} /></span>
-                      <span className={styles.resumoNumero}>{resumosMensais[estabelecimento.id]?.servicosRealizados}</span>
-                      <span className={styles.resumoRotulo}>Serviços realizados no mês</span>
-                    </div>
-                    <div className={styles.resumoCard}>
-                      <span className={styles.resumoIcone}><Icone nome="agenda" tamanho={20} /></span>
-                      <span className={styles.resumoNumero}>{resumosMensais[estabelecimento.id]?.agendamentos}</span>
-                      <span className={styles.resumoRotulo}>Agendamentos do mês</span>
-                    </div>
-                    <div className={styles.resumoCard}>
-                      <span className={styles.resumoIcone}><Icone nome="painel" tamanho={20} /></span>
-                      <span className={styles.resumoNumero}>
-                        {formatarPreco(resumosMensais[estabelecimento.id]?.faturamentoEstimado ?? 0)}
-                      </span>
-                      <span className={styles.resumoRotulo}>Faturamento estimado no mês</span>
-                    </div>
-                    <div className={styles.resumoCard}>
-                      <span className={styles.resumoIcone}><Icone nome="relogio" tamanho={20} /></span>
-                      <span className={styles.resumoNumero}>{resumosMensais[estabelecimento.id]?.agendamentosHoje}</span>
-                      <span className={styles.resumoRotulo}>Agendamentos hoje</span>
-                    </div>
-                  </div>
-                ) : (
-                  <p className={styles.resumoIndisponivel}>Resumo indisponível no momento.</p>
-                )}
-              </div>
-              <div className={styles.acoes}>
-                <ActionButton
-                  variant="secondary"
-                  onClick={() =>
-                    navigate('/gestor/editar-estabelecimento', {
-                      state: { estabelecimento },
-                    })
-                  }
-                >
-                  <Icone nome="painel" tamanho={18} />
-                  Dados do estabelecimento
-                </ActionButton>
-                <ActionButton variant="secondary" onClick={() => navigate('/gestor/galeria')}>
-                  <Icone nome="loja" tamanho={18} />
-                  Fotos do estabelecimento
-                </ActionButton>
-              </div>
-            </article>
-          )
-        })}
+      {!carregando && !erro && resumo && (
+        <CartaoEstabelecimento resumo={resumo} resumoMensal={resumoMensal} />
+      )}
     </section>
   )
 }

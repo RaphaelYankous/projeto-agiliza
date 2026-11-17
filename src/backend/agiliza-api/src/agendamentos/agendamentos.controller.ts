@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  Patch,
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -16,7 +15,6 @@ import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
 import type { JwtPayload } from '../auth/types/jwt-payload.js';
-import { UpdateAgendamentoStatusDto } from './dto/update-agendamento-status.dto.js';
 
 @ApiTags('Agendamentos')
 @ApiBearerAuth()
@@ -71,14 +69,5 @@ export class AgendamentosController {
   @ApiResponse({ status: 409, description: 'O agendamento já está cancelado ou concluído.' })
   cancel(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
     return this.agendamentosService.cancel(user.sub, id);
-  }
-
-  @Patch(':id')
-  @ApiOperation({ summary: 'Atualiza o status de um agendamento' })
-  updateStatus(
-    @Param('id') id: string,
-    @Body() dto: UpdateAgendamentoStatusDto,
-  ) {
-    return this.agendamentosService.updateStatus(id, dto);
   }
 }

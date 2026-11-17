@@ -36,11 +36,15 @@ export function mascararInteiro(valor: string, tamanhoMaximo = 6): string {
   return somenteDigitos(valor).slice(0, tamanhoMaximo)
 }
 
+export function somenteAlfanumericos(valor: string): string {
+  return valor.toUpperCase().replace(/[^A-Z0-9]/g, '')
+}
+
 export function mascararCnpj(valor: string): string {
-  const digitos = somenteDigitos(valor)
-  return digitos
-    .replace(/^(\d{2})(\d)/, '$1.$2')
-    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1/$2')
-    .replace(/(\d{4})(\d{1,2})$/, '$1-$2')
+  const caracteres = somenteAlfanumericos(valor).slice(0, 14)
+  return caracteres
+    .replace(/^([A-Z0-9]{2})([A-Z0-9])/, '$1.$2')
+    .replace(/^([A-Z0-9]{2})\.([A-Z0-9]{3})([A-Z0-9])/, '$1.$2.$3')
+    .replace(/\.([A-Z0-9]{3})([A-Z0-9])/, '.$1/$2')
+    .replace(/([A-Z0-9]{4})([A-Z0-9]{1,2})$/, '$1-$2')
 }
