@@ -279,7 +279,7 @@ export class ProfissionaisService {
     const agendamentosEmAberto = await this.dataSource.getRepository(Agendamento).count({
       where: {
         profissionalId: id,
-        status: In([StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO]),
+        status: In([StatusAgendamento.PENDENTE]),
         dataHoraInicio: MoreThan(new Date()),
       },
     });

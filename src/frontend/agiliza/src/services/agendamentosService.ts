@@ -4,9 +4,9 @@ import { api } from './api'
 // Mesmos valores do enum StatusAgendamento do backend
 export const STATUS_AGENDAMENTO = {
   PENDENTE: 0,
-  CONFIRMADO: 1,
   CONCLUIDO: 2,
   CANCELADO: 3,
+  NAO_COMPARECEU: 4,
 } as const
 
 export type StatusAgendamento = (typeof STATUS_AGENDAMENTO)[keyof typeof STATUS_AGENDAMENTO]
@@ -23,7 +23,7 @@ export type AgendamentoDoCliente = {
 }
 
 export function podeCancelar(status: StatusAgendamento): boolean {
-  return status === STATUS_AGENDAMENTO.PENDENTE || status === STATUS_AGENDAMENTO.CONFIRMADO
+  return status === STATUS_AGENDAMENTO.PENDENTE
 }
 
 type AcaoAgendamento = 'carregar' | 'cancelar' | 'criar'

@@ -11,16 +11,16 @@ import styles from './MeusAgendamentos.module.css'
 
 const ROTULO_STATUS: Record<StatusAgendamento, string> = {
   [STATUS_AGENDAMENTO.PENDENTE]: 'pendente',
-  [STATUS_AGENDAMENTO.CONFIRMADO]: 'confirmado',
   [STATUS_AGENDAMENTO.CONCLUIDO]: 'concluído',
   [STATUS_AGENDAMENTO.CANCELADO]: 'cancelado',
+  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: 'não compareceu',
 }
 
 const CLASSE_STATUS: Record<StatusAgendamento, string> = {
   [STATUS_AGENDAMENTO.PENDENTE]: styles.statusPendente,
-  [STATUS_AGENDAMENTO.CONFIRMADO]: styles.statusConfirmado,
   [STATUS_AGENDAMENTO.CONCLUIDO]: styles.statusConcluido,
   [STATUS_AGENDAMENTO.CANCELADO]: styles.statusCancelado,
+  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: styles.statusNaoCompareceu,
 }
 
 type CartaoAgendamentoProps = {
