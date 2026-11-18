@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { AuthContext } from '@/contexts/AuthContext'
-import type { Perfil } from '@/services/sessao'
-import { Inicio } from './Inicio'
+import type { Perfil as PerfilUsuario } from '@/services/sessao'
+import { Perfil } from './Perfil'
 
 const sairMock = jest.fn()
 
-async function renderizar(perfil: Perfil) {
+async function renderizar(perfil: PerfilUsuario) {
   await render(
     <AuthContext.Provider
       value={{
@@ -16,12 +16,12 @@ async function renderizar(perfil: Perfil) {
         sair: sairMock,
       }}
     >
-      <Inicio />
+      <Perfil />
     </AuthContext.Provider>,
   )
 }
 
-describe('Inicio', () => {
+describe('Perfil', () => {
   it.each([
     ['cliente', 'Cliente'],
     ['profissional', 'Profissional'],
@@ -29,7 +29,6 @@ describe('Inicio', () => {
   ] as const)('mostra o perfil %s', async (perfil, rotulo) => {
     await renderizar(perfil)
 
-    expect(screen.getByRole('header', { name: 'Início' })).toBeOnTheScreen()
     expect(screen.getByText(rotulo)).toBeOnTheScreen()
   })
 

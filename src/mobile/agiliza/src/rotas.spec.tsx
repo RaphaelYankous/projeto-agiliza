@@ -42,7 +42,7 @@ async function fazerLogin() {
   await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
   await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
   await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
-  await screen.findByRole('header', { name: 'Início' })
+  await screen.findByRole('heading', { name: 'Perfil' })
 }
 
 async function abrirCadastro() {
@@ -74,7 +74,7 @@ async function criarConta() {
 
 async function abrirApp(initialUrl = '/') {
   const rotas = await renderRouter('./src/app', { initialUrl })
-  await screen.findByRole('header', { name: /Entrar|Início|Criar conta/ })
+  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Perfil|Criar conta/ })
   return rotas
 }
 
@@ -116,10 +116,10 @@ describe('rotas', () => {
   })
 
   it('não abre a tela inicial sem login, nem por link direto', async () => {
-    const rotas = await abrirApp('/inicio')
+    const rotas = await abrirApp('/cliente/perfil')
 
     expect(rotas.getPathname()).toBe('/')
-    expect(screen.queryByRole('header', { name: 'Início' })).not.toBeOnTheScreen()
+    expect(screen.queryByRole('heading', { name: 'Perfil' })).not.toBeOnTheScreen()
   })
 
   it.each([
@@ -132,7 +132,7 @@ describe('rotas', () => {
 
     await fazerLogin()
 
-    expect(rotas.getPathname()).toBe('/inicio')
+    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
     expect(screen.getByText(rotulo)).toBeOnTheScreen()
     expect(testRouter.canGoBack()).toBe(false)
   })
@@ -164,7 +164,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp()
 
-    expect(rotas.getPathname()).toBe('/inicio')
+    expect(rotas.getPathname()).toBe('/gestor/perfil')
     expect(screen.getByText('Gestor')).toBeOnTheScreen()
     expect(screen.queryByRole('header', { name: 'Entrar' })).not.toBeOnTheScreen()
     expect(hideAsyncMock).toHaveBeenCalled()
@@ -189,7 +189,7 @@ describe('rotas', () => {
   ])('abre na tela de login com o aviso quando o token guardado está %s', async (_, token) => {
     tokenGuardado = token
 
-    const rotas = await abrirApp('/inicio')
+    const rotas = await abrirApp('/cliente/perfil')
 
     expect(rotas.getPathname()).toBe('/')
     expect(screen.getByRole('alert')).toHaveTextContent(AVISO_SESSAO_EXPIRADA)
@@ -226,7 +226,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp('/')
 
-    expect(rotas.getPathname()).toBe('/inicio')
+    expect(rotas.getPathname()).toBe('/cliente/perfil')
     expect(testRouter.canGoBack()).toBe(false)
   })
 
@@ -326,7 +326,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp('/cadastro')
 
-    expect(rotas.getPathname()).toBe('/inicio')
+    expect(rotas.getPathname()).toBe('/cliente/perfil')
     expect(screen.queryByRole('header', { name: 'Criar conta' })).not.toBeOnTheScreen()
   })
 })
