@@ -27,7 +27,7 @@ export const ABAS: Record<Perfil, Aba[]> = {
     { rota: 'painel', rotulo: 'Painel', icone: 'painel', habilitada: false },
     { rota: 'agenda', rotulo: 'Agenda', icone: 'calendario', habilitada: false },
     { rota: 'servicos', rotulo: 'Serviços', icone: 'tesoura', habilitada: false },
-    { rota: 'fidelidade', rotulo: 'Fidelidade', icone: 'presente', habilitada: false },
+    { rota: 'fidelidade', rotulo: 'Fidelidade', icone: 'presente', habilitada: true },
     { rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa', habilitada: true },
   ],
 }

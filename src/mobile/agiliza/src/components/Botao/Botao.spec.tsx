@@ -39,4 +39,21 @@ describe('Botao', () => {
 
     expect(aoTocar).not.toHaveBeenCalled()
   })
+
+  it('desenha o ícone antes do texto', async () => {
+    await render(<Botao icone="mais">Novo prêmio</Botao>)
+
+    expect(screen.getByRole('button', { name: 'Novo prêmio' })).toBeOnTheScreen()
+    expect(screen.getByTestId('icone-mais', { includeHiddenElements: true })).toBeOnTheScreen()
+  })
+
+  it('esconde o ícone enquanto carrega', async () => {
+    await render(
+      <Botao icone="mais" carregando>
+        Novo prêmio
+      </Botao>,
+    )
+
+    expect(screen.queryByTestId('icone-mais', { includeHiddenElements: true })).not.toBeOnTheScreen()
+  })
 })

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { Icone, type NomeIcone } from '../Icone/Icone'
 
 type BotaoProps = {
   children: ReactNode
@@ -10,6 +11,7 @@ type BotaoProps = {
   textoCarregando?: string
   desabilitado?: boolean
   larguraTotal?: boolean
+  icone?: NomeIcone
 }
 
 export function Botao({
@@ -20,6 +22,7 @@ export function Botao({
   textoCarregando = 'Enviando…',
   desabilitado = false,
   larguraTotal = false,
+  icone,
 }: BotaoProps) {
   const inativo = desabilitado || carregando
   const corTexto = variante === 'primario' ? cores.branco : cores.navy
@@ -39,6 +42,7 @@ export function Botao({
       ]}
     >
       {carregando && <ActivityIndicator size="small" color={corTexto} />}
+      {icone && !carregando && <Icone nome={icone} cor={corTexto} />}
       <Text style={[styles.texto, { color: corTexto }]}>{carregando ? textoCarregando : children}</Text>
     </Pressable>
   )
