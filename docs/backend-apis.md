@@ -107,6 +107,8 @@ erDiagram
     SERVICOS ||--o{ AGENDAMENTOS : "e agendado em"
     CLIENTES ||--o{ CLIENTE_ESTABELECIMENTOS : acumula
     ESTABELECIMENTOS ||--o{ CLIENTE_ESTABELECIMENTOS : concede
+    ESTABELECIMENTOS ||--o{ PREMIOS_FIDELIDADE : oferece
+    SERVICOS ||--o{ PREMIOS_FIDELIDADE : "e premiado em"
 
     USUARIOS {
         varchar id PK
@@ -219,6 +221,15 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    PREMIOS_FIDELIDADE {
+        varchar id PK
+        varchar estabelecimento_id FK
+        varchar servico_id FK
+        int desconto "1 a 100 (%)"
+        int pontos_necessarios
+        datetime created_at
+        datetime updated_at
+    }
 ```
 
 ### Descrição das tabelas
@@ -239,6 +250,7 @@ erDiagram
 | `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
 | `avaliacoes_vinculos` | Liga um agendamento à sua avaliação feita pelo cliente e guarda a foto opcional da avaliação. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `agendamentoId` (índice **único**), `clienteId`, `avaliacaoId`, `foto` (opcional, fora das consultas comuns) e `timestamps`. O índice único impede avaliar o mesmo atendimento duas vezes, mesmo com dois envios ao mesmo tempo. A foto fica aqui para não alterar a coleção `avaliacoes`. | RF-013 | Implementada (MongoDB) |
 | `cliente_estabelecimentos` | Saldo de pontos de fidelidade de um cliente em cada estabelecimento. | PK composta (`cliente_id`, `estabelecimento_id`); FKs para `clientes` e `estabelecimentos` (`RESTRICT`). | RF-014 | Implementada (saldo e crédito) |
+| `premios_fidelidade` | Prêmios que o gestor oferece no programa de fidelidade: um desconto num serviço do estabelecimento em troca de uma quantidade de pontos (*migration* `1794400000000-CriarPremiosFidelidade`). | FKs para `estabelecimentos` e `servicos` (removem em cascata: excluir o serviço exclui os prêmios dele); índice **único** (`estabelecimento_id`, `servico_id`, `desconto`), que impede dois prêmios com o mesmo desconto no mesmo serviço. | RF-014 | Implementada (cadastro do gestor e consulta do cliente) |
 | `tokens_redefinicao_senha` | Armazena tokens temporários gerados para redefinição de senha (*migration* `1792000000000-CriarTabelaTokensRedefinicaoSenha`). | `usuario_id` FK para `usuarios` (remove em cascata); `token_hash` (SHA-256) com índice; `expira_em` (validade de 2h) e `utilizado_em` (preenchido no resgate). | RF-001 | Implementada |
 
 ### Decisões de modelagem
@@ -322,6 +334,11 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Detalhes de um serviço | Sim | Julio de Oliveira Nascimento |
 | `PATCH` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Edição parcial de um serviço | Sim | Julio de Oliveira Nascimento |
 | `DELETE` | `/api/estabelecimentos/{estabelecimentoId}/servicos/{id}` | Exclusão de um serviço | Sim | Julio de Oliveira Nascimento |
+| `GET` | `/api/estabelecimentos/meu/premios` | Lista dos prêmios de fidelidade do estabelecimento do gestor logado | Sim | Pedro Dias |
+| `POST` | `/api/estabelecimentos/meu/premios` | Cadastro de prêmio de fidelidade no estabelecimento do gestor logado | Sim | Pedro Dias |
+| `PATCH` | `/api/estabelecimentos/meu/premios/{id}` | Edição de um prêmio de fidelidade do estabelecimento do gestor logado | Sim | Pedro Dias |
+| `DELETE` | `/api/estabelecimentos/meu/premios/{id}` | Exclusão de um prêmio de fidelidade do estabelecimento do gestor logado | Sim | Pedro Dias |
+| `GET` | `/api/estabelecimentos/{id}/premios` | Consulta, pelo cliente, dos prêmios de fidelidade de um estabelecimento com a fidelidade ligada | Sim | Pedro Dias |
 | `POST` | `/api/clientes` | Criação de um cliente | Não | [Julio de Oliveira Nascimento] |
 | `GET` | `/api/clientes` | Listagem de todos os clientes | Sim | [Julio de Oliveira Nascimento] |
 | `GET` | `/api/clientes/{id}` | Perfil de um cliente | Sim | [Julio de Oliveira Nascimento] |
@@ -1042,7 +1059,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos` (Lista de serviços do estabelecimento)
 - **Método**: `GET`
 - **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token (`403` para outro gestor, `404` para estabelecimento inexistente). Para o cliente, use a rota `/publicos` abaixo.
-- **Resposta Sucesso (`200 OK`)**: **array** com todos os serviços do estabelecimento — sem paginação e **sem** o envelope `{ total, servicos }` previsto no início do projeto. Sem serviços, a resposta é `[]` (não há `404`).
+- **Resposta Sucesso (`200 OK`)**: **array** com todos os serviços do estabelecimento — sem paginação e **sem** o envelope `{ total, servicos }` previsto no início do projeto. Sem serviços, a resposta é `[]` (não há `404`). Cada serviço traz `quantidadePremios`, o número de prêmios de fidelidade dele (`0` quando não há), usado para avisar na confirmação de exclusão quantos prêmios serão excluídos junto. O campo só existe nesta rota.
   ```json
   [
     {
@@ -1054,7 +1071,8 @@ Cada tópico abaixo pode ser expandido individualmente.
       "pontoFidelidade": 1,
       "estabelecimentoId": "a1b2c3d4-0000-0000-0000-000000000000",
       "createdAt": "2026-09-16T18:00:00.000Z",
-      "updatedAt": "2026-09-16T18:00:00.000Z"
+      "updatedAt": "2026-09-16T18:00:00.000Z",
+      "quantidadePremios": 2
     }
   ]
   ```
@@ -2286,6 +2304,78 @@ O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço 
 - **Autenticação**: Sim, qualquer perfil.
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
 - **Erro (`404 Not Found`)**: `"Notificação não encontrada."`, também quando a notificação é de outro usuário.
+
+</details>
+
+---
+
+<details>
+<summary><b>3.2.14. Prêmios de fidelidade</b></summary>
+
+### 3.2.14. Prêmios de fidelidade
+
+> **Implementação real:** controller em [`src/backend/agiliza-api/src/fidelidade/premios.controller.ts`](../src/backend/agiliza-api/src/fidelidade/premios.controller.ts) (atende ao **RF-014**). Cada prêmio é um desconto (1 a 100%) num serviço do estabelecimento, trocado por uma quantidade de pontos. O mesmo serviço pode ter vários prêmios, desde que com descontos diferentes (ex.: 50% por 200 pontos e 100% por 400).
+>
+> **Autorização:** as rotas `meu/premios` usam `@Roles(Role.GESTOR)`. O estabelecimento vem do gestor logado (`sub` do JWT), como em `GET /api/estabelecimentos/meu`; nenhum id de estabelecimento é aceito no corpo. Cliente ou profissional recebe `403 Forbidden`. A rota `{id}/premios` usa `@Roles(Role.CLIENTE)`: gestor ou profissional recebe `403 Forbidden`. Sem token válido, todas respondem `401 Unauthorized`.
+>
+> **Fidelidade desligada:** os prêmios podem ser criados, editados e excluídos mesmo com `fidelidade: false`, para o gestor deixar tudo pronto antes de ligar o programa. O cliente só consegue consultá-los com `fidelidade: true`.
+>
+> **Exclusão do serviço:** excluir um serviço exclui os prêmios dele (FK com `ON DELETE CASCADE`). A lista de serviços do gestor traz `quantidadePremios` em cada serviço para a confirmação de exclusão avisar quantos prêmios vão junto.
+
+#### Endpoint: `/api/estabelecimentos/meu/premios` (Lista de prêmios)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `gestor`)
+- **Resposta Sucesso (`200 OK`)**: ordenada pelos pontos (do menor para o maior) e, no empate, pelo nome do serviço.
+```json
+  [
+    {
+      "id": "3b9a6c2e-7f4d-4e1a-9c8b-2d5e6f7a8b9c",
+      "desconto": 50,
+      "pontosNecessarios": 200,
+      "servico": { "id": "5c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", "nome": "Corte" }
+    }
+  ]
+```
+- **Erro (`404 Not Found` - gestor sem estabelecimento)**: `"Você ainda não possui um estabelecimento cadastrado."` (vale para as quatro rotas).
+
+#### Endpoint: `/api/estabelecimentos/meu/premios` (Cadastro de prêmio)
+- **Método**: `POST`
+- **Autenticação**: Sim (perfil `gestor`)
+- **Corpo da Requisição**:
+```json
+  {
+    "servicoId": "5c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+    "desconto": 50,
+    "pontosNecessarios": 200
+  }
+```
+  - `servicoId`: UUID de um serviço do estabelecimento do gestor.
+  - `desconto`: inteiro de 1 a 100 (percentual).
+  - `pontosNecessarios`: inteiro maior ou igual a 1.
+- **Resposta Sucesso (`201 Created`)**: o prêmio, no mesmo formato de um item da lista.
+- **Erro (`400 Bad Request`)**: campo ausente ou fora das regras acima, ou `"O serviço informado não pertence ao seu estabelecimento."`.
+- **Erro (`409 Conflict`)**: `"Já existe um prêmio com este desconto para este serviço."`.
+
+#### Endpoint: `/api/estabelecimentos/meu/premios/{id}` (Edição de prêmio)
+- **Método**: `PATCH`
+- **Autenticação**: Sim (perfil `gestor`)
+- **Corpo da Requisição**: os mesmos campos do cadastro, todos opcionais. Os campos não enviados continuam como estão.
+- **Resposta Sucesso (`200 OK`)**: o prêmio atualizado, no mesmo formato de um item da lista.
+- **Erros**: `400` e `409` como no cadastro; `403 Forbidden` (`"Este prêmio não pertence ao seu estabelecimento."`); `404 Not Found` (`"Prêmio não encontrado."`).
+
+#### Endpoint: `/api/estabelecimentos/meu/premios/{id}` (Exclusão de prêmio)
+- **Método**: `DELETE`
+- **Autenticação**: Sim (perfil `gestor`)
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erros**: `403 Forbidden` (`"Este prêmio não pertence ao seu estabelecimento."`); `404 Not Found` (`"Prêmio não encontrado."`).
+
+#### Endpoint: `/api/estabelecimentos/{id}/premios` (Consulta de prêmios pelo cliente)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `cliente`)
+- **Parâmetros**: `id` do estabelecimento (path).
+- **Resposta Sucesso (`200 OK`)**: no mesmo formato e na mesma ordem da lista do gestor (pelos pontos, do menor para o maior, e, no empate, pelo nome do serviço).
+- **Erro (`404 Not Found` - estabelecimento inexistente)**: `"Estabelecimento com ID {id} não encontrado."`.
+- **Erro (`404 Not Found` - fidelidade desligada)**: `"Este estabelecimento não participa do programa de fidelidade."`.
 
 </details>
 

@@ -19,7 +19,9 @@ export type ServicoCadastrado = {
   estabelecimentoId: string
 }
 
-export type ServicoDaLista = Omit<ServicoCadastrado, 'estabelecimentoId'>
+export type ServicoDaLista = Omit<ServicoCadastrado, 'estabelecimentoId'> & {
+  quantidadePremios: number
+}
 
 type AcaoServico = 'cadastrar' | 'carregar' | 'salvar' | 'excluir'
 

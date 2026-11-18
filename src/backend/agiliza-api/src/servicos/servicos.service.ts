@@ -11,6 +11,9 @@ import { Agendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { CreateServicoDto } from './dto/create-servico.dto.js';
 import { UpdateServicoDto } from './dto/update-servico.dto.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
+import { PremioFidelidade } from '../fidelidade/entities/premio-fidelidade.entity.js';
+
+export type ServicoComPremios = Servico & { quantidadePremios: number };
 
 @Injectable()
 export class ServicosService {
@@ -21,6 +24,8 @@ export class ServicosService {
     private readonly estabelecimentoRepository: Repository<Estabelecimento>,
     @InjectRepository(Agendamento)
     private readonly agendamentoRepository: Repository<Agendamento>,
+    @InjectRepository(PremioFidelidade)
+    private readonly premioRepository: Repository<PremioFidelidade>,
   ) {}
 
   private async garantirEstabelecimentoDoGestor(
@@ -53,11 +58,24 @@ export class ServicosService {
   async findAllByEstabelecimento(
     estabelecimentoId: string,
     gestorId: string,
-  ): Promise<Servico[]> {
+  ): Promise<ServicoComPremios[]> {
     await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
-    return this.servicoRepository.find({
+    const servicos = await this.servicoRepository.find({
       where: { estabelecimentoId },
     });
+    const premios = await this.premioRepository.find({
+      where: { estabelecimentoId },
+      select: { servicoId: true },
+    });
+
+    const quantidadePorServico = new Map<string, number>();
+    for (const { servicoId } of premios) {
+      quantidadePorServico.set(servicoId, (quantidadePorServico.get(servicoId) ?? 0) + 1);
+    }
+
+    return servicos.map((servico) =>
+      Object.assign(servico, { quantidadePremios: quantidadePorServico.get(servico.id) ?? 0 }),
+    );
   }
 
   async findAllPublicos(estabelecimentoId: string): Promise<Servico[]> {
