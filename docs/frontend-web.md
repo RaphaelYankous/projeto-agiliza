@@ -60,6 +60,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37c** | `T3.6` | `ATV3.2` | Testes da Agenda da equipe com Vitest, React Testing Library e MSW: carregamento, miniagendas, seleção de profissional, alteração de data e erro (4 testes) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes) | [x] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web — hospedagem estática com *rewrite* para o React Router, pipeline com `npm ci`, lint, testes e build, e `VITE_API_URL` por ambiente (commit `6fb653c`) | Kelven Rodrigues da Silva | `puckelvensilva` | `✔️ Entregue` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automação-de-builds) | [x] |
 | **H37b** | `T3.2` | `ATV3.1` | Wireframes da landing page (issue #267) — versões "Sou cliente" e "Tenho um estabelecimento" no computador e no celular, com as seções numeradas, legenda e proposta de textos de cada seção | Raphael Yankous Machado Clemente | `RaphaelYankous` | `✔️ Entregue` | [Seção 1.2](#12-wireframes-da-landing-page) | [x] |
+| **H37b** | `T3.2` | `ATV3.1` | Wireframes do fluxo de fidelidade (issue #264) — lista de estabelecimentos com saldo, tela de prêmios com **Resgatar** e **Faltam X pts**, modal de resgate e comprovante, além do painel `/gestor/fidelidade` com criar, editar e excluir prêmio, incluindo os estados vazio, programa pausado, fidelidade desligada e ausência de serviços | Vinícius Claret Nunes | `ViniciusClaretNunes` | `✔️ Entregue` | [Seção 1.3](#13-wireframes-do-fluxo-de-fidelidade) | [x] |
 
 ---
 
@@ -144,6 +145,96 @@ Textos comuns aos dois perfis:
 *   **Profissional:** "É profissional? Você não precisa criar conta. O gestor do estabelecimento cadastra o seu acesso: é só entrar com o e-mail e a senha que ele passou." Link: **Entrar como profissional**.
 
 Os textos completos de cada seção, incluindo as colunas "Sem × Com o Agiliza" e as respostas das perguntas frequentes, ficam em `pages/Landing/conteudo.ts`, junto com a implementação da landing (issue #266).
+
+## 1.3. Wireframes do fluxo de fidelidade
+
+Esta seção desenha o fluxo de fidelidade por prêmios da issue [#264](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/264), no computador, em 1920px. As imagens foram capturadas em tamanho real, sem a barra do navegador, e seguem a estrutura do app que já está no ar: menu lateral azul-marinho, barra superior, conteúdo centralizado, cartões, botões e modais, com a identidade visual da seção 1.1.
+
+O caminho do cliente começa no item **Fidelidade** do menu lateral. Ele encontra os estabelecimentos em que já foi atendido, abre os prêmios de um deles, escolhe o que já consegue pagar com os pontos e confirma o resgate. No fim aparece um comprovante, que também seria enviado por e-mail; esse envio é uma proposta e ainda precisa ser validado na implementação.
+
+A ideia é que o cliente acompanhe o saldo que tem em cada estabelecimento e troque por desconto em um serviço, enquanto o gestor cadastra, edita e exclui os prêmios oferecidos. Como prêmios, resgate e comprovante ainda não existem no código, o que está desenhado aqui é uma proposta de interface; os pontos que já funcionam hoje estão reunidos no fim da seção.
+
+### Telas do Cliente
+
+<img width="900" alt="Tela Fidelidade com o menu lateral do app, três estabelecimentos com foto, nome e saldo de 100, 40 e 60 pts e um programa pausado" src="img/fidelidade-cliente-1.png" />
+
+<img width="900" alt="Estado vazio da tela Fidelidade, com a mensagem Nenhum estabelecimento ainda e o botão Buscar estabelecimentos" src="img/fidelidade-cliente-2.png" />
+
+<img width="900" alt="Tela de prêmios da Barbearia 1: saldo de 100 pts no topo, prêmios de 25 e 40 pts com Resgatar e prêmios de 120 e 160 pts com Faltam 20 pts e Faltam 60 pts" src="img/fidelidade-cliente-3.png" />
+
+<img width="900" alt="Modal Confirmar resgate sobre a tela de prêmios, com custo de 40 pts, saldo antes e depois e aviso de envio por e-mail" src="img/fidelidade-cliente-4.png" />
+
+<img width="900" alt="Tela de sucesso com saldo de 60 pts e comprovante do resgate com prêmio, estabelecimento, pontos, data, código e saldo restante" src="img/fidelidade-cliente-5.png" />
+
+### Telas do Gestor
+
+<img width="900" alt="Painel /gestor/fidelidade com programa ativo, botão Novo prêmio e quatro prêmios com Editar e Excluir" src="img/fidelidade-gestor-1.png" />
+
+<img width="900" alt="Painel com o aviso Fidelidade desligada e os prêmios marcados como Pausado para clientes" src="img/fidelidade-gestor-2.png" />
+
+<img width="900" alt="Painel sem serviços: Novo prêmio desabilitado, aviso para cadastrar um serviço e estado vazio com o atalho Ir para Serviços" src="img/fidelidade-gestor-3.png" />
+
+<img width="900" alt="Modal Novo prêmio com serviço, desconto de 10% e 25 pontos necessários" src="img/fidelidade-gestor-4.png" />
+
+<img width="900" alt="Modal Editar prêmio com serviço, desconto de 50% e 40 pontos necessários" src="img/fidelidade-gestor-5.png" />
+
+<img width="900" alt="Modal Excluir prêmio? com o prêmio Barba, 50% de desconto, e as ações Cancelar e Excluir" src="img/fidelidade-gestor-6.png" />
+
+O que aparece em cada tela:
+
+| Imagem | Tela | Conteúdo |
+| :--- | :--- | :--- |
+| `fidelidade-cliente-1.png` | Fidelidade | Lista com foto, nome e saldo por estabelecimento (100, 40 e 60 pts). O Studio 3 vem com o selo **Programa pausado**, e o resgate fica indisponível mesmo com o saldo visível |
+| `fidelidade-cliente-2.png` | Fidelidade, lista vazia | Mensagem **Nenhum estabelecimento ainda** e o atalho **Buscar estabelecimentos** |
+| `fidelidade-cliente-3.png` | Prêmios do estabelecimento | Saldo de 100 pts no topo e quatro prêmios: Corte 10% (25 pts) e Barba 50% (40 pts) com **Resgatar**; Corte 100% (120 pts) e Barba 100% (160 pts) com **Faltam 20 pts** e **Faltam 60 pts**, sem ação |
+| `fidelidade-cliente-4.png` | Confirmar resgate | Modal com o prêmio Barba 50%, o estabelecimento, custo de 40 pts, saldo atual de 100 pts, saldo de 60 pts após o resgate, aviso de e-mail e as ações **Cancelar** e **Confirmar resgate** |
+| `fidelidade-cliente-5.png` | Resgate concluído | Alerta **Prêmio resgatado com sucesso!**, saldo atualizado para 60 pts e comprovante com prêmio, estabelecimento, pontos utilizados, data e hora, código FID-001 e saldo restante |
+| `fidelidade-gestor-1.png` | `/gestor/fidelidade` | Programa ativo, ação **Novo prêmio** e quatro prêmios com **Editar** e **Excluir** |
+| `fidelidade-gestor-2.png` | `/gestor/fidelidade`, programa desligado | Aviso **Fidelidade desligada** com a orientação para ativar o programa nos dados do estabelecimento, e prêmios marcados como **Pausado para clientes** |
+| `fidelidade-gestor-3.png` | `/gestor/fidelidade`, sem serviços | Aviso para cadastrar um serviço, **Novo prêmio** desabilitado e lista vazia com o atalho **Ir para Serviços** |
+| `fidelidade-gestor-4.png` | Novo prêmio | Modal com **Serviço**, **Desconto (%)** e **Pontos necessários**; exemplo com Barba, 10% e 25 pts |
+| `fidelidade-gestor-5.png` | Editar prêmio | Os mesmos campos preenchidos; exemplo com Barba, 50% e 40 pts |
+| `fidelidade-gestor-6.png` | Excluir prêmio | Confirmação **Excluir prêmio?** com o prêmio, o custo em pontos e as ações **Cancelar** e **Excluir** |
+
+Critérios pedidos na issue e onde cada um aparece:
+
+| Critério | Onde aparece |
+| :--- | :--- |
+| Lista de estabelecimentos com foto, nome e saldo | Imagem 1, com 100, 40 e 60 pts |
+| Lista vazia | Imagem 2, com **Nenhum estabelecimento ainda** e **Buscar estabelecimentos** |
+| Programa pausado | Imagem 1, no Studio 3: selo e aviso, sem ação de resgate |
+| Saldo no topo da tela de prêmios | Imagem 3, em **Seu saldo · 100 pts** |
+| Prêmios alcançáveis com **Resgatar** | Imagem 3: Corte 10% (25 pts) e Barba 50% (40 pts) |
+| Prêmios não alcançáveis com **Faltam X pts** | Imagem 3: Corte 100% (120 pts, faltam 20) e Barba 100% (160 pts, faltam 60) |
+| Modal de confirmação do resgate | Imagem 4, com prêmio, estabelecimento, saldo antes e depois, **Cancelar** e **Confirmar resgate** |
+| Mensagem de sucesso com comprovante | Imagem 5, com **Prêmio resgatado com sucesso!** e o comprovante com código |
+| Painel `/gestor/fidelidade` com prêmios, editar e excluir | Imagem 6 |
+| Aviso de fidelidade desligada | Imagem 7, com **Fidelidade desligada** e a orientação para reativar nos dados do estabelecimento |
+| **Novo prêmio** desabilitado sem serviços | Imagem 8, com o botão desabilitado e o aviso **Cadastre um serviço antes de criar um prêmio** |
+| Modal de criar e editar prêmio (serviço, desconto, pontos) | Imagens 9 e 10 |
+| Confirmação antes de excluir | Imagem 11 |
+
+Textos propostos para cada elemento:
+
+| Elemento | Texto |
+| :--- | :--- |
+| Título e subtítulo da lista | Fidelidade · "Estabelecimentos onde você já foi." |
+| Ação do estabelecimento | Ver prêmios › |
+| Estado vazio | Nenhum estabelecimento ainda · "Seus programas de fidelidade aparecem aqui depois do primeiro atendimento em um estabelecimento com fidelidade ativa." · **Buscar estabelecimentos** |
+| Programa pausado | Programa pausado · Resgate indisponível · "O saldo é separado por estabelecimento. No programa pausado, o saldo continua visível e o resgate fica indisponível." |
+| Saldo na tela de prêmios | Seu saldo · 100 pts · "Pontos disponíveis para resgate" |
+| Prêmio alcançável | Resgatar |
+| Prêmio não alcançável | Faltam 20 pts · Faltam 60 pts |
+| Confirmação do resgate | Confirmar resgate · "Ao confirmar, enviaremos o comprovante e os dados do prêmio para o seu e-mail." · **Confirmar resgate** / **Cancelar** |
+| Resgate concluído | Prêmio resgatado com sucesso! · "Enviamos o comprovante para o seu e-mail." · Comprovante do resgate · "Apresente o código no estabelecimento para usar o prêmio." · **Voltar aos prêmios** |
+| Título e subtítulo do gestor | Fidelidade · "Gerencie os prêmios que os clientes resgatam com os pontos do estabelecimento." |
+| Estado do programa | Programa ativo · Programa desligado |
+| Aviso de fidelidade desligada | "Ative o programa nos dados do estabelecimento para disponibilizar os prêmios aos clientes." |
+| Sem serviços | "Nenhum serviço cadastrado. Cadastre um serviço antes de criar um prêmio." · "O prêmio é sempre vinculado a um serviço do estabelecimento." · **Ir para Serviços** |
+| Formulário do prêmio | Serviço · Desconto (%) · Pontos necessários · "Pontos descontados do saldo do cliente no resgate." · **Salvar prêmio** / **Salvar alterações** |
+| Exclusão | Excluir prêmio? · "O prêmio deixará de aparecer para novos resgates." · "Resgates já feitos não são afetados: o comprovante continua valendo." · **Cancelar** / **Excluir** |
+
+O botão **Resgatar** só aparece quando o saldo cobre o prêmio. Nos demais, o próprio botão mostra quanto falta e fica desabilitado, para o cliente não abrir um modal que não vai conseguir confirmar.
 
 ---
 

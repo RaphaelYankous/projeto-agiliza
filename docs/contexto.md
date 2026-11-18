@@ -703,6 +703,60 @@ Páginas principais:
   Componentes visíveis: formulário com campos de endereço, horários (timepickers), chips para dias da semana e botão Salvar fixo.  
   Ações principais: editar e salvar dados operacionais.
 
+- Tela 15 — Fidelidade: Estabelecimentos (RF-014)  
+  Objetivo: mostrar os estabelecimentos em que o cliente já foi atendido e o saldo de pontos em cada um.  
+  Componentes visíveis: cartões com foto, nome e saldo; selo "Programa pausado" no estabelecimento com fidelidade inativa; ação "Ver prêmios ›".  
+  Ações principais: abrir os prêmios de um estabelecimento e consultar o saldo antes do resgate.
+
+- Tela 16 — Fidelidade: Lista vazia (RF-014)  
+  Objetivo: orientar o cliente que ainda não tem pontos em nenhum estabelecimento.  
+  Componentes visíveis: mensagem "Nenhum estabelecimento ainda", texto de apoio e botão "Buscar estabelecimentos".  
+  Ações principais: sair do estado vazio pela busca de estabelecimentos.
+
+- Tela 17 — Fidelidade: Prêmios do estabelecimento (RF-014)  
+  Objetivo: listar os prêmios disponíveis e indicar quais o saldo atual já cobre.  
+  Componentes visíveis: saldo no topo ("Seu saldo · 100 pts"), cartões de prêmio com serviço e desconto, botão "Resgatar" nos alcançáveis e "Faltam X pts" desabilitado nos demais.  
+  Ações principais: escolher um prêmio alcançável e iniciar o resgate.
+
+- Tela 18 — Fidelidade: Confirmar resgate (RF-014)  
+  Objetivo: revisar o custo do resgate antes de confirmar.  
+  Componentes visíveis: modal com prêmio, estabelecimento, custo em pontos, saldo antes e depois, aviso de envio do comprovante por e-mail e botões "Cancelar" e "Confirmar resgate".  
+  Ações principais: confirmar o resgate ou cancelar e voltar à lista de prêmios.
+
+- Tela 19 — Fidelidade: Comprovante de resgate (RF-014)  
+  Objetivo: confirmar o resgate e entregar o comprovante ao cliente.  
+  Componentes visíveis: alerta de sucesso, saldo atualizado e comprovante com prêmio, estabelecimento, pontos utilizados, data, hora, código e saldo restante; botão "Voltar aos prêmios".  
+  Ações principais: voltar à lista de prêmios com o saldo já atualizado.
+
+- Tela 20 — Gestor: Painel de fidelidade (RF-002)  
+  Objetivo: gerenciar os prêmios que o estabelecimento oferece aos clientes.  
+  Componentes visíveis: estado do programa, ação "Novo prêmio" e lista de prêmios com serviço, desconto, custo em pontos e ações "Editar" e "Excluir".  
+  Ações principais: criar, editar e excluir prêmios.
+
+- Tela 21 — Gestor: Fidelidade desligada (RF-002)  
+  Objetivo: informar que o programa está inativo e que os prêmios estão pausados para os clientes.  
+  Componentes visíveis: aviso "Fidelidade desligada" com orientação para ativar o programa nos dados do estabelecimento e prêmios marcados como "Pausado para clientes".  
+  Ações principais: reconhecer o aviso e seguir para os dados do estabelecimento.
+
+- Tela 22 — Gestor: Sem serviços cadastrados (RF-002)  
+  Objetivo: impedir a criação de prêmios enquanto o estabelecimento não tiver serviços.  
+  Componentes visíveis: aviso para cadastrar um serviço, botão "Novo prêmio" desabilitado e atalho "Ir para Serviços".  
+  Ações principais: ir para o catálogo de serviços.
+
+- Tela 23 — Gestor: Novo prêmio (RF-002)  
+  Objetivo: cadastrar um prêmio vinculado a um serviço do estabelecimento.  
+  Componentes visíveis: modal com serviço, desconto (%) e pontos necessários, além da dica de que os pontos são descontados do saldo do cliente.  
+  Ações principais: salvar o prêmio.
+
+- Tela 24 — Gestor: Editar prêmio (RF-002)  
+  Objetivo: alterar serviço, desconto ou custo em pontos de um prêmio existente.  
+  Componentes visíveis: mesmo formulário do cadastro, preenchido com os dados do prêmio.  
+  Ações principais: salvar as alterações.
+
+- Tela 25 — Gestor: Excluir prêmio (RF-002)  
+  Objetivo: confirmar a exclusão de um prêmio antes de removê-lo.  
+  Componentes visíveis: confirmação "Excluir prêmio?" com o prêmio, o custo em pontos e os botões "Cancelar" e "Excluir".  
+  Ações principais: excluir o prêmio ou cancelar; resgates já feitos continuam válidos.
 
 ### Fluxograma de Navegação (Navegabilidade):
 
@@ -722,6 +776,17 @@ Páginas principais:
 | 12 | Perfil Profissional | Profissional | Consulta dos dados profissionais, serviços, avaliações, dados bancários, notificações e configurações da conta | — |
 | 13 | Painel do Gestor | Gestor | Resumo de atendimentos, faturamento e avaliações, com acesso às funcionalidades de gestão | `RF-002` |
 | 14 | Dados do Estabelecimento | Gestor | Gerenciamento do nome, endereço, telefone, horário e dias de funcionamento do estabelecimento | `RF-002` |
+| 15 | Fidelidade: Estabelecimentos | Cliente | Estabelecimentos em que o cliente já foi atendido, com o saldo de pontos em cada um e o aviso de programa pausado | `RF-014` |
+| 16 | Fidelidade: Lista vazia | Cliente | Estado sem estabelecimentos, com atalho para a busca | `RF-014` |
+| 17 | Fidelidade: Prêmios | Cliente | Prêmios do estabelecimento, com Resgatar ou Faltam X pts conforme o saldo | `RF-014` |
+| 18 | Fidelidade: Confirmar resgate | Cliente | Confirmação do custo do resgate, com saldo antes e depois e aviso de envio do comprovante por e-mail | `RF-014` |
+| 19 | Fidelidade: Comprovante | Cliente | Comprovante do resgate com código, data e saldo restante | `RF-014` |
+| 20 | Gestor: Painel de fidelidade | Gestor | Lista de prêmios do estabelecimento com criar, editar e excluir | `RF-002` |
+| 21 | Gestor: Fidelidade desligada | Gestor | Aviso de programa inativo e prêmios pausados para os clientes | `RF-002` |
+| 22 | Gestor: Sem serviços | Gestor | Aviso para cadastrar serviços antes de criar prêmios | `RF-002` |
+| 23 | Gestor: Novo prêmio | Gestor | Formulário de cadastro com serviço, desconto e pontos necessários | `RF-002` |
+| 24 | Gestor: Editar prêmio | Gestor | Formulário de edição do prêmio | `RF-002` |
+| 25 | Gestor: Excluir prêmio | Gestor | Confirmação de exclusão do prêmio | `RF-002` |
 
 ### Diagrama de navegação
 
@@ -793,6 +858,51 @@ Páginas principais:
 ### TELA 14 - DADOS DO ESTABELECIMENTO (RF-002)
 
 <img width="1440" height="1024" alt="13 - Dados do Estabelecimento" src="https://github.com/user-attachments/assets/174de060-cda1-4075-a7a9-423eb716d888" />
+
+
+### TELA 15 - FIDELIDADE: ESTABELECIMENTOS (RF-014)
+
+<img width="1440" height="765" alt="Fidelidade com os estabelecimentos, o saldo por estabelecimento e o selo de programa pausado" src="img/fidelidade-cliente-1.png" />
+
+### TELA 16 - FIDELIDADE: LISTA VAZIA (RF-014)
+
+<img width="1440" height="765" alt="Estado vazio da fidelidade, com a mensagem Nenhum estabelecimento ainda e o botão Buscar estabelecimentos" src="img/fidelidade-cliente-2.png" />
+
+### TELA 17 - FIDELIDADE: PRÊMIOS DO ESTABELECIMENTO (RF-014)
+
+<img width="1440" height="765" alt="Prêmios da Barbearia 1 com saldo de 100 pts, dois prêmios com Resgatar e dois com Faltam 20 pts e Faltam 60 pts" src="img/fidelidade-cliente-3.png" />
+
+### TELA 18 - FIDELIDADE: CONFIRMAR RESGATE (RF-014)
+
+<img width="1440" height="765" alt="Modal de confirmação do resgate com custo de 40 pts, saldo antes e depois e aviso de envio do comprovante por e-mail" src="img/fidelidade-cliente-4.png" />
+
+### TELA 19 - FIDELIDADE: COMPROVANTE DE RESGATE (RF-014)
+
+<img width="1440" height="765" alt="Tela de sucesso com o comprovante do resgate, o código FID-001 e o saldo restante de 60 pts" src="img/fidelidade-cliente-5.png" />
+
+### TELA 20 - GESTOR: PAINEL DE FIDELIDADE (RF-002)
+
+<img width="1440" height="765" alt="Painel de fidelidade do gestor com o programa ativo, o botão Novo prêmio e quatro prêmios com Editar e Excluir" src="img/fidelidade-gestor-1.png" />
+
+### TELA 21 - GESTOR: FIDELIDADE DESLIGADA (RF-002)
+
+<img width="1440" height="765" alt="Painel de fidelidade com o aviso Fidelidade desligada e os prêmios marcados como Pausado para clientes" src="img/fidelidade-gestor-2.png" />
+
+### TELA 22 - GESTOR: SEM SERVIÇOS CADASTRADOS (RF-002)
+
+<img width="1440" height="765" alt="Painel sem serviços, com o botão Novo prêmio desabilitado e o atalho Ir para Serviços" src="img/fidelidade-gestor-3.png" />
+
+### TELA 23 - GESTOR: NOVO PRÊMIO (RF-002)
+
+<img width="1440" height="765" alt="Modal de novo prêmio com serviço, desconto de 10% e 25 pontos necessários" src="img/fidelidade-gestor-4.png" />
+
+### TELA 24 - GESTOR: EDITAR PRÊMIO (RF-002)
+
+<img width="1440" height="765" alt="Modal de edição do prêmio com serviço, desconto de 50% e 40 pontos necessários" src="img/fidelidade-gestor-5.png" />
+
+### TELA 25 - GESTOR: EXCLUIR PRÊMIO (RF-002)
+
+<img width="1440" height="765" alt="Confirmação de exclusão do prêmio Barba, com 50% de desconto e as ações Cancelar e Excluir" src="img/fidelidade-gestor-6.png" />
 
 
 
