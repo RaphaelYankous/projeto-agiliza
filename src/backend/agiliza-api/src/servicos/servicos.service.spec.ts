@@ -5,6 +5,7 @@ import { ServicosService } from './servicos.service.js';
 import { Servico } from './entities/servico.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Agendamento } from '../agendamentos/entities/agendamento.entity.js';
+import type { PremioFidelidade } from '../fidelidade/entities/premio-fidelidade.entity.js';
 import type { CreateServicoDto } from './dto/create-servico.dto.js';
 
 const dtoBase: CreateServicoDto = {
@@ -35,12 +36,16 @@ function montarServico() {
   const agendamentoRepository = {
     existsBy: vi.fn().mockResolvedValue(false),
   };
+  const premioRepository = {
+    find: vi.fn().mockResolvedValue([]),
+  };
   const service = new ServicosService(
     repository as unknown as Repository<Servico>,
     estabelecimentoRepository as unknown as Repository<Estabelecimento>,
     agendamentoRepository as unknown as Repository<Agendamento>,
+    premioRepository as unknown as Repository<PremioFidelidade>,
   );
-  return { service, repository, servico, estabelecimentoRepository, agendamentoRepository };
+  return { service, repository, servico, estabelecimentoRepository, agendamentoRepository, premioRepository };
 }
 
 describe('ServicosService', () => {
@@ -78,6 +83,40 @@ describe('ServicosService', () => {
       expect(repository.find).toHaveBeenCalledWith({
         where: { estabelecimentoId: 'estabelecimento-1' },
       });
+    });
+
+    it('conta os prêmios de cada serviço do estabelecimento', async () => {
+      const { service, repository, premioRepository } = montarServico();
+      const corte = Object.assign(new Servico(), { id: 'servico-1', nome: 'Corte' });
+      const barba = Object.assign(new Servico(), { id: 'servico-2', nome: 'Barba' });
+      const escova = Object.assign(new Servico(), { id: 'servico-3', nome: 'Escova' });
+      repository.find.mockResolvedValue([corte, barba, escova]);
+      premioRepository.find.mockResolvedValue([
+        { servicoId: 'servico-1' },
+        { servicoId: 'servico-2' },
+        { servicoId: 'servico-1' },
+      ]);
+
+      const servicos = await service.findAllByEstabelecimento('estabelecimento-1', 'gestor-1');
+
+      expect(servicos.map(({ id, quantidadePremios }) => ({ id, quantidadePremios }))).toEqual([
+        { id: 'servico-1', quantidadePremios: 2 },
+        { id: 'servico-2', quantidadePremios: 1 },
+        { id: 'servico-3', quantidadePremios: 0 },
+      ]);
+      expect(premioRepository.find).toHaveBeenCalledWith({
+        where: { estabelecimentoId: 'estabelecimento-1' },
+        select: { servicoId: true },
+      });
+    });
+
+    it('não consulta os prêmios quando o estabelecimento é de outro gestor', async () => {
+      const { service, premioRepository } = montarServico();
+
+      await expect(
+        service.findAllByEstabelecimento('estabelecimento-1', 'outro-gestor'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(premioRepository.find).not.toHaveBeenCalled();
     });
 
     it('retorna lista vazia quando não há serviços', async () => {

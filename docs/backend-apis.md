@@ -1059,7 +1059,7 @@ Cada tópico abaixo pode ser expandido individualmente.
 #### Endpoint: `/api/estabelecimentos/{estabelecimentoId}/servicos` (Lista de serviços do estabelecimento)
 - **Método**: `GET`
 - **Autenticação**: Sim, apenas perfil `gestor` (`@Roles(Role.GESTOR)`), e o estabelecimento da URL precisa pertencer ao gestor do token (`403` para outro gestor, `404` para estabelecimento inexistente). Para o cliente, use a rota `/publicos` abaixo.
-- **Resposta Sucesso (`200 OK`)**: **array** com todos os serviços do estabelecimento — sem paginação e **sem** o envelope `{ total, servicos }` previsto no início do projeto. Sem serviços, a resposta é `[]` (não há `404`).
+- **Resposta Sucesso (`200 OK`)**: **array** com todos os serviços do estabelecimento — sem paginação e **sem** o envelope `{ total, servicos }` previsto no início do projeto. Sem serviços, a resposta é `[]` (não há `404`). Cada serviço traz `quantidadePremios`, o número de prêmios de fidelidade dele (`0` quando não há), usado para avisar na confirmação de exclusão quantos prêmios serão excluídos junto. O campo só existe nesta rota.
   ```json
   [
     {
@@ -1071,7 +1071,8 @@ Cada tópico abaixo pode ser expandido individualmente.
       "pontoFidelidade": 1,
       "estabelecimentoId": "a1b2c3d4-0000-0000-0000-000000000000",
       "createdAt": "2026-09-16T18:00:00.000Z",
-      "updatedAt": "2026-09-16T18:00:00.000Z"
+      "updatedAt": "2026-09-16T18:00:00.000Z",
+      "quantidadePremios": 2
     }
   ]
   ```
@@ -2319,7 +2320,7 @@ O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço 
 >
 > **Fidelidade desligada:** os prêmios podem ser criados, editados e excluídos mesmo com `fidelidade: false`, para o gestor deixar tudo pronto antes de ligar o programa. O cliente só consegue consultá-los com `fidelidade: true`.
 >
-> **Exclusão do serviço:** excluir um serviço exclui os prêmios dele (FK com `ON DELETE CASCADE`).
+> **Exclusão do serviço:** excluir um serviço exclui os prêmios dele (FK com `ON DELETE CASCADE`). A lista de serviços do gestor traz `quantidadePremios` em cada serviço para a confirmação de exclusão avisar quantos prêmios vão junto.
 
 #### Endpoint: `/api/estabelecimentos/meu/premios` (Lista de prêmios)
 - **Método**: `GET`

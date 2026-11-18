@@ -112,6 +112,16 @@ export function Servicos() {
             Deseja excluir <strong>{paraExcluir.nome}</strong>? Ele deixa de aparecer no catálogo e nos
             serviços dos profissionais. Serviços com agendamentos vinculados não podem ser excluídos.
           </p>
+          {paraExcluir.quantidadePremios > 0 && (
+            <p className={styles.confirmacao}>
+              Este serviço tem{' '}
+              <strong>
+                {paraExcluir.quantidadePremios}{' '}
+                {paraExcluir.quantidadePremios === 1 ? 'prêmio de fidelidade' : 'prêmios de fidelidade'}
+              </strong>
+              , {paraExcluir.quantidadePremios === 1 ? 'que será excluído junto.' : 'que serão excluídos junto.'}
+            </p>
+          )}
           {erroExclusao && <Alert variant="error">{erroExclusao}</Alert>}
           <div className={styles.acoesModal}>
             <ActionButton variant="secondary" disabled={excluindo} onClick={() => setParaExcluir(undefined)}>

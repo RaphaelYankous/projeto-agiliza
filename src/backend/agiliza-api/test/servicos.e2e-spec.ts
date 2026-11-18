@@ -13,6 +13,7 @@ import { Role } from '../src/usuarios/entities/usuario.entity.js';
 import { Servico } from '../src/servicos/entities/servico.entity.js';
 import { Estabelecimento } from '../src/estabelecimentos/entities/estabelecimento.entity.js';
 import { Agendamento } from '../src/agendamentos/entities/agendamento.entity.js';
+import { PremioFidelidade } from '../src/fidelidade/entities/premio-fidelidade.entity.js';
 import { ServicosController } from '../src/servicos/servicos.controller.js';
 import { ServicosService } from '../src/servicos/servicos.service.js';
 
@@ -81,6 +82,12 @@ function montarAgendamentoRepository() {
   };
 }
 
+function montarPremioRepository() {
+  return {
+    find: vi.fn(async (): Promise<Partial<PremioFidelidade>[]> => []),
+  };
+}
+
 const operacoes = [
   { metodo: 'get', caminho: rota },
   { metodo: 'get', caminho: `${rota}/publicos` },
@@ -96,11 +103,13 @@ describe('Serviços — contrato HTTP atual', () => {
   let token: string;
   let repository: ReturnType<typeof montarRepository>;
   let estabelecimentoRepository: ReturnType<typeof montarEstabelecimentoRepository>;
+  let premioRepository: ReturnType<typeof montarPremioRepository>;
 
   beforeAll(async () => {
     repository = montarRepository();
     estabelecimentoRepository = montarEstabelecimentoRepository();
     const agendamentoRepository = montarAgendamentoRepository();
+    premioRepository = montarPremioRepository();
     const module = await Test.createTestingModule({
       imports: [
         JwtModule.register({ secret: 'segredo-exclusivo-dos-testes-de-servicos' }),
@@ -124,6 +133,7 @@ describe('Serviços — contrato HTTP atual', () => {
           provide: getRepositoryToken(Agendamento),
           useValue: agendamentoRepository,
         },
+        { provide: getRepositoryToken(PremioFidelidade), useValue: premioRepository },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: RoleGuard },
       ],
@@ -139,6 +149,7 @@ describe('Serviços — contrato HTTP atual', () => {
   beforeEach(() => {
     Object.assign(repository, montarRepository());
     Object.assign(estabelecimentoRepository, montarEstabelecimentoRepository());
+    Object.assign(premioRepository, montarPremioRepository());
   });
 
   afterEach(() => {
@@ -234,8 +245,22 @@ describe('Serviços — contrato HTTP atual', () => {
       .auth(token, { type: 'bearer' })
       .expect(200);
 
-    expect(resposta.body).toEqual([respostaServico]);
+    expect(resposta.body).toEqual([{ ...respostaServico, quantidadePremios: 0 }]);
     expect(repository.find).toHaveBeenCalledWith({ where: { estabelecimentoId } });
+  });
+
+  it('GET traz a quantidade de prêmios de fidelidade de cada serviço', async () => {
+    premioRepository.find.mockResolvedValueOnce([{ servicoId }, { servicoId }]);
+    const resposta = await request(app.getHttpServer())
+      .get(rota)
+      .auth(token, { type: 'bearer' })
+      .expect(200);
+
+    expect(resposta.body).toEqual([{ ...respostaServico, quantidadePremios: 2 }]);
+    expect(premioRepository.find).toHaveBeenCalledWith({
+      where: { estabelecimentoId },
+      select: { servicoId: true },
+    });
   });
 
   it('GET retorna 200 e [] quando o catálogo está vazio', async () => {

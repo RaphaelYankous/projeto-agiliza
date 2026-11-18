@@ -8,8 +8,8 @@ import { PaginaAtual, renderizarComRotas } from '../../test/renderizar'
 import { API, meuEstabelecimento, servidor } from '../../test/servidor'
 import { Servicos } from '.'
 
-const CORTE: ServicoDaLista = { id: 's1', nome: 'Corte', preco: 4500, descricao: 'Corte clássico', duracao: 35, pontoFidelidade: 1 }
-const AJUSTE: ServicoDaLista = { id: 's2', nome: 'Ajuste', preco: 1000, descricao: 'Pezinho', duracao: 1, pontoFidelidade: 0 }
+const CORTE: ServicoDaLista = { id: 's1', nome: 'Corte', preco: 4500, descricao: 'Corte clássico', duracao: 35, pontoFidelidade: 1, quantidadePremios: 0 }
+const AJUSTE: ServicoDaLista = { id: 's2', nome: 'Ajuste', preco: 1000, descricao: 'Pezinho', duracao: 1, pontoFidelidade: 0, quantidadePremios: 0 }
 
 function responder({
   estabelecimento = { id: 'est-1', nome: 'Barbearia' } as object | null,
@@ -101,6 +101,31 @@ describe('Tela Serviços', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Serviço Corte excluído com sucesso.')
     expect(excluido).toBe('s1')
     expect(screen.getAllByRole('article')).toHaveLength(1)
+  })
+
+  it.each([
+    [1, '1 prêmio de fidelidade, que será excluído junto.'],
+    [3, '3 prêmios de fidelidade, que serão excluídos junto.'],
+  ])('avisa no diálogo que %i prêmio(s) serão excluídos junto com o serviço', async (quantidadePremios, aviso) => {
+    responder({ servicos: [{ ...CORTE, quantidadePremios }, AJUSTE] })
+    renderizar()
+    await screen.findAllByRole('article')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir Corte' }))
+
+    expect(screen.getByRole('dialog', { name: 'Excluir serviço' })).toHaveTextContent(`Este serviço tem ${aviso}`)
+  })
+
+  it('não mostra o aviso de prêmios quando o serviço não tem prêmios', async () => {
+    responder()
+    renderizar()
+    await screen.findAllByRole('article')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir Corte' }))
+
+    const dialogo = screen.getByRole('dialog', { name: 'Excluir serviço' })
+    expect(dialogo).toHaveTextContent('Deseja excluir Corte?')
+    expect(dialogo).not.toHaveTextContent('prêmio')
   })
 
   it('mostra no diálogo o motivo quando a exclusão é recusada', async () => {
