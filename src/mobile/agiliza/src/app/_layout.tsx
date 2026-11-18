@@ -39,8 +39,14 @@ function Rotas() {
         <Stack.Screen name="(publico)/index" />
         <Stack.Screen name="(publico)/cadastro" />
       </Stack.Protected>
-      <Stack.Protected guard={!!usuario}>
-        <Stack.Screen name="(logado)/inicio" />
+      <Stack.Protected guard={usuario?.perfil === 'cliente'}>
+        <Stack.Screen name="(logado)/cliente" />
+      </Stack.Protected>
+      <Stack.Protected guard={usuario?.perfil === 'profissional'}>
+        <Stack.Screen name="(logado)/profissional" />
+      </Stack.Protected>
+      <Stack.Protected guard={usuario?.perfil === 'gestor'}>
+        <Stack.Screen name="(logado)/gestor" />
       </Stack.Protected>
     </Stack>
   )

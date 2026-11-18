@@ -1,4 +1,18 @@
-import { Eye, EyeOff, Pencil, User, type LucideIcon } from 'lucide-react-native'
+import {
+  CalendarDays,
+  CalendarX,
+  Clock,
+  Eye,
+  EyeOff,
+  Gift,
+  House,
+  LayoutDashboard,
+  Pencil,
+  Scissors,
+  Search,
+  User,
+  type LucideIcon,
+} from 'lucide-react-native'
 import { cores } from '@/styles/tema'
 
 const ICONES = {
@@ -6,6 +20,14 @@ const ICONES = {
   'olho-riscado': EyeOff,
   pessoa: User,
   lapis: Pencil,
+  casa: House,
+  busca: Search,
+  calendario: CalendarDays,
+  presente: Gift,
+  relogio: Clock,
+  'calendario-bloqueado': CalendarX,
+  painel: LayoutDashboard,
+  tesoura: Scissors,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES
