@@ -34,12 +34,15 @@ export class PremiosService {
 
   async listar(gestorId: string): Promise<PremioFidelidade[]> {
     const { id } = await this.estabelecimentosService.findMeu(gestorId);
-    return this.premioRepository.find({
-      where: { estabelecimentoId: id },
-      relations: { servico: true },
-      select: CAMPOS_DA_RESPOSTA,
-      order: { pontosNecessarios: 'ASC', servico: { nome: 'ASC' } },
-    });
+    return this.listarPorEstabelecimento(id);
+  }
+
+  async listarDoEstabelecimento(estabelecimentoId: string): Promise<PremioFidelidade[]> {
+    const estabelecimento = await this.estabelecimentosService.findOne(estabelecimentoId);
+    if (!estabelecimento.fidelidade) {
+      throw new NotFoundException('Este estabelecimento não participa do programa de fidelidade.');
+    }
+    return this.listarPorEstabelecimento(estabelecimento.id);
   }
 
   async criar(gestorId: string, dto: CreatePremioDto): Promise<PremioFidelidade> {
@@ -85,6 +88,15 @@ export class PremiosService {
     const { id: estabelecimentoId } = await this.estabelecimentosService.findMeu(gestorId);
     const premio = await this.premioDoEstabelecimento(id, estabelecimentoId);
     await this.premioRepository.remove(premio);
+  }
+
+  private listarPorEstabelecimento(estabelecimentoId: string): Promise<PremioFidelidade[]> {
+    return this.premioRepository.find({
+      where: { estabelecimentoId },
+      relations: { servico: true },
+      select: CAMPOS_DA_RESPOSTA,
+      order: { pontosNecessarios: 'ASC', servico: { nome: 'ASC' } },
+    });
   }
 
   private async premioDoEstabelecimento(

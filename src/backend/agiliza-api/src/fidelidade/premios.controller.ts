@@ -56,4 +56,11 @@ export class PremiosController {
   remover(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
     return this.premiosService.remover(user.sub, id);
   }
+
+  @Get(':id/premios')
+  @Roles(Role.CLIENTE)
+  @ApiOperation({ summary: 'Lista os prêmios de fidelidade de um estabelecimento com a fidelidade ligada' })
+  listarDoEstabelecimento(@Param('id') id: string) {
+    return this.premiosService.listarDoEstabelecimento(id);
+  }
 }

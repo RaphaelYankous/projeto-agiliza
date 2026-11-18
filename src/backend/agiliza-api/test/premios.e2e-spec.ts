@@ -186,4 +186,58 @@ describe('Prêmios de fidelidade do gestor — HTTP', () => {
 
     await comoGestor(servidor()[metodo](rotaDoPremio)).send({ pontosNecessarios: 300 }).expect(404);
   });
+
+  describe('consulta do cliente', () => {
+    const rotaDoCliente = `/api/estabelecimentos/${ESTABELECIMENTO_ID}/premios`;
+    const comoCliente = (requisicao: request.Test) =>
+      requisicao.auth(contexto.token(Role.CLIENTE), { type: 'bearer' });
+
+    beforeEach(() => {
+      estabelecimentoRepository.findOne.mockResolvedValue(
+        Object.assign(estabelecimento(), { fidelidade: true }),
+      );
+    });
+
+    testarRotasProtegidas(() => contexto, [{ metodo: 'get', caminho: rotaDoCliente }]);
+
+    it('lista os prêmios do estabelecimento com a fidelidade ligada', async () => {
+      const resposta = await comoCliente(servidor().get(rotaDoCliente)).expect(200);
+
+      expect(resposta.body).toEqual([
+        expect.objectContaining({ id: PREMIO_ID, desconto: 50, pontosNecessarios: 200, servico: { id: SERVICO_ID, nome: 'Corte' } }),
+      ]);
+      expect(estabelecimentoRepository.findOne).toHaveBeenCalledWith({ where: { id: ESTABELECIMENTO_ID } });
+      expect(premioRepository.find).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { estabelecimentoId: ESTABELECIMENTO_ID } }),
+      );
+    });
+
+    it('responde 404 quando a fidelidade está desligada', async () => {
+      estabelecimentoRepository.findOne.mockResolvedValue(
+        Object.assign(estabelecimento(), { fidelidade: false }),
+      );
+
+      const resposta = await comoCliente(servidor().get(rotaDoCliente)).expect(404);
+      expect(resposta.body.message).toBe('Este estabelecimento não participa do programa de fidelidade.');
+      expect(premioRepository.find).not.toHaveBeenCalled();
+    });
+
+    it('responde 404 quando o estabelecimento não existe', async () => {
+      estabelecimentoRepository.findOne.mockResolvedValue(null);
+
+      const resposta = await comoCliente(servidor().get(rotaDoCliente)).expect(404);
+      expect(resposta.body.message).toBe(`Estabelecimento com ID ${ESTABELECIMENTO_ID} não encontrado.`);
+      expect(premioRepository.find).not.toHaveBeenCalled();
+    });
+
+    it.each([Role.GESTOR, Role.PROFISSIONAL])('responde 403 ao perfil %s', async (perfil) => {
+      await servidor().get(rotaDoCliente).auth(contexto.token(perfil), { type: 'bearer' }).expect(403);
+      expect(estabelecimentoRepository.findOne).not.toHaveBeenCalled();
+    });
+
+    it('não confunde a rota do gestor com a do cliente', async () => {
+      await comoCliente(servidor().get(rota)).expect(403);
+      expect(estabelecimentoRepository.findOne).not.toHaveBeenCalled();
+    });
+  });
 });

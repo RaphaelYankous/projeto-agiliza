@@ -39,10 +39,14 @@ function montar({ fidelidade = true } = {}) {
     remove: vi.fn(async (dados: PremioFidelidade) => dados),
   };
   const servicoRepository = { existsBy: vi.fn().mockResolvedValue(true) };
+  const estabelecimentoDoGestor = Object.assign(new Estabelecimento(), {
+    id: ESTABELECIMENTO_ID,
+    gestorId: GESTOR_ID,
+    fidelidade,
+  });
   const estabelecimentosService = {
-    findMeu: vi.fn().mockResolvedValue(
-      Object.assign(new Estabelecimento(), { id: ESTABELECIMENTO_ID, gestorId: GESTOR_ID, fidelidade }),
-    ),
+    findMeu: vi.fn().mockResolvedValue(estabelecimentoDoGestor),
+    findOne: vi.fn().mockResolvedValue(estabelecimentoDoGestor),
   };
   const service = new PremiosService(
     premioRepository as unknown as Repository<PremioFidelidade>,
@@ -55,6 +59,40 @@ function montar({ fidelidade = true } = {}) {
 const dto = { servicoId: 'servico-2', desconto: 30, pontosNecessarios: 100 };
 
 describe('PremiosService', () => {
+  describe('listarDoEstabelecimento', () => {
+    it('lista os prêmios do estabelecimento com a fidelidade ligada, na mesma ordem da lista do gestor', async () => {
+      const { service, premioRepository, estabelecimentosService, existente } = montar();
+
+      await expect(service.listarDoEstabelecimento(ESTABELECIMENTO_ID)).resolves.toEqual([existente]);
+      expect(estabelecimentosService.findOne).toHaveBeenCalledWith(ESTABELECIMENTO_ID);
+      expect(premioRepository.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { estabelecimentoId: ESTABELECIMENTO_ID },
+          relations: { servico: true },
+          select: expect.objectContaining({ servico: { id: true, nome: true } }),
+          order: { pontosNecessarios: 'ASC', servico: { nome: 'ASC' } },
+        }),
+      );
+    });
+
+    it('propaga o 404 do estabelecimento inexistente', async () => {
+      const { service, estabelecimentosService, premioRepository } = montar();
+      estabelecimentosService.findOne.mockRejectedValueOnce(new NotFoundException());
+
+      await expect(service.listarDoEstabelecimento('inexistente')).rejects.toBeInstanceOf(NotFoundException);
+      expect(premioRepository.find).not.toHaveBeenCalled();
+    });
+
+    it('responde 404 quando a fidelidade do estabelecimento está desligada', async () => {
+      const { service, premioRepository } = montar({ fidelidade: false });
+
+      await expect(service.listarDoEstabelecimento(ESTABELECIMENTO_ID)).rejects.toThrow(
+        new NotFoundException('Este estabelecimento não participa do programa de fidelidade.'),
+      );
+      expect(premioRepository.find).not.toHaveBeenCalled();
+    });
+  });
+
   describe('listar', () => {
     it('lista os prêmios do estabelecimento do gestor, pelos pontos e depois pelo nome do serviço', async () => {
       const { service, premioRepository, estabelecimentosService, existente } = montar();

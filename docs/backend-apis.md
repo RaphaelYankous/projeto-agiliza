@@ -250,7 +250,7 @@ erDiagram
 | `avaliacoes` | Nota e comentário após o atendimento concluído. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `clienteId`, `profissionalId`, `agendamentoId`, `nota` (1–5), `comentario` e `timestamps`. Não há *migration* correspondente. | RF-013 | Implementada (MongoDB) |
 | `avaliacoes_vinculos` | Liga um agendamento à sua avaliação feita pelo cliente e guarda a foto opcional da avaliação. | **Coleção do MongoDB, não tabela do MySQL** (Mongoose): `agendamentoId` (índice **único**), `clienteId`, `avaliacaoId`, `foto` (opcional, fora das consultas comuns) e `timestamps`. O índice único impede avaliar o mesmo atendimento duas vezes, mesmo com dois envios ao mesmo tempo. A foto fica aqui para não alterar a coleção `avaliacoes`. | RF-013 | Implementada (MongoDB) |
 | `cliente_estabelecimentos` | Saldo de pontos de fidelidade de um cliente em cada estabelecimento. | PK composta (`cliente_id`, `estabelecimento_id`); FKs para `clientes` e `estabelecimentos` (`RESTRICT`). | RF-014 | Implementada (saldo e crédito) |
-| `premios_fidelidade` | Prêmios que o gestor oferece no programa de fidelidade: um desconto num serviço do estabelecimento em troca de uma quantidade de pontos (*migration* `1794400000000-CriarPremiosFidelidade`). | FKs para `estabelecimentos` e `servicos` (removem em cascata: excluir o serviço exclui os prêmios dele); índice **único** (`estabelecimento_id`, `servico_id`, `desconto`), que impede dois prêmios com o mesmo desconto no mesmo serviço. | RF-014 | Implementada (cadastro do gestor) |
+| `premios_fidelidade` | Prêmios que o gestor oferece no programa de fidelidade: um desconto num serviço do estabelecimento em troca de uma quantidade de pontos (*migration* `1794400000000-CriarPremiosFidelidade`). | FKs para `estabelecimentos` e `servicos` (removem em cascata: excluir o serviço exclui os prêmios dele); índice **único** (`estabelecimento_id`, `servico_id`, `desconto`), que impede dois prêmios com o mesmo desconto no mesmo serviço. | RF-014 | Implementada (cadastro do gestor e consulta do cliente) |
 | `tokens_redefinicao_senha` | Armazena tokens temporários gerados para redefinição de senha (*migration* `1792000000000-CriarTabelaTokensRedefinicaoSenha`). | `usuario_id` FK para `usuarios` (remove em cascata); `token_hash` (SHA-256) com índice; `expira_em` (validade de 2h) e `utilizado_em` (preenchido no resgate). | RF-001 | Implementada |
 
 ### Decisões de modelagem
@@ -338,6 +338,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/estabelecimentos/meu/premios` | Cadastro de prêmio de fidelidade no estabelecimento do gestor logado | Sim | Pedro Dias |
 | `PATCH` | `/api/estabelecimentos/meu/premios/{id}` | Edição de um prêmio de fidelidade do estabelecimento do gestor logado | Sim | Pedro Dias |
 | `DELETE` | `/api/estabelecimentos/meu/premios/{id}` | Exclusão de um prêmio de fidelidade do estabelecimento do gestor logado | Sim | Pedro Dias |
+| `GET` | `/api/estabelecimentos/{id}/premios` | Consulta, pelo cliente, dos prêmios de fidelidade de um estabelecimento com a fidelidade ligada | Sim | Pedro Dias |
 | `POST` | `/api/clientes` | Criação de um cliente | Não | [Julio de Oliveira Nascimento] |
 | `GET` | `/api/clientes` | Listagem de todos os clientes | Sim | [Julio de Oliveira Nascimento] |
 | `GET` | `/api/clientes/{id}` | Perfil de um cliente | Sim | [Julio de Oliveira Nascimento] |
@@ -2314,9 +2315,9 @@ O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço 
 
 > **Implementação real:** controller em [`src/backend/agiliza-api/src/fidelidade/premios.controller.ts`](../src/backend/agiliza-api/src/fidelidade/premios.controller.ts) (atende ao **RF-014**). Cada prêmio é um desconto (1 a 100%) num serviço do estabelecimento, trocado por uma quantidade de pontos. O mesmo serviço pode ter vários prêmios, desde que com descontos diferentes (ex.: 50% por 200 pontos e 100% por 400).
 >
-> **Autorização:** as rotas `meu/premios` usam `@Roles(Role.GESTOR)`. O estabelecimento vem do gestor logado (`sub` do JWT), como em `GET /api/estabelecimentos/meu`; nenhum id de estabelecimento é aceito no corpo. Cliente ou profissional recebe `403 Forbidden`; sem token válido, `401 Unauthorized`.
+> **Autorização:** as rotas `meu/premios` usam `@Roles(Role.GESTOR)`. O estabelecimento vem do gestor logado (`sub` do JWT), como em `GET /api/estabelecimentos/meu`; nenhum id de estabelecimento é aceito no corpo. Cliente ou profissional recebe `403 Forbidden`. A rota `{id}/premios` usa `@Roles(Role.CLIENTE)`: gestor ou profissional recebe `403 Forbidden`. Sem token válido, todas respondem `401 Unauthorized`.
 >
-> **Fidelidade desligada:** os prêmios podem ser criados, editados e excluídos mesmo com `fidelidade: false`, para o gestor deixar tudo pronto antes de ligar o programa.
+> **Fidelidade desligada:** os prêmios podem ser criados, editados e excluídos mesmo com `fidelidade: false`, para o gestor deixar tudo pronto antes de ligar o programa. O cliente só consegue consultá-los com `fidelidade: true`.
 >
 > **Exclusão do serviço:** excluir um serviço exclui os prêmios dele (FK com `ON DELETE CASCADE`).
 
@@ -2366,6 +2367,14 @@ O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço 
 - **Autenticação**: Sim (perfil `gestor`)
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
 - **Erros**: `403 Forbidden` (`"Este prêmio não pertence ao seu estabelecimento."`); `404 Not Found` (`"Prêmio não encontrado."`).
+
+#### Endpoint: `/api/estabelecimentos/{id}/premios` (Consulta de prêmios pelo cliente)
+- **Método**: `GET`
+- **Autenticação**: Sim (perfil `cliente`)
+- **Parâmetros**: `id` do estabelecimento (path).
+- **Resposta Sucesso (`200 OK`)**: no mesmo formato e na mesma ordem da lista do gestor (pelos pontos, do menor para o maior, e, no empate, pelo nome do serviço).
+- **Erro (`404 Not Found` - estabelecimento inexistente)**: `"Estabelecimento com ID {id} não encontrado."`.
+- **Erro (`404 Not Found` - fidelidade desligada)**: `"Este estabelecimento não participa do programa de fidelidade."`.
 
 </details>
 
