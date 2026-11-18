@@ -1,0 +1,122 @@
+import { Image } from 'expo-image'
+import { useState } from 'react'
+import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Icone } from '@/components/Icone/Icone'
+import { MenuInferior, type OpcaoMenu } from '@/components/MenuInferior/MenuInferior'
+import { escolherFoto, type FotoEscolhida, type OrigemFoto } from '@/services/fotoAparelho'
+import { cores, fontes, tamanhosFonte } from '@/styles/tema'
+
+type CampoFotoProps = {
+  rotulo: string
+  foto?: FotoEscolhida
+  erro?: string
+  aoEscolher: (foto: FotoEscolhida) => void
+  aoRemover: () => void
+  aoFalhar: (mensagem: string) => void
+}
+
+const MENSAGEM_FALHA = 'Não foi possível usar esta foto. Escolha outra.'
+
+function avisarPermissaoNegada() {
+  Alert.alert('Acesso à câmera negado', 'Para tirar a foto, libere o acesso à câmera nos ajustes do aparelho.', [
+    { text: 'Agora não', style: 'cancel' },
+    { text: 'Abrir ajustes', onPress: () => void Linking.openSettings() },
+  ])
+}
+
+export function CampoFoto({ rotulo, foto, erro, aoEscolher, aoRemover, aoFalhar }: CampoFotoProps) {
+  const [menuAberto, setMenuAberto] = useState(false)
+
+  const usar = async (origem: OrigemFoto) => {
+    const resultado = await escolherFoto(origem)
+    if (resultado.tipo === 'foto') aoEscolher(resultado.foto)
+    if (resultado.tipo === 'sem-permissao') avisarPermissaoNegada()
+    if (resultado.tipo === 'erro') aoFalhar(MENSAGEM_FALHA)
+  }
+
+  const opcoes: OpcaoMenu[] = [
+    ...(Platform.OS === 'web' ? [] : [{ rotulo: 'Tirar foto', aoEscolher: () => void usar('camera') }]),
+    { rotulo: 'Escolher da galeria', aoEscolher: () => void usar('galeria') },
+    ...(foto ? [{ rotulo: 'Remover foto', aoEscolher: aoRemover, perigo: true }] : []),
+  ]
+
+  const abrirMenu = () => setMenuAberto(true)
+
+  return (
+    <View style={styles.campo}>
+      <Pressable accessible={false} onPress={abrirMenu} testID="campo-foto-circulo">
+        {foto ? (
+          <Image
+            source={{ uri: foto.uri }}
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel="Prévia da sua foto"
+            contentFit="cover"
+            style={styles.circulo}
+          />
+        ) : (
+          <View style={[styles.circulo, styles.semFoto]} testID="campo-foto-vazio">
+            <Icone nome="pessoa" tamanho={36} cor={cores.textoSuave} />
+          </View>
+        )}
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={rotulo}
+        hitSlop={4}
+        onPress={abrirMenu}
+        style={({ pressed }) => [styles.botao, pressed && styles.pressionado]}
+      >
+        <Icone nome="lapis" tamanho={18} cor={cores.navy} />
+      </Pressable>
+      <Text style={styles.legenda}>Foto (opcional)</Text>
+      {erro && (
+        <Text accessibilityRole="alert" style={styles.erro}>
+          {erro}
+        </Text>
+      )}
+      <MenuInferior visivel={menuAberto} aoFechar={() => setMenuAberto(false)} opcoes={opcoes} />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  campo: {
+    alignItems: 'center',
+    gap: 10,
+  },
+  circulo: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+  },
+  semFoto: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cores.neutro,
+  },
+  botao: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 38,
+    height: 38,
+    borderWidth: 1,
+    borderColor: cores.navy,
+    borderRadius: 19,
+    backgroundColor: cores.superficie,
+  },
+  pressionado: {
+    backgroundColor: cores.fundo,
+  },
+  legenda: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.pequeno,
+    color: cores.textoSuave,
+  },
+  erro: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.pequeno,
+    color: cores.perigo,
+    textAlign: 'center',
+  },
+})

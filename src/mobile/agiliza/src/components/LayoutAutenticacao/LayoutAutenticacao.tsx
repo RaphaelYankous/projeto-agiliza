@@ -1,14 +1,24 @@
-import type { ReactNode } from 'react'
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
+import type { ReactNode, Ref } from 'react'
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 
 type LayoutAutenticacaoProps = {
   titulo: string
   children: ReactNode
+  ref?: Ref<ScrollViewInstance>
 }
 
-export function LayoutAutenticacao({ titulo, children }: LayoutAutenticacaoProps) {
+export function LayoutAutenticacao({ titulo, children, ref }: LayoutAutenticacaoProps) {
   return (
     <SafeAreaView style={styles.pagina} edges={['bottom', 'left', 'right']}>
       <SafeAreaView style={styles.faixa} edges={['top']} />
@@ -19,6 +29,7 @@ export function LayoutAutenticacao({ titulo, children }: LayoutAutenticacaoProps
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
+          ref={ref}
           testID="rolagem-autenticacao"
           contentContainerStyle={styles.conteudo}
           keyboardShouldPersistTaps="handled"

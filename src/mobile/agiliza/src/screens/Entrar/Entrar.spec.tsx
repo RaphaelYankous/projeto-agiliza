@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
+import { useLocalSearchParams } from 'expo-router'
 import { TextInput } from 'react-native'
 import { AuthContext } from '@/contexts/AuthContext'
 import { LoginError, entrar } from '@/services/authService'
@@ -9,7 +10,19 @@ jest.mock('@/services/authService', () => {
   return { ...real, entrar: jest.fn() }
 })
 
+jest.mock('expo-router', () => {
+  const real = jest.requireActual('expo-router')
+  return {
+    ...real,
+    useLocalSearchParams: jest.fn(),
+    useFocusEffect: jest.fn(),
+    router: { ...real.router, setParams: jest.fn() },
+  }
+})
+
 const entrarMock = jest.mocked(entrar)
+const parametrosMock = jest.mocked(useLocalSearchParams)
+const AVISO_CONTA_CRIADA = 'Conta criada com sucesso! Entre com seu e-mail e senha.'
 const iniciarSessaoMock = jest.fn(async (_token: string) => true)
 
 async function renderizar({ sessaoExpirada = false } = {}) {
@@ -36,6 +49,8 @@ describe('Entrar', () => {
     entrarMock.mockReset()
     iniciarSessaoMock.mockClear()
     iniciarSessaoMock.mockResolvedValue(true)
+    parametrosMock.mockReset()
+    parametrosMock.mockReturnValue({})
   })
 
   it('abre o teclado de e-mail e oculta a senha', async () => {
@@ -217,5 +232,32 @@ describe('Entrar', () => {
     const link = screen.getByRole('link', { name: 'Esqueceu a senha?' })
     expect(link).toBeDisabled()
     expect(link).not.toHaveProp('onPress')
+  })
+
+  it('mostra o link "Criar conta" depois do separador "ou"', async () => {
+    await renderizar()
+
+    expect(screen.getByText('ou')).toBeOnTheScreen()
+    expect(screen.getByText(/Novo por aqui\?/)).toBeOnTheScreen()
+    expect(screen.getByRole('link', { name: 'Criar conta' })).toBeEnabled()
+  })
+
+  it('mostra o aviso de conta criada quando chega da tela de cadastro', async () => {
+    parametrosMock.mockReturnValue({ contaCriada: '1' })
+    await renderizar()
+
+    expect(screen.getByRole('summary')).toHaveTextContent(AVISO_CONTA_CRIADA)
+  })
+
+  it('tira o aviso de conta criada quando a tentativa de entrar mostra erro do servidor', async () => {
+    parametrosMock.mockReturnValue({ contaCriada: '1' })
+    entrarMock.mockRejectedValue(new LoginError('E-mail ou senha inválidos.'))
+    await renderizar()
+
+    await preencher('ana@exemplo.com', 'errada')
+    await tocarEmEntrar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha inválidos.')
+    expect(screen.queryByText(AVISO_CONTA_CRIADA)).not.toBeOnTheScreen()
   })
 })

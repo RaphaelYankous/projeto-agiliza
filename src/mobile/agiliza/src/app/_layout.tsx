@@ -5,10 +5,13 @@ import {
   Inter_700Bold,
   useFonts,
 } from '@expo-google-fonts/inter'
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
+import { StyleSheet } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useAuth } from '@/contexts/AuthContext'
 import { AuthProvider } from '@/contexts/AuthProvider'
 
@@ -34,6 +37,7 @@ function Rotas() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!usuario}>
         <Stack.Screen name="(publico)/index" />
+        <Stack.Screen name="(publico)/cadastro" />
       </Stack.Protected>
       <Stack.Protected guard={!!usuario}>
         <Stack.Screen name="(logado)/inicio" />
@@ -44,9 +48,19 @@ function Rotas() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <StatusBar style="light" />
-      <Rotas />
-    </AuthProvider>
+    <GestureHandlerRootView style={styles.raiz}>
+      <BottomSheetModalProvider>
+        <AuthProvider>
+          <StatusBar style="light" />
+          <Rotas />
+        </AuthProvider>
+      </BottomSheetModalProvider>
+    </GestureHandlerRootView>
   )
 }
+
+const styles = StyleSheet.create({
+  raiz: {
+    flex: 1,
+  },
+})
