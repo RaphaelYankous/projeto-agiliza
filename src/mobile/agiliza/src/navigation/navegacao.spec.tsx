@@ -3,6 +3,8 @@ import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-r
 import { Text } from 'react-native'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { entrar } from '@/services/authService'
+import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
+import { listarPremios } from '@/services/premiosService'
 import { tokenDoPerfil } from '@/testes/token'
 import { LayoutStacks } from './LayoutStacks'
 import { LayoutTabs } from './LayoutTabs'
@@ -12,6 +14,15 @@ jest.mock('@/services/authService', () => {
   const real = jest.requireActual('@/services/authService')
   return { ...real, entrar: jest.fn() }
 })
+
+jest.mock('@/services/estabelecimentoService', () => ({
+  buscarMeuEstabelecimento: jest.fn(),
+  listarServicos: jest.fn(),
+}))
+
+jest.mock('@/services/premiosService', () => ({
+  listarPremios: jest.fn(),
+}))
 
 jest.mock('@/services/armazenamentoToken', () => ({
   lerToken: jest.fn(),
@@ -29,6 +40,20 @@ const PERFIS = [
   ['profissional', ['Início', 'Agenda', 'Horários', 'Bloqueios', 'Perfil']],
   ['gestor', ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil']],
 ] as const
+
+const ABA_INICIAL = {
+  cliente: { rota: 'perfil', rotulo: 'Perfil' },
+  profissional: { rota: 'perfil', rotulo: 'Perfil' },
+  gestor: { rota: 'fidelidade', rotulo: 'Fidelidade' },
+} as const
+
+const ABAS_HABILITADAS = {
+  cliente: ['Perfil'],
+  profissional: ['Perfil'],
+  gestor: ['Fidelidade', 'Perfil'],
+} as const
+
+type PerfilTeste = keyof typeof ABA_INICIAL
 
 const ABAS_FALSAS: Aba[] = [
   { rota: 'inicio', rotulo: 'Início', icone: 'casa', habilitada: false },
@@ -50,10 +75,10 @@ function rotulosDasAbas() {
   return abas().map((item) => String(item.props.accessibilityLabel).split(',')[0])
 }
 
-async function abrirLogado(perfil: string) {
+async function abrirLogado(perfil: PerfilTeste) {
   tokenGuardado = tokenDoPerfil(perfil)
   const rotas = await renderRouter('./src/app', { initialUrl: '/' })
-  await screen.findByRole('heading', { name: 'Perfil' })
+  await screen.findByRole('heading', { name: ABA_INICIAL[perfil].rotulo })
   return rotas
 }
 
@@ -87,6 +112,9 @@ describe('navegação por abas', () => {
   beforeEach(() => {
     tokenGuardado = null
     jest.mocked(entrar).mockReset()
+    jest.mocked(buscarMeuEstabelecimento).mockResolvedValue({ id: 'est-1', fidelidade: true })
+    jest.mocked(listarServicos).mockResolvedValue([])
+    jest.mocked(listarPremios).mockResolvedValue([])
     jest.mocked(lerToken).mockReset()
     jest.mocked(lerToken).mockImplementation(async () => tokenGuardado)
     jest.mocked(salvarToken).mockImplementation(async (token) => {
@@ -113,20 +141,23 @@ describe('navegação por abas', () => {
       }
     })
 
-    it.each(PERFIS)('abre o %s na aba Perfil, destacada e habilitada, sem histórico', async (perfil, rotulos) => {
+    it.each(PERFIS)('abre o %s na primeira aba habilitada, destacada, sem histórico', async (perfil, rotulos) => {
+      const { rota, rotulo: inicial } = ABA_INICIAL[perfil]
       const rotas = await abrirLogado(perfil)
 
-      expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
-      expect(aba('Perfil')).toBeSelected()
-      expect(aba('Perfil')).toBeEnabled()
-      rotulos.filter((rotulo) => rotulo !== 'Perfil').forEach((rotulo) => expect(aba(rotulo)).not.toBeSelected())
+      expect(rotas.getPathname()).toBe(`/${perfil}/${rota}`)
+      expect(aba(inicial)).toBeSelected()
+      expect(aba(inicial)).toBeEnabled()
+      rotulos.filter((rotulo) => rotulo !== inicial).forEach((rotulo) => expect(aba(rotulo)).not.toBeSelected())
       expect(testRouter.canGoBack()).toBe(false)
     })
 
     it.each(PERFIS)('anuncia como indisponíveis as abas do %s que ainda não têm tela', async (perfil, rotulos) => {
+      const habilitadas: readonly string[] = ABAS_HABILITADAS[perfil]
       await abrirLogado(perfil)
 
-      rotulos.filter((rotulo) => rotulo !== 'Perfil').forEach((rotulo) => expect(aba(rotulo)).toBeDisabled())
+      habilitadas.forEach((rotulo) => expect(aba(rotulo)).toBeEnabled())
+      rotulos.filter((rotulo) => !habilitadas.includes(rotulo)).forEach((rotulo) => expect(aba(rotulo)).toBeDisabled())
     })
 
     it('não muda de tela ao tocar numa aba desabilitada', async () => {
@@ -141,14 +172,15 @@ describe('navegação por abas', () => {
     it('mostra o cabeçalho com o título da aba', async () => {
       await abrirLogado('gestor')
 
-      expect(screen.getByRole('heading', { name: 'Perfil' })).toBeOnTheScreen()
+      expect(screen.getByRole('heading', { name: 'Fidelidade' })).toBeOnTheScreen()
     })
 
     it('troca as abas ao sair como gestor e entrar como cliente', async () => {
       const rotas = await abrirLogado('gestor')
       jest.mocked(entrar).mockResolvedValue(tokenDoPerfil('cliente'))
+      await fireEvent.press(aba('Perfil'))
 
-      await fireEvent.press(screen.getByRole('button', { name: 'Sair' }))
+      await fireEvent.press(await screen.findByRole('button', { name: 'Sair' }))
       await screen.findByRole('header', { name: 'Entrar' })
       await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
       await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')

@@ -13,10 +13,14 @@ describe('tabs', () => {
     expect(ABAS[perfil].map((item) => item.rotulo)).toEqual(rotulos)
   })
 
-  it.each(['cliente', 'profissional', 'gestor'] as const)('habilita só a aba Perfil do %s', (perfil) => {
+  it.each([
+    ['cliente', ['perfil']],
+    ['profissional', ['perfil']],
+    ['gestor', ['fidelidade', 'perfil']],
+  ] as const)('habilita só as abas com tela do %s', (perfil, rotas) => {
     const habilitadas = ABAS[perfil].filter((item) => item.habilitada).map((item) => item.rota)
 
-    expect(habilitadas).toEqual(['perfil'])
+    expect(habilitadas).toEqual(rotas)
   })
 
   it('devolve a primeira aba habilitada na ordem da barra', () => {
@@ -25,7 +29,11 @@ describe('tabs', () => {
     expect(primeiraAbaHabilitada(abas).rota).toBe('agenda')
   })
 
-  it.each(['cliente', 'profissional', 'gestor'] as const)('abre o %s na aba Perfil', (perfil) => {
-    expect(primeiraAbaHabilitada(ABAS[perfil]).rota).toBe('perfil')
+  it.each([
+    ['cliente', 'perfil'],
+    ['profissional', 'perfil'],
+    ['gestor', 'fidelidade'],
+  ] as const)('abre o %s na aba %s', (perfil, rota) => {
+    expect(primeiraAbaHabilitada(ABAS[perfil]).rota).toBe(rota)
   })
 })

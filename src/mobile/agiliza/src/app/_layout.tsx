@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { useAuth } from '@/contexts/AuthContext'
 import { AuthProvider } from '@/contexts/AuthProvider'
 
@@ -55,12 +56,14 @@ function Rotas() {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.raiz}>
-      <BottomSheetModalProvider>
-        <AuthProvider>
-          <StatusBar style="light" />
-          <Rotas />
-        </AuthProvider>
-      </BottomSheetModalProvider>
+      <KeyboardProvider>
+        <BottomSheetModalProvider>
+          <AuthProvider>
+            <StatusBar style="light" />
+            <Rotas />
+          </AuthProvider>
+        </BottomSheetModalProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   )
 }

@@ -5,6 +5,8 @@ import { api } from '@/services/api'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { LoginError, entrar } from '@/services/authService'
 import { cadastrarUsuario } from '@/services/cadastroService'
+import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
+import { listarPremios } from '@/services/premiosService'
 import { respondendo } from '@/testes/api'
 import { criarToken, tokenDoPerfil } from '@/testes/token'
 
@@ -17,6 +19,15 @@ jest.mock('@/services/cadastroService', () => {
   const real = jest.requireActual('@/services/cadastroService')
   return { ...real, cadastrarUsuario: jest.fn() }
 })
+
+jest.mock('@/services/estabelecimentoService', () => ({
+  buscarMeuEstabelecimento: jest.fn(),
+  listarServicos: jest.fn(),
+}))
+
+jest.mock('@/services/premiosService', () => ({
+  listarPremios: jest.fn(),
+}))
 
 jest.mock('@/services/armazenamentoToken', () => ({
   lerToken: jest.fn(),
@@ -33,6 +44,7 @@ const entrarMock = jest.mocked(entrar)
 const lerTokenMock = jest.mocked(lerToken)
 const hideAsyncMock = jest.mocked(SplashScreen.hideAsync)
 const cadastrarMock = jest.mocked(cadastrarUsuario)
+const buscarEstabelecimentoMock = jest.mocked(buscarMeuEstabelecimento)
 const AVISO_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
 const AVISO_CONTA_CRIADA = 'Conta criada com sucesso! Entre com seu e-mail e senha.'
 
@@ -42,7 +54,7 @@ async function fazerLogin() {
   await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
   await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
   await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
-  await screen.findByRole('heading', { name: 'Perfil' })
+  await screen.findByRole('heading', { name: /^(Perfil|Fidelidade)$/ })
 }
 
 async function abrirCadastro() {
@@ -74,7 +86,7 @@ async function criarConta() {
 
 async function abrirApp(initialUrl = '/') {
   const rotas = await renderRouter('./src/app', { initialUrl })
-  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Perfil|Criar conta/ })
+  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Perfil|Fidelidade|Criar conta/ })
   return rotas
 }
 
@@ -91,6 +103,10 @@ describe('rotas', () => {
     entrarMock.mockReset()
     cadastrarMock.mockReset()
     cadastrarMock.mockResolvedValue()
+    buscarEstabelecimentoMock.mockReset()
+    buscarEstabelecimentoMock.mockResolvedValue({ id: 'est-1', fidelidade: true })
+    jest.mocked(listarServicos).mockClear().mockResolvedValue([])
+    jest.mocked(listarPremios).mockResolvedValue([])
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
     tokenGuardado = null
@@ -123,17 +139,17 @@ describe('rotas', () => {
   })
 
   it.each([
-    ['cliente', 'Cliente'],
-    ['profissional', 'Profissional'],
-    ['gestor', 'Gestor'],
-  ])('entra como %s e abre a tela inicial sem a tela de login no histórico', async (perfil, rotulo) => {
+    ['cliente', 'perfil', 'Cliente'],
+    ['profissional', 'perfil', 'Profissional'],
+    ['gestor', 'fidelidade', 'Novo prêmio'],
+  ])('entra como %s e abre a aba %s sem a tela de login no histórico', async (perfil, aba, texto) => {
     entrarMock.mockResolvedValue(tokenDoPerfil(perfil))
     const rotas = await abrirApp()
 
     await fazerLogin()
 
-    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
-    expect(screen.getByText(rotulo)).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe(`/${perfil}/${aba}`)
+    expect(await screen.findByText(texto)).toBeOnTheScreen()
     expect(testRouter.canGoBack()).toBe(false)
   })
 
@@ -164,8 +180,8 @@ describe('rotas', () => {
 
     const rotas = await abrirApp()
 
-    expect(rotas.getPathname()).toBe('/gestor/perfil')
-    expect(screen.getByText('Gestor')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/gestor/fidelidade')
+    expect(screen.getByRole('heading', { name: 'Fidelidade' })).toBeOnTheScreen()
     expect(screen.queryByRole('header', { name: 'Entrar' })).not.toBeOnTheScreen()
     expect(hideAsyncMock).toHaveBeenCalled()
   })
@@ -228,6 +244,26 @@ describe('rotas', () => {
 
     expect(rotas.getPathname()).toBe('/cliente/perfil')
     expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it.each(['cliente', 'profissional'])('não abre a fidelidade do gestor para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/gestor/fidelidade')
+
+    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(screen.queryByRole('button', { name: 'Novo prêmio' })).not.toBeOnTheScreen()
+    expect(buscarEstabelecimentoMock).not.toHaveBeenCalled()
+  })
+
+  it.each(['cliente', 'profissional'])('não abre o formulário de prêmio do gestor para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/gestor/premios/novo?estabelecimentoId=est-1')
+
+    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(screen.queryByRole('button', { name: 'Salvar prêmio' })).not.toBeOnTheScreen()
+    expect(listarServicos).not.toHaveBeenCalled()
   })
 
   it('abre a tela "Criar conta" pelo link da tela de login', async () => {

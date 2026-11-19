@@ -1,13 +1,23 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { Icone, type NomeIcone } from '../Icone/Icone'
+
+type Variante = 'erro' | 'sucesso' | 'atencao' | 'informacao'
 
 type AlertaProps = {
-  variante: 'erro' | 'sucesso'
+  variante: Variante
   children: ReactNode
 }
 
+const ICONES: Partial<Record<Variante, NomeIcone>> = {
+  atencao: 'atencao',
+  informacao: 'informacao',
+}
+
 export function Alerta({ variante, children }: AlertaProps) {
+  const icone = ICONES[variante]
+
   return (
     <View
       accessible
@@ -15,15 +25,17 @@ export function Alerta({ variante, children }: AlertaProps) {
       accessibilityRole={variante === 'erro' ? 'alert' : 'summary'}
       accessibilityLiveRegion="polite"
     >
-      <Text style={[styles.texto, variante === 'erro' ? styles.textoErro : styles.textoSucesso]}>
-        {children}
-      </Text>
+      {icone && <Icone nome={icone} cor={styles[variante].borderColor} tamanho={18} />}
+      <Text style={[styles.texto, styles[`texto_${variante}`]]}>{children}</Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   alerta: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: espacos.sm,
     paddingVertical: 12,
     paddingHorizontal: espacos.md,
     borderRadius: raios.padrao,
@@ -37,15 +49,30 @@ const styles = StyleSheet.create({
     backgroundColor: cores.sucessoFundo,
     borderColor: cores.sucesso,
   },
+  atencao: {
+    backgroundColor: cores.atencaoFundo,
+    borderColor: cores.atencao,
+  },
+  informacao: {
+    backgroundColor: cores.informacaoFundo,
+    borderColor: cores.informacao,
+  },
   texto: {
+    flex: 1,
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.medio,
     lineHeight: 20,
   },
-  textoErro: {
+  texto_erro: {
     color: cores.perigo,
   },
-  textoSucesso: {
+  texto_sucesso: {
     color: cores.sucesso,
+  },
+  texto_atencao: {
+    color: cores.texto,
+  },
+  texto_informacao: {
+    color: cores.texto,
   },
 })

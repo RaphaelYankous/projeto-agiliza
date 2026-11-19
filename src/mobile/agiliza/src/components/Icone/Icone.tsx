@@ -6,10 +6,15 @@ import {
   EyeOff,
   Gift,
   House,
+  Info,
   LayoutDashboard,
   Pencil,
+  Plus,
   Scissors,
   Search,
+  Star,
+  Trash2,
+  TriangleAlert,
   User,
   type LucideIcon,
 } from 'lucide-react-native'
@@ -28,6 +33,11 @@ const ICONES = {
   'calendario-bloqueado': CalendarX,
   painel: LayoutDashboard,
   tesoura: Scissors,
+  estrela: Star,
+  lixeira: Trash2,
+  mais: Plus,
+  atencao: TriangleAlert,
+  informacao: Info,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES
@@ -36,9 +46,10 @@ type IconeProps = {
   nome: NomeIcone
   tamanho?: number
   cor?: string
+  preenchido?: boolean
 }
 
-export function Icone({ nome, tamanho = 20, cor = cores.texto }: IconeProps) {
+export function Icone({ nome, tamanho = 20, cor = cores.texto, preenchido = false }: IconeProps) {
   const Componente = ICONES[nome]
-  return <Componente testID={`icone-${nome}`} size={tamanho} color={cor} strokeWidth={2} />
+  return <Componente testID={`icone-${nome}`} size={tamanho} color={cor} fill={preenchido ? cor : 'none'} strokeWidth={2} />
 }

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
+import { cores } from '@/styles/tema'
 import { Botao } from './Botao'
 
 describe('Botao', () => {
@@ -38,5 +39,29 @@ describe('Botao', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
 
     expect(aoTocar).not.toHaveBeenCalled()
+  })
+
+  it('desenha o ícone antes do texto', async () => {
+    await render(<Botao icone="mais">Novo prêmio</Botao>)
+
+    expect(screen.getByRole('button', { name: 'Novo prêmio' })).toBeOnTheScreen()
+    expect(screen.getByTestId('icone-mais', { includeHiddenElements: true })).toBeOnTheScreen()
+  })
+
+  it('esconde o ícone enquanto carrega', async () => {
+    await render(
+      <Botao icone="mais" carregando>
+        Novo prêmio
+      </Botao>,
+    )
+
+    expect(screen.queryByTestId('icone-mais', { includeHiddenElements: true })).not.toBeOnTheScreen()
+  })
+
+  it('tem fundo vermelho e texto branco na variante perigo', async () => {
+    await render(<Botao variante="perigo">Excluir prêmio</Botao>)
+
+    expect(screen.getByRole('button', { name: 'Excluir prêmio' })).toHaveStyle({ backgroundColor: cores.perigo })
+    expect(screen.getByText('Excluir prêmio')).toHaveStyle({ color: cores.branco })
   })
 })

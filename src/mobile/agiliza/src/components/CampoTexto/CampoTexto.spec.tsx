@@ -37,4 +37,10 @@ describe('CampoTexto', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Ocultar senha' }))
     expect(screen.getByLabelText('Senha')).toHaveProp('secureTextEntry', true)
   })
+
+  it('mostra o sufixo dentro do campo', async () => {
+    await render(<CampoTexto rotulo="Desconto (%)" sufixo="%" />)
+
+    expect(screen.getByText('%')).toBeOnTheScreen()
+  })
 })

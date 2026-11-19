@@ -15,10 +15,11 @@ type CampoTextoProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   rotulo: string
   erro?: string
   senha?: boolean
+  sufixo?: string
   ref?: Ref<TextInputInstance>
 }
 
-export function CampoTexto({ rotulo, erro, senha = false, ref, onFocus, onBlur, ...rest }: CampoTextoProps) {
+export function CampoTexto({ rotulo, erro, senha = false, sufixo, ref, onFocus, onBlur, ...rest }: CampoTextoProps) {
   const [focado, setFocado] = useState(false)
   const [senhaVisivel, setSenhaVisivel] = useState(false)
 
@@ -43,6 +44,8 @@ export function CampoTexto({ rotulo, erro, senha = false, ref, onFocus, onBlur, 
           }}
           {...rest}
         />
+
+        {sufixo && <Text style={styles.sufixo}>{sufixo}</Text>}
 
         {senha && (
           <Pressable
@@ -92,6 +95,12 @@ const styles = StyleSheet.create({
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
+  },
+  sufixo: {
+    marginRight: espacos.md,
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.normal,
+    color: cores.textoSuave,
   },
   alternarSenha: {
     alignItems: 'center',

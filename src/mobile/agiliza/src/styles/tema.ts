@@ -13,6 +13,13 @@ export const cores = {
   perigoFundo: '#fdecec',
   sucesso: '#2e7d32',
   sucessoFundo: '#edf7ee',
+  atencao: '#d98c18',
+  atencaoFundo: '#fdf4e6',
+  informacao: '#1565c0',
+  informacaoFundo: '#e6f0f2',
+  ouro: '#d69c48',
+  ouroEscuro: '#8f5f14',
+  ouroFundo: '#fbf1e3',
   branco: '#ffffff',
 }
 

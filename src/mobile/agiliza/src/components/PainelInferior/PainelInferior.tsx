@@ -4,7 +4,7 @@ import {
   BottomSheetView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { BackHandler, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { cores, espacos, raios } from '@/styles/tema'
@@ -12,17 +12,26 @@ import { cores, espacos, raios } from '@/styles/tema'
 type PainelInferiorProps = {
   visivel: boolean
   aoFechar: () => void
+  bloqueado?: boolean
   children: ReactNode
 }
 
-function FundoEscurecido(props: BottomSheetBackdropProps) {
-  return <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />
-}
-
-export function PainelInferior({ visivel, aoFechar, children }: PainelInferiorProps) {
+export function PainelInferior({ visivel, aoFechar, bloqueado = false, children }: PainelInferiorProps) {
   const painelRef = useRef<BottomSheetModal>(null)
   const abertoRef = useRef(false)
   const { bottom } = useSafeAreaInsets()
+
+  const fundoEscurecido = useCallback(
+    (props: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop
+        {...props}
+        appearsOnIndex={0}
+        disappearsOnIndex={-1}
+        pressBehavior={bloqueado ? 'none' : 'close'}
+      />
+    ),
+    [bloqueado],
+  )
 
   useEffect(() => {
     if (visivel && !abertoRef.current) {
@@ -40,18 +49,18 @@ export function PainelInferior({ visivel, aoFechar, children }: PainelInferiorPr
   useEffect(() => {
     if (!visivel) return
     const assinatura = BackHandler.addEventListener('hardwareBackPress', () => {
-      aoFechar()
+      if (!bloqueado) aoFechar()
       return true
     })
     return () => assinatura.remove()
-  }, [visivel, aoFechar])
+  }, [visivel, aoFechar, bloqueado])
 
   return (
     <BottomSheetModal
       ref={painelRef}
       enableDynamicSizing
-      enablePanDownToClose
-      backdropComponent={FundoEscurecido}
+      enablePanDownToClose={!bloqueado}
+      backdropComponent={fundoEscurecido}
       backgroundStyle={styles.fundo}
       handleIndicatorStyle={styles.alca}
       onDismiss={aoDispensar}
