@@ -57,5 +57,5 @@ src/
 ├── services/   # Comunicação com a API (axios), leitura do token e armazenamento do token no aparelho
 ├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos e raios, iguais aos do web
 ├── testes/     # Funções de apoio aos testes, como a criação de tokens
-└── utils/      # Funções de apoio, como as validações dos formulários
+└── utils/      # Funções de apoio, como as validações dos formulários e a formatação de preços
 ```

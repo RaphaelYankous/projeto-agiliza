@@ -1,5 +1,8 @@
-import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library'
+import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-router/testing-library'
 import { Text } from 'react-native'
+import EditarPremio from '@/app/(logado)/gestor/premios/[id]'
+import NovoPremio from '@/app/(logado)/gestor/premios/novo'
+import { LayoutStacks } from '@/navigation/LayoutStacks'
 import { LayoutTabs } from '@/navigation/LayoutTabs'
 import type { Aba } from '@/navigation/tabs'
 import {
@@ -8,7 +11,7 @@ import {
   type MeuEstabelecimento,
   type Servico,
 } from '@/services/estabelecimentoService'
-import { listarPremios, type Premio } from '@/services/premiosService'
+import { atualizarPremio, criarPremio, listarPremios, type Premio } from '@/services/premiosService'
 import { FidelidadeGestor } from './FidelidadeGestor'
 
 jest.mock('@/services/estabelecimentoService', () => ({
@@ -16,13 +19,16 @@ jest.mock('@/services/estabelecimentoService', () => ({
   listarServicos: jest.fn(),
 }))
 
-jest.mock('@/services/premiosService', () => ({
-  listarPremios: jest.fn(),
-}))
+jest.mock('@/services/premiosService', () => {
+  const real = jest.requireActual('@/services/premiosService')
+  return { ...real, listarPremios: jest.fn(), criarPremio: jest.fn(), atualizarPremio: jest.fn() }
+})
 
 const buscarEstabelecimentoMock = jest.mocked(buscarMeuEstabelecimento)
 const listarServicosMock = jest.mocked(listarServicos)
 const listarPremiosMock = jest.mocked(listarPremios)
+const criarPremioMock = jest.mocked(criarPremio)
+const atualizarPremioMock = jest.mocked(atualizarPremio)
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios agora. Tente novamente em instantes.'
 const AVISO_FIDELIDADE =
@@ -31,7 +37,10 @@ const AVISO_SEM_SERVICOS =
   'Cadastre um serviço antes de criar um prêmio. Cada prêmio é um desconto num serviço do estabelecimento.'
 
 const ESTABELECIMENTO: MeuEstabelecimento = { id: 'est-1', fidelidade: true }
-const SERVICOS: Servico[] = [{ id: 'srv-1', nome: 'Corte Clássico', preco: 4500 }]
+const SERVICOS: Servico[] = [
+  { id: 'srv-1', nome: 'Corte Clássico', preco: 4500 },
+  { id: 'srv-2', nome: 'Barba completa', preco: 3500 },
+]
 const PREMIOS: Premio[] = [
   { id: 'p-1', desconto: 30, pontosNecessarios: 150, servico: { id: 'srv-1', nome: 'Corte Clássico' } },
   { id: 'p-2', desconto: 50, pontosNecessarios: 200, servico: { id: 'srv-2', nome: 'Barba completa' } },
@@ -57,19 +66,23 @@ function falhar() {
 }
 
 async function abrir() {
-  await renderRouter(
+  return renderRouter(
     {
-      '_layout': () => <LayoutTabs abas={ABAS} />,
-      fidelidade: FidelidadeGestor,
-      perfil: () => <Text>Tela do perfil</Text>,
+      'gestor/_layout': LayoutStacks,
+      'gestor/(tabs)/_layout': () => <LayoutTabs abas={ABAS} />,
+      'gestor/(tabs)/fidelidade': FidelidadeGestor,
+      'gestor/(tabs)/perfil': () => <Text>Tela do perfil</Text>,
+      'gestor/premios/novo': NovoPremio,
+      'gestor/premios/[id]': EditarPremio,
     },
-    { initialUrl: '/fidelidade' },
+    { initialUrl: '/gestor/fidelidade' },
   )
 }
 
 async function abrirCarregado() {
-  await abrir()
+  const rotas = await abrir()
   await screen.findByRole('button', { name: 'Novo prêmio' })
+  return rotas
 }
 
 function aba(rotulo: string) {
@@ -100,6 +113,8 @@ describe('FidelidadeGestor', () => {
     buscarEstabelecimentoMock.mockReset()
     listarServicosMock.mockReset()
     listarPremiosMock.mockReset()
+    criarPremioMock.mockReset()
+    atualizarPremioMock.mockReset()
   })
 
   it('mostra só o indicador de carregamento enquanto a primeira carga não termina', async () => {
@@ -299,5 +314,112 @@ describe('FidelidadeGestor', () => {
 
     expect(screen.getByText('50% de desconto')).toBeOnTheScreen()
     expect(screen.queryByText('30% de desconto')).not.toBeOnTheScreen()
+  })
+
+  describe('formulário do prêmio', () => {
+    function tituloDaPilha() {
+      const cabecalhos = screen.container.queryAll((elemento) => elemento.type === 'RNSScreenStackHeaderConfig')
+      return cabecalhos.at(-1)?.props.title
+    }
+
+    it('abre Novo prêmio em pilha com Salvar prêmio', async () => {
+      responder()
+      const rotas = await abrirCarregado()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Novo prêmio' }))
+
+      expect(await screen.findByRole('button', { name: 'Salvar prêmio' })).toBeOnTheScreen()
+      expect(tituloDaPilha()).toBe('Novo prêmio')
+      expect(rotas.getPathname()).toBe('/gestor/premios/novo')
+      expect(listarServicosMock).toHaveBeenLastCalledWith('est-1')
+    })
+
+    it('abre Editar prêmio com os dados do prêmio e Salvar alterações', async () => {
+      responder()
+      const rotas = await abrirCarregado()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Editar prêmio 50% de desconto, Barba completa' }))
+
+      expect(await screen.findByRole('button', { name: 'Salvar alterações' })).toBeOnTheScreen()
+      expect(tituloDaPilha()).toBe('Editar prêmio')
+      expect(screen.getByRole('radio', { name: /Barba completa/ })).toBeChecked()
+      expect(screen.getByLabelText('Desconto (%)')).toHaveDisplayValue('50')
+      expect(screen.getByLabelText('Pontos para resgate')).toHaveDisplayValue('200')
+      expect(rotas.getPathname()).toBe('/gestor/premios/p-2')
+    })
+
+    it('volta à lista atualizada com Prêmio cadastrado. depois de criar', async () => {
+      responder()
+      criarPremioMock.mockResolvedValue()
+      const rotas = await abrirCarregado()
+      await fireEvent.press(screen.getByRole('button', { name: 'Novo prêmio' }))
+      await screen.findByRole('button', { name: 'Salvar prêmio' })
+      const novo: Premio = { id: 'p-3', desconto: 10, pontosNecessarios: 50, servico: SERVICOS[0] }
+      listarPremiosMock.mockResolvedValue([...PREMIOS, novo])
+
+      await fireEvent.press(screen.getByRole('radio', { name: /Corte Clássico/ }))
+      await fireEvent.changeText(screen.getByLabelText('Desconto (%)'), '10')
+      await fireEvent.changeText(screen.getByLabelText('Pontos para resgate'), '50')
+      await fireEvent.press(screen.getByRole('button', { name: 'Salvar prêmio' }))
+
+      expect(await screen.findByText('Prêmio cadastrado.')).toBeOnTheScreen()
+      expect(await screen.findByText('10% de desconto')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/fidelidade')
+      expect(testRouter.canGoBack()).toBe(false)
+    })
+
+    it('volta à lista atualizada com Prêmio atualizado. depois de editar', async () => {
+      responder()
+      atualizarPremioMock.mockResolvedValue()
+      await abrirCarregado()
+      await fireEvent.press(screen.getByRole('button', { name: 'Editar prêmio 30% de desconto, Corte Clássico' }))
+      await screen.findByRole('button', { name: 'Salvar alterações' })
+      listarPremiosMock.mockResolvedValue([{ ...PREMIOS[0], desconto: 40 }, PREMIOS[1]])
+
+      await fireEvent.changeText(screen.getByLabelText('Desconto (%)'), '40')
+      await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }))
+
+      expect(atualizarPremioMock).toHaveBeenCalledWith('p-1', {
+        servicoId: 'srv-1',
+        desconto: 40,
+        pontosNecessarios: 150,
+      })
+      expect(await screen.findByText('Prêmio atualizado.')).toBeOnTheScreen()
+      expect(await screen.findByText('40% de desconto')).toBeOnTheScreen()
+      expect(screen.queryByText('30% de desconto')).not.toBeOnTheScreen()
+    })
+
+    it('tira a mensagem de sucesso ao trocar de aba e voltar', async () => {
+      responder()
+      criarPremioMock.mockResolvedValue()
+      await abrirCarregado()
+      await fireEvent.press(screen.getByRole('button', { name: 'Novo prêmio' }))
+      await screen.findByRole('button', { name: 'Salvar prêmio' })
+      await fireEvent.press(screen.getByRole('radio', { name: /Corte Clássico/ }))
+      await fireEvent.changeText(screen.getByLabelText('Desconto (%)'), '10')
+      await fireEvent.changeText(screen.getByLabelText('Pontos para resgate'), '50')
+      await fireEvent.press(screen.getByRole('button', { name: 'Salvar prêmio' }))
+      await screen.findByText('Prêmio cadastrado.')
+
+      await trocarDeAbaEVoltar()
+
+      expect(await screen.findByText('30% de desconto')).toBeOnTheScreen()
+      expect(screen.queryByText('Prêmio cadastrado.')).not.toBeOnTheScreen()
+    })
+
+    it('descarta o formulário ao voltar, sem enviar nem pedir confirmação', async () => {
+      responder()
+      const rotas = await abrirCarregado()
+      await fireEvent.press(screen.getByRole('button', { name: 'Novo prêmio' }))
+      await screen.findByRole('button', { name: 'Salvar prêmio' })
+      await fireEvent.changeText(screen.getByLabelText('Desconto (%)'), '10')
+
+      await act(async () => testRouter.back())
+
+      expect(rotas.getPathname()).toBe('/gestor/fidelidade')
+      expect(await screen.findByText('30% de desconto')).toBeOnTheScreen()
+      expect(screen.queryByLabelText('Desconto (%)')).not.toBeOnTheScreen()
+      expect(criarPremioMock).not.toHaveBeenCalled()
+    })
   })
 })

@@ -105,7 +105,7 @@ describe('rotas', () => {
     cadastrarMock.mockResolvedValue()
     buscarEstabelecimentoMock.mockReset()
     buscarEstabelecimentoMock.mockResolvedValue({ id: 'est-1', fidelidade: true })
-    jest.mocked(listarServicos).mockResolvedValue([])
+    jest.mocked(listarServicos).mockClear().mockResolvedValue([])
     jest.mocked(listarPremios).mockResolvedValue([])
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
@@ -254,6 +254,16 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
     expect(screen.queryByRole('button', { name: 'Novo prêmio' })).not.toBeOnTheScreen()
     expect(buscarEstabelecimentoMock).not.toHaveBeenCalled()
+  })
+
+  it.each(['cliente', 'profissional'])('não abre o formulário de prêmio do gestor para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/gestor/premios/novo?estabelecimentoId=est-1')
+
+    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(screen.queryByRole('button', { name: 'Salvar prêmio' })).not.toBeOnTheScreen()
+    expect(listarServicos).not.toHaveBeenCalled()
   })
 
   it('abre a tela "Criar conta" pelo link da tela de login', async () => {

@@ -1,5 +1,5 @@
-import { useFocusEffect } from 'expo-router'
-import { useCallback, useRef, useState } from 'react'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
@@ -16,14 +16,22 @@ type Mensagem = {
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios agora. Tente novamente em instantes.'
 
+const MENSAGENS_SALVO: Record<string, string> = {
+  criado: 'Prêmio cadastrado.',
+  editado: 'Prêmio atualizado.',
+}
+
 export function FidelidadeGestor() {
+  const { salvo } = useLocalSearchParams<{ salvo?: string }>()
   const [carregando, setCarregando] = useState(true)
   const [atualizando, setAtualizando] = useState(false)
   const [semEstabelecimento, setSemEstabelecimento] = useState(false)
+  const [estabelecimentoId, setEstabelecimentoId] = useState<string>()
   const [fidelidade, setFidelidade] = useState(true)
   const [servicos, setServicos] = useState<Servico[] | null>(null)
   const [premios, setPremios] = useState<Premio[]>([])
   const [mensagem, setMensagem] = useState<Mensagem | null>(null)
+  const [salvoAnterior, setSalvoAnterior] = useState<string>()
   const ultimaCarga = useRef(0)
 
   const carregar = useCallback(async () => {
@@ -41,6 +49,7 @@ export function FidelidadeGestor() {
       ])
       if (!atual()) return
       setSemEstabelecimento(false)
+      setEstabelecimentoId(estabelecimento.id)
       setFidelidade(estabelecimento.fidelidade)
       setPremios(novosPremios)
       setServicos(novosServicos)
@@ -54,12 +63,38 @@ export function FidelidadeGestor() {
     }
   }, [])
 
+  if (salvo !== salvoAnterior) {
+    setSalvoAnterior(salvo)
+    if (salvo && MENSAGENS_SALVO[salvo]) setMensagem({ variante: 'sucesso', texto: MENSAGENS_SALVO[salvo] })
+  }
+
+  useEffect(() => {
+    if (salvo) router.setParams({ salvo: undefined })
+  }, [salvo])
+
   useFocusEffect(
     useCallback(() => {
       void carregar()
       return () => setMensagem(null)
     }, [carregar]),
   )
+
+  function novoPremio() {
+    router.push({ pathname: '/gestor/premios/novo', params: { estabelecimentoId: estabelecimentoId! } })
+  }
+
+  function editar(premio: Premio) {
+    router.push({
+      pathname: '/gestor/premios/[id]',
+      params: {
+        id: premio.id,
+        estabelecimentoId: estabelecimentoId!,
+        servicoId: premio.servico.id,
+        desconto: String(premio.desconto),
+        pontos: String(premio.pontosNecessarios),
+      },
+    })
+  }
 
   function atualizar() {
     setMensagem(null)
@@ -92,7 +127,7 @@ export function FidelidadeGestor() {
       contentContainerStyle={styles.conteudo}
       data={premios}
       keyExtractor={(premio) => premio.id}
-      renderItem={({ item }) => <CartaoPremio premio={item} />}
+      renderItem={({ item }) => <CartaoPremio premio={item} onEditar={() => editar(item)} />}
       ItemSeparatorComponent={Separador}
       refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
       ListHeaderComponent={
@@ -109,7 +144,7 @@ export function FidelidadeGestor() {
               Cadastre um serviço antes de criar um prêmio. Cada prêmio é um desconto num serviço do estabelecimento.
             </Alerta>
           )}
-          <Botao icone="mais" larguraTotal desabilitado={!servicos?.length}>
+          <Botao icone="mais" larguraTotal desabilitado={!servicos?.length} onPress={novoPremio}>
             Novo prêmio
           </Botao>
         </View>
