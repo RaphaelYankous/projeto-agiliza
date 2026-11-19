@@ -4,10 +4,12 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } f
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
+import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirmacao'
 import { buscarMeuEstabelecimento, listarServicos, type Servico } from '@/services/estabelecimentoService'
-import { listarPremios, type Premio } from '@/services/premiosService'
+import { excluirPremio, listarPremios, type Premio } from '@/services/premiosService'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { CartaoPremio } from './CartaoPremio'
+import { pontos } from './formatoPremio'
 
 type Mensagem = {
   variante: 'erro' | 'sucesso'
@@ -15,6 +17,7 @@ type Mensagem = {
 }
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios agora. Tente novamente em instantes.'
+const ERRO_EXCLUSAO = 'Não foi possível excluir o prêmio agora. Tente novamente em instantes.'
 
 const MENSAGENS_SALVO: Record<string, string> = {
   criado: 'Prêmio cadastrado.',
@@ -32,6 +35,9 @@ export function FidelidadeGestor() {
   const [premios, setPremios] = useState<Premio[]>([])
   const [mensagem, setMensagem] = useState<Mensagem | null>(null)
   const [salvoAnterior, setSalvoAnterior] = useState<string>()
+  const [premioExcluir, setPremioExcluir] = useState<Premio | null>(null)
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
   const ultimaCarga = useRef(0)
 
   const carregar = useCallback(async () => {
@@ -96,6 +102,30 @@ export function FidelidadeGestor() {
     })
   }
 
+  function pedirExclusao(premio: Premio) {
+    setPremioExcluir(premio)
+    setConfirmandoExclusao(true)
+  }
+
+  const fecharExclusao = useCallback(() => setConfirmandoExclusao(false), [])
+
+  async function confirmarExclusao() {
+    if (!premioExcluir) return
+    const { id } = premioExcluir
+    setMensagem(null)
+    setExcluindo(true)
+    try {
+      await excluirPremio(id)
+      setPremios((atuais) => atuais.filter((premio) => premio.id !== id))
+      setMensagem({ variante: 'sucesso', texto: 'Prêmio excluído.' })
+    } catch {
+      setMensagem({ variante: 'erro', texto: ERRO_EXCLUSAO })
+    } finally {
+      setExcluindo(false)
+      setConfirmandoExclusao(false)
+    }
+  }
+
   function atualizar() {
     setMensagem(null)
     setAtualizando(true)
@@ -121,36 +151,60 @@ export function FidelidadeGestor() {
   const semServicos = servicos?.length === 0
 
   return (
-    <FlatList
-      testID="lista-premios"
-      style={styles.pagina}
-      contentContainerStyle={styles.conteudo}
-      data={premios}
-      keyExtractor={(premio) => premio.id}
-      renderItem={({ item }) => <CartaoPremio premio={item} onEditar={() => editar(item)} />}
-      ItemSeparatorComponent={Separador}
-      refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
-      ListHeaderComponent={
-        <View style={styles.cabecalho}>
-          {mensagem && <Alerta variante={mensagem.variante}>{mensagem.texto}</Alerta>}
-          {!fidelidade && (
-            <Alerta variante="atencao">
-              <Text style={styles.negrito}>Fidelidade desligada.</Text> Os clientes não veem estes prêmios. Ligue o
-              programa nos dados do estabelecimento.
-            </Alerta>
-          )}
-          {semServicos && (
-            <Alerta variante="informacao">
-              Cadastre um serviço antes de criar um prêmio. Cada prêmio é um desconto num serviço do estabelecimento.
-            </Alerta>
-          )}
-          <Botao icone="mais" larguraTotal desabilitado={!servicos?.length} onPress={novoPremio}>
-            Novo prêmio
-          </Botao>
-        </View>
-      }
-      ListEmptyComponent={servicos ? <EstadoVazio icone="estrela" titulo="Nenhum prêmio cadastrado." /> : undefined}
-    />
+    <>
+      <FlatList
+        testID="lista-premios"
+        style={styles.pagina}
+        contentContainerStyle={styles.conteudo}
+        data={premios}
+        keyExtractor={(premio) => premio.id}
+        renderItem={({ item }) => (
+          <CartaoPremio premio={item} onEditar={() => editar(item)} onExcluir={() => pedirExclusao(item)} />
+        )}
+        ItemSeparatorComponent={Separador}
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
+        ListHeaderComponent={
+          <View style={styles.cabecalho}>
+            {mensagem && <Alerta variante={mensagem.variante}>{mensagem.texto}</Alerta>}
+            {!fidelidade && (
+              <Alerta variante="atencao">
+                <Text style={styles.negrito}>Fidelidade desligada.</Text> Os clientes não veem estes prêmios. Ligue o
+                programa nos dados do estabelecimento.
+              </Alerta>
+            )}
+            {semServicos && (
+              <Alerta variante="informacao">
+                Cadastre um serviço antes de criar um prêmio. Cada prêmio é um desconto num serviço do estabelecimento.
+              </Alerta>
+            )}
+            <Botao icone="mais" larguraTotal desabilitado={!servicos?.length} onPress={novoPremio}>
+              Novo prêmio
+            </Botao>
+          </View>
+        }
+        ListEmptyComponent={servicos ? <EstadoVazio icone="estrela" titulo="Nenhum prêmio cadastrado." /> : undefined}
+      />
+      <PainelConfirmacao
+        visivel={confirmandoExclusao}
+        titulo="Excluir prêmio?"
+        descricao="O prêmio deixa de aparecer para os clientes."
+        detalhes={
+          premioExcluir
+            ? [
+                { rotulo: 'Serviço', valor: premioExcluir.servico.nome },
+                { rotulo: 'Desconto', valor: `${premioExcluir.desconto}%` },
+                { rotulo: 'Pontos para resgate', valor: pontos(premioExcluir.pontosNecessarios) },
+              ]
+            : []
+        }
+        rotuloConfirmar="Excluir prêmio"
+        varianteConfirmar="perigo"
+        carregando={excluindo}
+        textoCarregando="Excluindo…"
+        aoConfirmar={confirmarExclusao}
+        aoFechar={fecharExclusao}
+      />
+    </>
   )
 }
 

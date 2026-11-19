@@ -9,10 +9,18 @@ const METRICAS = {
   insets: { top: 47, right: 0, bottom: 34, left: 0 },
 }
 
-function painel(visivel: boolean, aoFechar: () => void) {
+type Instancia = {
+  props: {
+    onDismiss?: () => void
+    enablePanDownToClose?: boolean
+    backdropComponent: (props: object) => { props: { pressBehavior?: string } }
+  }
+}
+
+function painel(visivel: boolean, aoFechar: () => void, bloqueado?: boolean) {
   return (
     <SafeAreaProvider initialMetrics={METRICAS}>
-      <PainelInferior visivel={visivel} aoFechar={aoFechar}>
+      <PainelInferior visivel={visivel} aoFechar={aoFechar} bloqueado={bloqueado}>
         <Text>Conteúdo do painel</Text>
       </PainelInferior>
     </SafeAreaProvider>
@@ -67,7 +75,6 @@ describe('PainelInferior', () => {
   })
 
   it('não fecha de novo o painel que a lib já fechou e abre outra vez depois', async () => {
-    type Instancia = { props: { onDismiss?: () => void } }
     let instancia: Instancia | undefined
     present.mockImplementation(function (this: Instancia) {
       instancia = this
@@ -101,5 +108,30 @@ describe('PainelInferior', () => {
 
     expect(remover).toHaveBeenCalledTimes(1)
     expect(voltar).toHaveBeenCalledTimes(1)
+  })
+
+  it('fecha pelo fundo escurecido e pelo arrasto quando não está bloqueado', async () => {
+    let instancia: Instancia | undefined
+    present.mockImplementation(function (this: Instancia) {
+      instancia = this
+    })
+    await render(painel(true, jest.fn()))
+
+    expect(instancia?.props.enablePanDownToClose).toBe(true)
+    expect(instancia?.props.backdropComponent({}).props.pressBehavior).toBe('close')
+  })
+
+  it('não fecha pelo voltar do Android, pelo fundo escurecido nem pelo arrasto enquanto está bloqueado', async () => {
+    let instancia: Instancia | undefined
+    present.mockImplementation(function (this: Instancia) {
+      instancia = this
+    })
+    const aoFechar = jest.fn()
+    await render(painel(true, aoFechar, true))
+
+    expect(voltarDoAndroid()).toBe(true)
+    expect(aoFechar).not.toHaveBeenCalled()
+    expect(instancia?.props.enablePanDownToClose).toBe(false)
+    expect(instancia?.props.backdropComponent({}).props.pressBehavior).toBe('none')
   })
 })

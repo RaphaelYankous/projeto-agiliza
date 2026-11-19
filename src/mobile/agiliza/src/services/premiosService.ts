@@ -29,6 +29,10 @@ export async function atualizarPremio(id: string, dados: DadosPremio): Promise<v
   await salvar(() => api.patch(`/estabelecimentos/meu/premios/${id}`, dados))
 }
 
+export async function excluirPremio(id: string): Promise<void> {
+  await api.delete(`/estabelecimentos/meu/premios/${id}`)
+}
+
 async function salvar(enviar: () => Promise<unknown>): Promise<void> {
   try {
     await enviar()

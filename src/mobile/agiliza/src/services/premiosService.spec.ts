@@ -1,6 +1,6 @@
 import { respondendo } from '@/testes/api'
 import { api } from './api'
-import { PremioRepetidoError, atualizarPremio, criarPremio, listarPremios } from './premiosService'
+import { PremioRepetidoError, atualizarPremio, criarPremio, excluirPremio, listarPremios } from './premiosService'
 
 const adapterOriginal = api.defaults.adapter
 const DADOS = { servicoId: 'srv-1', desconto: 20, pontosNecessarios: 150 }
@@ -59,5 +59,22 @@ describe('premiosService', () => {
     const erro = await criarPremio(DADOS).catch((e: unknown) => e)
     expect(erro).not.toBeInstanceOf(PremioRepetidoError)
     expect(erro).toBeInstanceOf(Error)
+  })
+
+  it('exclui o prêmio pelo id', async () => {
+    const adapter = respondendo(204)
+    api.defaults.adapter = adapter
+
+    await excluirPremio('p-1')
+
+    const config = adapter.mock.calls[0][0]
+    expect(config.method).toBe('delete')
+    expect(config.url).toBe('/estabelecimentos/meu/premios/p-1')
+  })
+
+  it('relança o erro da exclusão', async () => {
+    api.defaults.adapter = respondendo(500)
+
+    await expect(excluirPremio('p-1')).rejects.toBeInstanceOf(Error)
   })
 })

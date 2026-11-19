@@ -6,7 +6,7 @@ import { Icone, type NomeIcone } from '../Icone/Icone'
 type BotaoProps = {
   children: ReactNode
   onPress?: () => void
-  variante?: 'primario' | 'secundario'
+  variante?: 'primario' | 'secundario' | 'perigo'
   carregando?: boolean
   textoCarregando?: string
   desabilitado?: boolean
@@ -25,7 +25,7 @@ export function Botao({
   icone,
 }: BotaoProps) {
   const inativo = desabilitado || carregando
-  const corTexto = variante === 'primario' ? cores.branco : cores.navy
+  const corTexto = variante === 'secundario' ? cores.navy : cores.branco
 
   return (
     <Pressable
@@ -67,6 +67,9 @@ const styles = StyleSheet.create({
   secundario: {
     backgroundColor: cores.superficie,
     borderColor: cores.borda,
+  },
+  perigo: {
+    backgroundColor: cores.perigo,
   },
   larguraTotal: {
     alignSelf: 'stretch',

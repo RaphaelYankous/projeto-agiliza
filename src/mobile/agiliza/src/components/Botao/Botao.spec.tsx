@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
+import { cores } from '@/styles/tema'
 import { Botao } from './Botao'
 
 describe('Botao', () => {
@@ -55,5 +56,12 @@ describe('Botao', () => {
     )
 
     expect(screen.queryByTestId('icone-mais', { includeHiddenElements: true })).not.toBeOnTheScreen()
+  })
+
+  it('tem fundo vermelho e texto branco na variante perigo', async () => {
+    await render(<Botao variante="perigo">Excluir prêmio</Botao>)
+
+    expect(screen.getByRole('button', { name: 'Excluir prêmio' })).toHaveStyle({ backgroundColor: cores.perigo })
+    expect(screen.getByText('Excluir prêmio')).toHaveStyle({ color: cores.branco })
   })
 })

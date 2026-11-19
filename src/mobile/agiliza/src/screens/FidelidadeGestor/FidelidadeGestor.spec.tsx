@@ -11,8 +11,10 @@ import {
   type MeuEstabelecimento,
   type Servico,
 } from '@/services/estabelecimentoService'
-import { atualizarPremio, criarPremio, listarPremios, type Premio } from '@/services/premiosService'
+import { atualizarPremio, criarPremio, excluirPremio, listarPremios, type Premio } from '@/services/premiosService'
 import { FidelidadeGestor } from './FidelidadeGestor'
+
+jest.mock('@/components/PainelInferior/PainelInferior', () => jest.requireActual('@/testes/PainelInferiorFalso'))
 
 jest.mock('@/services/estabelecimentoService', () => ({
   buscarMeuEstabelecimento: jest.fn(),
@@ -21,7 +23,7 @@ jest.mock('@/services/estabelecimentoService', () => ({
 
 jest.mock('@/services/premiosService', () => {
   const real = jest.requireActual('@/services/premiosService')
-  return { ...real, listarPremios: jest.fn(), criarPremio: jest.fn(), atualizarPremio: jest.fn() }
+  return { ...real, listarPremios: jest.fn(), criarPremio: jest.fn(), atualizarPremio: jest.fn(), excluirPremio: jest.fn() }
 })
 
 const buscarEstabelecimentoMock = jest.mocked(buscarMeuEstabelecimento)
@@ -29,8 +31,10 @@ const listarServicosMock = jest.mocked(listarServicos)
 const listarPremiosMock = jest.mocked(listarPremios)
 const criarPremioMock = jest.mocked(criarPremio)
 const atualizarPremioMock = jest.mocked(atualizarPremio)
+const excluirPremioMock = jest.mocked(excluirPremio)
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios agora. Tente novamente em instantes.'
+const ERRO_EXCLUSAO = 'Não foi possível excluir o prêmio agora. Tente novamente em instantes.'
 const AVISO_FIDELIDADE =
   'Fidelidade desligada. Os clientes não veem estes prêmios. Ligue o programa nos dados do estabelecimento.'
 const AVISO_SEM_SERVICOS =
@@ -115,6 +119,7 @@ describe('FidelidadeGestor', () => {
     listarPremiosMock.mockReset()
     criarPremioMock.mockReset()
     atualizarPremioMock.mockReset()
+    excluirPremioMock.mockReset()
   })
 
   it('mostra só o indicador de carregamento enquanto a primeira carga não termina', async () => {
@@ -420,6 +425,116 @@ describe('FidelidadeGestor', () => {
       expect(await screen.findByText('30% de desconto')).toBeOnTheScreen()
       expect(screen.queryByLabelText('Desconto (%)')).not.toBeOnTheScreen()
       expect(criarPremioMock).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('exclusão do prêmio', () => {
+    async function pedirExclusaoDaBarba() {
+      await fireEvent.press(screen.getByRole('button', { name: 'Excluir prêmio 50% de desconto, Barba completa' }))
+    }
+
+    it('abre a confirmação com o serviço, o desconto e os pontos do prêmio', async () => {
+      responder()
+      await abrirCarregado()
+
+      await pedirExclusaoDaBarba()
+
+      expect(screen.getByRole('header', { name: 'Excluir prêmio?' })).toBeOnTheScreen()
+      expect(screen.getByText('O prêmio deixa de aparecer para os clientes.')).toBeOnTheScreen()
+      expect(screen.getByText('Serviço')).toBeOnTheScreen()
+      expect(screen.getAllByText('Barba completa')).toHaveLength(2)
+      expect(screen.getByText('50%')).toBeOnTheScreen()
+      expect(screen.getByText('Pontos para resgate')).toBeOnTheScreen()
+      expect(screen.getAllByText('200 pts')).toHaveLength(2)
+      expect(screen.getByRole('button', { name: 'Excluir prêmio' })).toBeOnTheScreen()
+      expect(screen.getByRole('button', { name: 'Cancelar' })).toBeOnTheScreen()
+    })
+
+    it('fecha sem excluir ao tocar Cancelar', async () => {
+      responder()
+      await abrirCarregado()
+      await pedirExclusaoDaBarba()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }))
+
+      expect(screen.queryByText('Excluir prêmio?')).not.toBeOnTheScreen()
+      expect(screen.getByText('50% de desconto')).toBeOnTheScreen()
+      expect(excluirPremioMock).not.toHaveBeenCalled()
+    })
+
+    it('fecha sem excluir quando o painel é dispensado', async () => {
+      responder()
+      await abrirCarregado()
+      await pedirExclusaoDaBarba()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Fechar painel' }))
+
+      expect(screen.queryByText('Excluir prêmio?')).not.toBeOnTheScreen()
+      expect(excluirPremioMock).not.toHaveBeenCalled()
+    })
+
+    it('mantém o painel aberto e bloqueado enquanto a exclusão não termina', async () => {
+      responder()
+      excluirPremioMock.mockReturnValue(new Promise(() => {}))
+      await abrirCarregado()
+      await pedirExclusaoDaBarba()
+
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: 'Excluir prêmio' }))
+      })
+
+      const excluindo = screen.getByRole('button', { name: 'Excluindo…' })
+      expect(excluindo).toBeDisabled()
+      expect(excluindo).toBeBusy()
+      expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Fechar painel' })).toBeDisabled()
+      expect(screen.getByText('Excluir prêmio?')).toBeOnTheScreen()
+      expect(excluirPremioMock).toHaveBeenCalledWith('p-2')
+    })
+
+    it('tira o prêmio da lista e mostra Prêmio excluído. depois de excluir', async () => {
+      responder()
+      excluirPremioMock.mockResolvedValue()
+      await abrirCarregado()
+      await pedirExclusaoDaBarba()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Excluir prêmio' }))
+
+      expect(await screen.findByText('Prêmio excluído.')).toBeOnTheScreen()
+      expect(screen.queryByText('50% de desconto')).not.toBeOnTheScreen()
+      expect(screen.getByText('30% de desconto')).toBeOnTheScreen()
+      expect(screen.queryByText('Excluir prêmio?')).not.toBeOnTheScreen()
+      expect(listarPremiosMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('fecha o painel, mantém o prêmio e mostra o erro quando a exclusão falha', async () => {
+      responder()
+      excluirPremioMock.mockRejectedValue(new Error('falhou'))
+      await abrirCarregado()
+      await pedirExclusaoDaBarba()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Excluir prêmio' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(ERRO_EXCLUSAO)
+      expect(screen.getByText('50% de desconto')).toBeOnTheScreen()
+      expect(screen.queryByText('Excluir prêmio?')).not.toBeOnTheScreen()
+    })
+
+    it('tira a mensagem anterior ao confirmar uma nova exclusão', async () => {
+      responder()
+      excluirPremioMock.mockRejectedValueOnce(new Error('falhou'))
+      await abrirCarregado()
+      await pedirExclusaoDaBarba()
+      await fireEvent.press(screen.getByRole('button', { name: 'Excluir prêmio' }))
+      await screen.findByRole('alert')
+      excluirPremioMock.mockReturnValue(new Promise(() => {}))
+      await pedirExclusaoDaBarba()
+
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: 'Excluir prêmio' }))
+      })
+
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
     })
   })
 })
