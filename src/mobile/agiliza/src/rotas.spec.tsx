@@ -226,10 +226,11 @@ describe('rotas', () => {
 
   it('reabre na tela de login depois de sair', async () => {
     entrarMock.mockResolvedValue(tokenDoPerfil('cliente'))
-    await abrirApp()
+    const primeiraAbertura = await abrirApp()
     await fazerLogin()
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }))
     await screen.findByRole('header', { name: 'Entrar' })
+    await primeiraAbertura.unmount()
 
     const rotas = await abrirApp()
 
