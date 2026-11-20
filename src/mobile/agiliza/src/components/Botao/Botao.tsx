@@ -15,6 +15,7 @@ type BotaoProps = {
   larguraTotal?: boolean
   icone?: NomeIcone
   rotuloAcessivel?: string
+  compacto?: boolean
 }
 
 const COR_DO_TEXTO: Record<Variante, string> = {
@@ -35,6 +36,7 @@ export function Botao({
   larguraTotal = false,
   icone,
   rotuloAcessivel,
+  compacto = false,
 }: BotaoProps) {
   const inativo = desabilitado || carregando
   const corTexto = COR_DO_TEXTO[variante]
@@ -50,13 +52,21 @@ export function Botao({
         styles.botao,
         styles[variante],
         larguraTotal && styles.larguraTotal,
+        compacto && styles.compacto,
         inativo && styles.inativo,
         pressed && [styles.pressionado, pressionados[variante]],
       ]}
     >
       {carregando && <ActivityIndicator size="small" color={corTexto} />}
       {icone && !carregando && <Icone nome={icone} cor={corTexto} />}
-      <Text style={[styles.texto, { color: corTexto }]}>{carregando ? textoCarregando : children}</Text>
+      <Text
+        style={[styles.texto, { color: corTexto }]}
+        numberOfLines={compacto ? 1 : undefined}
+        adjustsFontSizeToFit={compacto}
+        minimumFontScale={compacto ? 0.85 : undefined}
+      >
+        {carregando ? textoCarregando : children}
+      </Text>
     </Pressable>
   )
 }
@@ -94,6 +104,9 @@ const styles = StyleSheet.create({
   },
   larguraTotal: {
     alignSelf: 'stretch',
+  },
+  compacto: {
+    paddingHorizontal: espacos.sm,
   },
   inativo: {
     opacity: 0.7,

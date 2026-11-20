@@ -5,7 +5,9 @@ import { api } from '@/services/api'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { LoginError, entrar } from '@/services/authService'
 import { cadastrarUsuario } from '@/services/cadastroService'
+import { listarDisponibilidades, listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
+import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { buscarProfissional, listarProfissionais } from '@/services/profissionaisService'
 import { respondendo } from '@/testes/api'
@@ -35,6 +37,15 @@ jest.mock('@/services/profissionaisService', () => ({
   buscarProfissional: jest.fn(),
 }))
 
+jest.mock('@/services/disponibilidadesService', () => ({
+  listarDisponibilidades: jest.fn(),
+  listarMinhasDisponibilidades: jest.fn(),
+}))
+
+jest.mock('@/services/perfilProfissionalService', () => ({
+  buscarMeuFuncionamento: jest.fn(),
+}))
+
 jest.mock('@/services/armazenamentoToken', () => ({
   lerToken: jest.fn(),
   salvarToken: jest.fn(),
@@ -51,6 +62,11 @@ const lerTokenMock = jest.mocked(lerToken)
 const hideAsyncMock = jest.mocked(SplashScreen.hideAsync)
 const cadastrarMock = jest.mocked(cadastrarUsuario)
 const buscarEstabelecimentoMock = jest.mocked(buscarMeuEstabelecimento)
+const ABA_INICIAL: Record<string, string> = {
+  cliente: '/cliente/perfil',
+  profissional: '/profissional/horarios',
+  gestor: '/gestor/painel',
+}
 const AVISO_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
 const AVISO_CONTA_CRIADA = 'Conta criada com sucesso! Entre com seu e-mail e senha.'
 
@@ -60,7 +76,7 @@ async function fazerLogin() {
   await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
   await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
   await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
-  await screen.findByRole('heading', { name: /^(Perfil|Painel)$/ })
+  await screen.findByRole('heading', { name: /^(Perfil|Painel|Disponibilidade)$/ })
 }
 
 async function abrirCadastro() {
@@ -92,7 +108,7 @@ async function criarConta() {
 
 async function abrirApp(initialUrl = '/') {
   const rotas = await renderRouter('./src/app', { initialUrl })
-  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Perfil|Painel|Fidelidade|Criar conta/ })
+  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Perfil|Painel|Fidelidade|Disponibilidade|Criar conta/ })
   return rotas
 }
 
@@ -115,6 +131,8 @@ describe('rotas', () => {
     jest.mocked(listarPremios).mockResolvedValue([])
     jest.mocked(listarProfissionais).mockClear().mockResolvedValue([])
     jest.mocked(buscarProfissional).mockClear()
+    jest.mocked(listarMinhasDisponibilidades).mockClear().mockResolvedValue([])
+    jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
     tokenGuardado = null
@@ -148,7 +166,7 @@ describe('rotas', () => {
 
   it.each([
     ['cliente', 'perfil', 'Cliente'],
-    ['profissional', 'perfil', 'Profissional'],
+    ['profissional', 'horarios', 'Adicionar horário semanal'],
     ['gestor', 'painel', 'Profissionais'],
   ])('entra como %s e abre a aba %s sem a tela de login no histórico', async (perfil, aba, texto) => {
     entrarMock.mockResolvedValue(tokenDoPerfil(perfil))
@@ -159,6 +177,17 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe(`/${perfil}/${aba}`)
     expect(await screen.findByText(texto)).toBeOnTheScreen()
     expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('abre a aba Perfil do profissional pela barra', async () => {
+    entrarMock.mockResolvedValue(tokenDoPerfil('profissional'))
+    const rotas = await abrirApp()
+    await fazerLogin()
+
+    await fireEvent.press(screen.getByLabelText(/^Perfil, tab, /))
+
+    expect(await screen.findByText('Profissional')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/profissional/perfil')
   })
 
   it('sai sem confirmação e não deixa a tela inicial no histórico', async () => {
@@ -271,6 +300,78 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe('/gestor/painel')
   })
 
+  describe('horários do profissional pelo gestor', () => {
+    const RAFAEL = {
+      id: 'prof-2',
+      nome: 'Rafael',
+      sobrenome: 'Souza',
+      email: 'rafael.souza@email.com',
+      foto: null,
+      servicos: [],
+      temHorarios: false,
+    }
+    const SEM_HORARIOS = /^Sem horários cadastrados\./
+
+    beforeEach(() => {
+      jest.mocked(listarProfissionais).mockResolvedValue([RAFAEL])
+      jest.mocked(buscarProfissional).mockResolvedValue({ ...RAFAEL, cpf: '52998224725', telefone: '31988881001' })
+      jest.mocked(listarDisponibilidades).mockReset().mockResolvedValue([])
+    })
+
+    async function abrirHorarios() {
+      tokenGuardado = tokenDoPerfil('gestor')
+      const rotas = await abrirApp()
+      await fireEvent.press(screen.getByRole('button', { name: 'Profissionais' }))
+      await fireEvent.press(await screen.findByRole('button', { name: 'Horários de Rafael Souza' }))
+      await screen.findByText('Horários cadastrados')
+      return rotas
+    }
+
+    it('abre os horários em pilha pelo cartão e volta à lista', async () => {
+      const rotas = await abrirHorarios()
+
+      expect(rotas.getPathname()).toBe('/gestor/profissionais/prof-2/horarios')
+      expect(listarDisponibilidades).toHaveBeenCalledWith('prof-2')
+      expect(testRouter.canGoBack()).toBe(true)
+
+      await act(async () => testRouter.back())
+
+      expect(await screen.findByRole('button', { name: 'Horários de Rafael Souza' })).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/profissionais')
+    })
+
+    it('atualiza o aviso de sem horários do cartão ao voltar', async () => {
+      await abrirHorarios()
+      jest.mocked(listarProfissionais).mockResolvedValue([{ ...RAFAEL, temHorarios: true }])
+
+      await act(async () => testRouter.back())
+
+      await screen.findByRole('button', { name: 'Horários de Rafael Souza' })
+      expect(screen.queryByText(SEM_HORARIOS)).not.toBeOnTheScreen()
+      expect(listarProfissionais).toHaveBeenCalledTimes(2)
+    })
+
+    it('continua abrindo a edição pelo endereço do profissional', async () => {
+      tokenGuardado = tokenDoPerfil('gestor')
+
+      const rotas = await renderRouter('./src/app', { initialUrl: '/gestor/profissionais/prof-2?estabelecimentoId=est-1' })
+
+      expect(await screen.findByRole('button', { name: 'Salvar alterações' })).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/profissionais/prof-2')
+      expect(listarDisponibilidades).not.toHaveBeenCalled()
+    })
+
+    it.each(['cliente', 'profissional'])('não abre os horários para o %s, nem por link direto', async (perfil) => {
+      tokenGuardado = tokenDoPerfil(perfil)
+
+      const rotas = await abrirApp('/gestor/profissionais/prof-2/horarios?nome=Rafael%20Souza')
+
+      expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
+      expect(screen.queryByText('Rafael Souza')).not.toBeOnTheScreen()
+      expect(listarDisponibilidades).not.toHaveBeenCalled()
+    })
+  })
+
   it.each([
     ['cliente', '/gestor/painel'],
     ['profissional', '/gestor/painel'],
@@ -281,7 +382,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp(url)
 
-    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByRole('button', { name: 'Profissionais' })).not.toBeOnTheScreen()
     expect(listarProfissionais).not.toHaveBeenCalled()
   })
@@ -291,7 +392,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp('/gestor/fidelidade')
 
-    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByRole('button', { name: 'Novo prêmio' })).not.toBeOnTheScreen()
     expect(buscarEstabelecimentoMock).not.toHaveBeenCalled()
   })
@@ -301,7 +402,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp('/gestor/premios/novo?estabelecimentoId=est-1')
 
-    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByRole('button', { name: 'Salvar prêmio' })).not.toBeOnTheScreen()
     expect(listarServicos).not.toHaveBeenCalled()
   })
@@ -311,7 +412,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp('/gestor/profissionais/novo?estabelecimentoId=est-1')
 
-    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByRole('button', { name: 'Cadastrar profissional' })).not.toBeOnTheScreen()
     expect(listarServicos).not.toHaveBeenCalled()
   })
@@ -321,7 +422,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp('/gestor/profissionais/prof-1?estabelecimentoId=est-1')
 
-    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeOnTheScreen()
     expect(buscarProfissional).not.toHaveBeenCalled()
   })

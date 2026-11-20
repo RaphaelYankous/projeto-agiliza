@@ -3,7 +3,9 @@ import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-r
 import { Text } from 'react-native'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { entrar } from '@/services/authService'
+import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
+import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { tokenDoPerfil } from '@/testes/token'
 import { LayoutStacks } from './LayoutStacks'
@@ -18,6 +20,14 @@ jest.mock('@/services/authService', () => {
 jest.mock('@/services/estabelecimentoService', () => ({
   buscarMeuEstabelecimento: jest.fn(),
   listarServicos: jest.fn(),
+}))
+
+jest.mock('@/services/disponibilidadesService', () => ({
+  listarMinhasDisponibilidades: jest.fn(),
+}))
+
+jest.mock('@/services/perfilProfissionalService', () => ({
+  buscarMeuFuncionamento: jest.fn(),
 }))
 
 jest.mock('@/services/premiosService', () => ({
@@ -37,19 +47,19 @@ jest.mock('expo-splash-screen', () => ({
 
 const PERFIS = [
   ['cliente', ['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil']],
-  ['profissional', ['Início', 'Agenda', 'Horários', 'Bloqueios', 'Perfil']],
+  ['profissional', ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil']],
   ['gestor', ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil']],
 ] as const
 
 const ABA_INICIAL = {
   cliente: { rota: 'perfil', rotulo: 'Perfil' },
-  profissional: { rota: 'perfil', rotulo: 'Perfil' },
+  profissional: { rota: 'horarios', rotulo: 'Disponibilidade' },
   gestor: { rota: 'painel', rotulo: 'Painel' },
 } as const
 
 const ABAS_HABILITADAS = {
   cliente: ['Perfil'],
-  profissional: ['Perfil'],
+  profissional: ['Disponibilidade', 'Perfil'],
   gestor: ['Painel', 'Fidelidade', 'Perfil'],
 } as const
 
@@ -115,6 +125,8 @@ describe('navegação por abas', () => {
     jest.mocked(buscarMeuEstabelecimento).mockResolvedValue({ id: 'est-1', fidelidade: true })
     jest.mocked(listarServicos).mockResolvedValue([])
     jest.mocked(listarPremios).mockResolvedValue([])
+    jest.mocked(listarMinhasDisponibilidades).mockResolvedValue([])
+    jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
     jest.mocked(lerToken).mockReset()
     jest.mocked(lerToken).mockImplementation(async () => tokenGuardado)
     jest.mocked(salvarToken).mockImplementation(async (token) => {
@@ -173,6 +185,14 @@ describe('navegação por abas', () => {
       await abrirLogado('gestor')
 
       expect(screen.getByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
+    })
+
+    it('mostra a barra e o título "Disponibilidade" na aba inicial do profissional', async () => {
+      await abrirLogado('profissional')
+
+      expect(screen.getByRole('heading', { name: 'Disponibilidade' })).toBeOnTheScreen()
+      expect(await screen.findByText('Adicionar horário semanal')).toBeOnTheScreen()
+      expect(abas()).toHaveLength(4)
     })
 
     it('troca as abas ao sair como gestor e entrar como cliente', async () => {

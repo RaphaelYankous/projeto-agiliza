@@ -85,6 +85,24 @@ describe('Botao', () => {
     expect(screen.getByText('Excluir')).toHaveStyle({ color: cores.perigo })
   })
 
+  it('reduz o espaço lateral e mantém o texto numa linha no modo compacto', async () => {
+    await render(<Botao compacto>Horários</Botao>)
+
+    expect(screen.getByRole('button', { name: 'Horários' })).toHaveStyle({ paddingHorizontal: 8 })
+    expect(screen.getByText('Horários').props).toMatchObject({
+      numberOfLines: 1,
+      adjustsFontSizeToFit: true,
+      minimumFontScale: 0.85,
+    })
+  })
+
+  it('usa o espaço lateral padrão e deixa o texto quebrar fora do modo compacto', async () => {
+    await render(<Botao>Horários</Botao>)
+
+    expect(screen.getByRole('button', { name: 'Horários' })).toHaveStyle({ paddingHorizontal: 24 })
+    expect(screen.getByText('Horários').props.numberOfLines).toBeUndefined()
+  })
+
   it('usa o rótulo acessível no lugar do texto quando recebe um', async () => {
     await render(<Botao rotuloAcessivel="Editar Carla Mendes">Editar</Botao>)
 

@@ -4,6 +4,8 @@ import { api } from './api'
 export type MeuEstabelecimento = {
   id: string
   fidelidade: boolean
+  horarioAbertura?: string | null
+  horarioFechamento?: string | null
 }
 
 export type Servico = {
@@ -15,7 +17,12 @@ export type Servico = {
 export async function buscarMeuEstabelecimento(): Promise<MeuEstabelecimento | null> {
   try {
     const { data } = await api.get<MeuEstabelecimento>('/estabelecimentos/meu')
-    return { id: data.id, fidelidade: data.fidelidade }
+    return {
+      id: data.id,
+      fidelidade: data.fidelidade,
+      horarioAbertura: data.horarioAbertura ?? null,
+      horarioFechamento: data.horarioFechamento ?? null,
+    }
   } catch (erro) {
     if (isAxiosError(erro) && erro.response?.status === 404) return null
     throw erro

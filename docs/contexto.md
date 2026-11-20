@@ -1177,7 +1177,7 @@ Bottom sheet de confirmação sobre a lista, no mesmo padrão da Tela 26, com o 
 
 <img width="220" height="463" alt="Tela 34 - Horários" src="img/34-horarios.png">
 
-A mesma tela atende o gestor e o profissional, e só o cabeçalho muda. O gestor chega em pilha pelo botão `Horários` do cartão, com o nome do profissional e o voltar no cabeçalho, como na imagem. O profissional abre a aba Horários da sua barra, com o título "Horários" no cabeçalho e a barra de abas visível. No topo, o formulário para adicionar um horário semanal mostra o funcionamento do estabelecimento como referência. O dia da semana é escolhido numa fileira de botões com as iniciais (um toque só, sem abrir lista), e início e fim abrem o seletor de hora do sistema. Abaixo, os horários cadastrados aparecem em ordem de dia e horário de início, cada um com o botão de remover.
+A mesma tela atende o gestor e o profissional, e só o cabeçalho muda. O gestor chega em pilha pelo botão `Horários` do cartão, com o nome do profissional e o voltar no cabeçalho, como na imagem. O profissional abre a aba Disponibilidade da sua barra, com o título "Disponibilidade" no cabeçalho e a barra de abas visível. No topo, o formulário para adicionar um horário semanal mostra o funcionamento do estabelecimento como referência. O dia da semana é escolhido numa fileira de botões com as iniciais (um toque só, sem abrir lista), e início e fim abrem o seletor de hora do sistema. Abaixo, os horários cadastrados aparecem em ordem de dia e horário de início, cada um com o botão de remover.
 
 **35. Horários – Sem Horários**
 

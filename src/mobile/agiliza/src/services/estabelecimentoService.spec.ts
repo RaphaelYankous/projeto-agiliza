@@ -15,11 +15,35 @@ describe('estabelecimentoService', () => {
   })
 
   describe('buscarMeuEstabelecimento', () => {
-    it('busca o estabelecimento do gestor e devolve o id e a fidelidade', async () => {
-      const adapter = usarAdapter(respondendo(200, { id: 'est-1', nome: 'Barbearia', fidelidade: true }))
+    it('busca o estabelecimento do gestor e devolve o id, a fidelidade e o funcionamento', async () => {
+      const adapter = usarAdapter(
+        respondendo(200, {
+          id: 'est-1',
+          nome: 'Barbearia',
+          fidelidade: true,
+          horarioAbertura: '08:00:00',
+          horarioFechamento: '20:00:00',
+        }),
+      )
 
-      await expect(buscarMeuEstabelecimento()).resolves.toEqual({ id: 'est-1', fidelidade: true })
+      await expect(buscarMeuEstabelecimento()).resolves.toEqual({
+        id: 'est-1',
+        fidelidade: true,
+        horarioAbertura: '08:00:00',
+        horarioFechamento: '20:00:00',
+      })
       expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos/meu')
+    })
+
+    it('devolve o funcionamento como null quando o estabelecimento não tem horário cadastrado', async () => {
+      usarAdapter(respondendo(200, { id: 'est-1', fidelidade: false, horarioAbertura: null }))
+
+      await expect(buscarMeuEstabelecimento()).resolves.toEqual({
+        id: 'est-1',
+        fidelidade: false,
+        horarioAbertura: null,
+        horarioFechamento: null,
+      })
     })
 
     it('devolve null quando o gestor não tem estabelecimento', async () => {
