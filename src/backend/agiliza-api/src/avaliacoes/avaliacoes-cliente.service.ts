@@ -133,6 +133,13 @@ export class AvaliacoesClienteService {
     return { conteudo: vinculo.foto, tipo };
   }
 
+  async removerPorAgendamento(agendamentoId: string): Promise<void> {
+    await Promise.all([
+      this.avaliacaoModel.deleteMany({ agendamentoId }).exec(),
+      this.vinculoModel.deleteMany({ agendamentoId }).exec(),
+    ]);
+  }
+
   private async buscarCliente(usuarioId: string): Promise<Cliente> {
     const cliente = await this.clientes.findOne({
       where: { usuarioId },

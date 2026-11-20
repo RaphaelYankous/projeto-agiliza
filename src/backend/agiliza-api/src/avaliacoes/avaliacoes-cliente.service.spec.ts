@@ -37,11 +37,13 @@ function montar(registro: Agendamento | null = agendamento(), cliente: object | 
     exists: vi.fn(async () => null as object | null),
     create: vi.fn(async (dados: Record<string, unknown>) => ({ _id: OBJECT_ID, ...dados })),
     find: vi.fn(() => ({ exec: vi.fn(async () => [] as object[]) })),
+    deleteMany: vi.fn(() => ({ exec: vi.fn(async () => ({ deletedCount: 1 })) })),
   };
   const vinculoModel = {
     create: vi.fn(async (dados: object) => dados),
     updateOne: vi.fn(async () => ({})),
     deleteOne: vi.fn(async () => ({})),
+    deleteMany: vi.fn(() => ({ exec: vi.fn(async () => ({ deletedCount: 1 })) })),
     find: vi.fn(() => ({ exec: vi.fn(async () => [] as object[]) })),
     findOne: vi.fn(() => ({
       select: vi.fn(() => ({ exec: vi.fn(async () => null as object | null) })),
@@ -236,5 +238,16 @@ describe('AvaliacoesClienteService — buscarFoto', () => {
   it('retorna 404 sem cliente', async () => {
     const { service } = montar(agendamento(), null);
     await expect(service.buscarFoto('u', ID)).rejects.toBeInstanceOf(NotFoundException);
+  });
+});
+
+describe('AvaliacoesClienteService — removerPorAgendamento', () => {
+  it('remove avaliação e vínculo pelo agendamentoId', async () => {
+    const { service, avaliacaoModel, vinculoModel } = montar();
+
+    await service.removerPorAgendamento(ID);
+
+    expect(avaliacaoModel.deleteMany).toHaveBeenCalledWith({ agendamentoId: ID });
+    expect(vinculoModel.deleteMany).toHaveBeenCalledWith({ agendamentoId: ID });
   });
 });

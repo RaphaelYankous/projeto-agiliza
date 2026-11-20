@@ -3,12 +3,14 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { IsNull, LessThan, Not } from 'typeorm';
 import type { DataSource } from 'typeorm';
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
+import type { AvaliacoesClienteService } from '../avaliacoes/avaliacoes-cliente.service.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { EmailService } from '../email/email.service.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
@@ -16,6 +18,7 @@ import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { NotificacoesService } from '../notificacoes/notificacoes.service.js';
+import { Role } from '../usuarios/entities/usuario.entity.js';
 import { AgendamentosService } from './agendamentos.service.js';
 import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js';
 
@@ -24,10 +27,13 @@ import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js
 const AGORA = new Date('2030-10-20T08:00:00');
 
 const cliente = { id: 'cliente-1', usuarioId: 'usuario-1' };
-const profissional = { id: 'prof-1', estabelecimentoId: 'estab-1' };
+const profissional = { id: 'prof-1', usuarioId: 'usuario-prof-1', estabelecimentoId: 'estab-1' };
 const servico = { id: 'serv-1', estabelecimentoId: 'estab-1', duracao: 40 };
 const estabelecimento = {
   id: 'estab-1',
+  gestorId: 'usuario-gestor-1',
+  telefone: '31999990000',
+  email: 'contato@barbearia.com',
   horarioAbertura: '09:00:00',
   horarioFechamento: '18:00:00',
 };
@@ -87,6 +93,7 @@ function montarServico(
       emailService,
       {} as FidelidadeService,
       notificacoesService,
+      montarAvaliacoes().avaliacoesClienteService,
     ),
     manager,
     queryRunner,
@@ -117,13 +124,35 @@ function montarNotificacoes() {
   };
 }
 
+function montarAvaliacoes() {
+  const removerPorAgendamento = vi.fn(async () => undefined);
+  return {
+    removerPorAgendamento,
+    avaliacoesClienteService: { removerPorAgendamento } as unknown as AvaliacoesClienteService,
+  };
+}
+
 function dto(dataHoraInicio: string) {
   return { profissionalId: 'prof-1', servicoId: 'serv-1', dataHoraInicio };
 }
 
 describe('AgendamentosService.cancel', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(AGORA);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   function montarCancelamento(
-    opcoes: { agendamento?: object | null; cliente?: object | null } = {},
+    opcoes: {
+      agendamento?: object | null;
+      cliente?: object | null;
+      profissional?: object | null;
+      estabelecimento?: object | null;
+    } = {},
   ) {
     const agendamento =
       'agendamento' in opcoes
@@ -140,6 +169,10 @@ describe('AgendamentosService.cancel', () => {
       findOne: vi.fn(async (entidade: unknown) => {
         if (entidade === Agendamento) return agendamento;
         if (entidade === Cliente) return 'cliente' in opcoes ? opcoes.cliente : cliente;
+        if (entidade === Profissional)
+          return 'profissional' in opcoes ? opcoes.profissional : profissional;
+        if (entidade === Estabelecimento)
+          return 'estabelecimento' in opcoes ? opcoes.estabelecimento : estabelecimento;
         return null;
       }),
       save: vi.fn(async (dados: object) => dados),
@@ -158,8 +191,13 @@ describe('AgendamentosService.cancel', () => {
       manager: managerEmail,
     } as unknown as DataSource;
     const enviarAgendamentoCancelado = vi.fn(async () => true);
-    const emailService = { enviarAgendamentoCancelado } as unknown as EmailService;
+    const enviarAgendamentoCanceladoPeloEstabelecimento = vi.fn(async () => true);
+    const emailService = {
+      enviarAgendamentoCancelado,
+      enviarAgendamentoCanceladoPeloEstabelecimento,
+    } as unknown as EmailService;
     const { criarParaAgendamento, notificacoesService } = montarNotificacoes();
+    const { avaliacoesClienteService } = montarAvaliacoes();
 
     return {
       service: new AgendamentosService(
@@ -167,23 +205,36 @@ describe('AgendamentosService.cancel', () => {
         emailService,
         {} as FidelidadeService,
         notificacoesService,
+        avaliacoesClienteService,
       ),
       manager,
       queryRunner,
       managerEmail,
       enviarAgendamentoCancelado,
+      enviarAgendamentoCanceladoPeloEstabelecimento,
       criarParaAgendamento,
     };
   }
 
-  function agendamentoCom(clienteId: string, status: StatusAgendamento) {
-    return { id: 'agend-1', clienteId, status };
+  function agendamentoCom(
+    clienteId: string,
+    status: StatusAgendamento,
+    dataHoraInicio = new Date('2030-10-21T10:00:00'),
+  ) {
+    return {
+      id: 'agend-1',
+      clienteId,
+      profissionalId: 'prof-1',
+      servicoId: 'serv-1',
+      status,
+      dataHoraInicio,
+    };
   }
 
   it('marca o agendamento como cancelado sem apagá-lo', async () => {
     const { service, manager, queryRunner } = montarCancelamento();
 
-    await service.cancel('usuario-1', 'agend-1');
+    await service.cancel('usuario-1', Role.CLIENTE, 'agend-1');
 
     expect(manager.save).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'agend-1', status: StatusAgendamento.CANCELADO }),
@@ -195,7 +246,7 @@ describe('AgendamentosService.cancel', () => {
   it('usa READ COMMITTED e trava o agendamento antes de qualquer outra leitura', async () => {
     const { service, manager, queryRunner } = montarCancelamento();
 
-    await service.cancel('usuario-1', 'agend-1');
+    await service.cancel('usuario-1', Role.CLIENTE, 'agend-1');
 
     expect(queryRunner.startTransaction).toHaveBeenCalledWith('READ COMMITTED');
     const [primeiraEntidade, primeiroFiltro] = manager.findOne.mock.calls[0] as unknown as [
@@ -206,10 +257,15 @@ describe('AgendamentosService.cancel', () => {
     expect(primeiroFiltro.lock.mode).toBe('pessimistic_write');
   });
 
-  it('envia o e-mail de cancelamento ao cliente depois do commit', async () => {
-    const { service, queryRunner, enviarAgendamentoCancelado } = montarCancelamento();
+  it('envia o e-mail de cancelamento ao cliente depois do commit quando cancelado pelo cliente', async () => {
+    const {
+      service,
+      queryRunner,
+      enviarAgendamentoCancelado,
+      enviarAgendamentoCanceladoPeloEstabelecimento,
+    } = montarCancelamento();
 
-    await service.cancel('usuario-1', 'agend-1');
+    await service.cancel('usuario-1', Role.CLIENTE, 'agend-1');
 
     expect(enviarAgendamentoCancelado).toHaveBeenCalledWith({
       destinatarioEmail: 'ana@email.com',
@@ -219,16 +275,71 @@ describe('AgendamentosService.cancel', () => {
       estabelecimentoNome: 'Barbearia Central',
       dataHoraInicio: new Date('2030-10-21T10:00:00'),
     });
+    expect(enviarAgendamentoCanceladoPeloEstabelecimento).not.toHaveBeenCalled();
     expect(queryRunner.commitTransaction.mock.invocationCallOrder[0]).toBeLessThan(
       enviarAgendamentoCancelado.mock.invocationCallOrder[0],
     );
+  });
+
+  it.each([
+    ['profissional', 'usuario-prof-1', Role.PROFISSIONAL],
+    ['gestor', 'usuario-gestor-1', Role.GESTOR],
+  ])(
+    'permite cancelamento pelo %s vinculado, envia o e-mail do estabelecimento e registra notificação',
+    async (_nome, usuarioId, role) => {
+      const {
+        service,
+        manager,
+        queryRunner,
+        enviarAgendamentoCancelado,
+        enviarAgendamentoCanceladoPeloEstabelecimento,
+        criarParaAgendamento,
+      } = montarCancelamento();
+
+      await service.cancel(usuarioId, role, 'agend-1');
+
+      expect(manager.save).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'agend-1', status: StatusAgendamento.CANCELADO }),
+      );
+      expect(queryRunner.commitTransaction).toHaveBeenCalled();
+      expect(enviarAgendamentoCancelado).not.toHaveBeenCalled();
+      expect(enviarAgendamentoCanceladoPeloEstabelecimento).toHaveBeenCalledWith({
+        destinatarioEmail: 'ana@email.com',
+        destinatarioNome: 'Ana',
+        servicoNome: 'Corte masculino',
+        profissionalNome: 'Carlos',
+        estabelecimentoNome: 'Barbearia Central',
+        estabelecimentoTelefone: '31999990000',
+        estabelecimentoEmail: 'contato@barbearia.com',
+        dataHoraInicio: new Date('2030-10-21T10:00:00'),
+      });
+      expect(criarParaAgendamento).toHaveBeenCalledWith('agend-1', 'agendamento_cancelado');
+    },
+  );
+
+  it('retorna 403 quando outro profissional tenta cancelar', async () => {
+    const { service, manager } = montarCancelamento();
+
+    await expect(service.cancel('outro-prof', Role.PROFISSIONAL, 'agend-1')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('retorna 403 quando outro gestor tenta cancelar', async () => {
+    const { service, manager } = montarCancelamento();
+
+    await expect(service.cancel('outro-gestor', Role.GESTOR, 'agend-1')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(manager.save).not.toHaveBeenCalled();
   });
 
   it('conclui o cancelamento mesmo se montar o e-mail falhar', async () => {
     const { service, managerEmail, queryRunner, enviarAgendamentoCancelado } = montarCancelamento();
     managerEmail.findOneOrFail.mockRejectedValue(new Error('banco fora do ar'));
 
-    await expect(service.cancel('usuario-1', 'agend-1')).resolves.toBeUndefined();
+    await expect(service.cancel('usuario-1', Role.CLIENTE, 'agend-1')).resolves.toBeUndefined();
 
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
     expect(enviarAgendamentoCancelado).not.toHaveBeenCalled();
@@ -238,7 +349,7 @@ describe('AgendamentosService.cancel', () => {
     const { service, queryRunner, criarParaAgendamento } = montarCancelamento();
     criarParaAgendamento.mockRejectedValue(new Error('banco fora do ar'));
 
-    await expect(service.cancel('usuario-1', 'agend-1')).resolves.toBeUndefined();
+    await expect(service.cancel('usuario-1', Role.CLIENTE, 'agend-1')).resolves.toBeUndefined();
 
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
     expect(criarParaAgendamento).toHaveBeenCalledWith('agend-1', 'agendamento_cancelado');
@@ -249,14 +360,16 @@ describe('AgendamentosService.cancel', () => {
       agendamento: agendamentoCom('cliente-1', StatusAgendamento.CANCELADO),
     });
 
-    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.cancel('usuario-1', Role.CLIENTE, 'agend-1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
     expect(enviarAgendamentoCancelado).not.toHaveBeenCalled();
   });
 
   it('retorna 404 quando o agendamento não existe', async () => {
     const { service, queryRunner } = montarCancelamento({ agendamento: null });
 
-    await expect(service.cancel('usuario-1', 'nao-existe')).rejects.toBeInstanceOf(
+    await expect(service.cancel('usuario-1', Role.CLIENTE, 'nao-existe')).rejects.toBeInstanceOf(
       NotFoundException,
     );
     expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
@@ -266,7 +379,9 @@ describe('AgendamentosService.cancel', () => {
   it('retorna 404 quando o usuário logado não tem cadastro de cliente', async () => {
     const { service, manager } = montarCancelamento({ cliente: null });
 
-    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.cancel('usuario-1', Role.CLIENTE, 'agend-1')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
     expect(manager.save).not.toHaveBeenCalled();
   });
 
@@ -275,26 +390,246 @@ describe('AgendamentosService.cancel', () => {
       agendamento: agendamentoCom('outro-cliente', StatusAgendamento.PENDENTE),
     });
 
-    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.cancel('usuario-1', Role.CLIENTE, 'agend-1')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
     expect(manager.save).not.toHaveBeenCalled();
   });
 
-  it('retorna 409 quando o agendamento já está cancelado', async () => {
+  it.each([
+    StatusAgendamento.CANCELADO,
+    StatusAgendamento.CONCLUIDO,
+    StatusAgendamento.NAO_COMPARECEU,
+  ])('retorna 409 quando o agendamento está com status %s', async (status) => {
     const { service, manager } = montarCancelamento({
-      agendamento: agendamentoCom('cliente-1', StatusAgendamento.CANCELADO),
+      agendamento: agendamentoCom('cliente-1', status),
     });
 
-    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.cancel('usuario-1', Role.CLIENTE, 'agend-1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
     expect(manager.save).not.toHaveBeenCalled();
   });
 
-  it('retorna 409 quando o agendamento já foi concluído', async () => {
-    const { service, manager } = montarCancelamento({
-      agendamento: agendamentoCom('cliente-1', StatusAgendamento.CONCLUIDO),
+  it.each([
+    ['no instante exato do início', AGORA],
+    ['depois do início', new Date('2030-10-20T07:30:00')],
+  ])('retorna 409 com mensagem específica quando o atendimento já começou (%s)', async (_cenario, dataHoraInicio) => {
+    const { service, manager, enviarAgendamentoCancelado } = montarCancelamento({
+      agendamento: agendamentoCom('cliente-1', StatusAgendamento.PENDENTE, dataHoraInicio),
     });
 
-    await expect(service.cancel('usuario-1', 'agend-1')).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.cancel('usuario-1', Role.CLIENTE, 'agend-1')).rejects.toThrow(
+      'Não é possível cancelar um atendimento que já começou.',
+    );
     expect(manager.save).not.toHaveBeenCalled();
+    expect(enviarAgendamentoCancelado).not.toHaveBeenCalled();
+  });
+});
+
+describe('AgendamentosService.marcarNaoCompareceu', () => {
+  const INICIO_BRASILIA = new Date('2030-10-21T10:00:00-03:00');
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2030-10-21T11:00:00-03:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function montarNaoCompareceu(
+    opcoes: {
+      agendamento?: object | null;
+      profissional?: object | null;
+      estabelecimento?: object | null;
+    } = {},
+  ) {
+    const agendamento =
+      'agendamento' in opcoes
+        ? opcoes.agendamento
+        : {
+            id: 'agend-1',
+            clienteId: 'cliente-1',
+            profissionalId: 'prof-1',
+            servicoId: 'serv-1',
+            dataHoraInicio: INICIO_BRASILIA,
+            status: StatusAgendamento.PENDENTE,
+          };
+    const manager = {
+      findOne: vi.fn(async (entidade: unknown) => {
+        if (entidade === Agendamento) return agendamento;
+        if (entidade === Profissional)
+          return 'profissional' in opcoes ? opcoes.profissional : profissional;
+        if (entidade === Estabelecimento)
+          return 'estabelecimento' in opcoes ? opcoes.estabelecimento : estabelecimento;
+        return null;
+      }),
+      save: vi.fn(async (dados: object) => dados),
+    };
+    const queryRunner = {
+      connect: vi.fn(),
+      startTransaction: vi.fn(),
+      commitTransaction: vi.fn(),
+      rollbackTransaction: vi.fn(),
+      release: vi.fn(),
+      manager,
+    };
+    const dataSource = {
+      createQueryRunner: () => queryRunner,
+      manager: montarManagerEmail(),
+    } as unknown as DataSource;
+    const emailService = {
+      enviarAgendamentoCancelado: vi.fn(async () => true),
+      enviarAgendamentoCanceladoPeloEstabelecimento: vi.fn(async () => true),
+    } as unknown as EmailService;
+    const { criarParaAgendamento, notificacoesService } = montarNotificacoes();
+    const { removerPorAgendamento, avaliacoesClienteService } = montarAvaliacoes();
+
+    return {
+      service: new AgendamentosService(
+        dataSource,
+        emailService,
+        {} as FidelidadeService,
+        notificacoesService,
+        avaliacoesClienteService,
+      ),
+      manager,
+      queryRunner,
+      emailService,
+      criarParaAgendamento,
+      removerPorAgendamento,
+    };
+  }
+
+  it.each([
+    ['profissional', 'usuario-prof-1', Role.PROFISSIONAL, StatusAgendamento.PENDENTE],
+    ['gestor', 'usuario-gestor-1', Role.GESTOR, StatusAgendamento.CONCLUIDO],
+  ])(
+    'marca NAO_COMPARECEU pelo %s (status %s), apaga avaliação após o commit e não avisa o cliente',
+    async (_nome, usuarioId, role, statusInicial) => {
+      const {
+        service,
+        manager,
+        queryRunner,
+        emailService,
+        criarParaAgendamento,
+        removerPorAgendamento,
+      } = montarNaoCompareceu({
+        agendamento: {
+          id: 'agend-1',
+          clienteId: 'cliente-1',
+          profissionalId: 'prof-1',
+          servicoId: 'serv-1',
+          dataHoraInicio: INICIO_BRASILIA,
+          status: statusInicial,
+        },
+      });
+
+      await service.marcarNaoCompareceu(usuarioId, role, 'agend-1');
+
+      expect(queryRunner.startTransaction).toHaveBeenCalledWith('READ COMMITTED');
+      const [primeiraEntidade, primeiroFiltro] = manager.findOne.mock.calls[0] as unknown as [
+        unknown,
+        { lock: { mode: string } },
+      ];
+      expect(primeiraEntidade).toBe(Agendamento);
+      expect(primeiroFiltro.lock.mode).toBe('pessimistic_write');
+      expect(manager.save).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'agend-1', status: StatusAgendamento.NAO_COMPARECEU }),
+      );
+      expect(queryRunner.commitTransaction.mock.invocationCallOrder[0]).toBeLessThan(
+        removerPorAgendamento.mock.invocationCallOrder[0],
+      );
+      expect(removerPorAgendamento).toHaveBeenCalledWith('agend-1');
+      expect(emailService.enviarAgendamentoCancelado).not.toHaveBeenCalled();
+      expect(emailService.enviarAgendamentoCanceladoPeloEstabelecimento).not.toHaveBeenCalled();
+      expect(criarParaAgendamento).not.toHaveBeenCalled();
+    },
+  );
+
+  it('mantém NAO_COMPARECEU e registra no log quando a exclusão no MongoDB falha', async () => {
+    const loggerError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const { service, queryRunner, removerPorAgendamento } = montarNaoCompareceu();
+    removerPorAgendamento.mockRejectedValueOnce(new Error('Mongo fora do ar'));
+
+    await expect(
+      service.marcarNaoCompareceu('usuario-prof-1', Role.PROFISSIONAL, 'agend-1'),
+    ).resolves.toBeUndefined();
+
+    expect(queryRunner.commitTransaction).toHaveBeenCalled();
+    expect(loggerError).toHaveBeenCalledWith(expect.stringContaining('Mongo fora do ar'));
+  });
+
+  it('permite no instante exato do início e às 23:59:59 de Brasília do mesmo dia', async () => {
+    vi.setSystemTime(new Date('2030-10-21T10:00:00-03:00'));
+    await expect(
+      montarNaoCompareceu().service.marcarNaoCompareceu('usuario-prof-1', Role.PROFISSIONAL, 'agend-1'),
+    ).resolves.toBeUndefined();
+
+    vi.setSystemTime(new Date('2030-10-21T23:59:59-03:00'));
+    await expect(
+      montarNaoCompareceu().service.marcarNaoCompareceu('usuario-prof-1', Role.PROFISSIONAL, 'agend-1'),
+    ).resolves.toBeUndefined();
+  });
+
+  it.each([
+    ['antes do início', new Date('2030-10-21T09:59:59-03:00')],
+    ['à meia-noite do dia seguinte em Brasília', new Date('2030-10-22T00:00:00-03:00')],
+  ])('retorna 409 fora do prazo (%s) sem apagar avaliação', async (_cenario, instante) => {
+    vi.setSystemTime(instante);
+    const { service, manager, removerPorAgendamento } = montarNaoCompareceu();
+
+    await expect(
+      service.marcarNaoCompareceu('usuario-prof-1', Role.PROFISSIONAL, 'agend-1'),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(manager.save).not.toHaveBeenCalled();
+    expect(removerPorAgendamento).not.toHaveBeenCalled();
+  });
+
+  it.each([StatusAgendamento.CANCELADO, StatusAgendamento.NAO_COMPARECEU])(
+    'retorna 409 quando o status é %s',
+    async (status) => {
+      const { service, manager, removerPorAgendamento } = montarNaoCompareceu({
+        agendamento: {
+          id: 'agend-1',
+          clienteId: 'cliente-1',
+          profissionalId: 'prof-1',
+          servicoId: 'serv-1',
+          dataHoraInicio: INICIO_BRASILIA,
+          status,
+        },
+      });
+
+      await expect(
+        service.marcarNaoCompareceu('usuario-prof-1', Role.PROFISSIONAL, 'agend-1'),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(manager.save).not.toHaveBeenCalled();
+      expect(removerPorAgendamento).not.toHaveBeenCalled();
+    },
+  );
+
+  it('retorna 403 para cliente, profissional sem vínculo ou gestor de outro estabelecimento', async () => {
+    await expect(
+      montarNaoCompareceu().service.marcarNaoCompareceu('usuario-1', Role.CLIENTE, 'agend-1'),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(
+      montarNaoCompareceu().service.marcarNaoCompareceu('outro-prof', Role.PROFISSIONAL, 'agend-1'),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(
+      montarNaoCompareceu().service.marcarNaoCompareceu('outro-gestor', Role.GESTOR, 'agend-1'),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('retorna 404 quando o agendamento não existe', async () => {
+    const { service, queryRunner } = montarNaoCompareceu({ agendamento: null });
+
+    await expect(
+      service.marcarNaoCompareceu('usuario-prof-1', Role.PROFISSIONAL, 'nao-existe'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
   });
 });
 
@@ -580,6 +915,7 @@ describe('AgendamentosService.concluirAgendamentosVencidos', () => {
       { enviarAgendamentoConcluido } as unknown as EmailService,
       { creditarPontosNaTransacao } as unknown as FidelidadeService,
       montarNotificacoes().notificacoesService,
+      montarAvaliacoes().avaliacoesClienteService,
     );
 
     await service.concluirAgendamentosVencidos();
@@ -700,6 +1036,7 @@ describe('AgendamentosService.processarConcluidosDoFimDoDia', () => {
         emailService,
         fidelidadeService as unknown as FidelidadeService,
         montarNotificacoes().notificacoesService,
+        montarAvaliacoes().avaliacoesClienteService,
       ),
     };
   }

@@ -97,6 +97,7 @@ export function agendamentosMock() {
   const email = {
     enviarAgendamentoCriado: vi.fn(async () => true),
     enviarAgendamentoCancelado: vi.fn(async () => true),
+    enviarAgendamentoCanceladoPeloEstabelecimento: vi.fn(async () => true),
   };
   const fidelidadeRepository = {
     findOne: vi.fn(async (opcoes: object) => manager.findOne(ClienteEstabelecimento, opcoes)),

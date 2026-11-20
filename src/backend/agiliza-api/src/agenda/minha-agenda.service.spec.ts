@@ -7,7 +7,14 @@ import { BloqueioAgenda } from './entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from './entities/disponibilidade-profissional.entity.js';
 
 describe('MinhaAgendaService', () => {
-  const manager = { findOne: vi.fn(), find: vi.fn(), delete: vi.fn(), create: vi.fn(), save: vi.fn() };
+  const manager = {
+    findOne: vi.fn(),
+    findOneBy: vi.fn(),
+    find: vi.fn(),
+    delete: vi.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+  };
   const runner = {
     connect: vi.fn(), startTransaction: vi.fn(), commitTransaction: vi.fn(), rollbackTransaction: vi.fn(), release: vi.fn(),
     manager: { findOneOrFail: vi.fn(), find: vi.fn(), save: vi.fn(), create: vi.fn() },
@@ -20,8 +27,13 @@ describe('MinhaAgendaService', () => {
     vi.clearAllMocks();
     manager.findOne.mockImplementation(async (entidade) =>
       entidade === Estabelecimento
-        ? { id: 'estabelecimento-1', horarioAbertura: '08:00:00', horarioFechamento: '19:00:00' }
+        ? { id: 'estabelecimento-1', horarioAbertura: '08:00:00', horarioFechamento: '19:00:00', fidelidade: true }
         : { id: profissionalId, estabelecimentoId: 'estabelecimento-1' });
+    manager.findOneBy.mockResolvedValue({
+      id: 'estabelecimento-1',
+      gestorId: 'gestor-1',
+      fidelidade: true,
+    });
     manager.find.mockResolvedValue([]);
     manager.create.mockImplementation((_entidade, dados) => dados);
     manager.save.mockImplementation(async (dados) => ({ ...dados, id: 'disponibilidade-1' }));
@@ -37,7 +49,7 @@ describe('MinhaAgendaService', () => {
       if (entidade === BloqueioAgenda) return [];
       if (entidade === Agendamento) return [{
         id: 'agendamento-1', dataHoraInicio: new Date('2030-10-21T09:00:00'),
-        dataHoraFim: new Date('2030-10-21T09:30:00'), status: 1,
+        dataHoraFim: new Date('2030-10-21T09:30:00'), status: 0,
         cliente: { usuario: { nome: 'Ana', email: 'privado@example.com', senha: 'segredo' } },
         servico: { nome: 'Corte', preco: 5000 },
       }];
@@ -48,8 +60,24 @@ describe('MinhaAgendaService', () => {
     expect(manager.find).toHaveBeenCalledWith(Agendamento, expect.objectContaining({
       where: expect.objectContaining({ profissionalId }),
     }));
-    expect(resposta.agendamentos).toEqual([expect.objectContaining({ cliente: 'Ana', servico: 'Corte' })]);
+    expect(resposta.fidelidade).toBe(true);
+    expect(resposta.agendamentos).toEqual([expect.objectContaining({ cliente: 'Ana', servico: 'Corte', status: 0 })]);
     expect(JSON.stringify(resposta)).not.toMatch(/senha|email|preco|segredo/);
+  });
+
+  it('consulta a agenda do profissional pelo gestor devolvendo status e fidelidade', async () => {
+    manager.find.mockImplementation((entidade) => {
+      if (entidade === Agendamento) return [{
+        id: 'agendamento-1', dataHoraInicio: new Date('2030-10-21T09:00:00'),
+        dataHoraFim: new Date('2030-10-21T09:30:00'), status: 2,
+        cliente: { usuario: { nome: 'Ana' } },
+        servico: { nome: 'Corte' },
+      }];
+      return [];
+    });
+    const resposta = await service.consultarDoGestor('gestor-1', profissionalId, '2030-10-21');
+    expect(resposta.fidelidade).toBe(true);
+    expect(resposta.agendamentos).toEqual([expect.objectContaining({ id: 'agendamento-1', status: 2 })]);
   });
 
   it('não retorna a agenda de outro profissional se não existe vínculo com o token', async () => {

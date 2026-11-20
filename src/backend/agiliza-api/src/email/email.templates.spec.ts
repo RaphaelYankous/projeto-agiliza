@@ -1,8 +1,10 @@
 import {
   montarEmailAgendamentoCancelado,
+  montarEmailAgendamentoCanceladoPeloEstabelecimento,
   montarEmailAgendamentoConcluido,
   montarEmailAgendamentoCriado,
   type DadosEmailAgendamento,
+  type DadosEmailAgendamentoCanceladoPeloEstabelecimento,
   type DadosEmailAgendamentoConcluido,
 } from './email.templates.js';
 
@@ -47,6 +49,26 @@ describe('email.templates', () => {
     expect(cancelado.texto).toContain('foi cancelado');
     expect(cancelado.texto).not.toBe(criado.texto);
     expect(cancelado.texto).toContain('Barbearia Central');
+  });
+
+  it('monta o e-mail de cancelamento pelo estabelecimento com contato e escape HTML', () => {
+    const dadosEstabelecimento: DadosEmailAgendamentoCanceladoPeloEstabelecimento = {
+      ...dados,
+      estabelecimentoNome: 'Salão "A&B"',
+      estabelecimentoTelefone: '31999990000',
+      estabelecimentoEmail: 'contato@barbearia.com',
+    };
+    const email = montarEmailAgendamentoCanceladoPeloEstabelecimento(dadosEstabelecimento);
+
+    expect(email.assunto).toBe('Agendamento cancelado pelo estabelecimento - Agiliza');
+    expect(email.texto).toContain('Seu agendamento de Corte Degradê em');
+    expect(email.texto).toContain('foi cancelado pelo estabelecimento.');
+    expect(email.texto).toContain('10:00');
+    expect(email.texto).toContain('31999990000');
+    expect(email.texto).toContain('contato@barbearia.com');
+    expect(email.html).toContain('Salão &quot;A&amp;B&quot;');
+    expect(email.html).toContain('<strong>Telefone:</strong> 31999990000');
+    expect(email.html).toContain('<strong>E-mail:</strong> contato@barbearia.com');
   });
 
   it('escapa HTML nos nomes para não injetar marcação no e-mail', () => {
