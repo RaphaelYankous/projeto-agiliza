@@ -145,7 +145,7 @@ Como os interceptadores existem desde a carga do módulo, até a primeira chamad
 
 ## 4.1. Suíte de Testes Mobile
 
-- **Ferramenta de Teste Utilizada**: `Jest` (preset `jest-expo`) e `React Native Testing Library`. A API é simulada com `jest.mock`.
+- **Ferramenta de Teste Utilizada**: `Jest` (preset `jest-expo`) e `React Native Testing Library`. A API é simulada com `jest.mock`. Os testes rodam com o React Compiler ligado, como o app (`jest.config.js`).
 - **Comando de Execução**: `npm test`, na pasta `src/mobile/agiliza`.
 
 ### Tabela de Cobertura de Testes Mobile:
