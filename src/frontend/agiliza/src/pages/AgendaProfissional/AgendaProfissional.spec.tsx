@@ -4,26 +4,33 @@ import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgendaDoDia } from '../../services/agendaProfissionalService'
+import { STATUS_AGENDAMENTO, type StatusAgendamento } from '../../services/agendamentosService'
 import { renderizarComRotas } from '../../test/renderizar'
 import { API, servidor } from '../../test/servidor'
 import { AgendaProfissional } from './AgendaProfissional'
 
 const HOJE = '2026-11-09'
 
-function agendaPadrao(data = HOJE): AgendaDoDia {
+function agendaPadrao(
+  data = HOJE,
+  opcoes: { status?: StatusAgendamento; fidelidade?: boolean; semAgendamentos?: boolean } = {},
+): AgendaDoDia {
   return {
     data,
+    fidelidade: opcoes.fidelidade ?? true,
     disponibilidades: [{ horaInicio: '09:00:00', horaFim: '12:00:00' }],
-    agendamentos: [
-      {
-        id: 'a1',
-        horaInicio: new Date(2026, 10, 9, 9, 30).toISOString(),
-        horaFim: new Date(2026, 10, 9, 10, 30).toISOString(),
-        cliente: 'Ana',
-        servico: 'Corte',
-        status: 1,
-      },
-    ],
+    agendamentos: opcoes.semAgendamentos
+      ? []
+      : [
+          {
+            id: 'a1',
+            horaInicio: new Date(2026, 10, 9, 9, 30).toISOString(),
+            horaFim: new Date(2026, 10, 9, 10, 30).toISOString(),
+            cliente: 'Ana',
+            servico: 'Corte',
+            status: opcoes.status ?? STATUS_AGENDAMENTO.PENDENTE,
+          },
+        ],
     bloqueios: [{ id: 'b1', data, horaInicio: '10:30:00', horaFim: '11:00:00', motivo: 'almoço' }],
   }
 }
@@ -112,7 +119,7 @@ describe('Agenda do profissional', () => {
     await vi.waitFor(() => expect(removido).toBe('b1'))
   })
 
-  it('mostra o atendimento agendado sem opção de bloqueio', async () => {
+  it('mostra o atendimento agendado com status e opção de cancelar antes do início', async () => {
     responderAgenda()
     renderizar()
 
@@ -121,9 +128,91 @@ describe('Agenda do profissional', () => {
     const dialogo = screen.getByRole('dialog', { name: 'Atendimento agendado' })
     expect(dialogo).toHaveTextContent('09:30–10:30 · 09/11/2026')
     expect(dialogo).toHaveTextContent('Ana · Corte')
+    expect(within(dialogo).getByText('Pendente')).toBeInTheDocument()
+    expect(within(dialogo).getByRole('button', { name: 'Cancelar agendamento' })).toBeInTheDocument()
     expect(within(dialogo).queryByRole('button', { name: /bloqueio/ })).not.toBeInTheDocument()
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Fechar' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('cancela um agendamento após confirmação, recarrega a agenda e libera o horário', async () => {
+    let cancelado = false
+    responderAgenda((data) => agendaPadrao(data, { semAgendamentos: cancelado }))
+    servidor.use(
+      http.delete(`${API}/agendamentos/:id`, ({ params }) => {
+        expect(params.id).toBe('a1')
+        cancelado = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderizar()
+
+    await userEvent.click(await screen.findByRole('button', { name: /Ana, Corte/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar agendamento' }))
+
+    const confirmacao = screen.getByRole('dialog', { name: 'Cancelar agendamento' })
+    expect(confirmacao).toHaveTextContent('Ana')
+    expect(confirmacao).toHaveTextContent('Corte')
+    expect(confirmacao).toHaveTextContent('09/11/2026')
+    expect(confirmacao).toHaveTextContent('09:30–10:30')
+
+    await userEvent.click(within(confirmacao).getByRole('button', { name: 'Confirmar cancelamento' }))
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const grade = await screen.findByLabelText('Horários do dia')
+    expect(within(grade).queryByRole('button', { name: /Ana, Corte/ })).not.toBeInTheDocument()
+    expect(within(grade).getByRole('button', { name: '09:30 a 10:00: Livre, bloquear horário' })).toBeInTheDocument()
+  })
+
+  it('permite marcar "Não compareceu" após o início com aviso de fidelidade e recarrega a agenda', async () => {
+    vi.setSystemTime(new Date(2026, 10, 9, 10, 0))
+    let statusAtual: StatusAgendamento = STATUS_AGENDAMENTO.CONCLUIDO
+    responderAgenda((data) => agendaPadrao(data, { status: statusAtual, fidelidade: true }))
+    servidor.use(
+      http.post(`${API}/agendamentos/:id/nao-compareceu`, ({ params }) => {
+        expect(params.id).toBe('a1')
+        statusAtual = STATUS_AGENDAMENTO.NAO_COMPARECEU
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderizar()
+
+    await userEvent.click(await screen.findByRole('button', { name: /Ana, Corte/ }))
+    const detalhe = screen.getByRole('dialog', { name: 'Atendimento agendado' })
+    expect(within(detalhe).getByText('Concluído')).toBeInTheDocument()
+    expect(within(detalhe).queryByRole('button', { name: 'Cancelar agendamento' })).not.toBeInTheDocument()
+
+    await userEvent.click(within(detalhe).getByRole('button', { name: 'Não compareceu' }))
+    const confirmacao = screen.getByRole('dialog', { name: 'Marcar como não compareceu' })
+    expect(confirmacao).toHaveTextContent('não vai receber os pontos')
+    expect(confirmacao).toHaveTextContent('avaliação')
+
+    await userEvent.click(within(confirmacao).getByRole('button', { name: 'Confirmar não compareceu' }))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await userEvent.click(await screen.findByRole('button', { name: /Ana, Corte/ }))
+    const detalheAtualizado = screen.getByRole('dialog', { name: 'Atendimento agendado' })
+    expect(within(detalheAtualizado).getByText('Não compareceu')).toBeInTheDocument()
+    expect(within(detalheAtualizado).queryByRole('button', { name: 'Não compareceu' })).not.toBeInTheDocument()
+  })
+
+  it('exibe erro da API ao cancelar sem fechar a agenda', async () => {
+    responderAgenda()
+    servidor.use(
+      http.delete(`${API}/agendamentos/:id`, () =>
+        HttpResponse.json({ message: 'Não é possível cancelar um atendimento que já começou.' }, { status: 409 }),
+      ),
+    )
+    renderizar()
+
+    await userEvent.click(await screen.findByRole('button', { name: /Ana, Corte/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar agendamento' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar cancelamento' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não é possível cancelar um atendimento que já começou.',
+    )
+    expect(screen.getByLabelText('Horários do dia')).toBeInTheDocument()
   })
 
   it('avisa quando o horário foi ocupado antes de confirmar o bloqueio', async () => {

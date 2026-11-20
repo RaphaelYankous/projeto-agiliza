@@ -42,7 +42,7 @@ export function MeusAgendamentos() {
   const { estado, atualizarStatus } = useMeusAgendamentos()
   const { estado: estadoAvaliacoes } = useMinhasAvaliacoes()
   const [aba, setAba] = useState<Aba>('proximos')
-  const [agora] = useState(() => Date.now())
+  const [agora] = useState(() => new Date())
   const [paraCancelar, setParaCancelar] = useState<AgendamentoDoCliente>()
   const [cancelando, setCancelando] = useState(false)
   const [erroCancelamento, setErroCancelamento] = useState<string>()
@@ -82,7 +82,7 @@ export function MeusAgendamentos() {
 
   const agendamentos = estado.status === 'pronto' ? estado.agendamentos : []
   const ehProximo = (agendamento: AgendamentoDoCliente) =>
-    podeCancelar(agendamento.status) && inicioEmMs(agendamento) > agora
+    podeCancelar(agendamento.status, agendamento.dataHoraInicio, agora)
   const exibidos =
     aba === 'proximos'
       ? agendamentos.filter(ehProximo).sort((a, b) => inicioEmMs(a) - inicioEmMs(b))

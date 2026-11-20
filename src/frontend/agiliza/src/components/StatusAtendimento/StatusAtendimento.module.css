@@ -1,0 +1,31 @@
+.selo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pendente {
+  background-color: var(--color-coral-light);
+  color: var(--color-navy);
+}
+
+.concluido {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.cancelado {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.naoCompareceu {
+  background-color: var(--color-neutral-200);
+  color: var(--color-text-muted);
+}

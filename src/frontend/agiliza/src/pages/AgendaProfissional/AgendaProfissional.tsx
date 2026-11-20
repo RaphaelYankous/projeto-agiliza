@@ -5,8 +5,14 @@ import {
   consultarMinhaAgenda, criarBloqueio, removerBloqueio,
   type AgendaDoDia, type Agendamento, type Bloqueio,
 } from '../../services/agendaProfissionalService'
+import {
+  BotoesAcaoAtendimento,
+  ModalConfirmacaoAtendimento,
+  type TipoAcaoAtendimento,
+} from '../../components/AcoesAtendimento'
 import { Icone } from '../../components/Icone'
 import { Modal } from '../../components/Modal'
+import { StatusAtendimento } from '../../components/StatusAtendimento'
 import styles from './AgendaProfissional.module.css'
 
 type Horario = { inicio: number; fim: number; tipo: 'livre' | 'agendado' | 'bloqueado'; agendamento?: Agendamento; bloqueio?: Bloqueio }
@@ -88,6 +94,10 @@ export function AgendaProfissional() {
   const [erro, setErro] = useState('')
   const [erroOperacao, setErroOperacao] = useState('')
   const [selecionado, setSelecionado] = useState<Horario | null>(null)
+  const [acaoPendente, setAcaoPendente] = useState<{
+    acao: TipoAcaoAtendimento
+    agendamento: Agendamento
+  } | null>(null)
   const [motivo, setMotivo] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [atualizacao, setAtualizacao] = useState(0)
@@ -121,6 +131,7 @@ export function AgendaProfissional() {
     setDia(proximo)
     setAgenda(null)
     setSelecionado(null)
+    setAcaoPendente(null)
     setCarregando(true)
     setErro('')
     setErroOperacao('')
@@ -209,7 +220,10 @@ export function AgendaProfissional() {
         titulo={selecionado.tipo === 'livre' ? 'Bloquear horário' : selecionado.tipo === 'bloqueado' ? 'Horário bloqueado' : 'Atendimento agendado'}
         aoFechar={() => setSelecionado(null)}
       >
-        <p>{hora(selecionado.inicio)}–{hora(selecionado.fim)} · {new Intl.DateTimeFormat('pt-BR').format(new Date(`${dia}T12:00:00`))}</p>
+        <div className={styles.detalheTopo}>
+          <p>{hora(selecionado.inicio)}–{hora(selecionado.fim)} · {new Intl.DateTimeFormat('pt-BR').format(new Date(`${dia}T12:00:00`))}</p>
+          {selecionado.agendamento && <StatusAtendimento status={selecionado.agendamento.status} />}
+        </div>
         {selecionado.agendamento && <p>{selecionado.agendamento.cliente} · {selecionado.agendamento.servico}</p>}
         {selecionado.bloqueio?.motivo && <p>Motivo: {selecionado.bloqueio.motivo}</p>}
         {selecionado.tipo === 'livre' && <label className={styles.campo}>Motivo (opcional)
@@ -217,11 +231,36 @@ export function AgendaProfissional() {
         </label>}
         <div className={styles.acoes}>
           <button type="button" autoFocus onClick={() => setSelecionado(null)} disabled={salvando}>Fechar</button>
+          {selecionado.tipo === 'agendado' && selecionado.agendamento && (
+            <BotoesAcaoAtendimento
+              agendamento={selecionado.agendamento}
+              aoEscolherAcao={(acao, agendamento) => {
+                setSelecionado(null)
+                setAcaoPendente({ acao, agendamento })
+              }}
+            />
+          )}
           {selecionado.tipo !== 'agendado' && <button type="button" className={styles.confirmar} onClick={() => void confirmar()} disabled={salvando}>
             {salvando ? 'Aguarde...' : selecionado.tipo === 'livre' ? 'Confirmar bloqueio' : 'Remover bloqueio'}
           </button>}
         </div>
       </Modal>}
+
+      {acaoPendente && (
+        <ModalConfirmacaoAtendimento
+          acao={acaoPendente.acao}
+          agendamento={acaoPendente.agendamento}
+          data={dia}
+          temFidelidade={Boolean(agenda?.fidelidade)}
+          aoFechar={() => setAcaoPendente(null)}
+          aoConcluir={() => {
+            setAcaoPendente(null)
+            setErroOperacao('')
+            setCarregando(true)
+            setAtualizacao((valor) => valor + 1)
+          }}
+        />
+      )}
     </section>
   )
 }
