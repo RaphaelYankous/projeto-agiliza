@@ -8,6 +8,7 @@ type Variante = 'erro' | 'sucesso' | 'atencao' | 'informacao'
 type AlertaProps = {
   variante: Variante
   children: ReactNode
+  icone?: NomeIcone
 }
 
 const ICONES: Partial<Record<Variante, NomeIcone>> = {
@@ -15,8 +16,8 @@ const ICONES: Partial<Record<Variante, NomeIcone>> = {
   informacao: 'informacao',
 }
 
-export function Alerta({ variante, children }: AlertaProps) {
-  const icone = ICONES[variante]
+export function Alerta({ variante, children, icone: iconeEscolhido }: AlertaProps) {
+  const icone = iconeEscolhido ?? ICONES[variante]
 
   return (
     <View

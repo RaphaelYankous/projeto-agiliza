@@ -53,6 +53,7 @@ src/
 │   └── (logado)/    # Telas que exigem login
 ├── contexts/   # Estado compartilhado entre as telas, como a sessão do usuário (AuthProvider e useAuth)
 ├── components/ # Componentes reutilizáveis (campo de texto, botão, alerta, ícone, layout das telas sem login)
+├── hooks/      # Hooks compartilhados entre telas, como a carga com recarga ao ganhar foco e ao puxar a lista
 ├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado
 ├── services/   # Comunicação com a API (axios), leitura do token e armazenamento do token no aparelho
 ├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos e raios, iguais aos do web

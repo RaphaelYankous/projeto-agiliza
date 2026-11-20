@@ -42,4 +42,15 @@ describe('Alerta', () => {
 
     expect(screen.queryByTestId(/^icone-/, { includeHiddenElements: true })).not.toBeOnTheScreen()
   })
+
+  it('troca o ícone padrão da variante pelo ícone escolhido', async () => {
+    await render(
+      <Alerta variante="atencao" icone="relogio">
+        Sem horários cadastrados.
+      </Alerta>,
+    )
+
+    expect(screen.getByTestId('icone-relogio', { includeHiddenElements: true })).toBeOnTheScreen()
+    expect(screen.queryByTestId('icone-atencao', { includeHiddenElements: true })).not.toBeOnTheScreen()
+  })
 })

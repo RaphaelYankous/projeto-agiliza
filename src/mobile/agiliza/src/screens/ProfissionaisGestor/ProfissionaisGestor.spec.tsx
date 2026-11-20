@@ -1,0 +1,345 @@
+import { act, renderRouter, screen } from 'expo-router/testing-library'
+import { router } from 'expo-router'
+import { Text } from 'react-native'
+import Profissionais from '@/app/(logado)/gestor/profissionais'
+import { LayoutStacks } from '@/navigation/LayoutStacks'
+import {
+  buscarMeuEstabelecimento,
+  listarServicos,
+  type MeuEstabelecimento,
+  type Servico,
+} from '@/services/estabelecimentoService'
+import { listarProfissionais, type ProfissionalDaLista } from '@/services/profissionaisService'
+
+jest.mock('@/services/estabelecimentoService', () => ({
+  buscarMeuEstabelecimento: jest.fn(),
+  listarServicos: jest.fn(),
+}))
+
+jest.mock('@/services/profissionaisService', () => ({
+  listarProfissionais: jest.fn(),
+}))
+
+const buscarEstabelecimentoMock = jest.mocked(buscarMeuEstabelecimento)
+const listarServicosMock = jest.mocked(listarServicos)
+const listarProfissionaisMock = jest.mocked(listarProfissionais)
+
+const ERRO_CARGA = 'Não foi possível carregar os profissionais agora. Tente novamente em instantes.'
+const AVISO_SEM_SERVICOS =
+  'Cadastre um serviço antes de cadastrar um profissional. Cada profissional atende pelo menos um serviço do estabelecimento.'
+const AVISO_SEM_HORARIOS =
+  'Sem horários cadastrados. Enquanto não tiver horário, este profissional não aparece para os clientes.'
+const SUBTITULO = 'Gerencie a equipe do seu estabelecimento.'
+const VAZIO = 'Nenhum profissional cadastrado'
+const CONVITE = 'Cadastre o primeiro profissional da sua equipe.'
+
+const ESTABELECIMENTO: MeuEstabelecimento = { id: 'est-1', fidelidade: true }
+const SERVICOS: Servico[] = [{ id: 'srv-1', nome: 'Corte feminino', preco: 8000 }]
+
+const CARLA: ProfissionalDaLista = {
+  id: 'prof-1',
+  nome: 'Carla',
+  sobrenome: 'Mendes',
+  email: 'carla.mendes@email.com',
+  foto: 'data:image/jpeg;base64,AAAA',
+  servicos: [
+    { id: 'srv-1', nome: 'Corte feminino' },
+    { id: 'srv-2', nome: 'Escova' },
+    { id: 'srv-3', nome: 'Coloração' },
+    { id: 'srv-4', nome: 'Hidratação' },
+    { id: 'srv-5', nome: 'Manicure' },
+  ],
+  temHorarios: true,
+}
+const RAFAEL: ProfissionalDaLista = {
+  id: 'prof-2',
+  nome: 'Rafael',
+  sobrenome: 'Souza',
+  email: 'rafael.souza@email.com',
+  foto: null,
+  servicos: [
+    { id: 'srv-6', nome: 'Corte masculino' },
+    { id: 'srv-7', nome: 'Barba' },
+  ],
+  temHorarios: false,
+}
+
+function responder({
+  estabelecimento = ESTABELECIMENTO as MeuEstabelecimento | null,
+  servicos = SERVICOS,
+  profissionais = [CARLA, RAFAEL],
+} = {}) {
+  buscarEstabelecimentoMock.mockResolvedValue(estabelecimento)
+  listarServicosMock.mockResolvedValue(servicos)
+  listarProfissionaisMock.mockResolvedValue(profissionais)
+}
+
+function falhar() {
+  buscarEstabelecimentoMock.mockRejectedValue(new Error('falhou'))
+}
+
+async function abrir() {
+  return renderRouter(
+    {
+      'gestor/_layout': LayoutStacks,
+      'gestor/(tabs)/_layout': () => <Text>Abas</Text>,
+      'gestor/profissionais/index': Profissionais,
+      'gestor/premios/novo': () => <Text>Outra tela</Text>,
+    },
+    { initialUrl: '/gestor/profissionais' },
+  )
+}
+
+async function abrirCarregado() {
+  const rotas = await abrir()
+  await screen.findByRole('button', { name: 'Cadastrar profissional' })
+  return rotas
+}
+
+async function puxarParaAtualizar() {
+  const lista = screen.getByTestId('lista-profissionais')
+  await act(async () => {
+    lista.props.refreshControl.props.onRefresh()
+  })
+}
+
+function textosNaOrdem(padrao: RegExp) {
+  return screen.getAllByText(padrao).map((elemento) => String(elemento.props.children))
+}
+
+function tituloDaPilha() {
+  const cabecalhos = screen.container.queryAll((elemento) => elemento.type === 'RNSScreenStackHeaderConfig')
+  return cabecalhos.at(-1)?.props.title
+}
+
+describe('ProfissionaisGestor', () => {
+  beforeEach(() => {
+    buscarEstabelecimentoMock.mockReset()
+    listarServicosMock.mockReset()
+    listarProfissionaisMock.mockReset()
+  })
+
+  it('mostra só o indicador de carregamento enquanto a primeira carga não termina', async () => {
+    buscarEstabelecimentoMock.mockReturnValue(new Promise(() => {}))
+
+    await abrir()
+
+    expect(screen.getByLabelText('Carregando profissionais')).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Cadastrar profissional' })).not.toBeOnTheScreen()
+    expect(screen.queryByRole('summary')).not.toBeOnTheScreen()
+    expect(screen.queryByText(SUBTITULO)).not.toBeOnTheScreen()
+  })
+
+  it('busca os profissionais e os serviços do estabelecimento do gestor', async () => {
+    responder()
+
+    await abrirCarregado()
+
+    expect(listarProfissionaisMock).toHaveBeenCalledWith('est-1')
+    expect(listarServicosMock).toHaveBeenCalledWith('est-1')
+  })
+
+  it('mostra os profissionais na ordem da API, com nome completo e e-mail', async () => {
+    responder({ profissionais: [RAFAEL, CARLA] })
+
+    await abrirCarregado()
+
+    const nomes = screen.getAllByText(/^(Carla Mendes|Rafael Souza)$/).map((elemento) => elemento.props.children)
+    expect(nomes).toEqual(['Rafael Souza', 'Carla Mendes'])
+    expect(screen.getByText('carla.mendes@email.com')).toBeOnTheScreen()
+    expect(screen.getByText('rafael.souza@email.com')).toBeOnTheScreen()
+  })
+
+  it('mostra a foto do profissional e o ícone de pessoa para quem não tem foto', async () => {
+    responder()
+
+    await abrirCarregado()
+
+    expect(screen.getByLabelText('Foto de Carla Mendes')).toBeOnTheScreen()
+    expect(screen.queryByLabelText('Foto de Rafael Souza')).not.toBeOnTheScreen()
+    expect(screen.getAllByTestId('profissional-sem-foto')).toHaveLength(1)
+  })
+
+  it('mostra até 3 serviços e o +N com a quantidade dos demais', async () => {
+    responder()
+
+    await abrirCarregado()
+
+    expect(screen.getByText('Corte feminino')).toBeOnTheScreen()
+    expect(screen.getByText('Escova')).toBeOnTheScreen()
+    expect(screen.getByText('Coloração')).toBeOnTheScreen()
+    expect(screen.queryByText('Hidratação')).not.toBeOnTheScreen()
+    expect(screen.queryByText('Manicure')).not.toBeOnTheScreen()
+    expect(screen.getByLabelText('Mais 2 serviços')).toHaveTextContent('+2')
+    expect(screen.getByText('Corte masculino')).toBeOnTheScreen()
+    expect(screen.getByText('Barba')).toBeOnTheScreen()
+    expect(screen.getAllByText(/^\+\d/)).toHaveLength(1)
+  })
+
+  it('avisa só no card do profissional sem horários', async () => {
+    responder()
+
+    await abrirCarregado()
+
+    const avisos = screen.getAllByRole('summary')
+    expect(avisos).toHaveLength(1)
+    expect(avisos[0]).toHaveTextContent(AVISO_SEM_HORARIOS)
+    expect(screen.getByTestId('icone-relogio', { includeHiddenElements: true })).toBeOnTheScreen()
+  })
+
+  it('não mostra os botões Horários, Editar e Excluir nos cards', async () => {
+    responder()
+
+    await abrirCarregado()
+
+    expect(screen.queryByRole('button', { name: /Horários/ })).not.toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: /Editar/ })).not.toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: /Excluir/ })).not.toBeOnTheScreen()
+  })
+
+  it('mostra o subtítulo e Cadastrar profissional antes do primeiro card', async () => {
+    responder()
+
+    await abrirCarregado()
+
+    expect(textosNaOrdem(/^(Gerencie a equipe do seu estabelecimento\.|Cadastrar profissional|Carla Mendes)$/)).toEqual([
+      SUBTITULO,
+      'Cadastrar profissional',
+      'Carla Mendes',
+    ])
+    expect(screen.getByRole('button', { name: 'Cadastrar profissional' })).toBeEnabled()
+  })
+
+  it('mostra o estado vazio com o convite quando não há profissionais', async () => {
+    responder({ profissionais: [] })
+
+    await abrirCarregado()
+
+    expect(screen.getByText(VAZIO)).toBeOnTheScreen()
+    expect(screen.getByText(CONVITE)).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Cadastrar profissional' })).toBeEnabled()
+  })
+
+  it('desabilita Cadastrar profissional e avisa, sem link, quando não há serviços', async () => {
+    responder({ servicos: [], profissionais: [CARLA] })
+
+    await abrirCarregado()
+
+    expect(screen.getByRole('button', { name: 'Cadastrar profissional' })).toBeDisabled()
+    expect(screen.getByRole('summary')).toHaveTextContent(AVISO_SEM_SERVICOS)
+    expect(screen.queryByText(/Ir para Serviços/)).not.toBeOnTheScreen()
+  })
+
+  it('mostra o estado vazio sem o convite quando não há serviços nem profissionais', async () => {
+    responder({ servicos: [], profissionais: [] })
+
+    await abrirCarregado()
+
+    expect(screen.getByText(VAZIO)).toBeOnTheScreen()
+    expect(screen.queryByText(CONVITE)).not.toBeOnTheScreen()
+  })
+
+  it('mostra só a mensagem quando o gestor não tem estabelecimento', async () => {
+    responder({ estabelecimento: null })
+
+    await abrir()
+
+    expect(await screen.findByText('Você ainda não possui um estabelecimento cadastrado.')).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Cadastrar profissional' })).not.toBeOnTheScreen()
+    expect(screen.queryByTestId('lista-profissionais')).not.toBeOnTheScreen()
+  })
+
+  it('recarrega os profissionais e os serviços ao puxar a lista', async () => {
+    responder()
+    await abrirCarregado()
+    responder({ servicos: [], profissionais: [RAFAEL] })
+
+    await puxarParaAtualizar()
+
+    expect(await screen.findByText(AVISO_SEM_SERVICOS)).toBeOnTheScreen()
+    expect(screen.queryByText('Carla Mendes')).not.toBeOnTheScreen()
+    expect(listarProfissionaisMock).toHaveBeenCalledTimes(2)
+    expect(listarServicosMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('recarrega quando a tela volta a ganhar foco', async () => {
+    responder()
+    await abrirCarregado()
+    responder({ profissionais: [RAFAEL] })
+
+    await act(async () => router.push('/gestor/premios/novo'))
+    await screen.findByText('Outra tela')
+    await act(async () => router.back())
+
+    await screen.findByRole('button', { name: 'Cadastrar profissional' })
+    await screen.findByText('Rafael Souza')
+    expect(screen.queryByText('Carla Mendes')).not.toBeOnTheScreen()
+    expect(listarProfissionaisMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('mostra o erro quando a carga falha e deixa tentar de novo puxando a lista', async () => {
+    responder()
+    await abrirCarregado()
+    falhar()
+
+    await puxarParaAtualizar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(ERRO_CARGA)
+    expect(screen.getByText('Carla Mendes')).toBeOnTheScreen()
+
+    responder({ profissionais: [RAFAEL] })
+    await puxarParaAtualizar()
+
+    expect(await screen.findByText('Rafael Souza')).toBeOnTheScreen()
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+  })
+
+  it('desabilita Cadastrar profissional e não avisa sobre serviços quando a primeira carga falha', async () => {
+    falhar()
+
+    await abrir()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(ERRO_CARGA)
+    expect(screen.getByRole('button', { name: 'Cadastrar profissional' })).toBeDisabled()
+    expect(screen.queryByText(AVISO_SEM_SERVICOS)).not.toBeOnTheScreen()
+    expect(screen.queryByText(VAZIO)).not.toBeOnTheScreen()
+    expect(textosNaOrdem(/^(Gerencie a equipe do seu estabelecimento\.|Não foi possível.*|Cadastrar profissional)$/)).toEqual([
+      SUBTITULO,
+      ERRO_CARGA,
+      'Cadastrar profissional',
+    ])
+  })
+
+  it('apaga o erro ao sair da tela e voltar', async () => {
+    falhar()
+    await abrir()
+    await screen.findByRole('alert')
+    buscarEstabelecimentoMock.mockReturnValue(new Promise(() => {}))
+
+    await act(async () => router.push('/gestor/premios/novo'))
+    await screen.findByText('Outra tela')
+    await act(async () => router.back())
+
+    await screen.findByRole('button', { name: 'Cadastrar profissional' })
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+  })
+
+  it('apaga o erro ao puxar a lista', async () => {
+    falhar()
+    await abrir()
+    await screen.findByRole('alert')
+    buscarEstabelecimentoMock.mockReturnValue(new Promise(() => {}))
+
+    await puxarParaAtualizar()
+
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+  })
+
+  it('mostra o título Profissionais no cabeçalho', async () => {
+    responder()
+
+    await abrirCarregado()
+
+    expect(tituloDaPilha()).toBe('Profissionais')
+  })
+})

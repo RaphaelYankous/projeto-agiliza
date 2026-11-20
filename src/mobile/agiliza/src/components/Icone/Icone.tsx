@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ChevronRight,
   CalendarX,
   Clock,
   Eye,
@@ -16,6 +17,7 @@ import {
   Trash2,
   TriangleAlert,
   User,
+  Users,
   type LucideIcon,
 } from 'lucide-react-native'
 import { cores } from '@/styles/tema'
@@ -24,6 +26,7 @@ const ICONES = {
   olho: Eye,
   'olho-riscado': EyeOff,
   pessoa: User,
+  pessoas: Users,
   lapis: Pencil,
   casa: House,
   busca: Search,
@@ -38,6 +41,7 @@ const ICONES = {
   mais: Plus,
   atencao: TriangleAlert,
   informacao: Info,
+  'seta-direita': ChevronRight,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES

@@ -1,3 +1,3 @@
-export default function Aba() {
-  return null
-}
+import { PainelGestor } from '@/screens/PainelGestor/PainelGestor'
+
+export default PainelGestor
