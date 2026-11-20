@@ -5,6 +5,7 @@ const [transformadorJs, opcoesJs] = preset.transform[ARQUIVOS_JS]
 
 module.exports = {
   preset: 'jest-expo',
+  maxWorkers: 4,
   setupFiles: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
