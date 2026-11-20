@@ -42,7 +42,7 @@ O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funciona
 
 ## Testes
 
-Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A API é simulada com `jest.mock`, então não é preciso subir o backend. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`. Arquivos de teste nunca ficam em `src/app/`, porque o Expo Router trata todo arquivo dessa pasta como tela.
+Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A API é simulada com `jest.mock`, então não é preciso subir o backend. O `jest.config.js` liga o React Compiler nos testes, como o Metro faz no app, para que os testes rodem o mesmo código compilado que vai para o celular. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`. Arquivos de teste nunca ficam em `src/app/`, porque o Expo Router trata todo arquivo dessa pasta como tela.
 
 ## Estrutura
 
@@ -53,6 +53,7 @@ src/
 │   └── (logado)/    # Telas que exigem login
 ├── contexts/   # Estado compartilhado entre as telas, como a sessão do usuário (AuthProvider e useAuth)
 ├── components/ # Componentes reutilizáveis (campo de texto, botão, alerta, ícone, layout das telas sem login)
+├── hooks/      # Hooks compartilhados entre telas, como a carga com recarga ao ganhar foco e ao puxar a lista e a rolagem até o primeiro erro de um formulário
 ├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado
 ├── services/   # Comunicação com a API (axios), leitura do token e armazenamento do token no aparelho
 ├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos e raios, iguais aos do web

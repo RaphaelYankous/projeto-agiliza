@@ -19,7 +19,17 @@ type CampoTextoProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   ref?: Ref<TextInputInstance>
 }
 
-export function CampoTexto({ rotulo, erro, senha = false, sufixo, ref, onFocus, onBlur, ...rest }: CampoTextoProps) {
+export function CampoTexto({
+  rotulo,
+  erro,
+  senha = false,
+  sufixo,
+  ref,
+  editable = true,
+  onFocus,
+  onBlur,
+  ...rest
+}: CampoTextoProps) {
   const [focado, setFocado] = useState(false)
   const [senhaVisivel, setSenhaVisivel] = useState(false)
 
@@ -27,11 +37,15 @@ export function CampoTexto({ rotulo, erro, senha = false, sufixo, ref, onFocus, 
     <View style={styles.campo}>
       <Text style={styles.rotulo}>{rotulo}</Text>
 
-      <View style={[styles.caixa, focado && styles.caixaFocada, erro && styles.caixaComErro]}>
+      <View
+        style={[styles.caixa, !editable && styles.caixaFixa, focado && styles.caixaFocada, erro && styles.caixaComErro]}
+      >
         <TextInput
           ref={ref}
           accessibilityLabel={rotulo}
-          style={styles.entrada}
+          accessibilityState={{ disabled: !editable }}
+          editable={editable}
+          style={[styles.entrada, !editable && styles.entradaFixa]}
           placeholderTextColor={cores.textoSuave}
           secureTextEntry={senha && !senhaVisivel}
           onFocus={(evento) => {
@@ -82,6 +96,9 @@ const styles = StyleSheet.create({
     borderColor: cores.borda,
     borderRadius: raios.padrao,
   },
+  caixaFixa: {
+    backgroundColor: cores.neutro,
+  },
   caixaFocada: {
     borderColor: cores.navy,
   },
@@ -95,6 +112,9 @@ const styles = StyleSheet.create({
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
+  },
+  entradaFixa: {
+    color: cores.textoSuave,
   },
   sufixo: {
     marginRight: espacos.md,

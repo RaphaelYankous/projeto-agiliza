@@ -44,13 +44,13 @@ const PERFIS = [
 const ABA_INICIAL = {
   cliente: { rota: 'perfil', rotulo: 'Perfil' },
   profissional: { rota: 'perfil', rotulo: 'Perfil' },
-  gestor: { rota: 'fidelidade', rotulo: 'Fidelidade' },
+  gestor: { rota: 'painel', rotulo: 'Painel' },
 } as const
 
 const ABAS_HABILITADAS = {
   cliente: ['Perfil'],
   profissional: ['Perfil'],
-  gestor: ['Fidelidade', 'Perfil'],
+  gestor: ['Painel', 'Fidelidade', 'Perfil'],
 } as const
 
 type PerfilTeste = keyof typeof ABA_INICIAL
@@ -172,7 +172,7 @@ describe('navegação por abas', () => {
     it('mostra o cabeçalho com o título da aba', async () => {
       await abrirLogado('gestor')
 
-      expect(screen.getByRole('heading', { name: 'Fidelidade' })).toBeOnTheScreen()
+      expect(screen.getByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
     })
 
     it('troca as abas ao sair como gestor e entrar como cliente', async () => {

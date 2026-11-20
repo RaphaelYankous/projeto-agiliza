@@ -1,20 +1,16 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirmacao'
-import { buscarMeuEstabelecimento, listarServicos, type Servico } from '@/services/estabelecimentoService'
+import { useCargaDaTela } from '@/hooks/useCargaDaTela'
+import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { excluirPremio, listarPremios, type Premio } from '@/services/premiosService'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { CartaoPremio } from './CartaoPremio'
 import { pontos } from './formatoPremio'
-
-type Mensagem = {
-  variante: 'erro' | 'sucesso'
-  texto: string
-}
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios agora. Tente novamente em instantes.'
 const ERRO_EXCLUSAO = 'Não foi possível excluir o prêmio agora. Tente novamente em instantes.'
@@ -24,50 +20,31 @@ const MENSAGENS_SALVO: Record<string, string> = {
   editado: 'Prêmio atualizado.',
 }
 
+async function buscarPremiosEServicos(estabelecimento: MeuEstabelecimento) {
+  const [premios, servicos] = await Promise.all([listarPremios(), listarServicos(estabelecimento.id)])
+  return { premios, servicos }
+}
+
 export function FidelidadeGestor() {
   const { salvo } = useLocalSearchParams<{ salvo?: string }>()
-  const [carregando, setCarregando] = useState(true)
-  const [atualizando, setAtualizando] = useState(false)
-  const [semEstabelecimento, setSemEstabelecimento] = useState(false)
-  const [estabelecimentoId, setEstabelecimentoId] = useState<string>()
-  const [fidelidade, setFidelidade] = useState(true)
-  const [servicos, setServicos] = useState<Servico[] | null>(null)
-  const [premios, setPremios] = useState<Premio[]>([])
-  const [mensagem, setMensagem] = useState<Mensagem | null>(null)
+  const {
+    carregando,
+    atualizando,
+    semEstabelecimento,
+    estabelecimento,
+    dados,
+    setDados,
+    mensagem,
+    setMensagem,
+    atualizar,
+  } = useCargaDaTela(buscarPremiosEServicos, ERRO_CARGA)
   const [salvoAnterior, setSalvoAnterior] = useState<string>()
   const [premioExcluir, setPremioExcluir] = useState<Premio | null>(null)
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
-  const ultimaCarga = useRef(0)
-
-  const carregar = useCallback(async () => {
-    const carga = ++ultimaCarga.current
-    const atual = () => carga === ultimaCarga.current
-    try {
-      const estabelecimento = await buscarMeuEstabelecimento()
-      if (!estabelecimento) {
-        if (atual()) setSemEstabelecimento(true)
-        return
-      }
-      const [novosPremios, novosServicos] = await Promise.all([
-        listarPremios(),
-        listarServicos(estabelecimento.id),
-      ])
-      if (!atual()) return
-      setSemEstabelecimento(false)
-      setEstabelecimentoId(estabelecimento.id)
-      setFidelidade(estabelecimento.fidelidade)
-      setPremios(novosPremios)
-      setServicos(novosServicos)
-    } catch {
-      if (atual()) setMensagem({ variante: 'erro', texto: ERRO_CARGA })
-    } finally {
-      if (atual()) {
-        setCarregando(false)
-        setAtualizando(false)
-      }
-    }
-  }, [])
+  const premios = dados?.premios ?? []
+  const servicos = dados?.servicos ?? null
+  const fidelidade = estabelecimento?.fidelidade ?? true
 
   if (salvo !== salvoAnterior) {
     setSalvoAnterior(salvo)
@@ -78,23 +55,18 @@ export function FidelidadeGestor() {
     if (salvo) router.setParams({ salvo: undefined })
   }, [salvo])
 
-  useFocusEffect(
-    useCallback(() => {
-      void carregar()
-      return () => setMensagem(null)
-    }, [carregar]),
-  )
-
   function novoPremio() {
-    router.push({ pathname: '/gestor/premios/novo', params: { estabelecimentoId: estabelecimentoId! } })
+    if (!estabelecimento) return
+    router.push({ pathname: '/gestor/premios/novo', params: { estabelecimentoId: estabelecimento.id } })
   }
 
   function editar(premio: Premio) {
+    if (!estabelecimento) return
     router.push({
       pathname: '/gestor/premios/[id]',
       params: {
         id: premio.id,
-        estabelecimentoId: estabelecimentoId!,
+        estabelecimentoId: estabelecimento.id,
         servicoId: premio.servico.id,
         desconto: String(premio.desconto),
         pontos: String(premio.pontosNecessarios),
@@ -116,7 +88,7 @@ export function FidelidadeGestor() {
     setExcluindo(true)
     try {
       await excluirPremio(id)
-      setPremios((atuais) => atuais.filter((premio) => premio.id !== id))
+      setDados((atuais) => atuais && { ...atuais, premios: atuais.premios.filter((premio) => premio.id !== id) })
       setMensagem({ variante: 'sucesso', texto: 'Prêmio excluído.' })
     } catch {
       setMensagem({ variante: 'erro', texto: ERRO_EXCLUSAO })
@@ -124,12 +96,6 @@ export function FidelidadeGestor() {
       setExcluindo(false)
       setConfirmandoExclusao(false)
     }
-  }
-
-  function atualizar() {
-    setMensagem(null)
-    setAtualizando(true)
-    void carregar()
   }
 
   if (carregando) {

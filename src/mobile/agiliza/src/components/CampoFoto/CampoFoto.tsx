@@ -9,6 +9,7 @@ import { cores, fontes, tamanhosFonte } from '@/styles/tema'
 type CampoFotoProps = {
   rotulo: string
   foto?: FotoEscolhida
+  fotoAtual?: string | null
   erro?: string
   aoEscolher: (foto: FotoEscolhida) => void
   aoRemover: () => void
@@ -24,7 +25,7 @@ function avisarPermissaoNegada() {
   ])
 }
 
-export function CampoFoto({ rotulo, foto, erro, aoEscolher, aoRemover, aoFalhar }: CampoFotoProps) {
+export function CampoFoto({ rotulo, foto, fotoAtual, erro, aoEscolher, aoRemover, aoFalhar }: CampoFotoProps) {
   const [menuAberto, setMenuAberto] = useState(false)
 
   const usar = async (origem: OrigemFoto) => {
@@ -37,20 +38,28 @@ export function CampoFoto({ rotulo, foto, erro, aoEscolher, aoRemover, aoFalhar 
   const opcoes: OpcaoMenu[] = [
     ...(Platform.OS === 'web' ? [] : [{ rotulo: 'Tirar foto', aoEscolher: () => void usar('camera') }]),
     { rotulo: 'Escolher da galeria', aoEscolher: () => void usar('galeria') },
-    ...(foto ? [{ rotulo: 'Remover foto', aoEscolher: aoRemover, perigo: true }] : []),
+    ...(foto
+      ? [
+          fotoAtual
+            ? { rotulo: 'Manter foto atual', aoEscolher: aoRemover }
+            : { rotulo: 'Remover foto', aoEscolher: aoRemover, perigo: true },
+        ]
+      : []),
   ]
+
+  const imagem = foto?.uri ?? fotoAtual
 
   const abrirMenu = () => setMenuAberto(true)
 
   return (
     <View style={styles.campo}>
       <Pressable accessible={false} onPress={abrirMenu} testID="campo-foto-circulo">
-        {foto ? (
+        {imagem ? (
           <Image
-            source={{ uri: foto.uri }}
+            source={{ uri: imagem }}
             accessible
             accessibilityRole="image"
-            accessibilityLabel="Prévia da sua foto"
+            accessibilityLabel={foto ? 'Prévia da sua foto' : 'Foto atual'}
             contentFit="cover"
             style={styles.circulo}
           />

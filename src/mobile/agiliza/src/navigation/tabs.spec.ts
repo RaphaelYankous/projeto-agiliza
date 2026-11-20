@@ -16,7 +16,7 @@ describe('tabs', () => {
   it.each([
     ['cliente', ['perfil']],
     ['profissional', ['perfil']],
-    ['gestor', ['fidelidade', 'perfil']],
+    ['gestor', ['painel', 'fidelidade', 'perfil']],
   ] as const)('habilita só as abas com tela do %s', (perfil, rotas) => {
     const habilitadas = ABAS[perfil].filter((item) => item.habilitada).map((item) => item.rota)
 
@@ -32,7 +32,7 @@ describe('tabs', () => {
   it.each([
     ['cliente', 'perfil'],
     ['profissional', 'perfil'],
-    ['gestor', 'fidelidade'],
+    ['gestor', 'painel'],
   ] as const)('abre o %s na aba %s', (perfil, rota) => {
     expect(primeiraAbaHabilitada(ABAS[perfil]).rota).toBe(rota)
   })
