@@ -96,6 +96,15 @@ function EditarProfissionalFalso() {
   )
 }
 
+function HorariosFalso() {
+  const { id, nome } = useLocalSearchParams<{ id: string; nome: string }>()
+  return (
+    <Text>
+      Horários de {id} ({nome})
+    </Text>
+  )
+}
+
 function NovoProfissionalFalso() {
   const { estabelecimentoId } = useLocalSearchParams<{ estabelecimentoId: string }>()
   return <Text>Formulário do estabelecimento {estabelecimentoId}</Text>
@@ -109,6 +118,7 @@ async function abrir() {
       'gestor/profissionais/index': Profissionais,
       'gestor/profissionais/novo': NovoProfissionalFalso,
       'gestor/profissionais/[id]': EditarProfissionalFalso,
+      'gestor/profissionais/[id]/horarios': HorariosFalso,
       'gestor/premios/novo': () => <Text>Outra tela</Text>,
     },
     { initialUrl: '/gestor/profissionais' },
@@ -213,17 +223,25 @@ describe('ProfissionaisGestor', () => {
     expect(screen.getByTestId('icone-relogio', { includeHiddenElements: true })).toBeOnTheScreen()
   })
 
-  it('mostra Editar e Excluir em cada card, sem o botão Horários', async () => {
+  it('mostra Horários, Editar e Excluir em cada card, nessa ordem', async () => {
     responder()
 
     await abrirCarregado()
 
+    expect(screen.getByRole('button', { name: 'Horários de Carla Mendes' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Horários de Rafael Souza' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Editar Carla Mendes' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Editar Rafael Souza' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Excluir Carla Mendes' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Excluir Rafael Souza' })).toBeOnTheScreen()
-    expect(textosNaOrdem(/^(Editar|Excluir)$/)).toEqual(['Editar', 'Excluir', 'Editar', 'Excluir'])
-    expect(screen.queryByRole('button', { name: /Horários/ })).not.toBeOnTheScreen()
+    expect(textosNaOrdem(/^(Horários|Editar|Excluir)$/)).toEqual([
+      'Horários',
+      'Editar',
+      'Excluir',
+      'Horários',
+      'Editar',
+      'Excluir',
+    ])
   })
 
   it('mostra o subtítulo e Cadastrar profissional antes do primeiro card', async () => {
@@ -419,6 +437,32 @@ describe('ProfissionaisGestor', () => {
       await puxarParaAtualizar()
 
       expect(screen.queryByText(AVISO)).not.toBeOnTheScreen()
+    })
+  })
+
+  describe('horários', () => {
+    it('abre os horários do profissional com o id e o nome ao tocar Horários', async () => {
+      responder()
+      const rotas = await abrirCarregado()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Horários de Rafael Souza' }))
+
+      expect(await screen.findByText('Horários de prof-2 (Rafael Souza)')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/profissionais/prof-2/horarios')
+    })
+
+    it('atualiza o aviso de sem horários ao voltar dos horários', async () => {
+      responder()
+      await abrirCarregado()
+      expect(screen.getByRole('summary', { name: AVISO_SEM_HORARIOS })).toBeOnTheScreen()
+      await fireEvent.press(screen.getByRole('button', { name: 'Horários de Rafael Souza' }))
+      await screen.findByText('Horários de prof-2 (Rafael Souza)')
+      responder({ profissionais: [CARLA, { ...RAFAEL, temHorarios: true }] })
+
+      await act(async () => router.back())
+
+      await screen.findByRole('button', { name: 'Horários de Rafael Souza' })
+      expect(screen.queryByRole('summary', { name: AVISO_SEM_HORARIOS })).not.toBeOnTheScreen()
     })
   })
 

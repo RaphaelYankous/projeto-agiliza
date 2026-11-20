@@ -63,6 +63,13 @@ export function ProfissionaisGestor() {
     router.push({ pathname: '/gestor/profissionais/novo', params: { estabelecimentoId: estabelecimento.id } })
   }
 
+  function abrirHorarios(profissional: ProfissionalDaLista) {
+    router.push({
+      pathname: '/gestor/profissionais/[id]/horarios',
+      params: { id: profissional.id, nome: nomeCompleto(profissional) },
+    })
+  }
+
   function abrirEdicao(profissional: ProfissionalDaLista) {
     if (!estabelecimento) return
     router.push({
@@ -129,7 +136,12 @@ export function ProfissionaisGestor() {
         data={dados?.profissionais ?? []}
         keyExtractor={(profissional) => profissional.id}
         renderItem={({ item }) => (
-          <CartaoProfissional profissional={item} aoEditar={abrirEdicao} aoExcluir={pedirExclusao} />
+          <CartaoProfissional
+            profissional={item}
+            aoAbrirHorarios={abrirHorarios}
+            aoEditar={abrirEdicao}
+            aoExcluir={pedirExclusao}
+          />
         )}
         ItemSeparatorComponent={Separador}
         refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}

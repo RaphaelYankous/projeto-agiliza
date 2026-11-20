@@ -10,11 +10,12 @@ import { servicosVisiveis } from './formatoProfissional'
 
 type CartaoProfissionalProps = {
   profissional: ProfissionalDaLista
+  aoAbrirHorarios: (profissional: ProfissionalDaLista) => void
   aoEditar: (profissional: ProfissionalDaLista) => void
   aoExcluir: (profissional: ProfissionalDaLista) => void
 }
 
-export function CartaoProfissional({ profissional, aoEditar, aoExcluir }: CartaoProfissionalProps) {
+export function CartaoProfissional({ profissional, aoAbrirHorarios, aoEditar, aoExcluir }: CartaoProfissionalProps) {
   const nomeCompleto = `${profissional.nome} ${profissional.sobrenome}`
   const { visiveis, restantes } = servicosVisiveis(profissional.servicos)
 
@@ -59,6 +60,18 @@ export function CartaoProfissional({ profissional, aoEditar, aoExcluir }: Cartao
           <Botao
             variante="contorno"
             larguraTotal
+            compacto
+            rotuloAcessivel={`Horários de ${nomeCompleto}`}
+            onPress={() => aoAbrirHorarios(profissional)}
+          >
+            Horários
+          </Botao>
+        </View>
+        <View style={styles.acao}>
+          <Botao
+            variante="contorno"
+            larguraTotal
+            compacto
             rotuloAcessivel={`Editar ${nomeCompleto}`}
             onPress={() => aoEditar(profissional)}
           >
@@ -69,6 +82,7 @@ export function CartaoProfissional({ profissional, aoEditar, aoExcluir }: Cartao
           <Botao
             variante="perigoContorno"
             larguraTotal
+            compacto
             rotuloAcessivel={`Excluir ${nomeCompleto}`}
             onPress={() => aoExcluir(profissional)}
           >

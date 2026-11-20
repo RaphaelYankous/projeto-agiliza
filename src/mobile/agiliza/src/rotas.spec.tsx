@@ -5,6 +5,7 @@ import { api } from '@/services/api'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { LoginError, entrar } from '@/services/authService'
 import { cadastrarUsuario } from '@/services/cadastroService'
+import { listarDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
 import { listarPremios } from '@/services/premiosService'
 import { buscarProfissional, listarProfissionais } from '@/services/profissionaisService'
@@ -33,6 +34,10 @@ jest.mock('@/services/premiosService', () => ({
 jest.mock('@/services/profissionaisService', () => ({
   listarProfissionais: jest.fn(),
   buscarProfissional: jest.fn(),
+}))
+
+jest.mock('@/services/disponibilidadesService', () => ({
+  listarDisponibilidades: jest.fn(),
 }))
 
 jest.mock('@/services/armazenamentoToken', () => ({
@@ -269,6 +274,78 @@ describe('rotas', () => {
 
     expect(await screen.findByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
     expect(rotas.getPathname()).toBe('/gestor/painel')
+  })
+
+  describe('horários do profissional pelo gestor', () => {
+    const RAFAEL = {
+      id: 'prof-2',
+      nome: 'Rafael',
+      sobrenome: 'Souza',
+      email: 'rafael.souza@email.com',
+      foto: null,
+      servicos: [],
+      temHorarios: false,
+    }
+    const SEM_HORARIOS = /^Sem horários cadastrados\./
+
+    beforeEach(() => {
+      jest.mocked(listarProfissionais).mockResolvedValue([RAFAEL])
+      jest.mocked(buscarProfissional).mockResolvedValue({ ...RAFAEL, cpf: '52998224725', telefone: '31988881001' })
+      jest.mocked(listarDisponibilidades).mockReset().mockResolvedValue([])
+    })
+
+    async function abrirHorarios() {
+      tokenGuardado = tokenDoPerfil('gestor')
+      const rotas = await abrirApp()
+      await fireEvent.press(screen.getByRole('button', { name: 'Profissionais' }))
+      await fireEvent.press(await screen.findByRole('button', { name: 'Horários de Rafael Souza' }))
+      await screen.findByText('Horários cadastrados')
+      return rotas
+    }
+
+    it('abre os horários em pilha pelo cartão e volta à lista', async () => {
+      const rotas = await abrirHorarios()
+
+      expect(rotas.getPathname()).toBe('/gestor/profissionais/prof-2/horarios')
+      expect(listarDisponibilidades).toHaveBeenCalledWith('prof-2')
+      expect(testRouter.canGoBack()).toBe(true)
+
+      await act(async () => testRouter.back())
+
+      expect(await screen.findByRole('button', { name: 'Horários de Rafael Souza' })).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/profissionais')
+    })
+
+    it('atualiza o aviso de sem horários do cartão ao voltar', async () => {
+      await abrirHorarios()
+      jest.mocked(listarProfissionais).mockResolvedValue([{ ...RAFAEL, temHorarios: true }])
+
+      await act(async () => testRouter.back())
+
+      await screen.findByRole('button', { name: 'Horários de Rafael Souza' })
+      expect(screen.queryByText(SEM_HORARIOS)).not.toBeOnTheScreen()
+      expect(listarProfissionais).toHaveBeenCalledTimes(2)
+    })
+
+    it('continua abrindo a edição pelo endereço do profissional', async () => {
+      tokenGuardado = tokenDoPerfil('gestor')
+
+      const rotas = await renderRouter('./src/app', { initialUrl: '/gestor/profissionais/prof-2?estabelecimentoId=est-1' })
+
+      expect(await screen.findByRole('button', { name: 'Salvar alterações' })).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/profissionais/prof-2')
+      expect(listarDisponibilidades).not.toHaveBeenCalled()
+    })
+
+    it.each(['cliente', 'profissional'])('não abre os horários para o %s, nem por link direto', async (perfil) => {
+      tokenGuardado = tokenDoPerfil(perfil)
+
+      const rotas = await abrirApp('/gestor/profissionais/prof-2/horarios?nome=Rafael%20Souza')
+
+      expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+      expect(screen.queryByText('Adicionar horário semanal')).not.toBeOnTheScreen()
+      expect(listarDisponibilidades).not.toHaveBeenCalled()
+    })
   })
 
   it.each([

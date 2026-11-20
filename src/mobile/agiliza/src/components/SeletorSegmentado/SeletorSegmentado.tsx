@@ -4,6 +4,7 @@ import { cores, espacos, fontes } from '@/styles/tema'
 type Opcao<T extends string> = {
   valor: T
   rotulo: string
+  rotuloAcessivel?: string
 }
 
 type SeletorSegmentadoProps<T extends string> = {
@@ -11,6 +12,7 @@ type SeletorSegmentadoProps<T extends string> = {
   opcoes: Opcao<T>[]
   valor: T
   aoAlterar: (valor: T) => void
+  formato?: 'pilula' | 'quadrado'
 }
 
 export function SeletorSegmentado<T extends string>({
@@ -18,6 +20,7 @@ export function SeletorSegmentado<T extends string>({
   opcoes,
   valor,
   aoAlterar,
+  formato = 'pilula',
 }: SeletorSegmentadoProps<T>) {
   return (
     <View style={styles.grupo} accessibilityRole="radiogroup" accessibilityLabel={rotulo}>
@@ -27,10 +30,12 @@ export function SeletorSegmentado<T extends string>({
           <Pressable
             key={opcao.valor}
             accessibilityRole="radio"
+            accessibilityLabel={opcao.rotuloAcessivel}
             accessibilityState={{ checked: selecionada }}
             onPress={() => aoAlterar(opcao.valor)}
             style={({ pressed }) => [
               styles.opcao,
+              formato === 'quadrado' && styles.quadrado,
               selecionada && styles.selecionada,
               pressed && !selecionada && styles.pressionada,
             ]}
@@ -59,6 +64,10 @@ const styles = StyleSheet.create({
     borderColor: cores.borda,
     borderRadius: 999,
     backgroundColor: cores.superficie,
+  },
+  quadrado: {
+    paddingHorizontal: espacos.xs,
+    borderRadius: 10,
   },
   selecionada: {
     backgroundColor: cores.navy,
