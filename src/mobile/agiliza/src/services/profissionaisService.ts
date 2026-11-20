@@ -1,4 +1,8 @@
+import { isAxiosError } from 'axios'
+import { somenteDigitos } from '@/utils/mascaras'
 import { api } from './api'
+import type { FotoEscolhida } from './fotoAparelho'
+import { fotoParaEnvio } from './fotoParaEnvio'
 
 export type ProfissionalDaLista = {
   id: string
@@ -10,7 +14,86 @@ export type ProfissionalDaLista = {
   temHorarios: boolean
 }
 
+export type DadosNovoProfissional = {
+  nome: string
+  sobrenome: string
+  email: string
+  cpf: string
+  telefone: string
+  senha: string
+  servicoIds: string[]
+}
+
+type AcaoProfissional = 'cadastrar' | 'salvar'
+
+export class ProfissionalError extends Error {
+  readonly campo?: 'email' | 'cpf'
+
+  constructor(message: string, campo?: 'email' | 'cpf') {
+    super(message)
+    this.campo = campo
+  }
+}
+
 export async function listarProfissionais(estabelecimentoId: string): Promise<ProfissionalDaLista[]> {
   const { data } = await api.get<ProfissionalDaLista[]>(`/estabelecimentos/${estabelecimentoId}/profissionais`)
   return data
+}
+
+export async function cadastrarProfissional(estabelecimentoId: string, dados: DadosNovoProfissional): Promise<string> {
+  try {
+    const { data } = await api.post<{ id: string }>(`/estabelecimentos/${estabelecimentoId}/profissionais`, {
+      nome: dados.nome.trim(),
+      sobrenome: dados.sobrenome.trim(),
+      email: dados.email.trim(),
+      cpf: somenteDigitos(dados.cpf),
+      telefone: somenteDigitos(dados.telefone),
+      senha: dados.senha,
+      servicoIds: dados.servicoIds,
+    })
+    return data.id
+  } catch (erro) {
+    throw erroDeProfissional(erro, 'cadastrar')
+  }
+}
+
+export async function enviarFotoProfissional(estabelecimentoId: string, id: string, foto: FotoEscolhida): Promise<void> {
+  const formulario = new FormData()
+  formulario.append('foto', await fotoParaEnvio(foto))
+  try {
+    await api.patch(`/estabelecimentos/${estabelecimentoId}/profissionais/${id}/foto`, formulario, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  } catch (erro) {
+    throw erroDeProfissional(erro, 'salvar')
+  }
+}
+
+export function erroDeProfissional(erro: unknown, acao: AcaoProfissional): ProfissionalError {
+  if (!isAxiosError(erro) || !erro.response) {
+    return new ProfissionalError(`Não foi possível ${acao} o profissional. Verifique sua conexão e tente novamente.`)
+  }
+
+  const { status, data } = erro.response
+  const mensagem = typeof data?.message === 'string' ? data.message : ''
+
+  if (status === 409 && mensagem.startsWith('Email ')) {
+    return new ProfissionalError('Este e-mail já está cadastrado.', 'email')
+  }
+  if (status === 409 && mensagem.startsWith('CPF ')) {
+    return new ProfissionalError('Este CPF já está cadastrado.', 'cpf')
+  }
+  if (status === 409) return new ProfissionalError('E-mail ou CPF já cadastrado.')
+  if (status === 404) return new ProfissionalError('Profissional não encontrado.')
+  if (status === 403) {
+    return new ProfissionalError(
+      acao === 'cadastrar'
+        ? 'Você não tem permissão para cadastrar profissionais neste estabelecimento.'
+        : 'Você não tem permissão para acessar este profissional.',
+    )
+  }
+  if (status === 400) {
+    return new ProfissionalError('Alguns dados foram recusados pelo servidor. Revise os campos e tente novamente.')
+  }
+  return new ProfissionalError(`Não foi possível ${acao} o profissional agora. Tente novamente em instantes.`)
 }

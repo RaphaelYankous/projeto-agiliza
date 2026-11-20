@@ -56,15 +56,17 @@ export function FidelidadeGestor() {
   }, [salvo])
 
   function novoPremio() {
-    router.push({ pathname: '/gestor/premios/novo', params: { estabelecimentoId: estabelecimento!.id } })
+    if (!estabelecimento) return
+    router.push({ pathname: '/gestor/premios/novo', params: { estabelecimentoId: estabelecimento.id } })
   }
 
   function editar(premio: Premio) {
+    if (!estabelecimento) return
     router.push({
       pathname: '/gestor/premios/[id]',
       params: {
         id: premio.id,
-        estabelecimentoId: estabelecimento!.id,
+        estabelecimentoId: estabelecimento.id,
         servicoId: premio.servico.id,
         desconto: String(premio.desconto),
         pontos: String(premio.pontosNecessarios),

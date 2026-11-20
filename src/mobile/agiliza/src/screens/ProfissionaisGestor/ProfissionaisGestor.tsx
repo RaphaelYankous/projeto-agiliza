@@ -1,3 +1,5 @@
+import { router, useLocalSearchParams } from 'expo-router'
+import { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
@@ -19,10 +21,24 @@ async function buscarProfissionaisEServicos(estabelecimento: MeuEstabelecimento)
 }
 
 export function ProfissionaisGestor() {
-  const { carregando, atualizando, semEstabelecimento, dados, mensagem, atualizar } = useCargaDaTela(
-    buscarProfissionaisEServicos,
-    ERRO_CARGA,
-  )
+  const { aviso } = useLocalSearchParams<{ aviso?: string }>()
+  const { carregando, atualizando, semEstabelecimento, estabelecimento, dados, mensagem, setMensagem, atualizar } =
+    useCargaDaTela(buscarProfissionaisEServicos, ERRO_CARGA)
+  const [avisoAnterior, setAvisoAnterior] = useState<string>()
+
+  if (aviso !== avisoAnterior) {
+    setAvisoAnterior(aviso)
+    if (aviso) setMensagem({ variante: 'sucesso', texto: aviso })
+  }
+
+  useEffect(() => {
+    if (aviso) router.setParams({ aviso: undefined })
+  }, [aviso])
+
+  function abrirCadastro() {
+    if (!estabelecimento) return
+    router.push({ pathname: '/gestor/profissionais/novo', params: { estabelecimentoId: estabelecimento.id } })
+  }
 
   if (carregando) {
     return (
@@ -57,7 +73,7 @@ export function ProfissionaisGestor() {
         <View style={styles.cabecalho}>
           <Text style={styles.subtitulo}>Gerencie a equipe do seu estabelecimento.</Text>
           {mensagem && <Alerta variante={mensagem.variante}>{mensagem.texto}</Alerta>}
-          <Botao icone="mais" larguraTotal desabilitado={!servicos?.length}>
+          <Botao icone="mais" larguraTotal desabilitado={!servicos?.length} onPress={abrirCadastro}>
             Cadastrar profissional
           </Botao>
           {semServicos && (

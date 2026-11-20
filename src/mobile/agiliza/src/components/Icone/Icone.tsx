@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ChevronRight,
   CalendarX,
+  Check,
   Clock,
   Eye,
   EyeOff,
@@ -42,6 +43,7 @@ const ICONES = {
   atencao: TriangleAlert,
   informacao: Info,
   'seta-direita': ChevronRight,
+  confirmar: Check,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES

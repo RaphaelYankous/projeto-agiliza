@@ -304,6 +304,16 @@ describe('rotas', () => {
     expect(listarServicos).not.toHaveBeenCalled()
   })
 
+  it.each(['cliente', 'profissional'])('não abre o cadastro de profissional do gestor para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/gestor/profissionais/novo?estabelecimentoId=est-1')
+
+    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(screen.queryByRole('button', { name: 'Cadastrar profissional' })).not.toBeOnTheScreen()
+    expect(listarServicos).not.toHaveBeenCalled()
+  })
+
   it('abre a tela "Criar conta" pelo link da tela de login', async () => {
     const rotas = await abrirApp()
 

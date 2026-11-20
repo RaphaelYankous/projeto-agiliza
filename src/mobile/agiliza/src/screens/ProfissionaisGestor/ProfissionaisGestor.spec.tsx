@@ -1,5 +1,5 @@
-import { act, renderRouter, screen } from 'expo-router/testing-library'
-import { router } from 'expo-router'
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Text } from 'react-native'
 import Profissionais from '@/app/(logado)/gestor/profissionais'
 import { LayoutStacks } from '@/navigation/LayoutStacks'
@@ -78,12 +78,18 @@ function falhar() {
   buscarEstabelecimentoMock.mockRejectedValue(new Error('falhou'))
 }
 
+function NovoProfissionalFalso() {
+  const { estabelecimentoId } = useLocalSearchParams<{ estabelecimentoId: string }>()
+  return <Text>Formulário do estabelecimento {estabelecimentoId}</Text>
+}
+
 async function abrir() {
   return renderRouter(
     {
       'gestor/_layout': LayoutStacks,
       'gestor/(tabs)/_layout': () => <Text>Abas</Text>,
       'gestor/profissionais/index': Profissionais,
+      'gestor/profissionais/novo': NovoProfissionalFalso,
       'gestor/premios/novo': () => <Text>Outra tela</Text>,
     },
     { initialUrl: '/gestor/profissionais' },
@@ -341,5 +347,55 @@ describe('ProfissionaisGestor', () => {
     await abrirCarregado()
 
     expect(tituloDaPilha()).toBe('Profissionais')
+  })
+
+  describe('cadastro', () => {
+    const AVISO = 'Profissional Carla Mendes cadastrado com sucesso.'
+
+    async function voltarDoCadastroComAviso() {
+      responder()
+      const rotas = await abrirCarregado()
+      await act(async () => router.push({ pathname: '/gestor/profissionais/novo', params: { estabelecimentoId: 'est-1' } }))
+      await screen.findByText('Formulário do estabelecimento est-1')
+      await act(async () => router.dismissTo({ pathname: '/gestor/profissionais', params: { aviso: AVISO } }))
+      await screen.findByText(AVISO)
+      return rotas
+    }
+
+    it('abre o formulário com o estabelecimento do gestor ao tocar Cadastrar profissional', async () => {
+      responder()
+      const rotas = await abrirCarregado()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Cadastrar profissional' }))
+
+      expect(await screen.findByText('Formulário do estabelecimento est-1')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/profissionais/novo')
+    })
+
+    it('mostra o aviso recebido como mensagem de sucesso e o tira do endereço', async () => {
+      const rotas = await voltarDoCadastroComAviso()
+
+      expect(screen.getByRole('summary', { name: AVISO })).toBeOnTheScreen()
+      expect(rotas.getSearchParams()).toEqual({})
+    })
+
+    it('tira o aviso ao sair da tela e voltar', async () => {
+      await voltarDoCadastroComAviso()
+
+      await act(async () => router.push('/gestor/premios/novo'))
+      await screen.findByText('Outra tela')
+      await act(async () => router.back())
+
+      await screen.findByRole('button', { name: 'Cadastrar profissional' })
+      expect(screen.queryByText(AVISO)).not.toBeOnTheScreen()
+    })
+
+    it('tira o aviso ao puxar a lista', async () => {
+      await voltarDoCadastroComAviso()
+
+      await puxarParaAtualizar()
+
+      expect(screen.queryByText(AVISO)).not.toBeOnTheScreen()
+    })
   })
 })
