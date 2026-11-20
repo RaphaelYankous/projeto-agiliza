@@ -38,6 +38,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H38c** | `T4.8` | `ATV4.2` | Roteiro de Emulação e Instruções de Execução Local do App | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-disponibilizacao-de-ambiente-de-teste-e-emulacao-local) | [ ] |
 | **H38b** | `T4.3` | `ATV4.1` | Wireframes do fluxo de fidelidade no app | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Contexto, seção 7.2](contexto.md#72-wireframes-móveis) | [x] |
 | **H38b** | `T4.3` | `ATV4.1` | Tela de fidelidade do gestor no app | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
+| **H38b** | `T4.3` | `ATV4.1` | Wireframes da gestão de profissionais no app | Pedro Ivo | `PedroD98` | `✔️ Entregue` | [Contexto, seção 7.2](contexto.md#72-wireframes-móveis) | [x] |
 
 ---
 
