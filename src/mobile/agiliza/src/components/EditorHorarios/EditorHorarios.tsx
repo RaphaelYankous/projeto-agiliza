@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import {
   ScrollView,
+  type RefreshControlProps,
   StyleSheet,
   Text,
   View,
@@ -36,6 +37,8 @@ type EditorHorariosProps = {
   textoVazio: string
   aoAdicionar: (horario: HorarioSemanal) => Promise<void>
   aoRemover: (id: string) => Promise<void>
+  refreshControl?: ReactElement<RefreshControlProps>
+  cabecalho?: ReactNode
 }
 
 type Erro = { texto: string; tentativa: number }
@@ -46,7 +49,15 @@ const OPCOES_DIAS = DIAS.map((dia, indice) => ({
   rotuloAcessivel: dia,
 }))
 
-export function EditorHorarios({ horarios, funcionamento, textoVazio, aoAdicionar, aoRemover }: EditorHorariosProps) {
+export function EditorHorarios({
+  horarios,
+  funcionamento,
+  textoVazio,
+  aoAdicionar,
+  aoRemover,
+  refreshControl,
+  cabecalho,
+}: EditorHorariosProps) {
   const [diaSemana, setDiaSemana] = useState(1)
   const [horaInicio, setHoraInicio] = useState(funcionamento ? horaCurta(funcionamento.horarioAbertura) : '08:00')
   const [horaFim, setHoraFim] = useState(funcionamento ? horaCurta(funcionamento.horarioFechamento) : '20:00')
@@ -126,12 +137,14 @@ export function EditorHorarios({ horarios, funcionamento, textoVazio, aoAdiciona
         style={styles.pagina}
         contentContainerStyle={styles.conteudo}
         keyboardShouldPersistTaps="handled"
+        refreshControl={refreshControl}
         onScroll={aoRolar}
         scrollEventThrottle={100}
         onLayout={(evento) => {
           rolagem.current.altura = evento.nativeEvent.layout.height
         }}
       >
+        {cabecalho}
         <Text style={styles.apoio}>
           Esses horários serão usados para calcular os horários disponíveis para agendamento.
         </Text>

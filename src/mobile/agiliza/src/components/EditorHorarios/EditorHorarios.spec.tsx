@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native'
-import { ScrollView } from 'react-native'
+import { RefreshControl, ScrollView, Text } from 'react-native'
 import { respondendo } from '@/testes/api'
 import { api } from '@/services/api'
 import type { Disponibilidade } from '@/services/disponibilidadesService'
@@ -78,6 +78,41 @@ describe('EditorHorarios', () => {
       ).toBeOnTheScreen()
       expect(screen.getByRole('header', { name: 'Adicionar horário semanal' })).toBeOnTheScreen()
       expect(screen.getByText('Funcionamento do estabelecimento: 08:00 às 20:00')).toBeOnTheScreen()
+    })
+
+    it('mostra o cabeçalho recebido antes do texto de apoio', async () => {
+      await render(
+        <EditorHorarios
+          horarios={[]}
+          textoVazio={VAZIO}
+          aoAdicionar={jest.fn()}
+          aoRemover={jest.fn()}
+          cabecalho={<Text>Aviso do topo</Text>}
+        />,
+      )
+
+      const textos = screen.getAllByText(/Aviso do topo|Esses horários/).map((texto) => String(texto.props.children))
+      expect(textos[0]).toBe('Aviso do topo')
+      expect(textos[1]).toMatch(/^Esses horários/)
+    })
+
+    it('repassa o puxar para atualizar à rolagem', async () => {
+      const aoAtualizar = jest.fn()
+      await render(
+        <EditorHorarios
+          horarios={[]}
+          textoVazio={VAZIO}
+          aoAdicionar={jest.fn()}
+          aoRemover={jest.fn()}
+          refreshControl={<RefreshControl refreshing={false} onRefresh={aoAtualizar} />}
+        />,
+      )
+
+      await act(async () => {
+        screen.getByTestId('editor-horarios').props.refreshControl.props.onRefresh()
+      })
+
+      expect(aoAtualizar).toHaveBeenCalledTimes(1)
     })
 
     it('esconde o funcionamento quando o estabelecimento não tem horário cadastrado', async () => {

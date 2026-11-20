@@ -18,6 +18,20 @@ export async function removerDisponibilidade(id: string): Promise<void> {
   await api.delete(`/disponibilidades/${encodeURIComponent(id)}`)
 }
 
+export async function listarMinhasDisponibilidades(): Promise<Disponibilidade[]> {
+  const { data } = await api.get<Disponibilidade[]>('/minha-agenda/disponibilidades')
+  return data
+}
+
+export async function criarMinhaDisponibilidade(horario: HorarioSemanal): Promise<Disponibilidade> {
+  const { data } = await api.post<Disponibilidade>('/minha-agenda/disponibilidades', horario)
+  return data
+}
+
+export async function removerMinhaDisponibilidade(id: string): Promise<void> {
+  await api.delete(`/minha-agenda/disponibilidades/${encodeURIComponent(id)}`)
+}
+
 export function mensagemDeErroDeHorario(erro: unknown, padrao: string): string {
   if (!isAxiosError(erro) || !erro.response) return padrao
   const { status, data } = erro.response

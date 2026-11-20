@@ -3,9 +3,12 @@ import { respondendo } from '@/testes/api'
 import { api } from './api'
 import {
   criarDisponibilidade,
+  criarMinhaDisponibilidade,
   listarDisponibilidades,
+  listarMinhasDisponibilidades,
   mensagemDeErroDeHorario,
   removerDisponibilidade,
+  removerMinhaDisponibilidade,
 } from './disponibilidadesService'
 
 const adapterOriginal = api.defaults.adapter
@@ -52,6 +55,38 @@ describe('disponibilidadesService', () => {
 
     expect(adapter.mock.calls[0][0].method).toBe('delete')
     expect(adapter.mock.calls[0][0].url).toBe('/disponibilidades/d-1')
+  })
+
+  it('lista os próprios horários do profissional', async () => {
+    const adapter = respondendo(200, [SEGUNDA])
+    api.defaults.adapter = adapter
+
+    await expect(listarMinhasDisponibilidades()).resolves.toEqual([SEGUNDA])
+    expect(adapter.mock.calls[0][0].method).toBe('get')
+    expect(adapter.mock.calls[0][0].url).toBe('/minha-agenda/disponibilidades')
+  })
+
+  it('cria o próprio horário do profissional e devolve o horário salvo', async () => {
+    const adapter = respondendo(201, SEGUNDA)
+    api.defaults.adapter = adapter
+
+    await expect(criarMinhaDisponibilidade({ diaSemana: 1, horaInicio: '09:00', horaFim: '12:00' })).resolves.toEqual(
+      SEGUNDA,
+    )
+    const config = adapter.mock.calls[0][0]
+    expect(config.method).toBe('post')
+    expect(config.url).toBe('/minha-agenda/disponibilidades')
+    expect(JSON.parse(config.data)).toEqual({ diaSemana: 1, horaInicio: '09:00', horaFim: '12:00' })
+  })
+
+  it('remove o próprio horário pelo id, codificado na rota', async () => {
+    const adapter = respondendo(204)
+    api.defaults.adapter = adapter
+
+    await removerMinhaDisponibilidade('d 1/2')
+
+    expect(adapter.mock.calls[0][0].method).toBe('delete')
+    expect(adapter.mock.calls[0][0].url).toBe('/minha-agenda/disponibilidades/d%201%2F2')
   })
 
   describe('mensagemDeErroDeHorario', () => {
