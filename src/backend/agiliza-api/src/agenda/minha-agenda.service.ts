@@ -45,7 +45,18 @@ export class MinhaAgendaService {
   async consultar(usuarioId: string, data: string) {
     const { inicio, fim } = limitesDia(data);
     const profissional = await this.profissional(usuarioId);
-    return this.consultarProfissional(profissional.id, data, inicio, fim);
+    const estabelecimento = await this.dataSource.manager.findOne(Estabelecimento, {
+      where: { id: profissional.estabelecimentoId },
+      select: { id: true, fidelidade: true },
+      loadEagerRelations: false,
+    });
+    return this.consultarProfissional(
+      profissional.id,
+      data,
+      inicio,
+      fim,
+      Boolean(estabelecimento?.fidelidade),
+    );
   }
 
   async consultarDoGestor(gestorId: string, profissionalId: string, data: string) {
@@ -62,10 +73,22 @@ export class MinhaAgendaService {
     });
     if (!estabelecimento) throw new NotFoundException('Profissional não pertence à sua barbearia.');
 
-    return this.consultarProfissional(profissional.id, data, inicio, fim);
+    return this.consultarProfissional(
+      profissional.id,
+      data,
+      inicio,
+      fim,
+      Boolean(estabelecimento.fidelidade),
+    );
   }
 
-  private async consultarProfissional(profissionalId: string, data: string, inicio: Date, fim: Date) {
+  private async consultarProfissional(
+    profissionalId: string,
+    data: string,
+    inicio: Date,
+    fim: Date,
+    fidelidade: boolean,
+  ) {
     const manager = this.dataSource.manager;
     const [disponibilidades, bloqueios, agendamentos] = await Promise.all([
       manager.find(DisponibilidadeProfissional, {
@@ -88,6 +111,7 @@ export class MinhaAgendaService {
     // Retornar apenas os dados necessários à grade, nunca o usuário inteiro (senha, CPF etc.).
     return {
       data,
+      fidelidade,
       disponibilidades: disponibilidades.map((d) => ({ horaInicio: d.horaInicio, horaFim: d.horaFim })),
       bloqueios: bloqueios.map((b) => ({ id: b.id, horaInicio: b.horaInicio, horaFim: b.horaFim, motivo: b.motivo ?? null })),
       agendamentos: agendamentos.map((a) => ({

@@ -20,6 +20,6 @@ import { AvaliacaoVinculo, AvaliacaoVinculoSchema } from './schemas/avaliacao-vi
   ],
   controllers: [AvaliacoesController, AvaliacoesClienteController],
   providers: [AvaliacoesService, AvaliacoesClienteService],
-  exports: [AvaliacoesService], // <-- Exportar o serviço
+  exports: [AvaliacoesService, AvaliacoesClienteService],
 })
 export class AvaliacoesModule {}

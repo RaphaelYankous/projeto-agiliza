@@ -7,6 +7,11 @@ export interface DadosEmailAgendamento {
   dataHoraInicio: Date;
 }
 
+export interface DadosEmailAgendamentoCanceladoPeloEstabelecimento extends DadosEmailAgendamento {
+  estabelecimentoTelefone: string;
+  estabelecimentoEmail: string;
+}
+
 export interface DadosEmailAgendamentoConcluido {
   destinatarioEmail: string;
   destinatarioNome: string;
@@ -95,6 +100,48 @@ export function montarEmailAgendamentoCancelado(dados: DadosEmailAgendamento): C
     'Agendamento cancelado - Agiliza',
     'Seu agendamento foi cancelado. O horário abaixo ficou livre novamente.',
   );
+}
+
+export function montarEmailAgendamentoCanceladoPeloEstabelecimento(
+  dados: DadosEmailAgendamentoCanceladoPeloEstabelecimento,
+): ConteudoEmail {
+  const assunto = 'Agendamento cancelado pelo estabelecimento - Agiliza';
+  const dataHora = formatarDataHora(dados.dataHoraInicio);
+  const mensagem = `Seu agendamento de ${dados.servicoNome} em ${dataHora} foi cancelado pelo estabelecimento.`;
+
+  const linhas = [
+    `Olá, ${dados.destinatarioNome}!`,
+    '',
+    mensagem,
+    '',
+    `Estabelecimento: ${dados.estabelecimentoNome}`,
+    `Serviço: ${dados.servicoNome}`,
+    `Profissional: ${dados.profissionalNome}`,
+    `Data e horário: ${dataHora}`,
+    '',
+    'Para mais informações ou para remarcar, entre em contato com o estabelecimento:',
+    `Telefone: ${dados.estabelecimentoTelefone}`,
+    `E-mail: ${dados.estabelecimentoEmail}`,
+    '',
+    'Equipe Agiliza',
+  ];
+
+  const html = `<p>Olá, ${escaparHtml(dados.destinatarioNome)}!</p>
+<p>${escaparHtml(mensagem)}</p>
+<ul>
+  <li><strong>Estabelecimento:</strong> ${escaparHtml(dados.estabelecimentoNome)}</li>
+  <li><strong>Serviço:</strong> ${escaparHtml(dados.servicoNome)}</li>
+  <li><strong>Profissional:</strong> ${escaparHtml(dados.profissionalNome)}</li>
+  <li><strong>Data e horário:</strong> ${escaparHtml(dataHora)}</li>
+</ul>
+<p>Para mais informações ou para remarcar, entre em contato com o estabelecimento:</p>
+<ul>
+  <li><strong>Telefone:</strong> ${escaparHtml(dados.estabelecimentoTelefone)}</li>
+  <li><strong>E-mail:</strong> ${escaparHtml(dados.estabelecimentoEmail)}</li>
+</ul>
+<p>Equipe Agiliza</p>`;
+
+  return { assunto, texto: linhas.join('\n'), html };
 }
 
 export function montarEmailAgendamentoConcluido(

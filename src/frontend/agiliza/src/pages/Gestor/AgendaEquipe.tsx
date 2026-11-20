@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { consultarAgendaDoProfissional, type AgendaDoDia } from '../../services/agendaProfissionalService'
+import {
+  BotoesAcaoAtendimento,
+  ModalConfirmacaoAtendimento,
+  type TipoAcaoAtendimento,
+} from '../../components/AcoesAtendimento'
+import { StatusAtendimento } from '../../components/StatusAtendimento'
+import {
+  consultarAgendaDoProfissional,
+  type AgendaDoDia,
+  type Agendamento,
+} from '../../services/agendaProfissionalService'
 import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGestor'
 import { useProfissionaisDoEstabelecimento } from '../../hooks/useProfissionaisDoEstabelecimento'
 import styles from './AgendaEquipe.module.css'
@@ -41,6 +51,11 @@ export function AgendaEquipe() {
   const [agendas, setAgendas] = useState<Record<string, AgendaDoDia>>({})
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState('')
+  const [atualizacao, setAtualizacao] = useState(0)
+  const [acaoPendente, setAcaoPendente] = useState<{
+    acao: TipoAcaoAtendimento
+    agendamento: Agendamento
+  } | null>(null)
 
   useEffect(() => {
     if (profissionais.estado.status !== 'pronto') return
@@ -49,7 +64,7 @@ export function AgendaEquipe() {
       .then((resultados) => { if (ativo) setAgendas(Object.fromEntries(resultados)) })
       .catch(() => { /* A agenda detalhada exibe o erro da seleção atual. */ })
     return () => { ativo = false }
-  }, [profissionais.estado, dia])
+  }, [profissionais.estado, dia, atualizacao])
 
   useEffect(() => {
     if (profissionais.estado.status !== 'pronto') return
@@ -65,7 +80,7 @@ export function AgendaEquipe() {
     }).catch(() => { if (ativo) { setAgenda(null); setErro('Não foi possível carregar esta agenda.') } })
       .finally(() => { if (ativo) setCarregando(false) })
     return () => { ativo = false }
-  }, [selecionado, dia])
+  }, [selecionado, dia, atualizacao])
 
   const profissional = useMemo(() => profissionais.estado.status === 'pronto'
     ? profissionais.estado.profissionais.find((item) => item.id === selecionado) : undefined, [profissionais.estado, selecionado])
@@ -90,7 +105,7 @@ export function AgendaEquipe() {
         </button>)}
       </div>
       <article className={styles.painel}>
-        <div className={styles.painelTopo}><div><p className={styles.kicker}>AGENDA SELECIONADA</p><h2>{profissional?.nome} {profissional?.sobrenome}</h2><p className={styles.dia}>{dia === hoje ? 'Hoje' : formatarData(dia)}</p></div><span className={styles.selo}>Somente visualização</span></div>
+        <div className={styles.painelTopo}><div><p className={styles.kicker}>AGENDA SELECIONADA</p><h2>{profissional?.nome} {profissional?.sobrenome}</h2><p className={styles.dia}>{dia === hoje ? 'Hoje' : formatarData(dia)}</p></div></div>
         {erro && <p role="alert" className={styles.erro}>{erro}</p>}
         {carregando ? <p role="status" className={styles.aviso}>Carregando agenda...</p> : agenda && <>
           <div className={styles.gradeDetalhada} aria-label="Horários da agenda selecionada">
@@ -100,11 +115,40 @@ export function AgendaEquipe() {
           </div>
           <div className={styles.lista}>
           {agenda.agendamentos.length === 0 && agenda.bloqueios.length === 0 && <p className={styles.aviso}>Nenhum atendimento ou bloqueio neste dia.</p>}
-          {agenda.agendamentos.map((item) => <div className={styles.atendimento} key={item.id}><time>{hora(item.horaInicio)}<small> até {hora(item.horaFim)}</small></time><div><strong>{item.cliente}</strong><span>{item.servico}</span></div><b>Agendado</b></div>)}
+          {agenda.agendamentos.map((item) => (
+            <div className={styles.atendimento} key={item.id}>
+              <time>{hora(item.horaInicio)}<small> até {hora(item.horaFim)}</small></time>
+              <div className={styles.atendimentoInfo}><strong>{item.cliente}</strong><span>{item.servico}</span></div>
+              <div className={styles.atendimentoAcoes}>
+                <StatusAtendimento status={item.status} />
+                <BotoesAcaoAtendimento
+                  agendamento={item}
+                  aoEscolherAcao={(acao, agendamento) => setAcaoPendente({ acao, agendamento })}
+                />
+              </div>
+            </div>
+          ))}
           {agenda.bloqueios.map((item) => <div className={styles.bloqueio} key={item.id}><time>{item.horaInicio && item.horaFim ? `${hora(item.horaInicio)}–${hora(item.horaFim)}` : 'Dia inteiro'}</time><div><strong>Horário bloqueado</strong><span>{item.motivo || 'Sem motivo informado'}</span></div></div>)}
           </div>
         </>}
       </article>
     </>}
+    {acaoPendente && (
+      <ModalConfirmacaoAtendimento
+        acao={acaoPendente.acao}
+        agendamento={acaoPendente.agendamento}
+        data={dia}
+        temFidelidade={Boolean(
+          agenda?.fidelidade ??
+            (estabelecimento.status === 'pronto' && estabelecimento.estabelecimento.fidelidade),
+        )}
+        aoFechar={() => setAcaoPendente(null)}
+        aoConcluir={() => {
+          setAcaoPendente(null)
+          setCarregando(true)
+          setAtualizacao((valor) => valor + 1)
+        }}
+      />
+    )}
   </section>
 }

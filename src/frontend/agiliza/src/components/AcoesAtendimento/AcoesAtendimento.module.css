@@ -1,0 +1,60 @@
+.grupoBotoes {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.botaoAcao {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: var(--color-neutral-100);
+}
+
+.resumo dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.resumo dd {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-navy);
+  overflow-wrap: anywhere;
+}
+
+.avisosFalta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aviso {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.acoesModal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .resumo,
+  .acoesModal {
+    grid-template-columns: 1fr;
+  }
+}

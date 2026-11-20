@@ -5,6 +5,7 @@ import { Route } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   STATUS_AGENDAMENTO,
+  podeCancelar,
   type AgendamentoDoCliente,
   type StatusAgendamento,
 } from '../../services/agendamentosService'
@@ -148,5 +149,24 @@ describe('Tela Meus agendamentos', () => {
 
     expect(await within(dialogo).findByRole('alert')).toHaveTextContent('Cancelamento permitido até 2 horas antes.')
     expect(servicosNaLista()).toEqual(['Corte', 'Barba'])
+  })
+
+  it('não exibe o botão Cancelar para atendimento pendente que já começou', async () => {
+    const pendenteIniciado = agendamento('a6', 'Pigmentação', STATUS_AGENDAMENTO.PENDENTE, -0.01)
+    responderLista([pendenteIniciado])
+    renderizar()
+
+    expect(await screen.findByRole('heading', { name: 'Nenhum agendamento próximo' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: 'Histórico' }))
+    expect(servicosNaLista()).toEqual(['Pigmentação'])
+    expect(screen.queryByRole('button', { name: /Cancelar agendamento de/ })).not.toBeInTheDocument()
+  })
+
+  it('podeCancelar só libera cancelamento para PENDENTE antes do horário de início', () => {
+    const agora = new Date('2026-11-09T10:00:00')
+    expect(podeCancelar(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T10:01:00', agora)).toBe(true)
+    expect(podeCancelar(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T10:00:00', agora)).toBe(false)
+    expect(podeCancelar(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T09:59:00', agora)).toBe(false)
+    expect(podeCancelar(STATUS_AGENDAMENTO.CONCLUIDO, '2026-11-09T11:00:00', agora)).toBe(false)
   })
 })

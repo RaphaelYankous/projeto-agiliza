@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
 import { In } from 'typeorm';
 import type { DataSource } from 'typeorm';
+import type { AvaliacoesClienteService } from '../avaliacoes/avaliacoes-cliente.service.js';
 import type { EmailService } from '../email/email.service.js';
 import type { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import type { NotificacoesService } from '../notificacoes/notificacoes.service.js';
@@ -52,6 +53,7 @@ function montar(agendamentos: Agendamento[], estabelecimentos: Estabelecimento[]
       mocks.email as unknown as EmailService,
       {} as FidelidadeService,
       { criarParaAgendamento: vi.fn(async () => undefined) } as unknown as NotificacoesService,
+      { removerPorAgendamento: vi.fn(async () => undefined) } as unknown as AvaliacoesClienteService,
     ),
   };
 }
