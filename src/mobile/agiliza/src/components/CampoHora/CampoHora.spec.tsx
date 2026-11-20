@@ -1,4 +1,4 @@
-import { DateTimePickerAndroid, type DateTimePickerEvent } from '@react-native-community/datetimepicker'
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { Platform } from 'react-native'
 import { CampoHora } from './CampoHora'
@@ -17,14 +17,15 @@ function usarPlataforma(os: typeof Platform.OS) {
   Object.defineProperty(Platform, 'OS', { configurable: true, get: () => os })
 }
 
-function quandoAbrirNoAndroid(tipo: DateTimePickerEvent['type'], horas: number, minutos: number) {
-  abrirAndroidMock.mockImplementation(({ value, onChange }) => {
+function quandoAbrirNoAndroid(acao: 'confirmar' | 'cancelar', horas: number, minutos: number) {
+  abrirAndroidMock.mockImplementation(({ value, onValueChange, onDismiss }) => {
+    if (acao === 'cancelar') {
+      onDismiss?.()
+      return
+    }
     const data = new Date(value)
     data.setHours(horas, minutos)
-    onChange?.(
-      { type: tipo, nativeEvent: { timestamp: data.getTime(), utcOffset: 0 } },
-      tipo === 'set' ? data : undefined,
-    )
+    onValueChange?.({ nativeEvent: { timestamp: data.getTime(), utcOffset: 0 } }, data)
   })
 }
 
@@ -59,7 +60,7 @@ describe('CampoHora', () => {
     })
 
     it('devolve a hora escolhida com qualquer minuto', async () => {
-      quandoAbrirNoAndroid('set', 13, 7)
+      quandoAbrirNoAndroid('confirmar', 13, 7)
       const aoAlterar = jest.fn()
       await render(<CampoHora rotulo="Início" valor="08:00" aoAlterar={aoAlterar} />)
 
@@ -69,7 +70,7 @@ describe('CampoHora', () => {
     })
 
     it('mantém o valor quando o relógio é cancelado', async () => {
-      quandoAbrirNoAndroid('dismissed', 13, 7)
+      quandoAbrirNoAndroid('cancelar', 13, 7)
       const aoAlterar = jest.fn()
       await render(<CampoHora rotulo="Início" valor="08:00" aoAlterar={aoAlterar} />)
 

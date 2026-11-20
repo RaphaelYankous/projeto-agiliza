@@ -1,4 +1,4 @@
-import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from '@react-native-community/datetimepicker'
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { useCallback, useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Botao } from '@/components/Botao/Botao'
@@ -33,9 +33,7 @@ export function CampoHora({ rotulo, valor, aoAlterar }: CampoHoraProps) {
         value: paraData(valor),
         mode: 'time',
         is24Hour: true,
-        onChange: (evento: DateTimePickerEvent, data?: Date) => {
-          if (evento.type === 'set' && data) aoAlterar(paraHora(data))
-        },
+        onValueChange: (_evento, data) => aoAlterar(paraHora(data)),
       })
       return
     }
@@ -75,9 +73,7 @@ export function CampoHora({ rotulo, valor, aoAlterar }: CampoHoraProps) {
               display="spinner"
               locale="pt-BR"
               themeVariant="light"
-              onChange={(_evento, data) => {
-                if (data) setEscolhida(data)
-              }}
+              onValueChange={(_evento, data) => setEscolhida(data)}
             />
             <Botao larguraTotal onPress={confirmar}>
               Confirmar
