@@ -44,6 +44,10 @@ O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funciona
 
 Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A API é simulada com `jest.mock`, então não é preciso subir o backend. O `jest.config.js` liga o React Compiler nos testes, como o Metro faz no app, para que os testes rodem o mesmo código compilado que vai para o celular. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`. Arquivos de teste nunca ficam em `src/app/`, porque o Expo Router trata todo arquivo dessa pasta como tela.
 
+## Tela Buscar
+
+A aba **Buscar** do cliente fica no menu inferior e apresenta busca por serviço ou salão, filtros de categoria (Todos, Cabelo, Unhas e Estética), mapa visual com os estabelecimentos próximos e a lista carregada por `GET /api/estabelecimentos/busca`. A busca usa `EXPO_PUBLIC_API_URL` e a tela pode ser acessada pela rota `/cliente/busca`.
+
 ## Estrutura
 
 ```text

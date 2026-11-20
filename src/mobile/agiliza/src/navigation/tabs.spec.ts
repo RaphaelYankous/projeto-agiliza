@@ -6,7 +6,7 @@ function aba(rota: string, habilitada: boolean): Aba {
 
 describe('tabs', () => {
   it.each([
-    ['cliente', ['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil']],
+    ['cliente', ['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil']],
     ['profissional', ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil']],
     ['gestor', ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil']],
   ] as const)('lista as abas do %s na ordem da barra', (perfil, rotulos) => {
@@ -14,7 +14,7 @@ describe('tabs', () => {
   })
 
   it.each([
-    ['cliente', ['perfil']],
+    ['cliente', ['busca', 'perfil']],
     ['profissional', ['horarios', 'perfil']],
     ['gestor', ['painel', 'fidelidade', 'perfil']],
   ] as const)('habilita só as abas com tela do %s', (perfil, rotas) => {
@@ -30,7 +30,7 @@ describe('tabs', () => {
   })
 
   it.each([
-    ['cliente', 'perfil'],
+    ['cliente', 'busca'],
     ['profissional', 'horarios'],
     ['gestor', 'painel'],
   ] as const)('abre o %s na aba %s', (perfil, rota) => {

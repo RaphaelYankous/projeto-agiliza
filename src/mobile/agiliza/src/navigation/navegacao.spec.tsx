@@ -46,7 +46,7 @@ jest.mock('expo-splash-screen', () => ({
 }))
 
 const PERFIS = [
-  ['cliente', ['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil']],
+  ['cliente', ['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil']],
   ['profissional', ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil']],
   ['gestor', ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil']],
 ] as const
@@ -58,7 +58,7 @@ const ABA_INICIAL = {
 } as const
 
 const ABAS_HABILITADAS = {
-  cliente: ['Perfil'],
+  cliente: ['Buscar', 'Perfil'],
   profissional: ['Disponibilidade', 'Perfil'],
   gestor: ['Painel', 'Fidelidade', 'Perfil'],
 } as const
@@ -172,13 +172,13 @@ describe('navegação por abas', () => {
       rotulos.filter((rotulo) => !habilitadas.includes(rotulo)).forEach((rotulo) => expect(aba(rotulo)).toBeDisabled())
     })
 
-    it('não muda de tela ao tocar numa aba desabilitada', async () => {
+    it('abre a tela Buscar ao tocar na aba correspondente', async () => {
       const rotas = await abrirLogado('cliente')
 
-      await fireEvent.press(aba('Busca'))
+      await fireEvent.press(aba('Buscar'))
 
-      expect(rotas.getPathname()).toBe('/cliente/perfil')
-      expect(screen.getByRole('heading', { name: 'Perfil' })).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/cliente/busca')
+      expect(screen.getByRole('heading', { name: 'Buscar' })).toBeOnTheScreen()
     })
 
     it('mostra o cabeçalho com o título da aba', async () => {
@@ -208,7 +208,7 @@ describe('navegação por abas', () => {
       await screen.findByRole('heading', { name: 'Perfil' })
 
       expect(rotas.getPathname()).toBe('/cliente/perfil')
-      expect(rotulosDasAbas()).toEqual(['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil'])
+      expect(rotulosDasAbas()).toEqual(['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil'])
       expect(testRouter.canGoBack()).toBe(false)
     })
 

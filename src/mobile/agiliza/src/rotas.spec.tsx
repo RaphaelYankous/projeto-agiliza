@@ -24,6 +24,7 @@ jest.mock('@/services/cadastroService', () => {
 })
 
 jest.mock('@/services/estabelecimentoService', () => ({
+  buscarEstabelecimentos: jest.fn(() => Promise.resolve([])),
   buscarMeuEstabelecimento: jest.fn(),
   listarServicos: jest.fn(),
 }))
