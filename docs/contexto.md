@@ -1131,6 +1131,66 @@ Mesma tela da 24, com os dados do prêmio preenchidos e o botão `Salvar altera�
 
 Bottom sheet de confirmação sobre a lista, no mesmo padrão da Tela 19, com os dados do prêmio; `Excluir prêmio`, em vermelho, e `Cancelar` ficam empilhados na base.
 
+**27. Profissionais**
+
+<img width="220" height="463" alt="Tela 27 - Profissionais" src="img/27-profissionais.png">
+
+Transição em pilha a partir do atalho "Profissionais" do Painel (voltar no cabeçalho), sem a barra de abas. `Cadastrar profissional` fica no topo, em largura total. Cada cartão traz foto (ou ícone de pessoa), nome, e-mail e até 3 serviços, com "+N" para os demais. Os botões `Horários`, `Editar` e `Excluir` ficam lado a lado na base do cartão, e `Excluir` tem contorno vermelho. O profissional sem horários recebe um aviso em destaque, porque não aparece para os clientes enquanto não tiver horário. Depois de salvar um cadastro, a lista mostra a confirmação no topo.
+
+**28. Profissionais – Lista Vazia**
+
+<img width="220" height="463" alt="Tela 28 - Profissionais/Lista vazia" src="img/28-profissionais-vazio.png">
+
+Estado vazio da Tela 27: ícone de equipe, "Nenhum profissional cadastrado" e o convite para cadastrar o primeiro profissional, logo abaixo do botão que faz isso.
+
+**29. Profissionais sem Serviços**
+
+<img width="220" height="463" alt="Tela 29 - Profissionais sem serviços" src="img/29-profissionais-sem-servicos.png">
+
+Todo profissional atende pelo menos um serviço, então, sem serviços no estabelecimento, `Cadastrar profissional` fica desabilitado e um aviso leva à aba Serviços. É o mesmo padrão da Tela 23.
+
+**30. Novo Profissional**
+
+<img width="220" height="463" alt="Tela 30 - Novo profissional" src="img/30-novo-profissional.png">
+
+Transição em pilha a partir da Tela 27 (voltar no cabeçalho). A foto é opcional e o botão de lápis abre o menu com câmera e galeria. Nome e sobrenome ficam lado a lado; CPF e telefone usam máscara e teclado numérico. As mensagens de validação aparecem embaixo de cada campo, e `Cadastrar profissional` fica fixo na base, acima do teclado.
+
+**31. Novo Profissional – Serviços**
+
+<img width="220" height="463" alt="Tela 31 - Novo profissional/Serviços" src="img/31-novo-profissional-servicos.png">
+
+A mesma tela rolada até o fim. Os serviços ficam numa lista com caixas de seleção, no visual da lista de opções da Tela 24, com o preço ao lado e alvos de toque maiores que os de chips. Os horários não fazem parte do cadastro: uma dica no fim do formulário lembra que eles são cadastrados depois, pela lista.
+
+**32. Editar Profissional**
+
+<img width="220" height="463" alt="Tela 32 - Editar profissional" src="img/32-editar-profissional.png">
+
+O mesmo formulário da Tela 30, aberto pelo botão `Editar` do cartão, com os dados preenchidos e a foto atual, que pode ser trocada. O CPF aparece esmaecido, só para leitura, e não há campo de senha. O botão da base passa a ser `Salvar alterações`.
+
+**33. Exclusão de Profissional**
+
+<img width="220" height="463" alt="Tela 33 - Exclusão de profissional" src="img/33-excluir-profissional.png">
+
+Bottom sheet de confirmação sobre a lista, no mesmo padrão da Tela 26, com o e-mail e os serviços do profissional e o aviso de que ele perde o acesso, mas o histórico de atendimentos é mantido. Quando o profissional tem agendamentos pendentes, a mensagem da API aparece no próprio bottom sheet.
+
+**34. Horários**
+
+<img width="220" height="463" alt="Tela 34 - Horários" src="img/34-horarios.png">
+
+A mesma tela atende o gestor e o profissional, e só o cabeçalho muda. O gestor chega em pilha pelo botão `Horários` do cartão, com o nome do profissional e o voltar no cabeçalho, como na imagem. O profissional abre a aba Horários da sua barra, com o título "Horários" no cabeçalho e a barra de abas visível. No topo, o formulário para adicionar um horário semanal mostra o funcionamento do estabelecimento como referência. O dia da semana é escolhido numa fileira de botões com as iniciais (um toque só, sem abrir lista), e início e fim abrem o seletor de hora do sistema. Abaixo, os horários cadastrados aparecem em ordem de dia e horário de início, cada um com o botão de remover.
+
+**35. Horários – Sem Horários**
+
+<img width="220" height="463" alt="Tela 35 - Horários/Sem horários" src="img/35-horarios-vazio.png">
+
+Estado vazio da lista da Tela 34: o aviso lembra que, sem horário, o profissional não aparece para os clientes.
+
+**36. Remoção de Horário**
+
+<img width="220" height="463" alt="Tela 36 - Remoção de horário" src="img/36-remover-horario.png">
+
+Bottom sheet de confirmação sobre a Tela 34, com o dia e a faixa do horário; `Remover`, em vermelho, e `Cancelar` ficam empilhados na base.
+
 
 # 8. Referências Acadêmicas e de Engenharia
 
