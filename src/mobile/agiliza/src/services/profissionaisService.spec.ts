@@ -3,11 +3,15 @@ import { respondendo } from '@/testes/api'
 import { api } from './api'
 import {
   ProfissionalError,
+  atualizarProfissional,
+  buscarProfissional,
   cadastrarProfissional,
   enviarFotoProfissional,
   listarProfissionais,
+  type DadosEdicaoProfissional,
   type DadosNovoProfissional,
   type ProfissionalDaLista,
+  type ProfissionalDetalhe,
 } from './profissionaisService'
 
 const adapterOriginal = api.defaults.adapter
@@ -31,6 +35,27 @@ const DADOS: DadosNovoProfissional = {
   senha: ' segredo ',
   servicoIds: ['srv-1', 'srv-2'],
 }
+
+const DETALHE: ProfissionalDetalhe = {
+  id: 'prof-1',
+  nome: 'Carla',
+  sobrenome: 'Mendes',
+  email: 'carla.mendes@email.com',
+  cpf: '52998224725',
+  telefone: '31988881001',
+  foto: 'https://cdn.agiliza.dev/carla.jpg',
+  servicos: [{ id: 'srv-1', nome: 'Corte feminino' }],
+}
+
+const DADOS_EDICAO: DadosEdicaoProfissional = {
+  nome: '  Carla ',
+  sobrenome: ' Mendes  ',
+  email: ' carla.nova@email.com ',
+  telefone: '(31) 97777-2002',
+  servicoIds: ['srv-2'],
+}
+
+const SEM_CONEXAO = () => Promise.reject(new AxiosError('Network Error', AxiosError.ERR_NETWORK))
 
 async function erroDoCadastro(): Promise<ProfissionalError> {
   return cadastrarProfissional('est-1', DADOS).catch((erro: ProfissionalError) => erro) as Promise<ProfissionalError>
@@ -117,6 +142,84 @@ describe('profissionaisService', () => {
       const erro = await erroDoCadastro()
 
       expect(erro.message).toBe('Não foi possível cadastrar o profissional. Verifique sua conexão e tente novamente.')
+    })
+  })
+
+  describe('buscarProfissional', () => {
+    it('busca o profissional pela rota do estabelecimento', async () => {
+      const adapter = respondendo(200, DETALHE)
+      api.defaults.adapter = adapter
+
+      await expect(buscarProfissional('est-1', 'prof-1')).resolves.toEqual(DETALHE)
+      expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos/est-1/profissionais/prof-1')
+    })
+
+    it.each([
+      [404, 'Profissional não encontrado.'],
+      [403, 'Você não tem permissão para acessar este profissional.'],
+      [500, 'Não foi possível carregar o profissional agora. Tente novamente em instantes.'],
+    ])('traduz o status %i', async (status, mensagem) => {
+      api.defaults.adapter = respondendo(status)
+
+      await expect(buscarProfissional('est-1', 'prof-1')).rejects.toThrow(new ProfissionalError(mensagem))
+    })
+
+    it('avisa da conexão quando não há resposta', async () => {
+      api.defaults.adapter = jest.fn(SEM_CONEXAO)
+
+      await expect(buscarProfissional('est-1', 'prof-1')).rejects.toThrow(
+        'Não foi possível carregar o profissional. Verifique sua conexão e tente novamente.',
+      )
+    })
+  })
+
+  describe('atualizarProfissional', () => {
+    it('envia os textos sem espaços nas pontas e o telefone só com dígitos, sem CPF e senha', async () => {
+      const adapter = respondendo(200)
+      api.defaults.adapter = adapter
+
+      await atualizarProfissional('est-1', 'prof-1', DADOS_EDICAO)
+
+      const config = adapter.mock.calls[0][0]
+      expect(config.method).toBe('patch')
+      expect(config.url).toBe('/estabelecimentos/est-1/profissionais/prof-1')
+      expect(JSON.parse(config.data)).toEqual({
+        nome: 'Carla',
+        sobrenome: 'Mendes',
+        email: 'carla.nova@email.com',
+        telefone: '31977772002',
+        servicoIds: ['srv-2'],
+      })
+    })
+
+    it('marca o e-mail repetido como erro do e-mail', async () => {
+      api.defaults.adapter = respondendo(409, { message: 'Email já cadastrado' })
+
+      const erro = (await atualizarProfissional('est-1', 'prof-1', DADOS_EDICAO).catch(
+        (motivo: ProfissionalError) => motivo,
+      )) as ProfissionalError
+
+      expect(erro.message).toBe('Este e-mail já está cadastrado.')
+      expect(erro.campo).toBe('email')
+    })
+
+    it.each([
+      [404, 'Profissional não encontrado.'],
+      [403, 'Você não tem permissão para acessar este profissional.'],
+      [400, 'Alguns dados foram recusados pelo servidor. Revise os campos e tente novamente.'],
+      [500, 'Não foi possível salvar o profissional agora. Tente novamente em instantes.'],
+    ])('traduz o status %i', async (status, mensagem) => {
+      api.defaults.adapter = respondendo(status)
+
+      await expect(atualizarProfissional('est-1', 'prof-1', DADOS_EDICAO)).rejects.toThrow(mensagem)
+    })
+
+    it('avisa da conexão quando não há resposta', async () => {
+      api.defaults.adapter = jest.fn(SEM_CONEXAO)
+
+      await expect(atualizarProfissional('est-1', 'prof-1', DADOS_EDICAO)).rejects.toThrow(
+        'Não foi possível salvar o profissional. Verifique sua conexão e tente novamente.',
+      )
     })
   })
 

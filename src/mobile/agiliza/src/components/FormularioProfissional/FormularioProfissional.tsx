@@ -30,19 +30,23 @@ type CampoComErro = keyof Campos | 'servicoIds' | 'foto'
 type Erros = Partial<Record<CampoComErro, string>>
 
 type FormularioProfissionalProps = {
+  modo: 'cadastro' | 'edicao'
   estabelecimentoId: string
+  valoresIniciais?: DadosNovoProfissional
+  fotoAtual?: string | null
   textoEnviar: string
   textoEnviando: string
   aoEnviar: (valores: ValoresProfissional) => Promise<void>
 }
 
-const CAMPOS_VAZIOS: Campos = {
+const VALORES_VAZIOS: DadosNovoProfissional = {
   nome: '',
   sobrenome: '',
   email: '',
   cpf: '',
   telefone: '',
   senha: '',
+  servicoIds: [],
 }
 
 const ORDEM_DOS_CAMPOS: CampoComErro[] = ['foto', 'nome', 'sobrenome', 'email', 'cpf', 'telefone', 'senha', 'servicoIds']
@@ -54,21 +58,36 @@ const DICA_HORARIOS =
 const ALTURA_RODAPE = 80
 const TECLA_PROXIMO = { returnKeyType: 'next', submitBehavior: 'submit' } as const
 
-function validar(campos: Campos, servicoIds: string[]): Erros {
+function camposIniciais(valores: DadosNovoProfissional): Campos {
+  return {
+    nome: valores.nome,
+    sobrenome: valores.sobrenome,
+    email: valores.email,
+    cpf: mascararCpf(valores.cpf),
+    telefone: mascararTelefone(valores.telefone),
+    senha: valores.senha,
+  }
+}
+
+function validar(modo: FormularioProfissionalProps['modo'], campos: Campos, servicoIds: string[]): Erros {
+  const cadastro = modo === 'cadastro'
   const erros: Erros = {
     nome: validarObrigatorio(campos.nome),
     sobrenome: validarObrigatorio(campos.sobrenome),
     email: validarEmail(campos.email),
-    cpf: validarCpf(campos.cpf),
+    cpf: cadastro ? validarCpf(campos.cpf) : undefined,
     telefone: validarTelefone(campos.telefone),
-    senha: validarSenha(campos.senha),
+    senha: cadastro ? validarSenha(campos.senha) : undefined,
     servicoIds: servicoIds.length === 0 ? 'Selecione ao menos um serviço.' : undefined,
   }
   return Object.fromEntries(Object.entries(erros).filter(([, mensagem]) => mensagem)) as Erros
 }
 
 export function FormularioProfissional({
+  modo,
   estabelecimentoId,
+  valoresIniciais = VALORES_VAZIOS,
+  fotoAtual,
   textoEnviar,
   textoEnviando,
   aoEnviar,
@@ -83,12 +102,13 @@ export function FormularioProfissional({
   const { registrar, rolarAte } = useRolagemAteErro<CampoComErro>(rolagemRef)
   const [servicos, setServicos] = useState<Servico[] | null>(null)
   const [erroCarga, setErroCarga] = useState(false)
-  const [campos, setCampos] = useState<Campos>(CAMPOS_VAZIOS)
-  const [servicoIds, setServicoIds] = useState<string[]>([])
+  const [campos, setCampos] = useState<Campos>(() => camposIniciais(valoresIniciais))
+  const [servicoIds, setServicoIds] = useState<string[]>(valoresIniciais.servicoIds)
   const [foto, setFoto] = useState<FotoEscolhida>()
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
   const [enviando, setEnviando] = useState(false)
+  const edicao = modo === 'edicao'
 
   useEffect(() => {
     listarServicos(estabelecimentoId)
@@ -129,7 +149,7 @@ export function FormularioProfissional({
     if (enviando) return
     setErroServidor(undefined)
 
-    const novosErros = validar(campos, servicoIds)
+    const novosErros = validar(modo, campos, servicoIds)
     setErros({ ...novosErros, foto: erros.foto })
     if (Object.keys(novosErros).length > 0) {
       rolarAte(novosErros, ORDEM_DOS_CAMPOS)
@@ -174,8 +194,9 @@ export function FormularioProfissional({
 
         <View onLayout={registrar('foto')}>
           <CampoFoto
-            rotulo={foto ? 'Trocar foto' : 'Escolher foto'}
+            rotulo={foto || fotoAtual ? 'Trocar foto' : 'Escolher foto'}
             foto={foto}
+            fotoAtual={fotoAtual}
             erro={erros.foto}
             aoEscolher={aoEscolherFoto}
             aoRemover={aoRemoverFoto}
@@ -221,7 +242,7 @@ export function FormularioProfissional({
             autoCorrect={false}
             autoComplete="off"
             {...TECLA_PROXIMO}
-            onSubmitEditing={() => cpfRef.current?.focus()}
+            onSubmitEditing={() => (edicao ? telefoneRef : cpfRef).current?.focus()}
             value={campos.email}
             onChangeText={aoAlterar('email')}
             erro={erros.email}
@@ -234,6 +255,7 @@ export function FormularioProfissional({
             rotulo="CPF"
             placeholder="000.000.000-00"
             keyboardType="number-pad"
+            editable={!edicao}
             {...TECLA_PROXIMO}
             onSubmitEditing={() => telefoneRef.current?.focus()}
             value={campos.cpf}
@@ -248,30 +270,32 @@ export function FormularioProfissional({
             rotulo="Telefone"
             placeholder="(00) 00000-0000"
             keyboardType="number-pad"
-            {...TECLA_PROXIMO}
-            onSubmitEditing={() => senhaRef.current?.focus()}
+            {...(edicao ? { returnKeyType: 'done' } : TECLA_PROXIMO)}
+            onSubmitEditing={edicao ? undefined : () => senhaRef.current?.focus()}
             value={campos.telefone}
             onChangeText={aoAlterar('telefone')}
             erro={erros.telefone}
           />
         </View>
 
-        <View onLayout={registrar('senha')}>
-          <CampoTexto
-            ref={senhaRef}
-            rotulo="Senha de acesso"
-            senha
-            placeholder="Mínimo de 6 caracteres"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="new-password"
-            textContentType="newPassword"
-            returnKeyType="done"
-            value={campos.senha}
-            onChangeText={aoAlterar('senha')}
-            erro={erros.senha}
-          />
-        </View>
+        {!edicao && (
+          <View onLayout={registrar('senha')}>
+            <CampoTexto
+              ref={senhaRef}
+              rotulo="Senha de acesso"
+              senha
+              placeholder="Mínimo de 6 caracteres"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="new-password"
+              textContentType="newPassword"
+              returnKeyType="done"
+              value={campos.senha}
+              onChangeText={aoAlterar('senha')}
+              erro={erros.senha}
+            />
+          </View>
+        )}
 
         {servicos && (
           <View onLayout={registrar('servicoIds')}>
@@ -289,10 +313,12 @@ export function FormularioProfissional({
           </View>
         )}
 
-        <View style={styles.dica}>
-          <Icone nome="relogio" tamanho={16} cor={cores.textoSuave} />
-          <Text style={styles.textoDica}>{DICA_HORARIOS}</Text>
-        </View>
+        {!edicao && (
+          <View style={styles.dica}>
+            <Icone nome="relogio" tamanho={16} cor={cores.textoSuave} />
+            <Text style={styles.textoDica}>{DICA_HORARIOS}</Text>
+          </View>
+        )}
       </KeyboardAwareScrollView>
 
       <KeyboardStickyView

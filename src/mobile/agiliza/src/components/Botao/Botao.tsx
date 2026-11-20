@@ -3,15 +3,25 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { Icone, type NomeIcone } from '../Icone/Icone'
 
+type Variante = 'primario' | 'secundario' | 'contorno' | 'perigo'
+
 type BotaoProps = {
   children: ReactNode
   onPress?: () => void
-  variante?: 'primario' | 'secundario' | 'perigo'
+  variante?: Variante
   carregando?: boolean
   textoCarregando?: string
   desabilitado?: boolean
   larguraTotal?: boolean
   icone?: NomeIcone
+  rotuloAcessivel?: string
+}
+
+const COR_DO_TEXTO: Record<Variante, string> = {
+  primario: cores.branco,
+  secundario: cores.navy,
+  contorno: cores.navy,
+  perigo: cores.branco,
 }
 
 export function Botao({
@@ -23,13 +33,15 @@ export function Botao({
   desabilitado = false,
   larguraTotal = false,
   icone,
+  rotuloAcessivel,
 }: BotaoProps) {
   const inativo = desabilitado || carregando
-  const corTexto = variante === 'secundario' ? cores.navy : cores.branco
+  const corTexto = COR_DO_TEXTO[variante]
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={rotuloAcessivel}
       accessibilityState={{ disabled: inativo, busy: carregando }}
       disabled={inativo}
       onPress={onPress}
@@ -38,7 +50,7 @@ export function Botao({
         styles[variante],
         larguraTotal && styles.larguraTotal,
         inativo && styles.inativo,
-        pressed && styles.pressionado,
+        pressed && [styles.pressionado, pressionados[variante]],
       ]}
     >
       {carregando && <ActivityIndicator size="small" color={corTexto} />}
@@ -68,6 +80,10 @@ const styles = StyleSheet.create({
     backgroundColor: cores.superficie,
     borderColor: cores.borda,
   },
+  contorno: {
+    backgroundColor: cores.superficie,
+    borderColor: cores.navy,
+  },
   perigo: {
     backgroundColor: cores.perigo,
   },
@@ -78,10 +94,25 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   pressionado: {
-    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
   texto: {
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.normal,
+  },
+})
+
+const pressionados = StyleSheet.create({
+  primario: {
+    backgroundColor: cores.coralEscuro,
+  },
+  secundario: {
+    backgroundColor: cores.neutro,
+  },
+  contorno: {
+    backgroundColor: cores.informacaoFundo,
+  },
+  perigo: {
+    backgroundColor: cores.perigoEscuro,
   },
 })

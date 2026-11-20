@@ -24,7 +24,20 @@ export type DadosNovoProfissional = {
   servicoIds: string[]
 }
 
-type AcaoProfissional = 'cadastrar' | 'salvar'
+export type ProfissionalDetalhe = {
+  id: string
+  nome: string
+  sobrenome: string
+  email: string
+  cpf: string
+  telefone: string
+  foto: string | null
+  servicos: { id: string; nome: string }[]
+}
+
+export type DadosEdicaoProfissional = Omit<DadosNovoProfissional, 'cpf' | 'senha'>
+
+type AcaoProfissional = 'carregar' | 'cadastrar' | 'salvar'
 
 export class ProfissionalError extends Error {
   readonly campo?: 'email' | 'cpf'
@@ -38,6 +51,15 @@ export class ProfissionalError extends Error {
 export async function listarProfissionais(estabelecimentoId: string): Promise<ProfissionalDaLista[]> {
   const { data } = await api.get<ProfissionalDaLista[]>(`/estabelecimentos/${estabelecimentoId}/profissionais`)
   return data
+}
+
+export async function buscarProfissional(estabelecimentoId: string, id: string): Promise<ProfissionalDetalhe> {
+  try {
+    const { data } = await api.get<ProfissionalDetalhe>(`/estabelecimentos/${estabelecimentoId}/profissionais/${id}`)
+    return data
+  } catch (erro) {
+    throw erroDeProfissional(erro, 'carregar')
+  }
 }
 
 export async function cadastrarProfissional(estabelecimentoId: string, dados: DadosNovoProfissional): Promise<string> {
@@ -54,6 +76,24 @@ export async function cadastrarProfissional(estabelecimentoId: string, dados: Da
     return data.id
   } catch (erro) {
     throw erroDeProfissional(erro, 'cadastrar')
+  }
+}
+
+export async function atualizarProfissional(
+  estabelecimentoId: string,
+  id: string,
+  dados: DadosEdicaoProfissional,
+): Promise<void> {
+  try {
+    await api.patch(`/estabelecimentos/${estabelecimentoId}/profissionais/${id}`, {
+      nome: dados.nome.trim(),
+      sobrenome: dados.sobrenome.trim(),
+      email: dados.email.trim(),
+      telefone: somenteDigitos(dados.telefone),
+      servicoIds: dados.servicoIds,
+    })
+  } catch (erro) {
+    throw erroDeProfissional(erro, 'salvar')
   }
 }
 

@@ -25,6 +25,7 @@ export function NovoProfissional() {
 
   return (
     <FormularioProfissional
+      modo="cadastro"
       estabelecimentoId={estabelecimentoId}
       textoEnviar="Cadastrar profissional"
       textoEnviando="Cadastrando…"

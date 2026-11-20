@@ -78,6 +78,15 @@ function falhar() {
   buscarEstabelecimentoMock.mockRejectedValue(new Error('falhou'))
 }
 
+function EditarProfissionalFalso() {
+  const { id, estabelecimentoId } = useLocalSearchParams<{ id: string; estabelecimentoId: string }>()
+  return (
+    <Text>
+      Edição de {id} no estabelecimento {estabelecimentoId}
+    </Text>
+  )
+}
+
 function NovoProfissionalFalso() {
   const { estabelecimentoId } = useLocalSearchParams<{ estabelecimentoId: string }>()
   return <Text>Formulário do estabelecimento {estabelecimentoId}</Text>
@@ -90,6 +99,7 @@ async function abrir() {
       'gestor/(tabs)/_layout': () => <Text>Abas</Text>,
       'gestor/profissionais/index': Profissionais,
       'gestor/profissionais/novo': NovoProfissionalFalso,
+      'gestor/profissionais/[id]': EditarProfissionalFalso,
       'gestor/premios/novo': () => <Text>Outra tela</Text>,
     },
     { initialUrl: '/gestor/profissionais' },
@@ -193,14 +203,14 @@ describe('ProfissionaisGestor', () => {
     expect(screen.getByTestId('icone-relogio', { includeHiddenElements: true })).toBeOnTheScreen()
   })
 
-  it('não mostra os botões Horários, Editar e Excluir nos cards', async () => {
+  it('mostra Editar em cada card, sem o botão Horários', async () => {
     responder()
 
     await abrirCarregado()
 
+    expect(screen.getByRole('button', { name: 'Editar Carla Mendes' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Editar Rafael Souza' })).toBeOnTheScreen()
     expect(screen.queryByRole('button', { name: /Horários/ })).not.toBeOnTheScreen()
-    expect(screen.queryByRole('button', { name: /Editar/ })).not.toBeOnTheScreen()
-    expect(screen.queryByRole('button', { name: /Excluir/ })).not.toBeOnTheScreen()
   })
 
   it('mostra o subtítulo e Cadastrar profissional antes do primeiro card', async () => {
@@ -396,6 +406,31 @@ describe('ProfissionaisGestor', () => {
       await puxarParaAtualizar()
 
       expect(screen.queryByText(AVISO)).not.toBeOnTheScreen()
+    })
+  })
+
+  describe('edição', () => {
+    const AVISO_EDICAO = 'Profissional Rafael Souza atualizado com sucesso.'
+
+    it('abre a edição do profissional com o estabelecimento do gestor ao tocar Editar', async () => {
+      responder()
+      const rotas = await abrirCarregado()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Editar Rafael Souza' }))
+
+      expect(await screen.findByText('Edição de prof-2 no estabelecimento est-1')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/profissionais/prof-2')
+    })
+
+    it('mostra o aviso recebido da edição como mensagem de sucesso', async () => {
+      responder()
+      await abrirCarregado()
+      await fireEvent.press(screen.getByRole('button', { name: 'Editar Rafael Souza' }))
+      await screen.findByText('Edição de prof-2 no estabelecimento est-1')
+
+      await act(async () => router.dismissTo({ pathname: '/gestor/profissionais', params: { aviso: AVISO_EDICAO } }))
+
+      expect(await screen.findByRole('summary', { name: AVISO_EDICAO })).toBeOnTheScreen()
     })
   })
 })

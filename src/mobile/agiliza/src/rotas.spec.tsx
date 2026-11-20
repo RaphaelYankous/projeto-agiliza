@@ -7,7 +7,7 @@ import { LoginError, entrar } from '@/services/authService'
 import { cadastrarUsuario } from '@/services/cadastroService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
 import { listarPremios } from '@/services/premiosService'
-import { listarProfissionais } from '@/services/profissionaisService'
+import { buscarProfissional, listarProfissionais } from '@/services/profissionaisService'
 import { respondendo } from '@/testes/api'
 import { criarToken, tokenDoPerfil } from '@/testes/token'
 
@@ -32,6 +32,7 @@ jest.mock('@/services/premiosService', () => ({
 
 jest.mock('@/services/profissionaisService', () => ({
   listarProfissionais: jest.fn(),
+  buscarProfissional: jest.fn(),
 }))
 
 jest.mock('@/services/armazenamentoToken', () => ({
@@ -113,6 +114,7 @@ describe('rotas', () => {
     jest.mocked(listarServicos).mockClear().mockResolvedValue([])
     jest.mocked(listarPremios).mockResolvedValue([])
     jest.mocked(listarProfissionais).mockClear().mockResolvedValue([])
+    jest.mocked(buscarProfissional).mockClear()
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
     tokenGuardado = null
@@ -312,6 +314,16 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
     expect(screen.queryByRole('button', { name: 'Cadastrar profissional' })).not.toBeOnTheScreen()
     expect(listarServicos).not.toHaveBeenCalled()
+  })
+
+  it.each(['cliente', 'profissional'])('não abre a edição de profissional do gestor para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/gestor/profissionais/prof-1?estabelecimentoId=est-1')
+
+    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeOnTheScreen()
+    expect(buscarProfissional).not.toHaveBeenCalled()
   })
 
   it('abre a tela "Criar conta" pelo link da tela de login', async () => {

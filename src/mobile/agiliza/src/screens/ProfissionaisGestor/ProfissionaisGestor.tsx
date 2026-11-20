@@ -6,7 +6,7 @@ import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { useCargaDaTela } from '@/hooks/useCargaDaTela'
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
-import { listarProfissionais } from '@/services/profissionaisService'
+import { listarProfissionais, type ProfissionalDaLista } from '@/services/profissionaisService'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { CartaoProfissional } from './CartaoProfissional'
 
@@ -40,6 +40,14 @@ export function ProfissionaisGestor() {
     router.push({ pathname: '/gestor/profissionais/novo', params: { estabelecimentoId: estabelecimento.id } })
   }
 
+  function abrirEdicao(profissional: ProfissionalDaLista) {
+    if (!estabelecimento) return
+    router.push({
+      pathname: '/gestor/profissionais/[id]',
+      params: { id: profissional.id, estabelecimentoId: estabelecimento.id },
+    })
+  }
+
   if (carregando) {
     return (
       <View style={styles.centro}>
@@ -66,7 +74,7 @@ export function ProfissionaisGestor() {
       contentContainerStyle={styles.conteudo}
       data={dados?.profissionais ?? []}
       keyExtractor={(profissional) => profissional.id}
-      renderItem={({ item }) => <CartaoProfissional profissional={item} />}
+      renderItem={({ item }) => <CartaoProfissional profissional={item} aoEditar={abrirEdicao} />}
       ItemSeparatorComponent={Separador}
       refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
       ListHeaderComponent={

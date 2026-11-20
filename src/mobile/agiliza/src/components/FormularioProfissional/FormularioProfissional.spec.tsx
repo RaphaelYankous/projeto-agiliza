@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { ScrollView } from 'react-native'
 import { listarServicos, type Servico } from '@/services/estabelecimentoService'
 import { escolherFoto } from '@/services/fotoAparelho'
-import { ProfissionalError } from '@/services/profissionaisService'
+import { ProfissionalError, type DadosNovoProfissional } from '@/services/profissionaisService'
 import { FormularioProfissional } from './FormularioProfissional'
 
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
@@ -36,6 +36,7 @@ let aoEnviar: jest.Mock
 async function abrir() {
   await render(
     <FormularioProfissional
+      modo="cadastro"
       estabelecimentoId="est-1"
       textoEnviar="Cadastrar profissional"
       textoEnviando="Cadastrando…"
@@ -82,7 +83,7 @@ describe('FormularioProfissional', () => {
     listarServicosMock.mockReturnValue(new Promise(() => {}))
 
     await render(
-      <FormularioProfissional estabelecimentoId="est-1" textoEnviar="Cadastrar profissional" textoEnviando="…" aoEnviar={aoEnviar} />,
+      <FormularioProfissional modo="cadastro" estabelecimentoId="est-1" textoEnviar="Cadastrar profissional" textoEnviando="…" aoEnviar={aoEnviar} />,
     )
 
     expect(screen.getByLabelText('Carregando serviços')).toBeOnTheScreen()
@@ -93,7 +94,7 @@ describe('FormularioProfissional', () => {
     listarServicosMock.mockRejectedValue(new Error('falhou'))
 
     await render(
-      <FormularioProfissional estabelecimentoId="est-1" textoEnviar="Cadastrar profissional" textoEnviando="…" aoEnviar={aoEnviar} />,
+      <FormularioProfissional modo="cadastro" estabelecimentoId="est-1" textoEnviar="Cadastrar profissional" textoEnviando="…" aoEnviar={aoEnviar} />,
     )
 
     expect(await screen.findByRole('alert')).toHaveTextContent(ERRO_CARGA)
@@ -316,5 +317,142 @@ describe('FormularioProfissional', () => {
     })
 
     expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+  })
+
+  describe('no modo edição', () => {
+    const PROFISSIONAL: DadosNovoProfissional = {
+      nome: 'Carla',
+      sobrenome: 'Mendes',
+      email: 'carla.mendes@email.com',
+      cpf: '52998224725',
+      telefone: '31988881001',
+      senha: '',
+      servicoIds: ['srv-2'],
+    }
+
+    async function abrirEdicao(fotoAtual: string | null = null) {
+      await render(
+        <FormularioProfissional
+          modo="edicao"
+          estabelecimentoId="est-1"
+          valoresIniciais={PROFISSIONAL}
+          fotoAtual={fotoAtual}
+          textoEnviar="Salvar alterações"
+          textoEnviando="Salvando…"
+          aoEnviar={aoEnviar}
+        />,
+      )
+      await screen.findByText('Serviços')
+    }
+
+    async function salvar() {
+      await fireEvent.press(screen.getByRole('button', { name: 'Salvar alterações' }))
+    }
+
+    it('vem preenchido com os dados do profissional, com máscara no CPF e no telefone', async () => {
+      await abrirEdicao()
+
+      expect(screen.getByLabelText('Nome')).toHaveDisplayValue('Carla')
+      expect(screen.getByLabelText('Sobrenome')).toHaveDisplayValue('Mendes')
+      expect(screen.getByLabelText('E-mail')).toHaveDisplayValue('carla.mendes@email.com')
+      expect(screen.getByLabelText('CPF')).toHaveDisplayValue('529.982.247-25')
+      expect(screen.getByLabelText('Telefone')).toHaveDisplayValue('(31) 98888-1001')
+    })
+
+    it('vem com os serviços do profissional marcados', async () => {
+      await abrirEdicao()
+
+      expect(screen.getByRole('checkbox', { name: /Escova/ })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: /Corte feminino/ })).not.toBeChecked()
+    })
+
+    it('deixa o CPF só para leitura', async () => {
+      await abrirEdicao()
+
+      expect(screen.getByLabelText('CPF')).toBeDisabled()
+    })
+
+    it('não tem o campo de senha nem a dica de horários', async () => {
+      await abrirEdicao()
+
+      expect(screen.queryByLabelText('Senha de acesso')).not.toBeOnTheScreen()
+      expect(screen.queryByText(DICA)).not.toBeOnTheScreen()
+    })
+
+    it('mostra a foto atual com o botão de trocar', async () => {
+      await abrirEdicao('https://cdn.agiliza.dev/carla.jpg')
+
+      expect(screen.getByRole('image', { name: 'Foto atual' })).toBeOnTheScreen()
+      expect(screen.getByRole('button', { name: 'Trocar foto' })).toBeOnTheScreen()
+    })
+
+    it('mostra "Salvar alterações" fixo na base', async () => {
+      await abrirEdicao()
+
+      expect(screen.getByTestId('rodape-formulario')).toContainElement(
+        screen.getByRole('button', { name: 'Salvar alterações' }),
+      )
+    })
+
+    it('valida os campos editáveis sem validar CPF e senha, e não envia', async () => {
+      await abrirEdicao()
+      await preencher({ Nome: '', 'E-mail': 'carla@', Telefone: '3198888' })
+      await marcarServico(/Escova/)
+
+      await salvar()
+
+      expect(screen.getAllByText('Campo obrigatório.')).toHaveLength(1)
+      expect(screen.getByText('Informe um e-mail válido.')).toBeOnTheScreen()
+      expect(screen.getByText('Informe um telefone completo com DDD.')).toBeOnTheScreen()
+      expect(screen.getByText('Selecione ao menos um serviço.')).toBeOnTheScreen()
+      expect(aoEnviar).not.toHaveBeenCalled()
+    })
+
+    it('rola até o primeiro campo com erro quando o envio é barrado', async () => {
+      await abrirEdicao()
+      await posicionarCampo('Telefone', 420)
+      await preencher({ Telefone: '3198888' })
+
+      await salvar()
+
+      expect(rolarMock).toHaveBeenCalledWith({ y: 420 })
+    })
+
+    it('envia os valores alterados sem senha', async () => {
+      await abrirEdicao()
+      await preencher({ 'E-mail': 'carla.nova@email.com' })
+      await marcarServico()
+
+      await salvar()
+
+      expect(aoEnviar).toHaveBeenCalledWith({
+        nome: 'Carla',
+        sobrenome: 'Mendes',
+        email: 'carla.nova@email.com',
+        cpf: '529.982.247-25',
+        telefone: '(31) 98888-1001',
+        senha: '',
+        servicoIds: ['srv-2', 'srv-1'],
+        foto: undefined,
+      })
+    })
+
+    it('desabilita "Salvar alterações" quando os serviços não carregam', async () => {
+      listarServicosMock.mockRejectedValue(new Error('falhou'))
+
+      await render(
+        <FormularioProfissional
+          modo="edicao"
+          estabelecimentoId="est-1"
+          valoresIniciais={PROFISSIONAL}
+          textoEnviar="Salvar alterações"
+          textoEnviando="Salvando…"
+          aoEnviar={aoEnviar}
+        />,
+      )
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(ERRO_CARGA)
+      expect(screen.getByRole('button', { name: 'Salvar alterações' })).toBeDisabled()
+    })
   })
 })

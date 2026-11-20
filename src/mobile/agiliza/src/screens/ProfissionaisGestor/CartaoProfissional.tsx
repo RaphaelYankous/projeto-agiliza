@@ -1,6 +1,7 @@
 import { Image } from 'expo-image'
 import { StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
+import { Botao } from '@/components/Botao/Botao'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
 import { Icone } from '@/components/Icone/Icone'
 import type { ProfissionalDaLista } from '@/services/profissionaisService'
@@ -9,9 +10,10 @@ import { servicosVisiveis } from './formatoProfissional'
 
 type CartaoProfissionalProps = {
   profissional: ProfissionalDaLista
+  aoEditar: (profissional: ProfissionalDaLista) => void
 }
 
-export function CartaoProfissional({ profissional }: CartaoProfissionalProps) {
+export function CartaoProfissional({ profissional, aoEditar }: CartaoProfissionalProps) {
   const nomeCompleto = `${profissional.nome} ${profissional.sobrenome}`
   const { visiveis, restantes } = servicosVisiveis(profissional.servicos)
 
@@ -51,6 +53,18 @@ export function CartaoProfissional({ profissional }: CartaoProfissionalProps) {
           )}
         </View>
       )}
+      <View style={styles.acoes}>
+        <View style={styles.acao}>
+          <Botao
+            variante="contorno"
+            larguraTotal
+            rotuloAcessivel={`Editar ${nomeCompleto}`}
+            onPress={() => aoEditar(profissional)}
+          >
+            Editar
+          </Botao>
+        </View>
+      </View>
     </View>
   )
 }
@@ -100,5 +114,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: espacos.sm,
+  },
+  acoes: {
+    flexDirection: 'row',
+    gap: espacos.sm,
+  },
+  acao: {
+    flex: 1,
   },
 })
