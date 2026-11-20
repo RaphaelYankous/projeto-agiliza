@@ -3,6 +3,7 @@ import { api } from './api'
 
 export type FiltrosBusca = {
   nome?: string
+  ordenarPor?: 'distancia' | 'preco' | 'nome' | 'avaliacao'
   lat?: number
   lng?: number
   raio?: number
@@ -30,7 +31,7 @@ export async function buscarEstabelecimentos(filtros: FiltrosBusca = {}): Promis
     const resposta = await api.get<EstabelecimentoBusca[]>('/estabelecimentos/busca', {
       params: {
         nome: filtros.nome?.trim() || undefined,
-        ordenarPor: 'avaliacao',
+        ordenarPor: filtros.ordenarPor ?? 'avaliacao',
         lat: filtros.lat,
         lng: filtros.lng,
         raio: filtros.raio,

@@ -26,4 +26,6 @@ src/
 
 ## 🛠️ Como Executar a Aplicação
 
+O cliente possui a aba **Buscar**, com campo para serviço ou salão, ordenação por distância, preço, nome e avaliação, mapa visual, resultados carregados da API de estabelecimentos e link **Detalhes** em cada resultado.
+
 Instalação, configuração do `.env`, execução no Expo Go e no navegador e testes estão no [README do app](agiliza/README.md).

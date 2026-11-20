@@ -32,27 +32,28 @@ describe('Busca', () => {
     buscarMock.mockResolvedValue(resultados)
   })
 
-  it('mostra busca, filtros, mapa e estabelecimentos da API', async () => {
+  it('mostra busca, ordenações, mapa, detalhes e estabelecimentos da API', async () => {
     await abrir()
 
     expect(screen.getByText('Encontre seu próximo cuidado')).toBeOnTheScreen()
     expect(screen.getByLabelText('Buscar serviço ou salão')).toBeOnTheScreen()
-    expect(screen.getByRole('button', { name: 'Todos' })).toBeOnTheScreen()
-    expect(screen.getByRole('button', { name: 'Cabelo' })).toBeOnTheScreen()
-    expect(screen.getByRole('button', { name: 'Unhas' })).toBeOnTheScreen()
-    expect(screen.getByRole('button', { name: 'Estética' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Usar distância' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Preço' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Nome' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Avaliação' })).toBeOnTheScreen()
     expect(screen.getByLabelText('Mapa dos estabelecimentos')).toBeOnTheScreen()
     expect(await screen.findByText('Salão Cabelo & Cia')).toBeOnTheScreen()
+    expect(screen.getByText('Detalhes')).toBeOnTheScreen()
   })
 
-  it('busca pelo texto digitado e seleciona uma categoria', async () => {
+  it('busca pelo texto digitado e seleciona uma ordenação', async () => {
     await abrir()
     await screen.findByText('Salão Cabelo & Cia')
 
     await act(async () => fireEvent.changeText(screen.getByLabelText('Buscar serviço ou salão'), 'cabelo'))
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cabelo' })))
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Nome' })))
 
-    expect(screen.getByRole('button', { name: 'Cabelo' }).props.accessibilityState.selected).toBe(true)
-    await waitFor(() => expect(buscarMock).toHaveBeenLastCalledWith({ nome: 'cabelo' }))
+    expect(screen.getByRole('button', { name: 'Nome' }).props.accessibilityState.selected).toBe(true)
+    await waitFor(() => expect(buscarMock).toHaveBeenLastCalledWith({ nome: 'cabelo', ordenarPor: 'nome' }))
   })
 })

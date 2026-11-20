@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { Stack } from 'expo-router'
+import { Link, Stack } from 'expo-router'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
 import {
@@ -10,8 +10,13 @@ import {
 } from '@/services/estabelecimentoService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 
-const FILTROS = ['Todos', 'Cabelo', 'Unhas', 'Estética'] as const
-type Filtro = (typeof FILTROS)[number]
+const FILTROS = [
+  { value: 'distancia', label: 'Usar distância' },
+  { value: 'preco', label: 'Preço' },
+  { value: 'nome', label: 'Nome' },
+  { value: 'avaliacao', label: 'Avaliação' },
+] as const
+type Filtro = (typeof FILTROS)[number]['value']
 
 function distancia(valor: number | null): string {
   if (valor === null) return 'Distância não informada'
@@ -22,15 +27,15 @@ function nota(valor: number | null): string {
   return valor === null ? 'Sem avaliações' : `★ ${valor.toFixed(1).replace('.', ',')}`
 }
 
-function correspondeAoFiltro(estabelecimento: EstabelecimentoBusca, filtro: Filtro): boolean {
-  if (filtro === 'Todos') return true
-  const texto = `${estabelecimento.nome} ${estabelecimento.descricao ?? ''}`.toLocaleLowerCase()
-  const termos: Record<Exclude<Filtro, 'Todos'>, string[]> = {
-    Cabelo: ['cabelo', 'barbearia', 'barbeiro'],
-    Unhas: ['unha', 'manicure', 'pedicure'],
-    Estética: ['estética', 'estetica', 'beleza'],
-  }
-  return termos[filtro].some((termo) => texto.includes(termo))
+function ordenarResultados(resultados: EstabelecimentoBusca[], filtro: Filtro): EstabelecimentoBusca[] {
+  return [...resultados].sort((a, b) => {
+    if (filtro === 'nome') return a.nome.localeCompare(b.nome, 'pt-BR')
+    const valorA = filtro === 'distancia' ? a.distanciaKm : filtro === 'preco' ? a.precoMinimo : a.avaliacaoMedia
+    const valorB = filtro === 'distancia' ? b.distanciaKm : filtro === 'preco' ? b.precoMinimo : b.avaliacaoMedia
+    if (valorA === null || valorA === undefined) return 1
+    if (valorB === null || valorB === undefined) return -1
+    return filtro === 'avaliacao' ? valorB - valorA : valorA - valorB
+  })
 }
 
 function Mapa({ estabelecimentos }: { estabelecimentos: EstabelecimentoBusca[] }) {
@@ -53,7 +58,7 @@ function Mapa({ estabelecimentos }: { estabelecimentos: EstabelecimentoBusca[] }
 
 export function Busca() {
   const [nome, setNome] = useState('')
-  const [filtro, setFiltro] = useState<Filtro>('Todos')
+  const [filtro, setFiltro] = useState<Filtro>('avaliacao')
   const [resultados, setResultados] = useState<EstabelecimentoBusca[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string>()
@@ -63,7 +68,7 @@ export function Busca() {
     const temporizador = setTimeout(() => {
       setCarregando(true)
       setErro(undefined)
-      buscarEstabelecimentos({ nome })
+      buscarEstabelecimentos({ nome, ordenarPor: filtro })
         .then((dados) => {
           if (ativo) setResultados(dados)
         })
@@ -79,10 +84,10 @@ export function Busca() {
       ativo = false
       clearTimeout(temporizador)
     }
-  }, [nome])
+  }, [filtro, nome])
 
   const resultadosFiltrados = useMemo(
-    () => resultados.filter((estabelecimento) => correspondeAoFiltro(estabelecimento, filtro)),
+    () => ordenarResultados(resultados, filtro),
     [filtro, resultados],
   )
 
@@ -114,13 +119,13 @@ export function Busca() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtros}>
           {FILTROS.map((opcao) => (
             <Pressable
-              key={opcao}
+              key={opcao.value}
               accessibilityRole="button"
-              accessibilityState={{ selected: filtro === opcao }}
-              onPress={() => setFiltro(opcao)}
-              style={[styles.filtro, filtro === opcao && styles.filtroAtivo]}
+              accessibilityState={{ selected: filtro === opcao.value }}
+              onPress={() => setFiltro(opcao.value)}
+              style={[styles.filtro, filtro === opcao.value && styles.filtroAtivo]}
             >
-              <Text style={[styles.filtroTexto, filtro === opcao && styles.filtroTextoAtivo]}>{opcao}</Text>
+              <Text style={[styles.filtroTexto, filtro === opcao.value && styles.filtroTextoAtivo]}>{opcao.label}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -146,11 +151,17 @@ export function Busca() {
                 <View style={styles.dados}>
                   <Text style={styles.nome}>{estabelecimento.nome}</Text>
                   <Text style={styles.endereco} numberOfLines={2}>{estabelecimento.endereco}</Text>
-                  <View style={styles.metricas}>
+                <View style={styles.metricas}>
                     <Text style={styles.metrica}>{nota(estabelecimento.avaliacaoMedia)}</Text>
                     <Text style={styles.metrica}>{distancia(estabelecimento.distanciaKm)}</Text>
                   </View>
                 </View>
+                <Link
+                  href={{ pathname: '/cliente/estabelecimento/[id]', params: { id: estabelecimento.id } }}
+                  style={styles.detalhes}
+                >
+                  Detalhes
+                </Link>
               </View>
             ))}
           </View>
@@ -189,4 +200,5 @@ const styles = StyleSheet.create({
   endereco: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   metricas: { flexDirection: 'row', gap: espacos.md },
   metrica: { fontFamily: fontes.media, fontSize: tamanhosFonte.pequeno, color: cores.texto },
+  detalhes: { alignSelf: 'flex-start', marginTop: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.coral },
 })
