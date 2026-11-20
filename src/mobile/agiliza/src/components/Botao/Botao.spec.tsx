@@ -75,6 +75,16 @@ describe('Botao', () => {
     expect(screen.getByText('Editar')).toHaveStyle({ color: cores.navy })
   })
 
+  it('tem borda e texto vermelhos na variante perigoContorno', async () => {
+    await render(<Botao variante="perigoContorno">Excluir</Botao>)
+
+    expect(screen.getByRole('button', { name: 'Excluir' })).toHaveStyle({
+      backgroundColor: cores.superficie,
+      borderColor: cores.perigo,
+    })
+    expect(screen.getByText('Excluir')).toHaveStyle({ color: cores.perigo })
+  })
+
   it('usa o rótulo acessível no lugar do texto quando recebe um', async () => {
     await render(<Botao rotuloAcessivel="Editar Carla Mendes">Editar</Botao>)
 
@@ -86,6 +96,7 @@ describe('Botao', () => {
     ['secundario', cores.superficie, cores.neutro],
     ['contorno', cores.superficie, cores.informacaoFundo],
     ['perigo', cores.perigo, cores.perigoEscuro],
+    ['perigoContorno', cores.superficie, cores.perigoFundo],
   ] as const)('muda o fundo e encolhe enquanto o botão %s está pressionado', async (variante, fundo, fundoPressionado) => {
     const user = userEvent.setup()
     await render(<Botao variante={variante}>Confirmar</Botao>)

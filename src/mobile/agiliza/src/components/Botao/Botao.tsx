@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { Icone, type NomeIcone } from '../Icone/Icone'
 
-type Variante = 'primario' | 'secundario' | 'contorno' | 'perigo'
+type Variante = 'primario' | 'secundario' | 'contorno' | 'perigo' | 'perigoContorno'
 
 type BotaoProps = {
   children: ReactNode
@@ -22,6 +22,7 @@ const COR_DO_TEXTO: Record<Variante, string> = {
   secundario: cores.navy,
   contorno: cores.navy,
   perigo: cores.branco,
+  perigoContorno: cores.perigo,
 }
 
 export function Botao({
@@ -87,6 +88,10 @@ const styles = StyleSheet.create({
   perigo: {
     backgroundColor: cores.perigo,
   },
+  perigoContorno: {
+    backgroundColor: cores.superficie,
+    borderColor: cores.perigo,
+  },
   larguraTotal: {
     alignSelf: 'stretch',
   },
@@ -114,5 +119,8 @@ const pressionados = StyleSheet.create({
   },
   perigo: {
     backgroundColor: cores.perigoEscuro,
+  },
+  perigoContorno: {
+    backgroundColor: cores.perigoFundo,
   },
 })

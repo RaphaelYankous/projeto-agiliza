@@ -7,6 +7,7 @@ import {
   buscarProfissional,
   cadastrarProfissional,
   enviarFotoProfissional,
+  excluirProfissional,
   listarProfissionais,
   type DadosEdicaoProfissional,
   type DadosNovoProfissional,
@@ -219,6 +220,51 @@ describe('profissionaisService', () => {
 
       await expect(atualizarProfissional('est-1', 'prof-1', DADOS_EDICAO)).rejects.toThrow(
         'Não foi possível salvar o profissional. Verifique sua conexão e tente novamente.',
+      )
+    })
+  })
+
+  describe('excluirProfissional', () => {
+    it('exclui o profissional pela rota do estabelecimento', async () => {
+      const adapter = respondendo(204)
+      api.defaults.adapter = adapter
+
+      await expect(excluirProfissional('est-1', 'prof-1')).resolves.toBeUndefined()
+      expect(adapter.mock.calls[0][0].method).toBe('delete')
+      expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos/est-1/profissionais/prof-1')
+    })
+
+    it('usa a mensagem da API quando a exclusão é recusada', async () => {
+      const mensagem =
+        'O profissional tem agendamentos pendentes ou confirmados. Cancele ou conclua esses agendamentos antes de excluir.'
+      api.defaults.adapter = respondendo(409, { message: mensagem })
+
+      await expect(excluirProfissional('est-1', 'prof-1')).rejects.toThrow(new ProfissionalError(mensagem))
+    })
+
+    it('avisa que não é possível excluir quando o 409 vem sem mensagem', async () => {
+      api.defaults.adapter = respondendo(409)
+
+      await expect(excluirProfissional('est-1', 'prof-1')).rejects.toThrow(
+        new ProfissionalError('Não é possível excluir este profissional agora.'),
+      )
+    })
+
+    it.each([
+      [404, 'Profissional não encontrado.'],
+      [403, 'Você não tem permissão para acessar este profissional.'],
+      [500, 'Não foi possível excluir o profissional agora. Tente novamente em instantes.'],
+    ])('traduz o status %i', async (status, mensagem) => {
+      api.defaults.adapter = respondendo(status)
+
+      await expect(excluirProfissional('est-1', 'prof-1')).rejects.toThrow(new ProfissionalError(mensagem))
+    })
+
+    it('avisa da conexão quando não há resposta', async () => {
+      api.defaults.adapter = jest.fn(SEM_CONEXAO)
+
+      await expect(excluirProfissional('est-1', 'prof-1')).rejects.toThrow(
+        'Não foi possível excluir o profissional. Verifique sua conexão e tente novamente.',
       )
     })
   })

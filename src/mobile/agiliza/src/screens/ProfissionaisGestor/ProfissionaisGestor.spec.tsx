@@ -9,20 +9,29 @@ import {
   type MeuEstabelecimento,
   type Servico,
 } from '@/services/estabelecimentoService'
-import { listarProfissionais, type ProfissionalDaLista } from '@/services/profissionaisService'
+import {
+  ProfissionalError,
+  excluirProfissional,
+  listarProfissionais,
+  type ProfissionalDaLista,
+} from '@/services/profissionaisService'
+
+jest.mock('@/components/PainelInferior/PainelInferior', () => jest.requireActual('@/testes/PainelInferiorFalso'))
 
 jest.mock('@/services/estabelecimentoService', () => ({
   buscarMeuEstabelecimento: jest.fn(),
   listarServicos: jest.fn(),
 }))
 
-jest.mock('@/services/profissionaisService', () => ({
-  listarProfissionais: jest.fn(),
-}))
+jest.mock('@/services/profissionaisService', () => {
+  const real = jest.requireActual('@/services/profissionaisService')
+  return { ...real, listarProfissionais: jest.fn(), excluirProfissional: jest.fn() }
+})
 
 const buscarEstabelecimentoMock = jest.mocked(buscarMeuEstabelecimento)
 const listarServicosMock = jest.mocked(listarServicos)
 const listarProfissionaisMock = jest.mocked(listarProfissionais)
+const excluirProfissionalMock = jest.mocked(excluirProfissional)
 
 const ERRO_CARGA = 'Não foi possível carregar os profissionais agora. Tente novamente em instantes.'
 const AVISO_SEM_SERVICOS =
@@ -133,6 +142,7 @@ describe('ProfissionaisGestor', () => {
     buscarEstabelecimentoMock.mockReset()
     listarServicosMock.mockReset()
     listarProfissionaisMock.mockReset()
+    excluirProfissionalMock.mockReset()
   })
 
   it('mostra só o indicador de carregamento enquanto a primeira carga não termina', async () => {
@@ -203,13 +213,16 @@ describe('ProfissionaisGestor', () => {
     expect(screen.getByTestId('icone-relogio', { includeHiddenElements: true })).toBeOnTheScreen()
   })
 
-  it('mostra Editar em cada card, sem o botão Horários', async () => {
+  it('mostra Editar e Excluir em cada card, sem o botão Horários', async () => {
     responder()
 
     await abrirCarregado()
 
     expect(screen.getByRole('button', { name: 'Editar Carla Mendes' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Editar Rafael Souza' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Excluir Carla Mendes' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Excluir Rafael Souza' })).toBeOnTheScreen()
+    expect(textosNaOrdem(/^(Editar|Excluir)$/)).toEqual(['Editar', 'Excluir', 'Editar', 'Excluir'])
     expect(screen.queryByRole('button', { name: /Horários/ })).not.toBeOnTheScreen()
   })
 
@@ -431,6 +444,192 @@ describe('ProfissionaisGestor', () => {
       await act(async () => router.dismissTo({ pathname: '/gestor/profissionais', params: { aviso: AVISO_EDICAO } }))
 
       expect(await screen.findByRole('summary', { name: AVISO_EDICAO })).toBeOnTheScreen()
+    })
+  })
+  describe('exclusão', () => {
+    const TITULO = 'Excluir profissional?'
+    const DESCRICAO = 'O profissional perde o acesso ao sistema e deixa de aparecer na lista. O histórico de atendimentos é mantido.'
+    const SUCESSO = 'Profissional Carla Mendes excluído com sucesso.'
+    const RECUSA =
+      'O profissional tem agendamentos pendentes ou confirmados. Cancele ou conclua esses agendamentos antes de excluir.'
+
+    async function pedirExclusaoDaCarla() {
+      await fireEvent.press(screen.getByRole('button', { name: 'Excluir Carla Mendes' }))
+    }
+
+    async function confirmar() {
+      await fireEvent.press(screen.getByRole('button', { name: 'Excluir profissional' }))
+    }
+
+    it('abre a confirmação com o nome e o e-mail do profissional', async () => {
+      responder()
+      await abrirCarregado()
+
+      await pedirExclusaoDaCarla()
+
+      expect(screen.getByRole('header', { name: TITULO })).toBeOnTheScreen()
+      expect(screen.getByText(DESCRICAO)).toBeOnTheScreen()
+      expect(textosNaOrdem(/^(Nome|E-mail)$/)).toEqual(['Nome', 'E-mail'])
+      expect(screen.getAllByText('Carla Mendes')).toHaveLength(2)
+      expect(screen.getAllByText('carla.mendes@email.com')).toHaveLength(2)
+      expect(screen.queryByText('Serviços')).not.toBeOnTheScreen()
+      expect(textosNaOrdem(/^(Excluir profissional|Cancelar)$/)).toEqual(['Excluir profissional', 'Cancelar'])
+    })
+
+    it('fecha sem excluir ao tocar Cancelar', async () => {
+      responder()
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }))
+
+      expect(screen.queryByText(TITULO)).not.toBeOnTheScreen()
+      expect(screen.getByText('Carla Mendes')).toBeOnTheScreen()
+      expect(excluirProfissionalMock).not.toHaveBeenCalled()
+    })
+
+    it('fecha sem excluir quando o painel é dispensado', async () => {
+      responder()
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Fechar painel' }))
+
+      expect(screen.queryByText(TITULO)).not.toBeOnTheScreen()
+      expect(excluirProfissionalMock).not.toHaveBeenCalled()
+    })
+
+    it('mantém o painel aberto e bloqueado enquanto a exclusão não termina', async () => {
+      responder()
+      excluirProfissionalMock.mockReturnValue(new Promise(() => {}))
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: 'Excluir profissional' }))
+      })
+
+      const excluindo = screen.getByRole('button', { name: 'Excluindo…' })
+      expect(excluindo).toBeDisabled()
+      expect(excluindo).toBeBusy()
+      expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Fechar painel' })).toBeDisabled()
+      expect(screen.getByText(TITULO)).toBeOnTheScreen()
+      expect(excluirProfissionalMock).toHaveBeenCalledWith('est-1', 'prof-1')
+    })
+
+    it('tira o profissional da lista e mostra a mensagem de sucesso depois de excluir', async () => {
+      responder()
+      excluirProfissionalMock.mockResolvedValue()
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+
+      await confirmar()
+
+      expect(await screen.findByRole('summary', { name: SUCESSO })).toBeOnTheScreen()
+      expect(screen.queryByText('Carla Mendes')).not.toBeOnTheScreen()
+      expect(screen.getByText('Rafael Souza')).toBeOnTheScreen()
+      expect(screen.queryByText(TITULO)).not.toBeOnTheScreen()
+      expect(listarProfissionaisMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('mostra o estado vazio ao excluir o último profissional', async () => {
+      responder({ profissionais: [CARLA] })
+      excluirProfissionalMock.mockResolvedValue()
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+
+      await confirmar()
+
+      expect(await screen.findByText(VAZIO)).toBeOnTheScreen()
+      expect(screen.getByText(CONVITE)).toBeOnTheScreen()
+    })
+
+    it('fecha o painel, mantém o profissional e mostra a mensagem da API quando a exclusão é recusada', async () => {
+      responder()
+      excluirProfissionalMock.mockRejectedValue(new ProfissionalError(RECUSA))
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+
+      await confirmar()
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(RECUSA)
+      expect(screen.getByText('Carla Mendes')).toBeOnTheScreen()
+      expect(screen.queryByText(TITULO)).not.toBeOnTheScreen()
+    })
+
+    it.each([
+      'Profissional não encontrado.',
+      'Você não tem permissão para acessar este profissional.',
+      'Não foi possível excluir o profissional. Verifique sua conexão e tente novamente.',
+      'Não foi possível excluir o profissional agora. Tente novamente em instantes.',
+    ])('fecha o painel e mostra "%s" no alerta da lista', async (mensagem) => {
+      responder()
+      excluirProfissionalMock.mockRejectedValue(new ProfissionalError(mensagem))
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+
+      await confirmar()
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(mensagem)
+      expect(screen.queryByText(TITULO)).not.toBeOnTheScreen()
+    })
+
+    it('mostra o erro inesperado quando a falha não vem do serviço', async () => {
+      responder()
+      excluirProfissionalMock.mockRejectedValue(new Error('falhou'))
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+
+      await confirmar()
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Ocorreu um erro inesperado. Tente novamente.')
+    })
+
+    it('tira a mensagem anterior ao confirmar uma nova exclusão', async () => {
+      responder()
+      excluirProfissionalMock.mockRejectedValueOnce(new ProfissionalError(RECUSA))
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+      await confirmar()
+      await screen.findByRole('alert')
+      excluirProfissionalMock.mockReturnValue(new Promise(() => {}))
+      await pedirExclusaoDaCarla()
+
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: 'Excluir profissional' }))
+      })
+
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+    })
+
+    it('tira a mensagem de sucesso ao puxar a lista', async () => {
+      responder()
+      excluirProfissionalMock.mockResolvedValue()
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+      await confirmar()
+      await screen.findByText(SUCESSO)
+
+      await puxarParaAtualizar()
+
+      expect(screen.queryByText(SUCESSO)).not.toBeOnTheScreen()
+    })
+
+    it('tira a mensagem de sucesso ao sair da tela e voltar', async () => {
+      responder()
+      excluirProfissionalMock.mockResolvedValue()
+      await abrirCarregado()
+      await pedirExclusaoDaCarla()
+      await confirmar()
+      await screen.findByText(SUCESSO)
+
+      await act(async () => router.push('/gestor/premios/novo'))
+      await screen.findByText('Outra tela')
+      await act(async () => router.back())
+
+      await screen.findByRole('button', { name: 'Cadastrar profissional' })
+      expect(screen.queryByText(SUCESSO)).not.toBeOnTheScreen()
     })
   })
 })
