@@ -22,3 +22,16 @@ export function mascararTelefone(valor: string): string {
   if (numero.length <= tamanhoPrimeiraParte) return `(${ddd}) ${numero}`
   return `(${ddd}) ${numero.slice(0, tamanhoPrimeiraParte)}-${numero.slice(tamanhoPrimeiraParte)}`
 }
+
+export function mascararMoeda(valor: string): string {
+  const digitos = somenteDigitos(valor).slice(0, 10)
+  if (digitos === '') return ''
+  return (Number(digitos) / 100).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
+
+export function mascararInteiro(valor: string, tamanhoMaximo = 6): string {
+  return somenteDigitos(valor).slice(0, tamanhoMaximo)
+}
