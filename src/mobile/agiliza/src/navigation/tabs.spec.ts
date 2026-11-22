@@ -15,7 +15,7 @@ describe('tabs', () => {
 
   it.each([
     ['cliente', ['perfil']],
-    ['profissional', ['horarios', 'perfil']],
+    ['profissional', ['horarios', 'bloqueios', 'perfil']],
     ['gestor', ['painel', 'fidelidade', 'perfil']],
   ] as const)('habilita só as abas com tela do %s', (perfil, rotas) => {
     const habilitadas = ABAS[perfil].filter((item) => item.habilitada).map((item) => item.rota)
