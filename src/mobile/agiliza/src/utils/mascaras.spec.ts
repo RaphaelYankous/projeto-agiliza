@@ -1,4 +1,4 @@
-import { mascararCpf, mascararTelefone, somenteDigitos } from './mascaras'
+import { mascararCpf, mascararInteiro, mascararMoeda, mascararTelefone, somenteDigitos } from './mascaras'
 
 describe('somenteDigitos', () => {
   it('remove tudo que não é número', () => {
@@ -34,5 +34,32 @@ describe('mascararTelefone', () => {
 
   it('ignora dígitos além do 11º', () => {
     expect(mascararTelefone('319888810019')).toBe('(31) 98888-1001')
+  })
+})
+
+describe('mascararMoeda', () => {
+  it('formata os dígitos como centavos enquanto o usuário digita', () => {
+    expect(mascararMoeda('')).toBe('')
+    expect(mascararMoeda('4')).toBe('0,04')
+    expect(mascararMoeda('45')).toBe('0,45')
+    expect(mascararMoeda('4550')).toBe('45,50')
+    expect(mascararMoeda('455000')).toBe('4.550,00')
+    expect(mascararMoeda('7000')).toBe('70,00')
+  })
+
+  it('ignora dígitos além do 10º', () => {
+    expect(mascararMoeda('1234567890123')).toBe('12.345.678,90')
+  })
+})
+
+describe('mascararInteiro', () => {
+  it('mantém apenas dígitos', () => {
+    expect(mascararInteiro('50 minutos')).toBe('50')
+    expect(mascararInteiro('abc')).toBe('')
+  })
+
+  it('limita a quantidade de dígitos', () => {
+    expect(mascararInteiro('1234567', 6)).toBe('123456')
+    expect(mascararInteiro('123456789')).toBe('123456')
   })
 })

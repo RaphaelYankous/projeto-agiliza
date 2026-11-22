@@ -7,6 +7,7 @@ import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
 import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
+import { listarServicos as listarServicosDoCatalogo } from '@/services/servicosService'
 import { tokenDoPerfil } from '@/testes/token'
 import { LayoutStacks } from './LayoutStacks'
 import { LayoutTabs } from './LayoutTabs'
@@ -34,6 +35,11 @@ jest.mock('@/services/premiosService', () => ({
   listarPremios: jest.fn(),
 }))
 
+jest.mock('@/services/servicosService', () => {
+  const real = jest.requireActual('@/services/servicosService')
+  return { ...real, listarServicos: jest.fn() }
+})
+
 jest.mock('@/services/armazenamentoToken', () => ({
   lerToken: jest.fn(),
   salvarToken: jest.fn(),
@@ -60,7 +66,7 @@ const ABA_INICIAL = {
 const ABAS_HABILITADAS = {
   cliente: ['Buscar', 'Perfil'],
   profissional: ['Disponibilidade', 'Perfil'],
-  gestor: ['Painel', 'Fidelidade', 'Perfil'],
+  gestor: ['Painel', 'Serviços', 'Fidelidade', 'Perfil'],
 } as const
 
 type PerfilTeste = keyof typeof ABA_INICIAL
@@ -124,6 +130,7 @@ describe('navegação por abas', () => {
     jest.mocked(entrar).mockReset()
     jest.mocked(buscarMeuEstabelecimento).mockResolvedValue({ id: 'est-1', fidelidade: true })
     jest.mocked(listarServicos).mockResolvedValue([])
+    jest.mocked(listarServicosDoCatalogo).mockResolvedValue([])
     jest.mocked(listarPremios).mockResolvedValue([])
     jest.mocked(listarMinhasDisponibilidades).mockResolvedValue([])
     jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
