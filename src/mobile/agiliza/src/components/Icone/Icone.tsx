@@ -10,6 +10,7 @@ import {
   House,
   Info,
   LayoutDashboard,
+  MapPin,
   Pencil,
   Plus,
   Scissors,
@@ -19,6 +20,7 @@ import {
   TriangleAlert,
   User,
   Users,
+  X,
   type LucideIcon,
 } from 'lucide-react-native'
 import { cores } from '@/styles/tema'
@@ -43,7 +45,9 @@ const ICONES = {
   atencao: TriangleAlert,
   informacao: Info,
   'seta-direita': ChevronRight,
+  local: MapPin,
   confirmar: Check,
+  fechar: X,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES
