@@ -12,7 +12,7 @@ export type Aba = {
 export const ABAS: Record<Perfil, Aba[]> = {
   cliente: [
     { rota: 'inicio', rotulo: 'Início', icone: 'casa', habilitada: false },
-    { rota: 'busca', rotulo: 'Busca', icone: 'busca', habilitada: false },
+    { rota: 'busca', rotulo: 'Buscar', icone: 'busca', habilitada: true },
     { rota: 'agenda', rotulo: 'Agenda', icone: 'calendario', habilitada: false },
     { rota: 'fidelidade', rotulo: 'Fidelidade', icone: 'presente', habilitada: false },
     { rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa', habilitada: true },
@@ -32,7 +32,7 @@ export const ABAS: Record<Perfil, Aba[]> = {
   gestor: [
     { rota: 'painel', rotulo: 'Painel', icone: 'painel', habilitada: true },
     { rota: 'agenda', rotulo: 'Agenda', icone: 'calendario', habilitada: false },
-    { rota: 'servicos', rotulo: 'Serviços', icone: 'tesoura', habilitada: false },
+    { rota: 'servicos', rotulo: 'Serviços', icone: 'tesoura', habilitada: true },
     { rota: 'fidelidade', rotulo: 'Fidelidade', icone: 'presente', habilitada: true },
     { rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa', habilitada: true },
   ],

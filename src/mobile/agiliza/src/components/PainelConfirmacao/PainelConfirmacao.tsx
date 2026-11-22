@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { PainelInferior } from '@/components/PainelInferior/PainelInferior'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
@@ -11,12 +13,14 @@ export type DetalheConfirmacao = {
 type PainelConfirmacaoProps = {
   visivel: boolean
   titulo: string
-  descricao: string
+  descricao: ReactNode
   detalhes: DetalheConfirmacao[]
+  aviso?: ReactNode
   rotuloConfirmar: string
   varianteConfirmar?: 'primario' | 'perigo'
   carregando?: boolean
   textoCarregando?: string
+  botoesEmLinha?: boolean
   aoConfirmar: () => void
   aoFechar: () => void
 }
@@ -26,13 +30,32 @@ export function PainelConfirmacao({
   titulo,
   descricao,
   detalhes,
+  aviso,
   rotuloConfirmar,
   varianteConfirmar = 'primario',
   carregando = false,
   textoCarregando,
+  botoesEmLinha = false,
   aoConfirmar,
   aoFechar,
 }: PainelConfirmacaoProps) {
+  const botaoConfirmar = (
+    <Botao
+      variante={varianteConfirmar}
+      larguraTotal
+      carregando={carregando}
+      textoCarregando={textoCarregando}
+      onPress={aoConfirmar}
+    >
+      {rotuloConfirmar}
+    </Botao>
+  )
+  const botaoCancelar = (
+    <Botao variante="secundario" larguraTotal desabilitado={carregando} onPress={aoFechar}>
+      Cancelar
+    </Botao>
+  )
+
   return (
     <PainelInferior visivel={visivel} aoFechar={aoFechar} bloqueado={carregando}>
       <View style={styles.conteudo}>
@@ -42,27 +65,29 @@ export function PainelConfirmacao({
           </Text>
           <Text style={styles.descricao}>{descricao}</Text>
         </View>
-        <View style={styles.detalhes}>
-          {detalhes.map((detalhe, indice) => (
-            <View key={detalhe.rotulo} style={[styles.linha, indice > 0 && styles.linhaSeparada]}>
-              <Text style={styles.rotulo}>{detalhe.rotulo}</Text>
-              <Text style={styles.valor}>{detalhe.valor}</Text>
-            </View>
-          ))}
-        </View>
-        <View style={styles.botoes}>
-          <Botao
-            variante={varianteConfirmar}
-            larguraTotal
-            carregando={carregando}
-            textoCarregando={textoCarregando}
-            onPress={aoConfirmar}
-          >
-            {rotuloConfirmar}
-          </Botao>
-          <Botao variante="secundario" larguraTotal desabilitado={carregando} onPress={aoFechar}>
-            Cancelar
-          </Botao>
+        {detalhes.length > 0 && (
+          <View style={styles.detalhes}>
+            {detalhes.map((detalhe, indice) => (
+              <View key={detalhe.rotulo} style={[styles.linha, indice > 0 && styles.linhaSeparada]}>
+                <Text style={styles.rotulo}>{detalhe.rotulo}</Text>
+                <Text style={styles.valor}>{detalhe.valor}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+        {aviso && <Alerta variante="atencao">{aviso}</Alerta>}
+        <View style={[styles.botoes, botoesEmLinha && styles.botoesEmLinha]}>
+          {botoesEmLinha ? (
+            <>
+              <View style={styles.meioBotao}>{botaoCancelar}</View>
+              <View style={styles.meioBotao}>{botaoConfirmar}</View>
+            </>
+          ) : (
+            <>
+              {botaoConfirmar}
+              {botaoCancelar}
+            </>
+          )}
         </View>
       </View>
     </PainelInferior>
@@ -117,5 +142,11 @@ const styles = StyleSheet.create({
   },
   botoes: {
     gap: espacos.sm,
+  },
+  botoesEmLinha: {
+    flexDirection: 'row',
+  },
+  meioBotao: {
+    flex: 1,
   },
 })

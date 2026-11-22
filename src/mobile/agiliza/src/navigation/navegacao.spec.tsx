@@ -8,6 +8,7 @@ import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
 import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
+import { listarServicos as listarServicosDoCatalogo } from '@/services/servicosService'
 import { tokenDoPerfil } from '@/testes/token'
 import { LayoutStacks } from './LayoutStacks'
 import { LayoutTabs } from './LayoutTabs'
@@ -39,6 +40,11 @@ jest.mock('@/services/premiosService', () => ({
   listarPremios: jest.fn(),
 }))
 
+jest.mock('@/services/servicosService', () => {
+  const real = jest.requireActual('@/services/servicosService')
+  return { ...real, listarServicos: jest.fn() }
+})
+
 jest.mock('@/services/armazenamentoToken', () => ({
   lerToken: jest.fn(),
   salvarToken: jest.fn(),
@@ -51,7 +57,7 @@ jest.mock('expo-splash-screen', () => ({
 }))
 
 const PERFIS = [
-  ['cliente', ['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil']],
+  ['cliente', ['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil']],
   ['profissional', ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil']],
   ['gestor', ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil']],
 ] as const
@@ -63,9 +69,9 @@ const ABA_INICIAL = {
 } as const
 
 const ABAS_HABILITADAS = {
-  cliente: ['Perfil'],
+  cliente: ['Buscar', 'Perfil'],
   profissional: ['Disponibilidade', 'Bloqueios', 'Perfil'],
-  gestor: ['Painel', 'Fidelidade', 'Perfil'],
+  gestor: ['Painel', 'Serviços', 'Fidelidade', 'Perfil'],
 } as const
 
 type PerfilTeste = keyof typeof ABA_INICIAL
@@ -129,6 +135,7 @@ describe('navegação por abas', () => {
     jest.mocked(entrar).mockReset()
     jest.mocked(buscarMeuEstabelecimento).mockResolvedValue({ id: 'est-1', fidelidade: true })
     jest.mocked(listarServicos).mockResolvedValue([])
+    jest.mocked(listarServicosDoCatalogo).mockResolvedValue([])
     jest.mocked(listarPremios).mockResolvedValue([])
     jest.mocked(listarMinhasDisponibilidades).mockResolvedValue([])
     jest.mocked(listarBloqueios).mockResolvedValue([])
@@ -178,13 +185,13 @@ describe('navegação por abas', () => {
       rotulos.filter((rotulo) => !habilitadas.includes(rotulo)).forEach((rotulo) => expect(aba(rotulo)).toBeDisabled())
     })
 
-    it('não muda de tela ao tocar numa aba desabilitada', async () => {
+    it('abre a tela Buscar ao tocar na aba correspondente', async () => {
       const rotas = await abrirLogado('cliente')
 
-      await fireEvent.press(aba('Busca'))
+      await fireEvent.press(aba('Buscar'))
 
-      expect(rotas.getPathname()).toBe('/cliente/perfil')
-      expect(screen.getByRole('heading', { name: 'Perfil' })).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/cliente/busca')
+      expect(screen.getByRole('heading', { name: 'Buscar' })).toBeOnTheScreen()
     })
 
     it('mostra o cabeçalho com o título da aba', async () => {
@@ -224,7 +231,7 @@ describe('navegação por abas', () => {
       await screen.findByRole('heading', { name: 'Perfil' })
 
       expect(rotas.getPathname()).toBe('/cliente/perfil')
-      expect(rotulosDasAbas()).toEqual(['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil'])
+      expect(rotulosDasAbas()).toEqual(['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil'])
       expect(testRouter.canGoBack()).toBe(false)
     })
 

@@ -1,3 +1,3 @@
-export default function Aba() {
-  return null
-}
+import { Busca } from '@/screens/Busca/Busca'
+
+export default Busca

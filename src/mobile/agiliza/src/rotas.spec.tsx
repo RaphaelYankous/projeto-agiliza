@@ -10,6 +10,7 @@ import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecim
 import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { buscarProfissional, listarProfissionais } from '@/services/profissionaisService'
+import { listarServicos as listarServicosDoCatalogo } from '@/services/servicosService'
 import { respondendo } from '@/testes/api'
 import { criarToken, tokenDoPerfil } from '@/testes/token'
 
@@ -24,6 +25,7 @@ jest.mock('@/services/cadastroService', () => {
 })
 
 jest.mock('@/services/estabelecimentoService', () => ({
+  buscarEstabelecimentos: jest.fn(() => Promise.resolve([])),
   buscarMeuEstabelecimento: jest.fn(),
   listarServicos: jest.fn(),
 }))
@@ -36,6 +38,11 @@ jest.mock('@/services/profissionaisService', () => ({
   listarProfissionais: jest.fn(),
   buscarProfissional: jest.fn(),
 }))
+
+jest.mock('@/services/servicosService', () => {
+  const real = jest.requireActual('@/services/servicosService')
+  return { ...real, listarServicos: jest.fn() }
+})
 
 jest.mock('@/services/disponibilidadesService', () => ({
   listarDisponibilidades: jest.fn(),
@@ -128,6 +135,7 @@ describe('rotas', () => {
     buscarEstabelecimentoMock.mockReset()
     buscarEstabelecimentoMock.mockResolvedValue({ id: 'est-1', fidelidade: true })
     jest.mocked(listarServicos).mockClear().mockResolvedValue([])
+    jest.mocked(listarServicosDoCatalogo).mockClear().mockResolvedValue([])
     jest.mocked(listarPremios).mockResolvedValue([])
     jest.mocked(listarProfissionais).mockClear().mockResolvedValue([])
     jest.mocked(buscarProfissional).mockClear()
@@ -396,6 +404,16 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByRole('button', { name: 'Novo prêmio' })).not.toBeOnTheScreen()
     expect(buscarEstabelecimentoMock).not.toHaveBeenCalled()
+  })
+
+  it.each(['cliente', 'profissional'])('não abre os serviços do gestor para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/gestor/servicos')
+
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
+    expect(screen.queryByRole('button', { name: 'Cadastrar novo serviço' })).not.toBeOnTheScreen()
+    expect(listarServicosDoCatalogo).not.toHaveBeenCalled()
   })
 
   it.each(['cliente', 'profissional'])('não abre o formulário de prêmio do gestor para o %s, nem por link direto', async (perfil) => {
