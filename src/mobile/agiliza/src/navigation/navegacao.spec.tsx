@@ -6,10 +6,11 @@ import { entrar } from '@/services/authService'
 import { listarBloqueios } from '@/services/bloqueiosService'
 import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
-import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
+import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { listarServicos as listarServicosDoCatalogo } from '@/services/servicosService'
 import { tokenDoPerfil } from '@/testes/token'
+import { AVALIACOES_PROFISSIONAL, PERFIL_PROFISSIONAL } from '@/testes/perfilProfissional'
 import { LayoutStacks } from './LayoutStacks'
 import { LayoutTabs } from './LayoutTabs'
 import type { Aba } from './tabs'
@@ -34,6 +35,8 @@ jest.mock('@/services/bloqueiosService', () => ({
 
 jest.mock('@/services/perfilProfissionalService', () => ({
   buscarMeuFuncionamento: jest.fn(),
+  consultarPerfil: jest.fn(),
+  consultarAvaliacoes: jest.fn(),
 }))
 
 jest.mock('@/services/premiosService', () => ({
@@ -140,6 +143,8 @@ describe('navegação por abas', () => {
     jest.mocked(listarMinhasDisponibilidades).mockResolvedValue([])
     jest.mocked(listarBloqueios).mockResolvedValue([])
     jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
+    jest.mocked(consultarPerfil).mockResolvedValue(PERFIL_PROFISSIONAL)
+    jest.mocked(consultarAvaliacoes).mockResolvedValue(AVALIACOES_PROFISSIONAL)
     jest.mocked(lerToken).mockReset()
     jest.mocked(lerToken).mockImplementation(async () => tokenGuardado)
     jest.mocked(salvarToken).mockImplementation(async (token) => {
@@ -216,6 +221,18 @@ describe('navegação por abas', () => {
       expect(await screen.findByRole('heading', { name: 'Bloquear horário' })).toBeOnTheScreen()
       expect(await screen.findByText('Novo bloqueio / folga')).toBeOnTheScreen()
       expect(aba('Bloqueios')).toBeSelected()
+    })
+
+    it('abre o perfil completo do profissional e recarrega ao voltar à aba', async () => {
+      await abrirLogado('profissional')
+      jest.mocked(consultarPerfil).mockClear()
+      await fireEvent.press(aba('Perfil'))
+      expect(await screen.findByText('Carla Mendes')).toBeOnTheScreen()
+      expect(screen.getByRole('heading', { name: 'Perfil' })).toBeOnTheScreen()
+      expect(aba('Perfil')).toBeSelected()
+      await fireEvent.press(aba('Disponibilidade'))
+      await fireEvent.press(aba('Perfil'))
+      expect(jest.mocked(consultarPerfil)).toHaveBeenCalledTimes(2)
     })
 
     it('troca as abas ao sair como gestor e entrar como cliente', async () => {

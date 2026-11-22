@@ -11,6 +11,10 @@ type CampoFotoProps = {
   foto?: FotoEscolhida
   fotoAtual?: string | null
   erro?: string
+  iniciais?: string
+  legenda?: string
+  desabilitado?: boolean
+  permitirRemoverFotoAtual?: boolean
   aoEscolher: (foto: FotoEscolhida) => void
   aoRemover: () => void
   aoFalhar: (mensagem: string) => void
@@ -25,7 +29,10 @@ function avisarPermissaoNegada() {
   ])
 }
 
-export function CampoFoto({ rotulo, foto, fotoAtual, erro, aoEscolher, aoRemover, aoFalhar }: CampoFotoProps) {
+export function CampoFoto({
+  rotulo, foto, fotoAtual, erro, iniciais, legenda = 'Foto (opcional)',
+  desabilitado = false, permitirRemoverFotoAtual = false, aoEscolher, aoRemover, aoFalhar,
+}: CampoFotoProps) {
   const [menuAberto, setMenuAberto] = useState(false)
 
   const usar = async (origem: OrigemFoto) => {
@@ -44,7 +51,9 @@ export function CampoFoto({ rotulo, foto, fotoAtual, erro, aoEscolher, aoRemover
             ? { rotulo: 'Manter foto atual', aoEscolher: aoRemover }
             : { rotulo: 'Remover foto', aoEscolher: aoRemover, perigo: true },
         ]
-      : []),
+      : fotoAtual && permitirRemoverFotoAtual
+        ? [{ rotulo: 'Remover foto', aoEscolher: aoRemover, perigo: true }]
+        : []),
   ]
 
   const imagem = foto?.uri ?? fotoAtual
@@ -53,7 +62,7 @@ export function CampoFoto({ rotulo, foto, fotoAtual, erro, aoEscolher, aoRemover
 
   return (
     <View style={styles.campo}>
-      <Pressable accessible={false} onPress={abrirMenu} testID="campo-foto-circulo">
+      <Pressable accessible={false} disabled={desabilitado} onPress={abrirMenu} testID="campo-foto-circulo">
         {imagem ? (
           <Image
             source={{ uri: imagem }}
@@ -65,20 +74,23 @@ export function CampoFoto({ rotulo, foto, fotoAtual, erro, aoEscolher, aoRemover
           />
         ) : (
           <View style={[styles.circulo, styles.semFoto]} testID="campo-foto-vazio">
-            <Icone nome="pessoa" tamanho={36} cor={cores.textoSuave} />
+            {iniciais ? <Text style={styles.iniciais}>{iniciais.toUpperCase()}</Text> :
+              <Icone nome="pessoa" tamanho={36} cor={cores.textoSuave} />}
           </View>
         )}
       </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={rotulo}
+        accessibilityState={{ disabled: desabilitado }}
+        disabled={desabilitado}
         hitSlop={4}
         onPress={abrirMenu}
         style={({ pressed }) => [styles.botao, pressed && styles.pressionado]}
       >
         <Icone nome="lapis" tamanho={18} cor={cores.navy} />
       </Pressable>
-      <Text style={styles.legenda}>Foto (opcional)</Text>
+      {legenda ? <Text style={styles.legenda}>{legenda}</Text> : null}
       {erro && (
         <Text accessibilityRole="alert" style={styles.erro}>
           {erro}
@@ -121,6 +133,11 @@ const styles = StyleSheet.create({
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.pequeno,
     color: cores.textoSuave,
+  },
+  iniciais: {
+    fontFamily: fontes.negrito,
+    fontSize: tamanhosFonte.titulo,
+    color: cores.navy,
   },
   erro: {
     fontFamily: fontes.regular,

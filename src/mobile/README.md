@@ -28,4 +28,6 @@ src/
 
 O cliente possui a aba **Buscar**, com campo para serviço ou salão, ordenação por distância, preço, nome e avaliação, mapa visual, resultados carregados da API de estabelecimentos e link **Detalhes** em cada resultado.
 
+O profissional possui o **Perfil profissional**, adaptado do web: foto ou iniciais, edição de nome e sobrenome, função e estabelecimento, média de avaliações, serviços com preços e duração e comentários recebidos. A foto é escolhida pela câmera/galeria e removida com confirmação. Os serviços são apenas consultados; a edição pertence ao gestor. A tela usa a API autenticada, tem recarga ao voltar à aba ou puxar para baixo, trata falhas sem perder os dados já carregados e permite encerrar a sessão.
+
 Instalação, configuração do `.env`, execução no Expo Go e no navegador e testes estão no [README do app](agiliza/README.md).

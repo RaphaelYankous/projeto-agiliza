@@ -48,6 +48,14 @@ Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A
 
 A aba **Buscar** do cliente fica no menu inferior e apresenta busca por serviço ou salão, ordenação por distância, preço, nome ou avaliação, mapa visual com os estabelecimentos próximos e a lista carregada por `GET /api/estabelecimentos/busca`. Cada resultado oferece o link **Detalhes**, que abre a tela de detalhes do estabelecimento. A busca usa `EXPO_PUBLIC_API_URL` e a tela pode ser acessada pela rota `/cliente/busca`.
 
+## Perfil do profissional
+
+A aba **Perfil** do profissional (`/profissional/perfil`) segue as informações e ações do web: foto ou iniciais, nome completo, função, estabelecimento, média e quantidade de avaliações. **Meus serviços** abre o catálogo com preços em reais e duração em minutos, somente para consulta; **Avaliações recebidas** abre notas e comentários. Apenas uma dessas seções fica aberta por vez.
+
+**Editar nome** abre um formulário adaptado ao teclado, com nome e sobrenome obrigatórios (até 100 caracteres cada). A foto pode ser adicionada ou alterada pela câmera/galeria, usando o mesmo tratamento de imagem dos cadastros, e removida após confirmação. As ações usam `GET/PATCH /api/meu-perfil-profissional`, `GET /api/meu-perfil-profissional/avaliacoes` e `PATCH/DELETE /api/meu-perfil-profissional/foto`, com a sessão autenticada. O perfil recarrega ao ganhar foco ou ao puxar a tela para baixo, preservando os dados existentes quando uma recarga falha. A falha das avaliações não bloqueia o restante da conta. **Sair** encerra a sessão e volta ao login.
+
+Os testes ao lado da tela, dos componentes e do serviço cobrem consulta, edição, foto, estados vazios, falhas e recuperação. Para conferir no Expo Go, entre como profissional vinculado, abra **Perfil**, teste nome e foto, consulte serviços e avaliações e confira a persistência ao sair e voltar à aba.
+
 ## Estrutura
 
 ```text

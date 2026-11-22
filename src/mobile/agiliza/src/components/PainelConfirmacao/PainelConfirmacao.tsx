@@ -16,6 +16,7 @@ type PainelConfirmacaoProps = {
   descricao: ReactNode
   detalhes: DetalheConfirmacao[]
   aviso?: ReactNode
+  erro?: string
   rotuloConfirmar: string
   varianteConfirmar?: 'primario' | 'perigo'
   carregando?: boolean
@@ -31,6 +32,7 @@ export function PainelConfirmacao({
   descricao,
   detalhes,
   aviso,
+  erro,
   rotuloConfirmar,
   varianteConfirmar = 'primario',
   carregando = false,
@@ -76,6 +78,7 @@ export function PainelConfirmacao({
           </View>
         )}
         {aviso && <Alerta variante="atencao">{aviso}</Alerta>}
+        {erro && <Alerta variante="erro">{erro}</Alerta>}
         <View style={[styles.botoes, botoesEmLinha && styles.botoesEmLinha]}>
           {botoesEmLinha ? (
             <>
