@@ -71,6 +71,7 @@ export function Bloqueios() {
   const [confirmandoRemocao, setConfirmandoRemocao] = useState(false)
   const [removendo, setRemovendo] = useState(false)
   const ultimaCarga = useRef(0)
+  const remocaoEmAndamento = useRef(false)
 
   const carregar = useCallback(async () => {
     const carga = ++ultimaCarga.current
@@ -139,7 +140,8 @@ export function Bloqueios() {
   const fecharRemocao = useCallback(() => setConfirmandoRemocao(false), [])
 
   async function confirmarRemocao() {
-    if (!paraRemover) return
+    if (!paraRemover || removendo || remocaoEmAndamento.current) return
+    remocaoEmAndamento.current = true
     setMensagem(null)
     setRemovendo(true)
     try {
@@ -149,6 +151,7 @@ export function Bloqueios() {
     } catch (falha) {
       setMensagem({ variante: 'erro', texto: mensagemDeErroDeBloqueio(falha, ERRO_REMOVER) })
     } finally {
+      remocaoEmAndamento.current = false
       setRemovendo(false)
       setConfirmandoRemocao(false)
     }

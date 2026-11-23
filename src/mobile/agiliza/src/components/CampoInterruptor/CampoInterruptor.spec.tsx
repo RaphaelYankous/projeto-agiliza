@@ -6,6 +6,8 @@ describe('CampoInterruptor', () => {
     await render(<CampoInterruptor rotulo="Dia inteiro" valor={false} aoAlterar={jest.fn()} />)
 
     expect(screen.getByText('Dia inteiro')).toBeOnTheScreen()
+    expect(screen.getByText('Dia inteiro')).toHaveProp('accessible', false)
+    expect(screen.getByText('Dia inteiro')).toHaveProp('importantForAccessibility', 'no')
     expect(screen.getByRole('switch', { name: 'Dia inteiro' })).toHaveProp('value', false)
   })
 

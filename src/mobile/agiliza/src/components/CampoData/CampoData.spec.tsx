@@ -1,6 +1,7 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { Platform } from 'react-native'
+import { dataDeHoje, formatarData, formatarParaISO } from '@/utils/datas'
 import { CampoData } from './CampoData'
 
 jest.mock('@/components/PainelInferior/PainelInferior', () => jest.requireActual('@/testes/PainelInferiorFalso'))
@@ -41,6 +42,8 @@ describe('CampoData', () => {
 
     expect(screen.getByText('Data')).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Data, 21/10/2030' })).toHaveTextContent('21/10/2030')
+    expect(screen.getByText('Data')).toHaveProp('accessible', false)
+    expect(screen.getByText('Data')).toHaveProp('importantForAccessibility', 'no')
   })
 
   describe('no Android', () => {
@@ -77,6 +80,41 @@ describe('CampoData', () => {
 
       expect(aoAlterar).not.toHaveBeenCalled()
     })
+
+    it('ignora o callback nativo sem data e com Invalid Date', async () => {
+      const aoAlterar = jest.fn()
+      await render(<CampoData rotulo="Data" valor="2030-10-21" aoAlterar={aoAlterar} />)
+      await fireEvent.press(screen.getByRole('button', { name: 'Data, 21/10/2030' }))
+      const { onValueChange } = abrirAndroidMock.mock.calls[0][0]
+      const evento = { nativeEvent: { timestamp: 0, utcOffset: 0 } }
+      expect(() => onValueChange?.(evento, undefined as unknown as Date)).not.toThrow()
+      expect(() => onValueChange?.(evento, new Date('inválida'))).not.toThrow()
+      expect(aoAlterar).not.toHaveBeenCalled()
+    })
+
+    it.each(['', 'inválida', '2030-02-30', '2030-13-01', '2030-00-01', '2030-1-1'])(
+      'abre com hoje quando o valor é inválido: "%s"', async (valor) => {
+        await render(<CampoData rotulo="Data" valor={valor} aoAlterar={jest.fn()} />)
+        await fireEvent.press(screen.getByRole('button', { name: `Data, ${formatarData(dataDeHoje())}` }))
+        const data = abrirAndroidMock.mock.calls[0][0].value
+        expect(Number.isNaN(data.getTime())).toBe(false)
+        expect(formatarParaISO(data)).toBe(dataDeHoje())
+      },
+    )
+
+    it('aceita um dia válido de ano bissexto sem usar o fallback', async () => {
+      await render(<CampoData rotulo="Data" valor="2028-02-29" aoAlterar={jest.fn()} />)
+      await fireEvent.press(screen.getByRole('button', { name: 'Data, 29/02/2028' }))
+      expect(formatarParaISO(abrirAndroidMock.mock.calls[0][0].value)).toBe('2028-02-29')
+    })
+
+    it('não abre o calendário quando desabilitado', async () => {
+      await render(<CampoData rotulo="Data" valor="2030-10-21" aoAlterar={jest.fn()} desabilitado />)
+      const botao = screen.getByRole('button', { name: 'Data, 21/10/2030' })
+      expect(botao).toBeDisabled()
+      await fireEvent.press(botao)
+      expect(abrirAndroidMock).not.toHaveBeenCalled()
+    })
   })
 
   describe('no iOS', () => {
@@ -105,6 +143,22 @@ describe('CampoData', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Fechar painel' }))
 
       expect(aoAlterar).not.toHaveBeenCalled()
+      expect(screen.queryByTestId('seletor-Data')).not.toBeOnTheScreen()
+    })
+
+    it('ignora evento sem data e mantém a seleção ao confirmar', async () => {
+      const aoAlterar = jest.fn()
+      await render(<CampoData rotulo="Data" valor="2026-11-22" aoAlterar={aoAlterar} />)
+      await fireEvent.press(screen.getByRole('button', { name: 'Data, 22/11/2026' }))
+      await fireEvent.press(screen.getByRole('button', { name: 'Cancelar seleção de data' }))
+      expect(screen.getByText('Roda 2026-11-22')).toBeOnTheScreen()
+      await fireEvent.press(screen.getByRole('button', { name: 'Confirmar' }))
+      expect(aoAlterar).toHaveBeenCalledWith('2026-11-22')
+    })
+
+    it('não abre o painel quando desabilitado', async () => {
+      await render(<CampoData rotulo="Data" valor="2030-10-21" aoAlterar={jest.fn()} desabilitado />)
+      await fireEvent.press(screen.getByRole('button', { name: 'Data, 21/10/2030' }))
       expect(screen.queryByTestId('seletor-Data')).not.toBeOnTheScreen()
     })
   })
