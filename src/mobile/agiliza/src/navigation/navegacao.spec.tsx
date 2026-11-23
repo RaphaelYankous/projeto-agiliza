@@ -3,6 +3,12 @@ import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-r
 import { Text } from 'react-native'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { entrar } from '@/services/authService'
+import { listarBloqueios } from '@/services/bloqueiosService'
+import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
+import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
+import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
+import { listarPremios } from '@/services/premiosService'
+import { listarServicos as listarServicosDoCatalogo } from '@/services/servicosService'
 import { tokenDoPerfil } from '@/testes/token'
 import { LayoutStacks } from './LayoutStacks'
 import { LayoutTabs } from './LayoutTabs'
@@ -11,6 +17,32 @@ import type { Aba } from './tabs'
 jest.mock('@/services/authService', () => {
   const real = jest.requireActual('@/services/authService')
   return { ...real, entrar: jest.fn() }
+})
+
+jest.mock('@/services/estabelecimentoService', () => ({
+  buscarMeuEstabelecimento: jest.fn(),
+  listarServicos: jest.fn(),
+}))
+
+jest.mock('@/services/disponibilidadesService', () => ({
+  listarMinhasDisponibilidades: jest.fn(),
+}))
+
+jest.mock('@/services/bloqueiosService', () => ({
+  listarBloqueios: jest.fn(),
+}))
+
+jest.mock('@/services/perfilProfissionalService', () => ({
+  buscarMeuFuncionamento: jest.fn(),
+}))
+
+jest.mock('@/services/premiosService', () => ({
+  listarPremios: jest.fn(),
+}))
+
+jest.mock('@/services/servicosService', () => {
+  const real = jest.requireActual('@/services/servicosService')
+  return { ...real, listarServicos: jest.fn() }
 })
 
 jest.mock('@/services/armazenamentoToken', () => ({
@@ -25,10 +57,24 @@ jest.mock('expo-splash-screen', () => ({
 }))
 
 const PERFIS = [
-  ['cliente', ['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil']],
-  ['profissional', ['Início', 'Agenda', 'Horários', 'Bloqueios', 'Perfil']],
+  ['cliente', ['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil']],
+  ['profissional', ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil']],
   ['gestor', ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil']],
 ] as const
+
+const ABA_INICIAL = {
+  cliente: { rota: 'perfil', rotulo: 'Perfil' },
+  profissional: { rota: 'horarios', rotulo: 'Disponibilidade' },
+  gestor: { rota: 'painel', rotulo: 'Painel' },
+} as const
+
+const ABAS_HABILITADAS = {
+  cliente: ['Buscar', 'Perfil'],
+  profissional: ['Disponibilidade', 'Bloqueios', 'Perfil'],
+  gestor: ['Painel', 'Serviços', 'Fidelidade', 'Perfil'],
+} as const
+
+type PerfilTeste = keyof typeof ABA_INICIAL
 
 const ABAS_FALSAS: Aba[] = [
   { rota: 'inicio', rotulo: 'Início', icone: 'casa', habilitada: false },
@@ -50,10 +96,10 @@ function rotulosDasAbas() {
   return abas().map((item) => String(item.props.accessibilityLabel).split(',')[0])
 }
 
-async function abrirLogado(perfil: string) {
+async function abrirLogado(perfil: PerfilTeste) {
   tokenGuardado = tokenDoPerfil(perfil)
   const rotas = await renderRouter('./src/app', { initialUrl: '/' })
-  await screen.findByRole('heading', { name: 'Perfil' })
+  await screen.findByRole('heading', { name: ABA_INICIAL[perfil].rotulo })
   return rotas
 }
 
@@ -87,6 +133,13 @@ describe('navegação por abas', () => {
   beforeEach(() => {
     tokenGuardado = null
     jest.mocked(entrar).mockReset()
+    jest.mocked(buscarMeuEstabelecimento).mockResolvedValue({ id: 'est-1', fidelidade: true })
+    jest.mocked(listarServicos).mockResolvedValue([])
+    jest.mocked(listarServicosDoCatalogo).mockResolvedValue([])
+    jest.mocked(listarPremios).mockResolvedValue([])
+    jest.mocked(listarMinhasDisponibilidades).mockResolvedValue([])
+    jest.mocked(listarBloqueios).mockResolvedValue([])
+    jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
     jest.mocked(lerToken).mockReset()
     jest.mocked(lerToken).mockImplementation(async () => tokenGuardado)
     jest.mocked(salvarToken).mockImplementation(async (token) => {
@@ -113,42 +166,64 @@ describe('navegação por abas', () => {
       }
     })
 
-    it.each(PERFIS)('abre o %s na aba Perfil, destacada e habilitada, sem histórico', async (perfil, rotulos) => {
+    it.each(PERFIS)('abre o %s na primeira aba habilitada, destacada, sem histórico', async (perfil, rotulos) => {
+      const { rota, rotulo: inicial } = ABA_INICIAL[perfil]
       const rotas = await abrirLogado(perfil)
 
-      expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
-      expect(aba('Perfil')).toBeSelected()
-      expect(aba('Perfil')).toBeEnabled()
-      rotulos.filter((rotulo) => rotulo !== 'Perfil').forEach((rotulo) => expect(aba(rotulo)).not.toBeSelected())
+      expect(rotas.getPathname()).toBe(`/${perfil}/${rota}`)
+      expect(aba(inicial)).toBeSelected()
+      expect(aba(inicial)).toBeEnabled()
+      rotulos.filter((rotulo) => rotulo !== inicial).forEach((rotulo) => expect(aba(rotulo)).not.toBeSelected())
       expect(testRouter.canGoBack()).toBe(false)
     })
 
     it.each(PERFIS)('anuncia como indisponíveis as abas do %s que ainda não têm tela', async (perfil, rotulos) => {
+      const habilitadas: readonly string[] = ABAS_HABILITADAS[perfil]
       await abrirLogado(perfil)
 
-      rotulos.filter((rotulo) => rotulo !== 'Perfil').forEach((rotulo) => expect(aba(rotulo)).toBeDisabled())
+      habilitadas.forEach((rotulo) => expect(aba(rotulo)).toBeEnabled())
+      rotulos.filter((rotulo) => !habilitadas.includes(rotulo)).forEach((rotulo) => expect(aba(rotulo)).toBeDisabled())
     })
 
-    it('não muda de tela ao tocar numa aba desabilitada', async () => {
+    it('abre a tela Buscar ao tocar na aba correspondente', async () => {
       const rotas = await abrirLogado('cliente')
 
-      await fireEvent.press(aba('Busca'))
+      await fireEvent.press(aba('Buscar'))
 
-      expect(rotas.getPathname()).toBe('/cliente/perfil')
-      expect(screen.getByRole('heading', { name: 'Perfil' })).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/cliente/busca')
+      expect(screen.getByRole('heading', { name: 'Buscar' })).toBeOnTheScreen()
     })
 
     it('mostra o cabeçalho com o título da aba', async () => {
       await abrirLogado('gestor')
 
-      expect(screen.getByRole('heading', { name: 'Perfil' })).toBeOnTheScreen()
+      expect(screen.getByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
+    })
+
+    it('mostra a barra e o título "Disponibilidade" na aba inicial do profissional', async () => {
+      await abrirLogado('profissional')
+
+      expect(screen.getByRole('heading', { name: 'Disponibilidade' })).toBeOnTheScreen()
+      expect(await screen.findByText('Adicionar horário semanal')).toBeOnTheScreen()
+      expect(abas()).toHaveLength(4)
+    })
+
+    it('abre a aba Bloqueios do profissional com o título "Bloquear horário"', async () => {
+      await abrirLogado('profissional')
+
+      await fireEvent.press(aba('Bloqueios'))
+
+      expect(await screen.findByRole('heading', { name: 'Bloquear horário' })).toBeOnTheScreen()
+      expect(await screen.findByText('Novo bloqueio / folga')).toBeOnTheScreen()
+      expect(aba('Bloqueios')).toBeSelected()
     })
 
     it('troca as abas ao sair como gestor e entrar como cliente', async () => {
       const rotas = await abrirLogado('gestor')
       jest.mocked(entrar).mockResolvedValue(tokenDoPerfil('cliente'))
+      await fireEvent.press(aba('Perfil'))
 
-      await fireEvent.press(screen.getByRole('button', { name: 'Sair' }))
+      await fireEvent.press(await screen.findByRole('button', { name: 'Sair' }))
       await screen.findByRole('header', { name: 'Entrar' })
       await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
       await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
@@ -156,7 +231,7 @@ describe('navegação por abas', () => {
       await screen.findByRole('heading', { name: 'Perfil' })
 
       expect(rotas.getPathname()).toBe('/cliente/perfil')
-      expect(rotulosDasAbas()).toEqual(['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil'])
+      expect(rotulosDasAbas()).toEqual(['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil'])
       expect(testRouter.canGoBack()).toBe(false)
     })
 

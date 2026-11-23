@@ -1,16 +1,26 @@
 import {
   CalendarDays,
+  ChevronRight,
   CalendarX,
+  Check,
   Clock,
   Eye,
   EyeOff,
   Gift,
   House,
+  Info,
   LayoutDashboard,
+  MapPin,
   Pencil,
+  Plus,
   Scissors,
   Search,
+  Star,
+  Trash2,
+  TriangleAlert,
   User,
+  Users,
+  X,
   type LucideIcon,
 } from 'lucide-react-native'
 import { cores } from '@/styles/tema'
@@ -19,6 +29,7 @@ const ICONES = {
   olho: Eye,
   'olho-riscado': EyeOff,
   pessoa: User,
+  pessoas: Users,
   lapis: Pencil,
   casa: House,
   busca: Search,
@@ -28,6 +39,15 @@ const ICONES = {
   'calendario-bloqueado': CalendarX,
   painel: LayoutDashboard,
   tesoura: Scissors,
+  estrela: Star,
+  lixeira: Trash2,
+  mais: Plus,
+  atencao: TriangleAlert,
+  informacao: Info,
+  'seta-direita': ChevronRight,
+  local: MapPin,
+  confirmar: Check,
+  fechar: X,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES
@@ -36,9 +56,10 @@ type IconeProps = {
   nome: NomeIcone
   tamanho?: number
   cor?: string
+  preenchido?: boolean
 }
 
-export function Icone({ nome, tamanho = 20, cor = cores.texto }: IconeProps) {
+export function Icone({ nome, tamanho = 20, cor = cores.texto, preenchido = false }: IconeProps) {
   const Componente = ICONES[nome]
-  return <Componente testID={`icone-${nome}`} size={tamanho} color={cor} strokeWidth={2} />
+  return <Componente testID={`icone-${nome}`} size={tamanho} color={cor} fill={preenchido ? cor : 'none'} strokeWidth={2} />
 }

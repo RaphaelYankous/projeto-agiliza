@@ -83,6 +83,24 @@ describe('EmailService', () => {
     expect(JSON.parse(opcoes.body as string).subject).toBe('Agendamento cancelado - Agiliza');
   });
 
+  it('envia o e-mail de cancelamento pelo estabelecimento com contato do estabelecimento', async () => {
+    const service = montarServico(configCompleta);
+
+    await expect(
+      service.enviarAgendamentoCanceladoPeloEstabelecimento({
+        ...dados,
+        estabelecimentoTelefone: '31999990000',
+        estabelecimentoEmail: 'contato@barbearia.com',
+      }),
+    ).resolves.toBe(true);
+
+    const [, opcoes] = fetchSimulado.mock.calls[0] as [string, RequestInit];
+    const corpo = JSON.parse(opcoes.body as string);
+    expect(corpo.subject).toBe('Agendamento cancelado pelo estabelecimento - Agiliza');
+    expect(corpo.content[0].value).toContain('31999990000');
+    expect(corpo.content[0].value).toContain('contato@barbearia.com');
+  });
+
   it('envia o e-mail de concluído com o assunto de conclusão', async () => {
     const service = montarServico(configCompleta);
 

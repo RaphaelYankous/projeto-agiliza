@@ -1,11 +1,13 @@
 import 'reflect-metadata';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
+import type { AvaliacoesClienteService } from '../avaliacoes/avaliacoes-cliente.service.js';
 import type { EmailService } from '../email/email.service.js';
 import type { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import type { NotificacoesService } from '../notificacoes/notificacoes.service.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
+import { Role } from '../usuarios/entities/usuario.entity.js';
 import { AgendamentosService } from './agendamentos.service.js';
 import { agendamentosMock, AGORA, dadosAgendamento } from '../../test/helpers/agendamentos.js';
 import { ID } from '../../test/helpers/fixtures.js';
@@ -19,6 +21,7 @@ function montar() {
       mocks.email as unknown as EmailService,
       {} as FidelidadeService,
       { criarParaAgendamento: vi.fn(async () => undefined) } as unknown as NotificacoesService,
+      { removerPorAgendamento: vi.fn(async () => undefined) } as unknown as AvaliacoesClienteService,
     ),
   };
 }
@@ -67,7 +70,9 @@ describe('AgendamentosService — limites e falhas adicionais', () => {
       const erro = new Error('Falha ao salvar');
       manager.save.mockRejectedValueOnce(erro);
       const resultado =
-        metodo === 'create' ? service.create(ID, dadosAgendamento) : service.cancel(ID, ID);
+        metodo === 'create'
+          ? service.create(ID, dadosAgendamento)
+          : service.cancel(ID, Role.CLIENTE, ID);
       await expect(resultado).rejects.toBe(erro);
       expect(runner.rollbackTransaction).toHaveBeenCalledTimes(1);
       expect(runner.release).toHaveBeenCalledTimes(1);

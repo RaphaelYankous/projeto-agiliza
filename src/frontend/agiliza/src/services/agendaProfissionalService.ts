@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import { api } from './api'
+import type { StatusAgendamento } from './agendamentosService'
 
 export type Disponibilidade = { horaInicio: string; horaFim: string }
 export type DisponibilidadeSemanal = Disponibilidade & { id: string; diaSemana: number; ativo: boolean }
@@ -10,10 +11,11 @@ export type Agendamento = {
   horaFim: string
   cliente: string
   servico: string
-  status: number
+  status: StatusAgendamento
 }
 export type AgendaDoDia = {
   data: string
+  fidelidade?: boolean
   disponibilidades: Disponibilidade[]
   bloqueios: Bloqueio[]
   agendamentos: Agendamento[]

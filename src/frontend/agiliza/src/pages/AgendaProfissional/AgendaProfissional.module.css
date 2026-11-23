@@ -28,8 +28,9 @@
 .linkBloqueios a { color: var(--color-coral); font-weight: 600; }
 .campo { display: flex; flex-direction: column; gap: 8px; font-weight: 600; }
 .campo input { padding: 10px; border: 1px solid var(--color-border); border-radius: 6px; font: inherit; }
-.acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
-.acoes button { padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); cursor: pointer; }
+.detalheTopo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.acoes { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; }
+.acoes > button { padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); cursor: pointer; }
 .acoes .confirmar { background: var(--color-coral); border-color: var(--color-coral); color: var(--color-surface); }
 .agenda button:focus-visible { outline: 2px solid var(--color-coral); outline-offset: 2px; }
 @media (max-width: 600px) { .dias { gap: 4px; } .dia { padding: 10px 0; } .dia strong { font-size: 15px; } .linha { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; } .bloco { padding: 10px; } }

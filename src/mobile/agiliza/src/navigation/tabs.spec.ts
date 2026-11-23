@@ -6,17 +6,21 @@ function aba(rota: string, habilitada: boolean): Aba {
 
 describe('tabs', () => {
   it.each([
-    ['cliente', ['Início', 'Busca', 'Agenda', 'Fidelidade', 'Perfil']],
-    ['profissional', ['Início', 'Agenda', 'Horários', 'Bloqueios', 'Perfil']],
+    ['cliente', ['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil']],
+    ['profissional', ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil']],
     ['gestor', ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil']],
   ] as const)('lista as abas do %s na ordem da barra', (perfil, rotulos) => {
     expect(ABAS[perfil].map((item) => item.rotulo)).toEqual(rotulos)
   })
 
-  it.each(['cliente', 'profissional', 'gestor'] as const)('habilita só a aba Perfil do %s', (perfil) => {
+  it.each([
+    ['cliente', ['busca', 'perfil']],
+    ['profissional', ['horarios', 'bloqueios', 'perfil']],
+    ['gestor', ['painel', 'servicos', 'fidelidade', 'perfil']],
+  ] as const)('habilita só as abas com tela do %s', (perfil, rotas) => {
     const habilitadas = ABAS[perfil].filter((item) => item.habilitada).map((item) => item.rota)
 
-    expect(habilitadas).toEqual(['perfil'])
+    expect(habilitadas).toEqual(rotas)
   })
 
   it('devolve a primeira aba habilitada na ordem da barra', () => {
@@ -25,7 +29,11 @@ describe('tabs', () => {
     expect(primeiraAbaHabilitada(abas).rota).toBe('agenda')
   })
 
-  it.each(['cliente', 'profissional', 'gestor'] as const)('abre o %s na aba Perfil', (perfil) => {
-    expect(primeiraAbaHabilitada(ABAS[perfil]).rota).toBe('perfil')
+  it.each([
+    ['cliente', 'busca'],
+    ['profissional', 'horarios'],
+    ['gestor', 'painel'],
+  ] as const)('abre o %s na aba %s', (perfil, rota) => {
+    expect(primeiraAbaHabilitada(ABAS[perfil]).rota).toBe(rota)
   })
 })

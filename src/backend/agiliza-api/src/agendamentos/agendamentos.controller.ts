@@ -57,17 +57,42 @@ export class AgendamentosController {
   }
 
   @Delete(':id')
-  @Roles(Role.CLIENTE)
+  @Roles(Role.CLIENTE, Role.PROFISSIONAL, Role.GESTOR)
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Cancela um agendamento do cliente logado' })
+  @ApiOperation({
+    summary: 'Cancela um agendamento pendente antes do início (cliente, profissional ou gestor vinculado)',
+  })
   @ApiResponse({
     status: 204,
     description: 'Agendamento cancelado. O horário volta a ficar livre.',
   })
-  @ApiResponse({ status: 403, description: 'O agendamento pertence a outro cliente.' })
+  @ApiResponse({ status: 403, description: 'O usuário não tem vínculo com este agendamento.' })
   @ApiResponse({ status: 404, description: 'Agendamento não encontrado.' })
-  @ApiResponse({ status: 409, description: 'O agendamento já está cancelado ou concluído.' })
+  @ApiResponse({
+    status: 409,
+    description: 'O atendimento já começou ou o agendamento não está pendente.',
+  })
   cancel(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
-    return this.agendamentosService.cancel(user.sub, id);
+    return this.agendamentosService.cancel(user.sub, user.role, id);
+  }
+
+  @Post(':id/nao-compareceu')
+  @Roles(Role.PROFISSIONAL, Role.GESTOR)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Marca um atendimento como não compareceu (do início até 23:59 do mesmo dia em Brasília)',
+  })
+  @ApiResponse({
+    status: 204,
+    description: 'Agendamento marcado como não compareceu.',
+  })
+  @ApiResponse({ status: 403, description: 'O usuário não tem vínculo com este agendamento.' })
+  @ApiResponse({ status: 404, description: 'Agendamento não encontrado.' })
+  @ApiResponse({
+    status: 409,
+    description: 'Fora do prazo permitido ou status inválido para marcação de falta.',
+  })
+  marcarNaoCompareceu(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.agendamentosService.marcarNaoCompareceu(user.sub, user.role, id);
   }
 }

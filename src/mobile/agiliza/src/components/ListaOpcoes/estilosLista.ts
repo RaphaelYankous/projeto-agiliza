@@ -1,0 +1,54 @@
+import { StyleSheet } from 'react-native'
+import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+
+export const estilosLista = StyleSheet.create({
+  campo: {
+    gap: 6,
+  },
+  rotulo: {
+    fontFamily: fontes.media,
+    fontSize: tamanhosFonte.medio,
+    color: cores.texto,
+  },
+  caixa: {
+    backgroundColor: cores.superficie,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    borderRadius: raios.padrao,
+    overflow: 'hidden',
+  },
+  caixaComErro: {
+    borderColor: cores.perigo,
+  },
+  opcao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: espacos.md,
+  },
+  divisoria: {
+    borderTopWidth: 1,
+    borderTopColor: cores.neutro,
+  },
+  pressionada: {
+    backgroundColor: cores.fundo,
+  },
+  texto: {
+    flex: 1,
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.normal,
+    color: cores.texto,
+  },
+  detalhe: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.medio,
+    color: cores.textoSuave,
+  },
+  erro: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.pequeno,
+    color: cores.perigo,
+  },
+})

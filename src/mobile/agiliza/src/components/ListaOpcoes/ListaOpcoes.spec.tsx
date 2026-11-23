@@ -1,0 +1,39 @@
+import { fireEvent, render, screen } from '@testing-library/react-native'
+import { ListaOpcoes } from './ListaOpcoes'
+
+const OPCOES = [
+  { valor: 'srv-1', rotulo: 'Corte Clássico', detalhe: 'R$ 45,00' },
+  { valor: 'srv-2', rotulo: 'Barba completa', detalhe: 'R$ 35,00' },
+]
+
+describe('ListaOpcoes', () => {
+  it('mostra o rótulo, as opções com o detalhe e marca só a selecionada', async () => {
+    await render(<ListaOpcoes rotulo="Serviço" opcoes={OPCOES} valor="srv-2" aoAlterar={jest.fn()} />)
+
+    expect(screen.getByText('Serviço')).toBeOnTheScreen()
+    expect(screen.getByText('R$ 45,00')).toBeOnTheScreen()
+    expect(screen.getByRole('radio', { name: /Corte Clássico/ })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: /Barba completa/ })).toBeChecked()
+  })
+
+  it('não marca nenhuma opção sem valor', async () => {
+    await render(<ListaOpcoes rotulo="Serviço" opcoes={OPCOES} aoAlterar={jest.fn()} />)
+
+    expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(0)
+  })
+
+  it('chama aoAlterar com o valor da opção tocada', async () => {
+    const aoAlterar = jest.fn()
+    await render(<ListaOpcoes rotulo="Serviço" opcoes={OPCOES} aoAlterar={aoAlterar} />)
+
+    await fireEvent.press(screen.getByRole('radio', { name: /Barba completa/ }))
+
+    expect(aoAlterar).toHaveBeenCalledWith('srv-2')
+  })
+
+  it('mostra a mensagem de erro embaixo da lista', async () => {
+    await render(<ListaOpcoes rotulo="Serviço" opcoes={OPCOES} aoAlterar={jest.fn()} erro="Escolha um serviço." />)
+
+    expect(screen.getByText('Escolha um serviço.')).toBeOnTheScreen()
+  })
+})

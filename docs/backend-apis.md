@@ -1503,13 +1503,23 @@ Além disso, foi adicionada validação de existência do estabelecimento antes 
 
 #### Endpoint: `/api/agendamentos/{id}` (Cancelamento do agendamento)
 - **Método**: `DELETE`
-- **Autenticação**: Sim, perfil `cliente`, e só o dono do agendamento (o cliente vem do token).
-- **Funcionamento**: é um cancelamento lógico: o `status` passa para `3` (cancelado), o horário volta a ficar livre e o registro continua no histórico. O e-mail de cancelamento sai depois do commit ([seção 3.2.12](#3212-notificações-por-e-mail-sendgrid)).
+- **Autenticação**: Sim, perfis `cliente`, `profissional` e `gestor`, cada um vinculado ao agendamento (o cliente cancela apenas os seus; o profissional, os da própria agenda; o gestor, os dos profissionais do seu estabelecimento).
+- **Funcionamento**: é um cancelamento lógico com trava `pessimistic_write` na transação (`READ COMMITTED`): só cancela agendamentos `PENDENTE` (`0`) cujo `dataHoraInicio` ainda está no futuro. O `status` passa para `3` (cancelado), o horário volta a ficar livre e o registro continua no histórico. Após o commit, o cliente recebe o e-mail correspondente a quem cancelou ([seção 3.2.12](#3212-notificações-por-e-mail-sendgrid)) e é registrada a notificação `agendamento_cancelado` no aplicativo.
 - **Resposta Sucesso (`204 No Content`)**: corpo vazio.
 - **Erros**:
-  - `403 Forbidden`: `"Você só pode cancelar os seus próprios agendamentos."` (agendamento de outro cliente).
+  - `403 Forbidden`: usuário sem vínculo com o agendamento (`"Você só pode cancelar os seus próprios agendamentos."` para cliente; `"Você não tem permissão para alterar este agendamento."` para profissional/gestor fora do vínculo).
   - `404 Not Found`: `"Agendamento com ID {id} não encontrado."` ou `"Cliente não encontrado."`.
-  - `409 Conflict`: `"O agendamento já foi cancelado."` ou `"Não é possível cancelar um agendamento concluído."`.
+  - `409 Conflict`: `"Não é possível cancelar um atendimento que já começou."`, `"O agendamento já foi cancelado."`, `"Não é possível cancelar um agendamento concluído."` ou `"Não é possível cancelar um agendamento marcado como não compareceu."`.
+
+#### Endpoint: `/api/agendamentos/{id}/nao-compareceu` (Marcação de não compareceu)
+- **Método**: `POST`
+- **Autenticação**: Sim, perfis `profissional` (do agendamento) e `gestor` (do estabelecimento do profissional).
+- **Funcionamento**: com trava `pessimistic_write` em transação `READ COMMITTED`, altera definitivamente o status para `4` (`NAO_COMPARECEU`) em agendamentos `PENDENTE` (`0`) ou `CONCLUIDO` (`2`) no intervalo que vai do horário de início (`dataHoraInicio`) até `23:59` do mesmo dia no horário de Brasília (`America/Sao_Paulo`). Após o commit no MySQL, remove eventual avaliação e vínculo no MongoDB (`avaliacoes` e `avaliacoes_vinculos`); se a exclusão no MongoDB falhar, o erro vai apenas para o log e o status continua `NAO_COMPARECEU`. Não envia e-mail nem cria notificação ao cliente.
+- **Resposta Sucesso (`204 No Content`)**: corpo vazio.
+- **Erros**:
+  - `403 Forbidden`: perfil sem permissão ou usuário sem vínculo com o agendamento.
+  - `404 Not Found`: `"Agendamento com ID {id} não encontrado."`.
+  - `409 Conflict`: fora da janela (antes do início ou após 23:59 do dia em Brasília) ou status já `CANCELADO` (`3`) / `NAO_COMPARECEU` (`4`).
 
 
 </details>
@@ -1976,10 +1986,11 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 - **Autenticação**: Sim (perfil `profissional`)
 - **Parâmetros de Consulta**:
   - `data` (obrigatório): data desejada no formato `AAAA-MM-DD`.
-- **Resposta Sucesso (`200 OK`)**: disponibilidades ativas do dia da semana, bloqueios e agendamentos não cancelados do profissional autenticado. `status` do agendamento é numérico (`0` pendente, `2` concluído, `3` cancelado, `4` não compareceu).
+- **Resposta Sucesso (`200 OK`)**: disponibilidades ativas do dia da semana, bloqueios, indicador `fidelidade` do estabelecimento e agendamentos não cancelados do profissional autenticado (mesmo formato retornado por `GET /api/agenda-gestor/{profissionalId}`). `status` do agendamento é numérico (`0` pendente, `2` concluído, `3` cancelado, `4` não compareceu).
   ```json
   {
     "data": "2026-11-04",
+    "fidelidade": true,
     "disponibilidades": [
       { "horaInicio": "09:00:00", "horaFim": "18:00:00" }
     ],
@@ -2258,10 +2269,11 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 | Ação / Rotina na API | Assunto do e-mail |
 | :--- | :--- |
 | `POST /api/agendamentos` (criação) | `Agendamento realizado - Agiliza` |
-| `DELETE /api/agendamentos/{id}` (cancelamento) | `Agendamento cancelado - Agiliza` |
+| `DELETE /api/agendamentos/{id}` (cancelamento pelo cliente) | `Agendamento cancelado - Agiliza` |
+| `DELETE /api/agendamentos/{id}` (cancelamento pelo profissional ou gestor) | `Agendamento cancelado pelo estabelecimento - Agiliza` |
 | Rotina do fim do dia (`processarConcluidosDoFimDoDia`) | `Atendimento concluído - Agiliza` |
 
-O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço e data/horário (além do profissional nos e-mails de criado e cancelado). No e-mail de atendimento concluído, são informados também os pontos ganhos e o saldo acumulado naquele estabelecimento (somente quando houve crédito de pontos) e o convite *"Caso ainda não tenha avaliado o atendimento, …"* com o link direto para a tela de avaliação (`/cliente/agendamentos/{id}/avaliar`). Os nomes são escapados antes de entrar no HTML.
+O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço e data/horário (além do profissional nos e-mails de criado e cancelado). Quando o cancelamento é feito pelo profissional ou pelo gestor, o texto informa *"Seu agendamento de {serviço} em {data} foi cancelado pelo estabelecimento."* e inclui o telefone e o e-mail do estabelecimento para contato. No e-mail de atendimento concluído, são informados também os pontos ganhos e o saldo acumulado naquele estabelecimento (somente quando houve crédito de pontos) e o convite *"Caso ainda não tenha avaliado o atendimento, …"* com o link direto para a tela de avaliação (`/cliente/agendamentos/{id}/avaliar`). Os nomes são escapados antes de entrar no HTML.
 
 - **Envio:** API v3 do SendGrid, chamada com `fetch` e tempo limite de 5 segundos.
 - **Falha não derruba o agendamento:** o `EmailService` nunca lança erro. Ele devolve `true` quando o SendGrid aceitou e `false` quando não (resposta de erro, rede fora do ar ou tempo esgotado), e o motivo vai só para o log. A chave da API nunca é escrita no log.

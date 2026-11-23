@@ -80,6 +80,33 @@ describe('CampoFoto', () => {
     expect(screen.queryByRole('button', { name: 'Remover foto' })).not.toBeOnTheScreen()
   })
 
+  it('sem foto escolhida, mostra a foto atual e o menu não tem como removê-la', async () => {
+    await render(<CampoFoto {...criarProps({ rotulo: 'Trocar foto', fotoAtual: 'https://cdn.agiliza.dev/carla.jpg' })} />)
+
+    expect(screen.getByRole('image', { name: 'Foto atual' })).toHaveProp('source', [
+      { uri: 'https://cdn.agiliza.dev/carla.jpg' },
+    ])
+    expect(screen.queryByTestId('campo-foto-vazio')).not.toBeOnTheScreen()
+
+    await abrirMenu('Trocar foto')
+
+    expect(screen.queryByRole('button', { name: 'Remover foto' })).not.toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Manter foto atual' })).not.toBeOnTheScreen()
+  })
+
+  it('com foto atual e foto escolhida, mostra a prévia e o menu tem "Manter foto atual", que chama aoRemover', async () => {
+    const props = criarProps({ rotulo: 'Trocar foto', foto: FOTO, fotoAtual: 'https://cdn.agiliza.dev/carla.jpg' })
+    await render(<CampoFoto {...props} />)
+
+    expect(screen.getByRole('image', { name: 'Prévia da sua foto' })).toHaveProp('source', [{ uri: FOTO.uri }])
+
+    await abrirMenu('Trocar foto')
+    expect(screen.queryByRole('button', { name: 'Remover foto' })).not.toBeOnTheScreen()
+    await fireEvent.press(screen.getByRole('button', { name: 'Manter foto atual' }))
+
+    expect(props.aoRemover).toHaveBeenCalledTimes(1)
+  })
+
   it.each(['Cancelar', 'Fechar painel'])('"%s" fecha o menu sem mudar a foto', async (rotulo) => {
     const props = criarProps({ foto: FOTO })
     await render(<CampoFoto {...props} />)

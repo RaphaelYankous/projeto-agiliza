@@ -18,6 +18,20 @@ describe('CampoTexto', () => {
     expect(screen.getByText('Campo obrigatório.')).toBeOnTheScreen()
   })
 
+  it('anuncia o campo como desabilitado quando não é editável', async () => {
+    await render(<CampoTexto rotulo="CPF" value="529.982.247-25" editable={false} />)
+
+    const campo = screen.getByLabelText('CPF')
+    expect(campo).toHaveProp('editable', false)
+    expect(campo).toBeDisabled()
+  })
+
+  it('deixa o campo comum editável', async () => {
+    await render(<CampoTexto rotulo="E-mail" />)
+
+    expect(screen.getByLabelText('E-mail')).toBeEnabled()
+  })
+
   it('não oculta o texto de um campo comum', async () => {
     await render(<CampoTexto rotulo="E-mail" />)
 
@@ -36,5 +50,11 @@ describe('CampoTexto', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ocultar senha' }))
     expect(screen.getByLabelText('Senha')).toHaveProp('secureTextEntry', true)
+  })
+
+  it('mostra o sufixo dentro do campo', async () => {
+    await render(<CampoTexto rotulo="Desconto (%)" sufixo="%" />)
+
+    expect(screen.getByText('%')).toBeOnTheScreen()
   })
 })

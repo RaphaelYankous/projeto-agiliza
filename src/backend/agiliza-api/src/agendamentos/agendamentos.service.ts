@@ -9,14 +9,16 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
-import { DataSource, In, IsNull, LessThan, MoreThan, Not } from 'typeorm';
+import { DataSource, type EntityManager, In, IsNull, LessThan, MoreThan, Not } from 'typeorm';
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
+import { AvaliacoesClienteService } from '../avaliacoes/avaliacoes-cliente.service.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
 import { EmailService } from '../email/email.service.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
+import { Role } from '../usuarios/entities/usuario.entity.js';
 import { CreateAgendamentoDto } from './dto/create-agendamento.dto.js';
 import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js';
 import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
@@ -60,15 +62,23 @@ function dataLocal(data: Date): string {
   return `${data.getFullYear()}-${mes}-${dia}`;
 }
 
-// 00:00:00 do dia atual no fuso de Brasília (America/Sao_Paulo, UTC-03:00).
-function inicioDoDiaEmBrasilia(data = new Date()): Date {
-  const diaEmBrasilia = new Intl.DateTimeFormat('en-CA', {
+function diaEmBrasilia(data = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Sao_Paulo',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(data);
-  return new Date(`${diaEmBrasilia}T00:00:00-03:00`);
+}
+
+// 00:00:00 do dia atual no fuso de Brasília (America/Sao_Paulo, UTC-03:00).
+function inicioDoDiaEmBrasilia(data = new Date()): Date {
+  return new Date(`${diaEmBrasilia(data)}T00:00:00-03:00`);
+}
+
+// 23:59:59.999 do dia da data informada no fuso de Brasília (America/Sao_Paulo, UTC-03:00).
+function fimDoDiaEmBrasilia(data: Date): Date {
+  return new Date(`${diaEmBrasilia(data)}T23:59:59.999-03:00`);
 }
 
 @Injectable()
@@ -80,6 +90,7 @@ export class AgendamentosService {
     private readonly emailService: EmailService,
     private readonly fidelidadeService: FidelidadeService,
     private readonly notificacoesService: NotificacoesService,
+    private readonly avaliacoesClienteService: AvaliacoesClienteService,
     @Optional() private readonly configService?: ConfigService,
   ) {}
 
@@ -222,12 +233,62 @@ export class AgendamentosService {
     };
   }
 
+  private async verificarVinculo(
+    manager: EntityManager,
+    agendamento: Agendamento,
+    usuarioId: string,
+    role: Role,
+  ): Promise<void> {
+    if (role === Role.CLIENTE) {
+      const cliente = await manager.findOne(Cliente, {
+        where: { usuarioId },
+        loadEagerRelations: false,
+      });
+      if (!cliente) {
+        throw new NotFoundException('Cliente não encontrado.');
+      }
+      if (agendamento.clienteId !== cliente.id) {
+        throw new ForbiddenException('Você só pode cancelar os seus próprios agendamentos.');
+      }
+      return;
+    }
+
+    const profissional = await manager.findOne(Profissional, {
+      where: { id: agendamento.profissionalId },
+      withDeleted: true,
+      loadEagerRelations: false,
+    });
+    if (!profissional) {
+      throw new ForbiddenException('Você não tem permissão para alterar este agendamento.');
+    }
+
+    if (role === Role.PROFISSIONAL) {
+      if (profissional.usuarioId !== usuarioId) {
+        throw new ForbiddenException('Você não tem permissão para alterar este agendamento.');
+      }
+      return;
+    }
+
+    if (role === Role.GESTOR) {
+      const estabelecimento = await manager.findOne(Estabelecimento, {
+        where: { id: profissional.estabelecimentoId },
+        loadEagerRelations: false,
+      });
+      if (!estabelecimento || estabelecimento.gestorId !== usuarioId) {
+        throw new ForbiddenException('Você não tem permissão para alterar este agendamento.');
+      }
+      return;
+    }
+
+    throw new ForbiddenException('Você não tem permissão para alterar este agendamento.');
+  }
+
   // Só muda o status para cancelado; o horário volta a ficar livre.
-  async cancel(usuarioId: string, id: string): Promise<void> {
+  async cancel(usuarioId: string, role: Role, id: string): Promise<void> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction('READ COMMITTED');
-    let emailAgendamento: { agendamento: Agendamento; cliente: Cliente };
+    let agendamentoCancelado: Agendamento;
 
     try {
       const manager = queryRunner.manager;
@@ -242,17 +303,7 @@ export class AgendamentosService {
         throw new NotFoundException(`Agendamento com ID ${id} não encontrado.`);
       }
 
-      const cliente = await manager.findOne(Cliente, {
-        where: { usuarioId },
-        loadEagerRelations: false,
-      });
-      if (!cliente) {
-        throw new NotFoundException('Cliente não encontrado.');
-      }
-
-      if (agendamento.clienteId !== cliente.id) {
-        throw new ForbiddenException('Você só pode cancelar os seus próprios agendamentos.');
-      }
+      await this.verificarVinculo(manager, agendamento, usuarioId, role);
 
       if (agendamento.status === StatusAgendamento.CANCELADO) {
         throw new ConflictException('O agendamento já foi cancelado.');
@@ -260,12 +311,20 @@ export class AgendamentosService {
       if (agendamento.status === StatusAgendamento.CONCLUIDO) {
         throw new ConflictException('Não é possível cancelar um agendamento concluído.');
       }
+      if (agendamento.status === StatusAgendamento.NAO_COMPARECEU) {
+        throw new ConflictException(
+          'Não é possível cancelar um agendamento marcado como não compareceu.',
+        );
+      }
+      if (agendamento.dataHoraInicio.getTime() <= Date.now()) {
+        throw new ConflictException('Não é possível cancelar um atendimento que já começou.');
+      }
 
       agendamento.status = StatusAgendamento.CANCELADO;
       await manager.save(agendamento);
 
       await queryRunner.commitTransaction();
-      emailAgendamento = { agendamento, cliente };
+      agendamentoCancelado = agendamento;
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
@@ -273,9 +332,81 @@ export class AgendamentosService {
       await queryRunner.release();
     }
 
-    // E-mail só depois do commit.
-    await this.notificar('cancelado', emailAgendamento.agendamento, emailAgendamento.cliente);
+    // E-mail e notificação só depois do commit.
+    const tipoEmail = role === Role.CLIENTE ? 'cancelado' : 'cancelado_estabelecimento';
+    await this.notificar(tipoEmail, agendamentoCancelado);
     await this.registrarNotificacao(id, 'agendamento_cancelado');
+  }
+
+  // Marca o agendamento como NAO_COMPARECEU (definitivo) do início até 23:59 do mesmo dia (Brasília).
+  async marcarNaoCompareceu(usuarioId: string, role: Role, id: string): Promise<void> {
+    if (role !== Role.PROFISSIONAL && role !== Role.GESTOR) {
+      throw new ForbiddenException('Você não tem permissão para marcar não compareceu.');
+    }
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction('READ COMMITTED');
+
+    try {
+      const manager = queryRunner.manager;
+
+      const agendamento = await manager.findOne(Agendamento, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+        loadEagerRelations: false,
+      });
+      if (!agendamento) {
+        throw new NotFoundException(`Agendamento com ID ${id} não encontrado.`);
+      }
+
+      await this.verificarVinculo(manager, agendamento, usuarioId, role);
+
+      if (agendamento.status === StatusAgendamento.NAO_COMPARECEU) {
+        throw new ConflictException('O agendamento já foi marcado como não compareceu.');
+      }
+      if (agendamento.status === StatusAgendamento.CANCELADO) {
+        throw new ConflictException(
+          'Não é possível marcar não compareceu em um agendamento cancelado.',
+        );
+      }
+
+      const agora = Date.now();
+      if (agora < agendamento.dataHoraInicio.getTime()) {
+        throw new ConflictException(
+          'Só é possível marcar não compareceu a partir do início do atendimento.',
+        );
+      }
+      if (agora > fimDoDiaEmBrasilia(agendamento.dataHoraInicio).getTime()) {
+        throw new ConflictException(
+          'O prazo para marcar não compareceu encerrou às 23:59 do dia do atendimento.',
+        );
+      }
+
+      agendamento.status = StatusAgendamento.NAO_COMPARECEU;
+      await manager.save(agendamento);
+
+      await queryRunner.commitTransaction();
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+
+    // Exclusão no MongoDB só depois do commit no MySQL; falha vai apenas para o log.
+    await this.removerAvaliacaoDoAgendamento(id);
+  }
+
+  private async removerAvaliacaoDoAgendamento(agendamentoId: string): Promise<void> {
+    try {
+      await this.avaliacoesClienteService.removerPorAgendamento(agendamentoId);
+    } catch (erro) {
+      const motivo = erro instanceof Error ? erro.message : String(erro);
+      this.logger.error(
+        `Não foi possível remover a avaliação do agendamento ${agendamentoId}: ${motivo}`,
+      );
+    }
   }
 
   private async registrarNotificacao(
@@ -292,15 +423,17 @@ export class AgendamentosService {
 
   // Erro no e-mail só vai para o log, não afeta o agendamento.
   private async notificar(
-    tipo: 'criado' | 'cancelado',
+    tipo: 'criado' | 'cancelado' | 'cancelado_estabelecimento',
     agendamento: Agendamento,
-    cliente: Cliente,
   ): Promise<void> {
     try {
       const manager = this.dataSource.manager;
       const [clienteComUsuario, profissional, servico] = await Promise.all([
-        manager.findOneOrFail(Cliente, { where: { id: cliente.id } }),
-        manager.findOneOrFail(Profissional, { where: { id: agendamento.profissionalId } }),
+        manager.findOneOrFail(Cliente, { where: { id: agendamento.clienteId } }),
+        manager.findOneOrFail(Profissional, {
+          where: { id: agendamento.profissionalId },
+          withDeleted: true,
+        }),
         manager.findOneOrFail(Servico, { where: { id: agendamento.servicoId } }),
       ]);
       const estabelecimento = await manager.findOneOrFail(Estabelecimento, {
@@ -318,6 +451,12 @@ export class AgendamentosService {
       };
       if (tipo === 'criado') {
         await this.emailService.enviarAgendamentoCriado(dados);
+      } else if (tipo === 'cancelado_estabelecimento') {
+        await this.emailService.enviarAgendamentoCanceladoPeloEstabelecimento({
+          ...dados,
+          estabelecimentoTelefone: estabelecimento.telefone,
+          estabelecimentoEmail: estabelecimento.email,
+        });
       } else {
         await this.emailService.enviarAgendamentoCancelado(dados);
       }
@@ -343,7 +482,6 @@ export class AgendamentosService {
     // READ COMMITTED para enxergar agendamentos já confirmados por outros clientes.
     await queryRunner.startTransaction('READ COMMITTED');
     let salvo: Agendamento;
-    let clienteDoAgendamento: Cliente;
 
     try {
       const manager = queryRunner.manager;
@@ -447,7 +585,6 @@ export class AgendamentosService {
         dataHoraFim: fim,
       });
       salvo = await manager.save(agendamento);
-      clienteDoAgendamento = cliente;
 
       await queryRunner.commitTransaction();
     } catch (error) {
@@ -458,7 +595,7 @@ export class AgendamentosService {
     }
 
     // E-mail só depois do commit.
-    await this.notificar('criado', salvo, clienteDoAgendamento);
+    await this.notificar('criado', salvo);
     await this.registrarNotificacao(salvo.id, 'agendamento_criado');
     return salvo;
   }

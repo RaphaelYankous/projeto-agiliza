@@ -6,6 +6,7 @@ describe('Icone', () => {
     'olho',
     'olho-riscado',
     'pessoa',
+    'pessoas',
     'lapis',
     'casa',
     'busca',
@@ -15,9 +16,28 @@ describe('Icone', () => {
     'calendario-bloqueado',
     'painel',
     'tesoura',
+    'estrela',
+    'lixeira',
+    'mais',
+    'atencao',
+    'informacao',
+    'seta-direita',
+    'confirmar',
   ])('desenha o ícone %s', async (nome) => {
     await render(<Icone nome={nome} />)
 
     expect(screen.getByTestId(`icone-${nome}`, { includeHiddenElements: true })).toBeOnTheScreen()
+  })
+
+  it('preenche o ícone com a cor quando pedido', async () => {
+    await render(<Icone nome="estrela" cor="#d69c48" preenchido />)
+
+    expect(screen.getByTestId('icone-estrela', { includeHiddenElements: true })).toHaveProp('fill', '#d69c48')
+  })
+
+  it('desenha só o contorno por padrão', async () => {
+    await render(<Icone nome="estrela" />)
+
+    expect(screen.getByTestId('icone-estrela', { includeHiddenElements: true })).toHaveProp('fill', 'none')
   })
 })
