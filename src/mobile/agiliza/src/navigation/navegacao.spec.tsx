@@ -3,6 +3,7 @@ import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-r
 import { Text } from 'react-native'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { entrar } from '@/services/authService'
+import { listarBloqueios } from '@/services/bloqueiosService'
 import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
 import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
@@ -25,6 +26,10 @@ jest.mock('@/services/estabelecimentoService', () => ({
 
 jest.mock('@/services/disponibilidadesService', () => ({
   listarMinhasDisponibilidades: jest.fn(),
+}))
+
+jest.mock('@/services/bloqueiosService', () => ({
+  listarBloqueios: jest.fn(),
 }))
 
 jest.mock('@/services/perfilProfissionalService', () => ({
@@ -65,7 +70,7 @@ const ABA_INICIAL = {
 
 const ABAS_HABILITADAS = {
   cliente: ['Buscar', 'Perfil'],
-  profissional: ['Disponibilidade', 'Perfil'],
+  profissional: ['Disponibilidade', 'Bloqueios', 'Perfil'],
   gestor: ['Painel', 'Serviços', 'Fidelidade', 'Perfil'],
 } as const
 
@@ -133,6 +138,7 @@ describe('navegação por abas', () => {
     jest.mocked(listarServicosDoCatalogo).mockResolvedValue([])
     jest.mocked(listarPremios).mockResolvedValue([])
     jest.mocked(listarMinhasDisponibilidades).mockResolvedValue([])
+    jest.mocked(listarBloqueios).mockResolvedValue([])
     jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
     jest.mocked(lerToken).mockReset()
     jest.mocked(lerToken).mockImplementation(async () => tokenGuardado)
@@ -200,6 +206,16 @@ describe('navegação por abas', () => {
       expect(screen.getByRole('heading', { name: 'Disponibilidade' })).toBeOnTheScreen()
       expect(await screen.findByText('Adicionar horário semanal')).toBeOnTheScreen()
       expect(abas()).toHaveLength(4)
+    })
+
+    it('abre a aba Bloqueios do profissional com o título "Bloquear horário"', async () => {
+      await abrirLogado('profissional')
+
+      await fireEvent.press(aba('Bloqueios'))
+
+      expect(await screen.findByRole('heading', { name: 'Bloquear horário' })).toBeOnTheScreen()
+      expect(await screen.findByText('Novo bloqueio / folga')).toBeOnTheScreen()
+      expect(aba('Bloqueios')).toBeSelected()
     })
 
     it('troca as abas ao sair como gestor e entrar como cliente', async () => {

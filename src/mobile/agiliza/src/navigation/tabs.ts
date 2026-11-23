@@ -6,6 +6,7 @@ export type Aba = {
   rotulo: string
   icone: NomeIcone
   habilitada: boolean
+  tituloCabecalho?: string
 }
 
 export const ABAS: Record<Perfil, Aba[]> = {
@@ -19,7 +20,13 @@ export const ABAS: Record<Perfil, Aba[]> = {
   profissional: [
     { rota: 'agenda', rotulo: 'Agenda', icone: 'calendario', habilitada: false },
     { rota: 'horarios', rotulo: 'Disponibilidade', icone: 'relogio', habilitada: true },
-    { rota: 'bloqueios', rotulo: 'Bloqueios', icone: 'calendario-bloqueado', habilitada: false },
+    {
+      rota: 'bloqueios',
+      rotulo: 'Bloqueios',
+      icone: 'calendario-bloqueado',
+      habilitada: true,
+      tituloCabecalho: 'Bloquear horário',
+    },
     { rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa', habilitada: true },
   ],
   gestor: [

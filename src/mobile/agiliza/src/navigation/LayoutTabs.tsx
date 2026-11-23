@@ -31,7 +31,8 @@ export function LayoutTabs({ abas }: LayoutTabsProps) {
           key={aba.rota}
           name={aba.rota}
           options={{
-            title: aba.rotulo,
+            title: aba.tituloCabecalho ?? aba.rotulo,
+            tabBarLabel: aba.rotulo,
             tabBarIcon: ({ color, size }) => <Icone nome={aba.icone} cor={color as string} tamanho={size} />,
             ...(!aba.habilitada && { tabBarButton: BotaoAbaDesabilitada }),
           }}
