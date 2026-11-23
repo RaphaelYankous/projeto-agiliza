@@ -50,6 +50,8 @@ A aba **Buscar** do cliente fica no menu inferior e apresenta busca por serviço
 
 ## Perfil do profissional
 
+As iniciais ignoram espaços nas pontas do nome/sobrenome, e a contagem usa "1 avaliação" no singular. Os alertas de carga distinguem falha de conexão sem resposta, acesso negado (`403`), conta sem vínculo (`404`) e demais falhas do servidor, sem expor mensagens internas.
+
 A aba **Perfil** do profissional (`/profissional/perfil`) segue as informações e ações do web: foto ou iniciais, nome completo, função, estabelecimento, média e quantidade de avaliações. **Meus serviços** abre o catálogo com preços em reais e duração em minutos, somente para consulta; **Avaliações recebidas** abre notas e comentários. Apenas uma dessas seções fica aberta por vez.
 
 **Editar nome** abre um formulário adaptado ao teclado, com nome e sobrenome obrigatórios (até 100 caracteres cada). A foto pode ser adicionada ou alterada pela câmera/galeria, usando o mesmo tratamento de imagem dos cadastros, e removida após confirmação. As ações usam `GET/PATCH /api/meu-perfil-profissional`, `GET /api/meu-perfil-profissional/avaliacoes` e `PATCH/DELETE /api/meu-perfil-profissional/foto`, com a sessão autenticada. O perfil recarrega ao ganhar foco ou ao puxar a tela para baixo, preservando os dados existentes quando uma recarga falha. A falha das avaliações não bloqueia o restante da conta. **Sair** encerra a sessão e volta ao login.

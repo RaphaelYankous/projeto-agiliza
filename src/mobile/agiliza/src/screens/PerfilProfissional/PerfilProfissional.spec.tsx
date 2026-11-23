@@ -78,6 +78,23 @@ describe('PerfilProfissional', () => {
     expect(screen.getByRole('button', { name: 'Avaliações recebidas' })).toBeOnTheScreen()
   })
 
+  it('gera as iniciais sem os espaços nas pontas dos nomes recebidos da API', async () => {
+    perfilMock.mockResolvedValue({ ...PERFIL_PROFISSIONAL, nome: '  Carla ', sobrenome: ' Mendes  ' })
+    await abrir()
+    expect(await screen.findByText('CM')).toBeOnTheScreen()
+  })
+
+  it('usa o singular quando há exatamente uma avaliação', async () => {
+    avaliacoesMock.mockResolvedValue({
+      media: 5,
+      quantidade: 1,
+      avaliacoes: [AVALIACOES_PROFISSIONAL.avaliacoes[0]],
+    })
+    await abrirCarregado()
+    expect(await screen.findByText('5,0 (1 avaliação)')).toBeOnTheScreen()
+    expect(screen.queryByText(/1 avaliações/)).not.toBeOnTheScreen()
+  })
+
   it('abre e recolhe serviços em reais e minutos, sem ações de edição', async () => {
     await abrirCarregado()
     await fireEvent.press(screen.getByRole('button', { name: 'Meus serviços' }))
@@ -130,7 +147,7 @@ describe('PerfilProfissional', () => {
   it('recupera de falha na primeira carga pelo botão de tentar novamente', async () => {
     perfilMock.mockRejectedValue(new Error())
     await abrir()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar seu perfil profissional. Verifique sua conexão e tente novamente.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar seu perfil profissional. Tente novamente em instantes.')
     perfilMock.mockResolvedValue(PERFIL_PROFISSIONAL)
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar novamente' }))
     expect(await screen.findByText('Carla Mendes')).toBeOnTheScreen()
@@ -141,7 +158,7 @@ describe('PerfilProfissional', () => {
     perfilMock.mockRejectedValue(new Error())
     await puxar()
     expect(screen.getByText('Carla Mendes')).toBeOnTheScreen()
-    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar seu perfil profissional. Verifique sua conexão e tente novamente.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar seu perfil profissional. Tente novamente em instantes.')
   })
 
   it('edita o nome e atualiza o resumo e as iniciais depois de salvar', async () => {

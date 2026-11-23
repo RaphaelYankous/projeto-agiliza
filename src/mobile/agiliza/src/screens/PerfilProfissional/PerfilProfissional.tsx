@@ -130,7 +130,7 @@ export function PerfilProfissional() {
             <CampoFoto
               rotulo={perfil.foto ? 'Alterar foto' : 'Adicionar foto'}
               fotoAtual={perfil.foto}
-              iniciais={`${perfil.nome.charAt(0)}${perfil.sobrenome.charAt(0)}`}
+              iniciais={`${perfil.nome.trim().charAt(0)}${perfil.sobrenome.trim().charAt(0)}`}
               legenda=""
               desabilitado={fotoOcupada}
               permitirRemoverFotoAtual
@@ -147,7 +147,7 @@ export function PerfilProfissional() {
                 <View style={styles.nota}>
                   <Icone nome="estrela" cor={cores.ouroEscuro} tamanho={18} preenchido />
                   <Text style={styles.textoNota}>
-                    {avaliacoes.dados.media === null ? 'Sem nota' : avaliacoes.dados.media.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} ({avaliacoes.dados.quantidade} avaliações)
+                    {avaliacoes.dados.media === null ? 'Sem nota' : avaliacoes.dados.media.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} ({avaliacoes.dados.quantidade} {avaliacoes.dados.quantidade === 1 ? 'avaliação' : 'avaliações'})
                   </Text>
                 </View>}
           </View>

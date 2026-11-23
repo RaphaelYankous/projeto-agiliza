@@ -56,7 +56,12 @@ export async function removerFoto(): Promise<Pick<MeuPerfilProfissional, 'foto'>
 }
 
 export function mensagemDeErroDoPerfil(erro: unknown): string {
-  return isAxiosError(erro) && erro.response?.status === 404
-    ? 'Sua conta ainda não está vinculada a um profissional e estabelecimento. Peça ao gestor para concluir seu cadastro.'
-    : 'Não foi possível carregar seu perfil profissional. Verifique sua conexão e tente novamente.'
+  const padrao = 'Não foi possível carregar seu perfil profissional. Tente novamente em instantes.'
+  if (!isAxiosError(erro)) return padrao
+  if (!erro.response) return 'Não foi possível conectar ao servidor. Tente novamente em instantes.'
+  if (erro.response.status === 403) return 'Sua conta não tem permissão para acessar o perfil profissional.'
+  if (erro.response.status === 404) {
+    return 'Sua conta ainda não está vinculada a um profissional e estabelecimento. Peça ao gestor para concluir seu cadastro.'
+  }
+  return padrao
 }

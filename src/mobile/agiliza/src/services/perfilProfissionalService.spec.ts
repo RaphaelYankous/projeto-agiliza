@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios'
 import { respondendo } from '@/testes/api'
 import { api } from './api'
 import { PERFIL_PROFISSIONAL, AVALIACOES_PROFISSIONAL } from '@/testes/perfilProfissional'
@@ -101,8 +102,24 @@ describe('perfilProfissionalService', () => {
     const erro = await consultarPerfil().catch((falha: unknown) => falha)
     expect(mensagemDeErroDoPerfil(erro)).toContain('Peça ao gestor para concluir seu cadastro.')
     expect(mensagemDeErroDoPerfil(new Error('interno'))).toBe(
-      'Não foi possível carregar seu perfil profissional. Verifique sua conexão e tente novamente.',
+      'Não foi possível carregar seu perfil profissional. Tente novamente em instantes.',
     )
+  })
+
+  it('distingue erro de conexão quando não há resposta do servidor', () => {
+    expect(mensagemDeErroDoPerfil(new AxiosError('Network Error'))).toBe(
+      'Não foi possível conectar ao servidor. Tente novamente em instantes.',
+    )
+  })
+
+  it.each([
+    [403, 'Sua conta não tem permissão para acessar o perfil profissional.'],
+    [500, 'Não foi possível carregar seu perfil profissional. Tente novamente em instantes.'],
+    [400, 'Não foi possível carregar seu perfil profissional. Tente novamente em instantes.'],
+  ])('traduz o status %i sem expor mensagens internas', async (status, mensagem) => {
+    api.defaults.adapter = respondendo(status, { message: 'Detalhes internos do servidor' })
+    const erro = await consultarPerfil().catch((falha: unknown) => falha)
+    expect(mensagemDeErroDoPerfil(erro)).toBe(mensagem)
   })
 
   it.each([
