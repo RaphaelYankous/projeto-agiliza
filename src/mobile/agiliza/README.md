@@ -42,6 +42,8 @@ O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funciona
 
 ## Testes
 
+A revisão da tela **Bloqueios** inclui testes para cancelamento do seletor nativo sem data, valor inválido com fallback para hoje, conversão ISO local compartilhada, acessibilidade dos rótulos, campo de data desabilitado no celular/navegador, foco e hover no navegador e remoções repetidas enquanto o pedido está em andamento. O app mantém a regra atual da API, sem proibir datas anteriores a hoje.
+
 Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A API é simulada com `jest.mock`, então não é preciso subir o backend. O `jest.config.js` liga o React Compiler nos testes, como o Metro faz no app, para que os testes rodem o mesmo código compilado que vai para o celular. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`. Arquivos de teste nunca ficam em `src/app/`, porque o Expo Router trata todo arquivo dessa pasta como tela.
 
 ## Tela Buscar

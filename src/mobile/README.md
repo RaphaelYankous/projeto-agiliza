@@ -26,6 +26,8 @@ src/
 
 ## 🛠️ Como Executar a Aplicação
 
+Na aba **Bloqueios** do profissional, o campo de data trata valores inválidos e cancelamento do calendário sem falhar. O componente permite desabilitação no celular e no navegador e evita leitura duplicada do rótulo, assim como o interruptor "Dia inteiro". Toques repetidos na confirmação não enviam remoções simultâneas. Datas passadas seguem a regra atual da API, que não as proíbe.
+
 O cliente possui a aba **Buscar**, com campo para serviço ou salão, ordenação por distância, preço, nome e avaliação, mapa visual, resultados carregados da API de estabelecimentos e link **Detalhes** em cada resultado.
 
 O profissional possui o **Perfil profissional**, adaptado do web: foto ou iniciais, edição de nome e sobrenome, função e estabelecimento, média de avaliações, serviços com preços e duração e comentários recebidos. A foto é escolhida pela câmera/galeria e removida com confirmação. Os serviços são apenas consultados; a edição pertence ao gestor. A tela usa a API autenticada, tem recarga ao voltar à aba ou puxar para baixo, trata falhas sem perder os dados já carregados e permite encerrar a sessão.

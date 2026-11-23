@@ -1,17 +1,25 @@
+import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import type { CampoDataProps } from './CampoData'
 
-export function CampoData({ rotulo, valor, aoAlterar }: CampoDataProps) {
+export function CampoData({ rotulo, valor, aoAlterar, desabilitado = false }: CampoDataProps) {
+  const [focado, setFocado] = useState(false)
+  const [sobre, setSobre] = useState(false)
   return (
     <View style={styles.campo}>
-      <Text style={styles.rotulo}>{rotulo}</Text>
+      <Text accessible={false} importantForAccessibility="no" style={styles.rotulo}>{rotulo}</Text>
       <input
         type="date"
         aria-label={rotulo}
         value={valor}
+        disabled={desabilitado}
+        onFocus={() => setFocado(true)}
+        onBlur={() => setFocado(false)}
+        onMouseEnter={() => setSobre(true)}
+        onMouseLeave={() => setSobre(false)}
         onChange={(evento) => {
-          if (evento.target.value) aoAlterar(evento.target.value)
+          if (!desabilitado && evento.target.value) aoAlterar(evento.target.value)
         }}
         style={{
           height: 48,
@@ -20,8 +28,10 @@ export function CampoData({ rotulo, valor, aoAlterar }: CampoDataProps) {
           fontFamily: fontes.regular,
           fontSize: tamanhosFonte.normal,
           color: cores.texto,
-          backgroundColor: cores.superficie,
-          border: `1px solid ${cores.borda}`,
+          backgroundColor: desabilitado ? cores.neutro : cores.superficie,
+          border: `1px solid ${!desabilitado && (focado || sobre) ? cores.navy : cores.borda}`,
+          outlineColor: cores.navy,
+          opacity: desabilitado ? 0.6 : 1,
           borderRadius: raios.padrao,
         }}
       />

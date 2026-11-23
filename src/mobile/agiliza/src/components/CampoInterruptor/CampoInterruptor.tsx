@@ -11,7 +11,7 @@ type CampoInterruptorProps = {
 export function CampoInterruptor({ rotulo, valor, aoAlterar, desabilitado = false }: CampoInterruptorProps) {
   return (
     <View style={styles.linha}>
-      <Text style={styles.rotulo}>{rotulo}</Text>
+      <Text accessible={false} importantForAccessibility="no" style={styles.rotulo}>{rotulo}</Text>
       <Switch
         accessibilityLabel={rotulo}
         accessibilityState={{ disabled: desabilitado, checked: valor }}

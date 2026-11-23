@@ -217,6 +217,34 @@ describe('Bloqueios', () => {
     expect(await screen.findByText('Nenhum bloqueio registrado.')).toBeOnTheScreen()
   })
 
+  it('não dispara dois DELETE em confirmações simultâneas antes da próxima renderização', async () => {
+    responder([ALMOCO])
+    let concluir!: () => void
+    removerMock.mockImplementation(() => new Promise<void>((resolve) => { concluir = resolve }))
+    await abrirCarregado()
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Remover bloqueio de 21/10/2030, 11:30 às 12:30' }),
+    )
+    const confirmar = screen.getByRole('button', { name: 'Remover' })
+    await act(async () => {
+      await Promise.all([fireEvent.press(confirmar), fireEvent.press(confirmar)])
+    })
+    expect(removerMock).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Removendo…' })).toBeDisabled()
+    await act(async () => concluir())
+    expect(await screen.findByText('Bloqueio removido.')).toBeOnTheScreen()
+  })
+
+  it('não impõe restrição a datas passadas que não existe na API', async () => {
+    responder([])
+    criarMock.mockResolvedValue({ ...ALMOCO, data: '2000-01-01' })
+    await abrirCarregado()
+    await fireEvent.changeText(screen.getByLabelText('Data'), '2000-01-01')
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar bloqueio' }))
+    expect(criarMock).toHaveBeenCalledWith({ data: '2000-01-01', horaInicio: '09:00', horaFim: '10:00' })
+    expect(await screen.findByText(SUCESSO)).toBeOnTheScreen()
+  })
+
   it('mantém o bloqueio e mostra a mensagem da API quando a remoção falha', async () => {
     responder([ALMOCO])
     removerMock.mockRejectedValue(await erroDaApi(404, { message: 'Bloqueio não encontrado.' }))
