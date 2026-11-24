@@ -48,7 +48,7 @@ Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A
 
 ## Tela Buscar
 
-A aba **Buscar** do cliente fica no menu inferior e apresenta busca por serviço ou salão, ordenação por distância, preço, nome ou avaliação, mapa visual com os estabelecimentos próximos e a lista carregada por `GET /api/estabelecimentos/busca`. Cada resultado oferece o link **Detalhes**, que abre a tela de detalhes do estabelecimento. Nessa tela, o cliente consulta os serviços e profissionais disponíveis, escolhe um serviço e um profissional e encontra o botão **Agendar horário**, com a seleção de data e horário prevista para a próxima etapa. A busca usa `EXPO_PUBLIC_API_URL` e a tela pode ser acessada pela rota `/cliente/busca`.
+A aba **Buscar** do cliente fica no menu inferior e apresenta busca por serviço ou salão, ordenação por distância, preço, nome ou avaliação, mapa visual com os estabelecimentos próximos e a lista carregada por `GET /api/estabelecimentos/busca`. Cada resultado oferece o link **Detalhes**, que abre a tela de detalhes do estabelecimento. A busca usa `EXPO_PUBLIC_API_URL` e a tela pode ser acessada pela rota `/cliente/busca`.
 
 ## Avaliação de atendimento
 
