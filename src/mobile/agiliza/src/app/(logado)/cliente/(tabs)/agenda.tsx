@@ -1,3 +1,3 @@
-export default function Aba() {
-  return null
-}
+import { MeusAgendamentos } from '@/screens/MeusAgendamentos/MeusAgendamentos'
+
+export default MeusAgendamentos

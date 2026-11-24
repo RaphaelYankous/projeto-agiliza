@@ -135,6 +135,27 @@ describe('PainelConfirmacao', () => {
     expect(screen.getByRole('header', { name: 'Excluir serviço' })).toBeOnTheScreen()
   })
 
+  it('permite personalizar o rótulo do botão secundário', async () => {
+    const aoFechar = jest.fn()
+    await render(
+      <PainelConfirmacao
+        visivel
+        titulo="Cancelar agendamento?"
+        descricao="O horário volta a ficar livre."
+        detalhes={[]}
+        rotuloConfirmar="Cancelar agendamento"
+        rotuloCancelar="Manter agendamento"
+        varianteConfirmar="perigo"
+        aoConfirmar={jest.fn()}
+        aoFechar={aoFechar}
+      />,
+    )
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Manter agendamento' }))
+
+    expect(aoFechar).toHaveBeenCalledTimes(1)
+  })
+
   it('desabilita os botões e bloqueia o painel enquanto carrega', async () => {
     const aoConfirmar = jest.fn()
     const aoFechar = jest.fn()

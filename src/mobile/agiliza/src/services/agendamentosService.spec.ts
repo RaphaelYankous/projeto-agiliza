@@ -4,7 +4,9 @@ import { api } from './api'
 import {
   AgendamentoError,
   STATUS_AGENDAMENTO,
+  cancelarAgendamento,
   listarMeusAgendamentos,
+  podeCancelar,
   type AgendamentoDoCliente,
 } from './agendamentosService'
 
@@ -51,5 +53,45 @@ describe('agendamentosService', () => {
     api.defaults.adapter = respondendo(status, { message: 'erro interno' })
 
     await expect(listarMeusAgendamentos()).rejects.toThrow(new AgendamentoError(mensagem))
+  })
+
+  it('libera cancelamento só para agendamento pendente antes do início', () => {
+    const agora = new Date('2026-11-09T10:00:00')
+    expect(podeCancelar(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T10:01:00', agora)).toBe(true)
+    expect(podeCancelar(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T10:00:00', agora)).toBe(false)
+    expect(podeCancelar(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T09:59:00', agora)).toBe(false)
+    expect(podeCancelar(STATUS_AGENDAMENTO.CONCLUIDO, '2026-11-09T11:00:00', agora)).toBe(false)
+    expect(podeCancelar(STATUS_AGENDAMENTO.CANCELADO, '2026-11-09T11:00:00', agora)).toBe(false)
+    expect(podeCancelar(STATUS_AGENDAMENTO.NAO_COMPARECEU, '2026-11-09T11:00:00', agora)).toBe(false)
+  })
+
+  it('cancela o agendamento enviando DELETE com o id codificado', async () => {
+    const adapter = respondendo(204)
+    api.defaults.adapter = adapter
+
+    await expect(cancelarAgendamento('ag/1')).resolves.toBeUndefined()
+    expect(adapter.mock.calls[0][0].method).toBe('delete')
+    expect(adapter.mock.calls[0][0].url).toBe('/agendamentos/ag%2F1')
+  })
+
+  it('traduz erro de conexão sem resposta ao cancelar', async () => {
+    api.defaults.adapter = jest.fn(() => Promise.reject(new AxiosError('Network Error')))
+
+    await expect(cancelarAgendamento('ag-1')).rejects.toThrow(
+      new AgendamentoError('Não foi possível cancelar o agendamento. Verifique sua conexão e tente novamente.'),
+    )
+  })
+
+  it.each([
+    [409, { message: 'Cancelamento permitido até 2 horas antes.' }, 'Cancelamento permitido até 2 horas antes.'],
+    [409, {}, 'Este agendamento não pode mais ser cancelado.'],
+    [404, { message: 'erro interno' }, 'Agendamento não encontrado.'],
+    [403, { message: 'Você só pode cancelar os seus próprios agendamentos.' }, 'Você só pode cancelar os seus próprios agendamentos.'],
+    [403, {}, 'Você não tem permissão para cancelar este agendamento.'],
+    [500, { message: 'erro interno' }, 'Não foi possível cancelar o agendamento agora. Tente novamente em instantes.'],
+  ])('traduz o status %i ao cancelar agendamento', async (status, corpo, mensagem) => {
+    api.defaults.adapter = respondendo(status, corpo)
+
+    await expect(cancelarAgendamento('ag-1')).rejects.toThrow(new AgendamentoError(mensagem))
   })
 })
