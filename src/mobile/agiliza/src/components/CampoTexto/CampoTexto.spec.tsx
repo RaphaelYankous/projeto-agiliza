@@ -57,4 +57,12 @@ describe('CampoTexto', () => {
 
     expect(screen.getByText('%')).toBeOnTheScreen()
   })
+
+  it('configura alinhamento no topo quando é multilinhas', async () => {
+    await render(<CampoTexto rotulo="Comentário" multiline />)
+
+    const campo = screen.getByLabelText('Comentário')
+    expect(campo).toHaveProp('multiline', true)
+    expect(campo).toHaveProp('textAlignVertical', 'top')
+  })
 })
