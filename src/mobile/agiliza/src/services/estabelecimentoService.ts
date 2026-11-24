@@ -53,6 +53,14 @@ export type MeuEstabelecimento = {
   horarioFechamento?: string | null
 }
 
+export type EstabelecimentoDetalhe = {
+  id: string
+  nome: string
+  endereco: string
+  descricao?: string | null
+  telefone?: string
+}
+
 export type Servico = {
   id: string
   nome: string
@@ -76,5 +84,15 @@ export async function buscarMeuEstabelecimento(): Promise<MeuEstabelecimento | n
 
 export async function listarServicos(estabelecimentoId: string): Promise<Servico[]> {
   const { data } = await api.get<Servico[]>(`/estabelecimentos/${estabelecimentoId}/servicos`)
+  return data.map(({ id, nome, preco }) => ({ id, nome, preco }))
+}
+
+export async function buscarEstabelecimento(estabelecimentoId: string): Promise<EstabelecimentoDetalhe> {
+  const { data } = await api.get<EstabelecimentoDetalhe>(`/estabelecimentos/${estabelecimentoId}`)
+  return data
+}
+
+export async function listarServicosPublicos(estabelecimentoId: string): Promise<Servico[]> {
+  const { data } = await api.get<Servico[]>(`/estabelecimentos/${estabelecimentoId}/servicos/publicos`)
   return data.map(({ id, nome, preco }) => ({ id, nome, preco }))
 }
