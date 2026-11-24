@@ -26,6 +26,7 @@ export function CampoTexto({
   sufixo,
   ref,
   editable = true,
+  multiline = false,
   onFocus,
   onBlur,
   ...rest
@@ -38,14 +39,22 @@ export function CampoTexto({
       <Text style={styles.rotulo}>{rotulo}</Text>
 
       <View
-        style={[styles.caixa, !editable && styles.caixaFixa, focado && styles.caixaFocada, erro && styles.caixaComErro]}
+        style={[
+          styles.caixa,
+          multiline && styles.caixaMultilinha,
+          !editable && styles.caixaFixa,
+          focado && styles.caixaFocada,
+          erro && styles.caixaComErro,
+        ]}
       >
         <TextInput
           ref={ref}
           accessibilityLabel={rotulo}
           accessibilityState={{ disabled: !editable }}
           editable={editable}
-          style={[styles.entrada, !editable && styles.entradaFixa]}
+          multiline={multiline}
+          textAlignVertical={multiline ? 'top' : undefined}
+          style={[styles.entrada, multiline && styles.entradaMultilinha, !editable && styles.entradaFixa]}
           placeholderTextColor={cores.textoSuave}
           secureTextEntry={senha && !senhaVisivel}
           onFocus={(evento) => {
@@ -96,6 +105,9 @@ const styles = StyleSheet.create({
     borderColor: cores.borda,
     borderRadius: raios.padrao,
   },
+  caixaMultilinha: {
+    alignItems: 'stretch',
+  },
   caixaFixa: {
     backgroundColor: cores.neutro,
   },
@@ -112,6 +124,11 @@ const styles = StyleSheet.create({
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
+  },
+  entradaMultilinha: {
+    height: undefined,
+    minHeight: 120,
+    paddingVertical: 12,
   },
   entradaFixa: {
     color: cores.textoSuave,
