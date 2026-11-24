@@ -10,6 +10,7 @@ import { Galeria } from './pages/Gestor/Galeria'
 import { Estabelecimento } from './pages/Estabelecimento'
 import { PainelGestor } from './pages/Gestor/Painel'
 import { AgendaEquipe } from './pages/Gestor/AgendaEquipe'
+import { Fidelidade } from './pages/Gestor/Fidelidade'
 import { PerfilGestor } from './pages/Gestor/PerfilGestor'
 import { MeusDadosGestor } from './pages/Gestor/MeusDadosGestor'
 import { HorariosDoProfissional } from './pages/Gestor/HorariosDoProfissional'
@@ -64,6 +65,7 @@ function App() {
                 <Route path="/gestor/servicos" element={<Servicos />} />
                 <Route path="/gestor/servicos/novo" element={<NovoServico />} />
                 <Route path="/gestor/servicos/:id/editar" element={<EditarServico />} />
+                <Route path="/gestor/fidelidade" element={<Fidelidade />} />
               </Route>
 
               <Route element={<RotaPorPerfil perfis={['cliente']} />}>
