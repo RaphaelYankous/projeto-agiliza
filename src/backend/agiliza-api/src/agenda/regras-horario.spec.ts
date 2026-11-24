@@ -87,6 +87,36 @@ describe('validarHorario', () => {
     expect(validarHorario(horario('08:00', '12:00', 2), [manha], funcionamento)).toBeNull();
   });
 
+  describe('dias de funcionamento', () => {
+    const segundaASabado = {
+      ...funcionamento,
+      diasFuncionamento: ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'],
+    };
+
+    it('recusa dia em que o estabelecimento está fechado', () => {
+      expect(validarHorario(horario('09:00', '12:00', 0), [], segundaASabado)).toBe(
+        'O estabelecimento não funciona no domingo.',
+      );
+    });
+
+    it('aceita dia em que o estabelecimento funciona', () => {
+      expect(validarHorario(horario('09:00', '12:00', 6), [], segundaASabado)).toBeNull();
+    });
+
+    it.each([[undefined], [null], [[]]])(
+      'não restringe os dias quando diasFuncionamento é %j',
+      (dias) => {
+        expect(
+          validarHorario(
+            horario('09:00', '12:00', 0),
+            [],
+            { ...funcionamento, diasFuncionamento: dias as string[] | null | undefined },
+          ),
+        ).toBeNull();
+      },
+    );
+  });
+
   it('confere primeiro o fim, depois o funcionamento e por último a sobreposição', () => {
     expect(validarHorario(horario('07:00', '06:00'), [manha], funcionamento)).toContain(
       'posterior',

@@ -1727,6 +1727,7 @@ Endpoint: `/api/profissionais/{profissionalId}/disponibilidades` (Cadastro de di
    * `ativo` (opcional, padrão `true`): permite desativar a regra sem apagá-la.
 * Regras do horário (também na alteração, quando `diaSemana`, `horaInicio` ou `horaFim` mudam; na mesma ordem abaixo), recusadas com `400 Bad Request`:
    * fim depois do início: `"O horário final precisa ser posterior ao horário inicial."`;
+   * num dia em que o estabelecimento funciona (`diasFuncionamento`): `"O estabelecimento não funciona no domingo."`. Estabelecimento sem dias marcados não restringe o dia;
    * dentro do funcionamento do estabelecimento: `"O horário precisa estar dentro do funcionamento do estabelecimento (09:00 às 19:00)."`;
    * sem sobreposição com outro horário do profissional no mesmo dia da semana, ativo ou não (horários que só se encostam são aceitos): `"Este horário se sobrepõe a outro já cadastrado na segunda-feira (08:00 às 12:00)."`.
    * Horários salvos antes dessas regras continuam valendo; desativar um deles (`{ "ativo": false }`) não passa pelas regras.
@@ -2083,7 +2084,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 - **Métodos**: `GET` (lista), `POST` (cadastra) e `DELETE /{id}` (remove).
 - **Autenticação**: Sim (perfil `profissional`). O profissional vem do token; cliente e gestor recebem `403`, e um usuário sem vínculo de profissional recebe `404`.
 - **Payload do `POST`**: `{ "diaSemana": 1, "horaInicio": "09:00", "horaFim": "18:00" }`, com `diaSemana` de `0` (domingo) a `6` (sábado) e horários no formato `HH:mm`. Valores fora disso respondem `400`.
-- **Regras do horário**: as mesmas do cadastro pelo gestor (`POST /api/profissionais/{profissionalId}/disponibilidades`): fim depois do início, dentro do funcionamento do estabelecimento e sem sobreposição no mesmo dia, recusadas com `400` e a mensagem correspondente.
+- **Regras do horário**: as mesmas do cadastro pelo gestor (`POST /api/profissionais/{profissionalId}/disponibilidades`): fim depois do início, num dia em que o estabelecimento funciona, dentro do horário de funcionamento e sem sobreposição no mesmo dia, recusadas com `400` e a mensagem correspondente.
 - **Resposta do `GET` (`200 OK`)**: as janelas do profissional ordenadas por dia e início, cada uma com `id`, `diaSemana`, `horaInicio`, `horaFim` e `ativo`.
 - **Resposta do `POST`**: `201 Created` com a janela criada. **Resposta do `DELETE`**: `204 No Content`; uma janela de outro profissional resulta em `404` (`"Disponibilidade não encontrada."`).
 - Usado pela tela "Disponibilidade" do profissional (`/horarios`). O cálculo de horários disponíveis (`/api/profissionais/{id}/horarios-disponiveis`) usa essas janelas.
