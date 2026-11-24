@@ -18,4 +18,12 @@ describe('ItemAtalho', () => {
 
     expect(onPress).toHaveBeenCalledTimes(1)
   })
+
+  it('mostra a descrição e anuncia o estado de expansão', async () => {
+    await render(<ItemAtalho icone="estrela" rotulo="Avaliações recebidas" descricao="Veja os comentários dos clientes" expandido />)
+    const item = screen.getByRole('button', { name: 'Avaliações recebidas' })
+    expect(item).toHaveProp('accessibilityState', { expanded: true })
+    expect(item).toHaveProp('accessibilityHint', 'Veja os comentários dos clientes')
+    expect(screen.getByText('Veja os comentários dos clientes')).toBeOnTheScreen()
+  })
 })

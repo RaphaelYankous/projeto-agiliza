@@ -199,4 +199,25 @@ describe('CampoFoto', () => {
     expect(screen.queryByRole('button', { name: 'Tirar foto' })).not.toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Escolher da galeria' })).toBeOnTheScreen()
   })
+
+  it('mostra iniciais e permite ocultar a legenda no perfil', async () => {
+    await render(<CampoFoto {...criarProps({ iniciais: 'cm', legenda: '' })} />)
+    expect(screen.getByText('CM')).toBeOnTheScreen()
+    expect(screen.queryByText('Foto (opcional)')).not.toBeOnTheScreen()
+  })
+
+  it('permite pedir a remoção da foto atual quando habilitado pela tela', async () => {
+    const props = criarProps({ fotoAtual: 'data:image/jpeg;base64,foto', permitirRemoverFotoAtual: true })
+    await render(<CampoFoto {...props} />)
+    await abrirMenu()
+    await fireEvent.press(screen.getByRole('button', { name: 'Remover foto' }))
+    expect(props.aoRemover).toHaveBeenCalledTimes(1)
+  })
+
+  it('não abre o seletor enquanto está desabilitado', async () => {
+    await render(<CampoFoto {...criarProps({ desabilitado: true })} />)
+    expect(screen.getByRole('button', { name: 'Escolher foto' })).toBeDisabled()
+    await fireEvent.press(screen.getByTestId('campo-foto-circulo'))
+    expect(screen.queryByRole('button', { name: 'Escolher da galeria' })).not.toBeOnTheScreen()
+  })
 })

@@ -15,6 +15,7 @@ describe('Icone', () => {
     'relogio',
     'calendario-bloqueado',
     'painel',
+    'sair',
     'tesoura',
     'estrela',
     'lixeira',
