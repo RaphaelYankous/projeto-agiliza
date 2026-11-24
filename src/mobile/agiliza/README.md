@@ -42,27 +42,7 @@ O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funciona
 
 ## Testes
 
-A revisão da tela **Bloqueios** inclui testes para cancelamento do seletor nativo sem data, valor inválido com fallback para hoje, conversão ISO local compartilhada, acessibilidade dos rótulos, campo de data desabilitado no celular/navegador, foco e hover no navegador e remoções repetidas enquanto o pedido está em andamento. O app mantém a regra atual da API, sem proibir datas anteriores a hoje.
-
-Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A API é simulada com `jest.mock`, então não é preciso subir o backend. O `jest.config.js` liga o React Compiler nos testes, como o Metro faz no app, para que os testes rodem o mesmo código compilado que vai para o celular. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`. Arquivos de teste nunca ficam em `src/app/`, porque o Expo Router trata todo arquivo dessa pasta como tela.
-
-## Tela Buscar
-
-A aba **Buscar** do cliente fica no menu inferior e apresenta busca por serviço ou salão, ordenação por distância, preço, nome ou avaliação, mapa visual com os estabelecimentos próximos e a lista carregada por `GET /api/estabelecimentos/busca`. Cada resultado oferece o link **Detalhes**, que abre a tela de detalhes do estabelecimento. A busca usa `EXPO_PUBLIC_API_URL` e a tela pode ser acessada pela rota `/cliente/busca`.
-
-## Avaliação de atendimento
-
-A tela **Avaliar atendimento** (`/cliente/agendamentos/:id/avaliar`) abre em pilha para o cliente logado, com cabeçalho navy contendo botão de voltar e o título "Avaliar atendimento". Ela consulta `GET /api/agendamentos/meus` e `GET /api/avaliacoes/cliente/minhas`, exibe o card superior com o estabelecimento, o serviço, a data e o profissional, o seletor interativo de 5 estrelas (`SeletorEstrelas`), o comentário opcional multilinhas de até 500 caracteres, o anexo quadrado "+ foto" (`AnexoFoto`, com câmera ou galeria) e o botão "Enviar avaliação" fixo na base. O envio usa `POST /api/avaliacoes/agendamento/:agendamentoId` em `multipart/form-data`. Atendimentos já avaliados exibem nota, comentário e a foto privada obtida por `GET /api/avaliacoes/agendamento/:agendamentoId/foto`.
-
-## Perfil do profissional
-
-As iniciais ignoram espaços nas pontas do nome/sobrenome, e a contagem usa "1 avaliação" no singular. Os alertas de carga distinguem falha de conexão sem resposta, acesso negado (`403`), conta sem vínculo (`404`) e demais falhas do servidor, sem expor mensagens internas.
-
-A aba **Perfil** do profissional (`/profissional/perfil`) segue as informações e ações do web: foto ou iniciais, nome completo, função, estabelecimento, média e quantidade de avaliações. **Meus serviços** abre o catálogo com preços em reais e duração em minutos, somente para consulta; **Avaliações recebidas** abre notas e comentários. Apenas uma dessas seções fica aberta por vez.
-
-**Editar nome** abre um formulário adaptado ao teclado, com nome e sobrenome obrigatórios (até 100 caracteres cada). A foto pode ser adicionada ou alterada pela câmera/galeria, usando o mesmo tratamento de imagem dos cadastros, e removida após confirmação. As ações usam `GET/PATCH /api/meu-perfil-profissional`, `GET /api/meu-perfil-profissional/avaliacoes` e `PATCH/DELETE /api/meu-perfil-profissional/foto`, com a sessão autenticada. O perfil recarrega ao ganhar foco ou ao puxar a tela para baixo, preservando os dados existentes quando uma recarga falha. A falha das avaliações não bloqueia o restante da conta. **Sair** encerra a sessão e volta ao login.
-
-Os testes ao lado da tela, dos componentes e do serviço cobrem consulta, edição, foto, estados vazios, falhas e recuperação. Para conferir no Expo Go, entre como profissional vinculado, abra **Perfil**, teste nome e foto, consulte serviços e avaliações e confira a persistência ao sair e voltar à aba.
+Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A API é simulada com `jest.mock`, então não é preciso subir o backend. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`. Arquivos de teste nunca ficam em `src/app/`, porque o Expo Router trata todo arquivo dessa pasta como tela.
 
 ## Estrutura
 
@@ -72,11 +52,10 @@ src/
 │   ├── (publico)/   # Telas sem login
 │   └── (logado)/    # Telas que exigem login
 ├── contexts/   # Estado compartilhado entre as telas, como a sessão do usuário (AuthProvider e useAuth)
-├── components/ # Componentes reutilizáveis (campo de texto, de hora e de data, interruptor, botão, alerta, ícone, layout das telas sem login)
-├── hooks/      # Hooks compartilhados entre telas, como a carga com recarga ao ganhar foco e ao puxar a lista e a rolagem até o primeiro erro de um formulário
-├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado (horários, bloqueios de horário, fidelidade e gestão)
+├── components/ # Componentes reutilizáveis (campo de texto, botão, alerta, ícone, layout das telas sem login)
+├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado
 ├── services/   # Comunicação com a API (axios), leitura do token e armazenamento do token no aparelho
 ├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos e raios, iguais aos do web
 ├── testes/     # Funções de apoio aos testes, como a criação de tokens
-└── utils/      # Funções de apoio, como as validações dos formulários e a formatação de preços e datas
+└── utils/      # Funções de apoio, como as validações dos formulários e a formatação de preços
 ```
