@@ -22,26 +22,57 @@ export type AgendamentoDoCliente = {
   estabelecimento: { id: string; nome: string; fotoAtualizadaEm?: string | null }
 }
 
+type AcaoAgendamento = 'carregar' | 'cancelar'
+
 export class AgendamentoError extends Error {}
+
+export function podeCancelar(
+  status: StatusAgendamento,
+  dataHoraInicio: string | Date,
+  agora: Date = new Date(),
+): boolean {
+  return (
+    status === STATUS_AGENDAMENTO.PENDENTE &&
+    new Date(dataHoraInicio).getTime() > agora.getTime()
+  )
+}
 
 export async function listarMeusAgendamentos(): Promise<AgendamentoDoCliente[]> {
   try {
     const { data } = await api.get<AgendamentoDoCliente[]>('/agendamentos/meus')
     return data
   } catch (erro) {
-    throw erroDeAgendamento(erro)
+    throw erroDeAgendamento(erro, 'carregar')
   }
 }
 
-function erroDeAgendamento(erro: unknown): AgendamentoError {
+export async function cancelarAgendamento(id: string): Promise<void> {
+  try {
+    await api.delete(`/agendamentos/${encodeURIComponent(id)}`)
+  } catch (erro) {
+    throw erroDeAgendamento(erro, 'cancelar')
+  }
+}
+
+function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoError {
   if (!isAxiosError(erro) || !erro.response) {
     return new AgendamentoError(
-      'Não foi possível carregar o agendamento. Verifique sua conexão e tente novamente.',
+      `Não foi possível ${acao} o agendamento. Verifique sua conexão e tente novamente.`,
     )
   }
 
-  const { status } = erro.response
+  const { status, data } = erro.response
+  const mensagem = typeof data?.message === 'string' ? data.message : ''
+
+  if (status === 409) {
+    return new AgendamentoError(mensagem || 'Este agendamento não pode mais ser cancelado.')
+  }
   if (status === 404) return new AgendamentoError('Agendamento não encontrado.')
-  if (status === 403) return new AgendamentoError('Você não tem permissão para acessar este agendamento.')
-  return new AgendamentoError('Não foi possível carregar o agendamento agora. Tente novamente em instantes.')
+  if (status === 403) {
+    if (acao === 'cancelar') {
+      return new AgendamentoError(mensagem || 'Você não tem permissão para cancelar este agendamento.')
+    }
+    return new AgendamentoError('Você não tem permissão para acessar este agendamento.')
+  }
+  return new AgendamentoError(`Não foi possível ${acao} o agendamento agora. Tente novamente em instantes.`)
 }
