@@ -50,6 +50,10 @@ Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A
 
 A aba **Buscar** do cliente fica no menu inferior e apresenta busca por serviço ou salão, ordenação por distância, preço, nome ou avaliação, mapa visual com os estabelecimentos próximos e a lista carregada por `GET /api/estabelecimentos/busca`. Cada resultado oferece o link **Detalhes**, que abre a tela de detalhes do estabelecimento. A busca usa `EXPO_PUBLIC_API_URL` e a tela pode ser acessada pela rota `/cliente/busca`.
 
+## Avaliação de atendimento
+
+A tela **Avaliar atendimento** (`/cliente/agendamentos/:id/avaliar`) abre em pilha para o cliente logado, com cabeçalho navy contendo botão de voltar e o título "Avaliar atendimento". Ela consulta `GET /api/agendamentos/meus` e `GET /api/avaliacoes/cliente/minhas`, exibe o card superior com o estabelecimento, o serviço, a data e o profissional, o seletor interativo de 5 estrelas (`SeletorEstrelas`), o comentário opcional multilinhas de até 500 caracteres, o anexo quadrado "+ foto" (`AnexoFoto`, com câmera ou galeria) e o botão "Enviar avaliação" fixo na base. O envio usa `POST /api/avaliacoes/agendamento/:agendamentoId` em `multipart/form-data`. Atendimentos já avaliados exibem nota, comentário e a foto privada obtida por `GET /api/avaliacoes/agendamento/:agendamentoId/foto`.
+
 ## Perfil do profissional
 
 As iniciais ignoram espaços nas pontas do nome/sobrenome, e a contagem usa "1 avaliação" no singular. Os alertas de carga distinguem falha de conexão sem resposta, acesso negado (`403`), conta sem vínculo (`404`) e demais falhas do servidor, sem expor mensagens internas.

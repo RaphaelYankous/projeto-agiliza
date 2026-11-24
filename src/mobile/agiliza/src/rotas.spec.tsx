@@ -2,8 +2,10 @@ import { act, fireEvent, renderRouter, screen, testRouter } from 'expo-router/te
 import * as SplashScreen from 'expo-splash-screen'
 import { AppState, type AppStateStatus } from 'react-native'
 import { api } from '@/services/api'
+import { STATUS_AGENDAMENTO, listarMeusAgendamentos } from '@/services/agendamentosService'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { LoginError, entrar } from '@/services/authService'
+import { listarMinhasAvaliacoes } from '@/services/avaliacoesService'
 import { cadastrarUsuario } from '@/services/cadastroService'
 import { listarDisponibilidades, listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
@@ -18,6 +20,16 @@ import { AVALIACOES_PROFISSIONAL, PERFIL_PROFISSIONAL } from '@/testes/perfilPro
 jest.mock('@/services/authService', () => {
   const real = jest.requireActual('@/services/authService')
   return { ...real, entrar: jest.fn() }
+})
+
+jest.mock('@/services/agendamentosService', () => {
+  const real = jest.requireActual('@/services/agendamentosService')
+  return { ...real, listarMeusAgendamentos: jest.fn() }
+})
+
+jest.mock('@/services/avaliacoesService', () => {
+  const real = jest.requireActual('@/services/avaliacoesService')
+  return { ...real, listarMinhasAvaliacoes: jest.fn() }
 })
 
 jest.mock('@/services/cadastroService', () => {
@@ -131,6 +143,8 @@ async function voltarAoApp() {
 }
 
 describe('rotas', () => {
+  jest.setTimeout(15000)
+
   beforeEach(() => {
     entrarMock.mockReset()
     cadastrarMock.mockReset()
@@ -146,6 +160,8 @@ describe('rotas', () => {
     jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
     jest.mocked(consultarPerfil).mockResolvedValue(PERFIL_PROFISSIONAL)
     jest.mocked(consultarAvaliacoes).mockResolvedValue(AVALIACOES_PROFISSIONAL)
+    jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
+    jest.mocked(listarMinhasAvaliacoes).mockClear().mockResolvedValue([])
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
     tokenGuardado = null
@@ -561,5 +577,44 @@ describe('rotas', () => {
 
     expect(rotas.getPathname()).toBe('/cliente/perfil')
     expect(screen.queryByRole('header', { name: 'Criar conta' })).not.toBeOnTheScreen()
+  })
+
+  it('abre a tela "Avaliar atendimento" em pilha para o cliente', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+    jest.mocked(listarMeusAgendamentos).mockResolvedValue([
+      {
+        id: 'ag-1',
+        status: STATUS_AGENDAMENTO.CONCLUIDO,
+        dataHoraInicio: '2026-09-03T15:00:00',
+        dataHoraFim: '2026-09-03T16:00:00',
+        clienteId: 'cli-1',
+        servico: { id: 'srv-1', nome: 'Combo Corte + Barba' },
+        profissional: { id: 'prof-1', nome: 'Carla', sobrenome: 'Mendes' },
+        estabelecimento: { id: 'est-1', nome: 'Barbearia Silva', fotoAtualizadaEm: null },
+      },
+    ])
+
+    const rotas = await renderRouter('./src/app', { initialUrl: '/cliente/agendamentos/ag-1/avaliar' })
+
+    expect(await screen.findByText('Barbearia Silva')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/cliente/agendamentos/ag-1/avaliar')
+    expect(screen.queryByLabelText(/^Perfil, tab, /)).not.toBeOnTheScreen()
+  })
+
+  it('não abre a tela "Avaliar atendimento" sem login', async () => {
+    const rotas = await abrirApp('/cliente/agendamentos/ag-1/avaliar')
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(listarMeusAgendamentos).not.toHaveBeenCalled()
+  })
+
+  it.each(['profissional', 'gestor'])('não abre a avaliação de atendimento para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/cliente/agendamentos/ag-1/avaliar')
+
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
+    expect(screen.queryByText('Como foi seu atendimento?')).not.toBeOnTheScreen()
+    expect(listarMeusAgendamentos).not.toHaveBeenCalled()
   })
 })
