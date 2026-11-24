@@ -148,7 +148,7 @@ export class MinhaAgendaService {
     const [estabelecimento, existentes] = await Promise.all([
       this.dataSource.manager.findOne(Estabelecimento, {
         where: { id: profissional.estabelecimentoId },
-        select: { id: true, horarioAbertura: true, horarioFechamento: true },
+        select: { id: true, horarioAbertura: true, horarioFechamento: true, diasFuncionamento: true },
       }),
       this.dataSource.manager.find(DisponibilidadeProfissional, {
         where: { profissionalId: profissional.id, diaSemana: dto.diaSemana },

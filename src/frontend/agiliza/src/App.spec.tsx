@@ -84,7 +84,7 @@ describe('Aplicação: rotas e layout', () => {
     localStorage.clear()
 
     abrir('/gestor', 'gestor')
-    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Painel', 'Agenda da equipe', 'Profissionais', 'Serviços'])
+    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Painel', 'Agenda da equipe', 'Profissionais', 'Serviços', 'Fidelidade'])
     expect(await screen.findByRole('heading', { name: 'Nenhum estabelecimento vinculado' })).toBeInTheDocument()
   })
 

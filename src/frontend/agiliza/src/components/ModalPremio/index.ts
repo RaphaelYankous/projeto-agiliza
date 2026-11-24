@@ -1,0 +1,1 @@
+export { ModalPremio } from './ModalPremio'

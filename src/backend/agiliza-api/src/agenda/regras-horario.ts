@@ -18,8 +18,16 @@ const DIAS_COM_ARTIGO = [
   'no sábado',
 ];
 
+// Mesmos valores que o estabelecimento guarda em `diasFuncionamento`, na ordem do getDay().
+const NOMES_DIAS = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+
 export type HorarioSemanal = { diaSemana: number; horaInicio: string; horaFim: string };
-export type Funcionamento = { horarioAbertura: string; horarioFechamento: string };
+export type Funcionamento = {
+  horarioAbertura: string;
+  horarioFechamento: string;
+  // Vazio ou ausente: o estabelecimento não restringe os dias.
+  diasFuncionamento?: string[] | null;
+};
 
 export function minutosDoDia(hora: string): number {
   const [horas, minutos] = hora.split(':').map(Number);
@@ -39,6 +47,10 @@ export function validarHorario(
   const fim = minutosDoDia(novo.horaFim);
   if (fim <= inicio) {
     return 'O horário final precisa ser posterior ao horário inicial.';
+  }
+  const dias = funcionamento.diasFuncionamento;
+  if (dias && dias.length > 0 && !dias.includes(NOMES_DIAS[novo.diaSemana])) {
+    return `O estabelecimento não funciona ${DIAS_COM_ARTIGO[novo.diaSemana]}.`;
   }
   if (
     inicio < minutosDoDia(funcionamento.horarioAbertura) ||

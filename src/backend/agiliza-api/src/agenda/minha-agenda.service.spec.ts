@@ -178,7 +178,7 @@ describe('MinhaAgendaService', () => {
   it('confere a disponibilidade nova com o funcionamento e os horários do mesmo dia', async () => {
     await service.criarDisponibilidade(usuarioId, { diaSemana: 2, horaInicio: '13:00', horaFim: '18:00' });
     expect(manager.findOne).toHaveBeenCalledWith(Estabelecimento, {
-      where: { id: 'estabelecimento-1' }, select: { id: true, horarioAbertura: true, horarioFechamento: true },
+      where: { id: 'estabelecimento-1' }, select: { id: true, horarioAbertura: true, horarioFechamento: true, diasFuncionamento: true },
     });
     expect(manager.find).toHaveBeenCalledWith(DisponibilidadeProfissional, { where: { profissionalId, diaSemana: 2 } });
   });
@@ -192,6 +192,19 @@ describe('MinhaAgendaService', () => {
     await expect(service.criarDisponibilidade(usuarioId, { diaSemana: 2, ...horas })).rejects.toMatchObject({
       status: 400, message: mensagem,
     });
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('recusa com 400 a disponibilidade em dia que o estabelecimento não funciona e não grava', async () => {
+    manager.findOne.mockImplementation(async (entidade) =>
+      entidade === Estabelecimento
+        ? {
+            id: 'estabelecimento-1', horarioAbertura: '08:00:00', horarioFechamento: '19:00:00',
+            diasFuncionamento: ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'],
+          }
+        : { id: profissionalId, estabelecimentoId: 'estabelecimento-1' });
+    await expect(service.criarDisponibilidade(usuarioId, { diaSemana: 0, horaInicio: '09:00', horaFim: '12:00' }))
+      .rejects.toMatchObject({ status: 400, message: 'O estabelecimento não funciona no domingo.' });
     expect(manager.save).not.toHaveBeenCalled();
   });
 
