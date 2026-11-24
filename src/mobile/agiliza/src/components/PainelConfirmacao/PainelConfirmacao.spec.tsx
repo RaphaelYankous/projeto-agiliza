@@ -13,9 +13,10 @@ const DETALHES = [
 function painel({
   carregando = false,
   aviso,
+  erro,
   aoConfirmar = jest.fn(),
   aoFechar = jest.fn(),
-}: { carregando?: boolean; aviso?: string; aoConfirmar?: () => void; aoFechar?: () => void } = {}) {
+}: { carregando?: boolean; aviso?: string; erro?: string; aoConfirmar?: () => void; aoFechar?: () => void } = {}) {
   return (
     <PainelConfirmacao
       visivel
@@ -23,6 +24,7 @@ function painel({
       descricao="O prêmio deixa de aparecer para os clientes."
       detalhes={DETALHES}
       aviso={aviso}
+      erro={erro}
       rotuloConfirmar="Excluir prêmio"
       varianteConfirmar="perigo"
       textoCarregando="Excluindo…"
@@ -34,6 +36,12 @@ function painel({
 }
 
 describe('PainelConfirmacao', () => {
+  it('mostra erros dentro do painel sem impedir uma nova tentativa', async () => {
+    await render(painel({ erro: 'Não foi possível remover a foto. Tente novamente.' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível remover a foto. Tente novamente.')
+    expect(screen.getByRole('button', { name: 'Excluir prêmio' })).toBeEnabled()
+  })
+
   it('mostra o título, a descrição e cada detalhe com o rótulo e o valor', async () => {
     await render(painel())
 

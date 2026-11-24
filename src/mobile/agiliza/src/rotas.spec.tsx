@@ -7,12 +7,13 @@ import { LoginError, entrar } from '@/services/authService'
 import { cadastrarUsuario } from '@/services/cadastroService'
 import { listarDisponibilidades, listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
-import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
+import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { buscarProfissional, listarProfissionais } from '@/services/profissionaisService'
 import { listarServicos as listarServicosDoCatalogo } from '@/services/servicosService'
 import { respondendo } from '@/testes/api'
 import { criarToken, tokenDoPerfil } from '@/testes/token'
+import { AVALIACOES_PROFISSIONAL, PERFIL_PROFISSIONAL } from '@/testes/perfilProfissional'
 
 jest.mock('@/services/authService', () => {
   const real = jest.requireActual('@/services/authService')
@@ -51,6 +52,8 @@ jest.mock('@/services/disponibilidadesService', () => ({
 
 jest.mock('@/services/perfilProfissionalService', () => ({
   buscarMeuFuncionamento: jest.fn(),
+  consultarPerfil: jest.fn(),
+  consultarAvaliacoes: jest.fn(),
 }))
 
 jest.mock('@/services/armazenamentoToken', () => ({
@@ -141,6 +144,8 @@ describe('rotas', () => {
     jest.mocked(buscarProfissional).mockClear()
     jest.mocked(listarMinhasDisponibilidades).mockClear().mockResolvedValue([])
     jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
+    jest.mocked(consultarPerfil).mockResolvedValue(PERFIL_PROFISSIONAL)
+    jest.mocked(consultarAvaliacoes).mockResolvedValue(AVALIACOES_PROFISSIONAL)
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
     tokenGuardado = null
@@ -194,8 +199,20 @@ describe('rotas', () => {
 
     await fireEvent.press(screen.getByLabelText(/^Perfil, tab, /))
 
-    expect(await screen.findByText('Profissional')).toBeOnTheScreen()
+    expect(await screen.findByText('Carla Mendes')).toBeOnTheScreen()
     expect(rotas.getPathname()).toBe('/profissional/perfil')
+  })
+
+  it('sai pelo perfil completo do profissional e volta ao login sem histórico', async () => {
+    entrarMock.mockResolvedValue(tokenDoPerfil('profissional'))
+    const rotas = await abrirApp()
+    await fazerLogin()
+    await fireEvent.press(screen.getByLabelText(/^Perfil, tab, /))
+    await screen.findByText('Carla Mendes')
+    await fireEvent.press(screen.getByRole('button', { name: 'Sair' }))
+    expect(await screen.findByRole('header', { name: 'Entrar' })).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/')
+    expect(testRouter.canGoBack()).toBe(false)
   })
 
   it('sai sem confirmação e não deixa a tela inicial no histórico', async () => {

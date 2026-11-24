@@ -5,21 +5,28 @@ import { Icone, type NomeIcone } from '../Icone/Icone'
 type ItemAtalhoProps = {
   icone: NomeIcone
   rotulo: string
+  descricao?: string
+  expandido?: boolean
   onPress?: () => void
 }
 
-export function ItemAtalho({ icone, rotulo, onPress }: ItemAtalhoProps) {
+export function ItemAtalho({ icone, rotulo, descricao, expandido, onPress }: ItemAtalhoProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={rotulo}
+      accessibilityHint={descricao}
+      accessibilityState={expandido === undefined ? undefined : { expanded: expandido }}
       onPress={onPress}
       style={({ pressed }) => [styles.item, pressed && styles.pressionado]}
     >
       <View style={styles.circulo}>
         <Icone nome={icone} cor={cores.navy} />
       </View>
-      <Text style={styles.rotulo}>{rotulo}</Text>
+      <View style={styles.textos}>
+        <Text style={styles.rotulo}>{rotulo}</Text>
+        {descricao && <Text style={styles.descricao}>{descricao}</Text>}
+      </View>
       <Icone nome="seta-direita" cor={cores.textoSuave} />
     </Pressable>
   )
@@ -48,9 +55,17 @@ const styles = StyleSheet.create({
     backgroundColor: cores.neutro,
   },
   rotulo: {
-    flex: 1,
     fontFamily: fontes.media,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
+  },
+  textos: {
+    flex: 1,
+    gap: espacos.xs,
+  },
+  descricao: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.pequeno,
+    color: cores.textoSuave,
   },
 })
