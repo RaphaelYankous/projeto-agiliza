@@ -77,6 +77,7 @@ export function DetalhesEstabelecimento() {
             opcoes={profissionais.map((profissional) => ({
               valor: profissional.id,
               rotulo: `${profissional.nome} ${profissional.sobrenome}`,
+              imagem: profissional.foto,
             }))}
             valor={profissionalId}
             aoAlterar={setProfissionalId}

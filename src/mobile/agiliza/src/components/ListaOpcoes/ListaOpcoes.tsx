@@ -1,4 +1,6 @@
+import { Image } from 'expo-image'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Icone } from '@/components/Icone/Icone'
 import { cores } from '@/styles/tema'
 import { estilosLista } from './estilosLista'
 
@@ -6,6 +8,7 @@ type Opcao = {
   valor: string
   rotulo: string
   detalhe?: string
+  imagem?: string | null
 }
 
 type ListaOpcoesProps = {
@@ -43,6 +46,19 @@ export function ListaOpcoes({ rotulo, opcoes, valor, aoAlterar, erro }: ListaOpc
               <View style={[styles.circulo, selecionada && styles.circuloSelecionado]}>
                 {selecionada && <View style={styles.marcador} />}
               </View>
+              {opcao.imagem !== undefined &&
+                (opcao.imagem ? (
+                  <Image
+                    source={{ uri: opcao.imagem }}
+                    style={estilosLista.imagem}
+                    accessible={false}
+                    testID={`foto-opcao-${opcao.valor}`}
+                  />
+                ) : (
+                  <View style={[estilosLista.imagem, estilosLista.semImagem]} testID={`opcao-sem-foto-${opcao.valor}`}>
+                    <Icone nome="pessoa" cor={cores.textoSuave} tamanho={18} />
+                  </View>
+                ))}
               <Text style={estilosLista.texto}>{opcao.rotulo}</Text>
               {opcao.detalhe && <Text style={estilosLista.detalhe}>{opcao.detalhe}</Text>}
             </Pressable>

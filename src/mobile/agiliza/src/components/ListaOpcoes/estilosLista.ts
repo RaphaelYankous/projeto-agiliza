@@ -46,6 +46,16 @@ export const estilosLista = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.textoSuave,
   },
+  imagem: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+  },
+  semImagem: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cores.neutro,
+  },
   erro: {
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.pequeno,
