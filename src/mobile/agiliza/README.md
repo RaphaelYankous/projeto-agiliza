@@ -72,9 +72,9 @@ src/
 │   ├── (publico)/   # Telas sem login
 │   └── (logado)/    # Telas que exigem login
 ├── contexts/   # Estado compartilhado entre as telas, como a sessão do usuário (AuthProvider e useAuth)
-├── components/ # Componentes reutilizáveis (campo de texto, de hora e de data, interruptor, botão, alerta, ícone, layout das telas sem login)
+├── components/ # Componentes reutilizáveis (campo de texto, de hora e de data, interruptor, botão, alerta, ícone, etiqueta, atalho, cartão de indicador, layout das telas sem login)
 ├── hooks/      # Hooks compartilhados entre telas, como a carga com recarga ao ganhar foco e ao puxar a lista e a rolagem até o primeiro erro de um formulário
-├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado (horários, bloqueios de horário, fidelidade e gestão)
+├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado (horários, bloqueios de horário, fidelidade, painel e gestão)
 ├── services/   # Comunicação com a API (axios), leitura do token e armazenamento do token no aparelho
 ├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos e raios, iguais aos do web
 ├── testes/     # Funções de apoio aos testes, como a criação de tokens

@@ -5,6 +5,7 @@ import {
   AgendamentoError,
   STATUS_AGENDAMENTO,
   cancelarAgendamento,
+  buscarResumoMensal,
   listarMeusAgendamentos,
   podeCancelar,
   type AgendamentoDoCliente,
@@ -93,5 +94,27 @@ describe('agendamentosService', () => {
     api.defaults.adapter = respondendo(status, corpo)
 
     await expect(cancelarAgendamento('ag-1')).rejects.toThrow(new AgendamentoError(mensagem))
+  })
+})
+
+describe('buscarResumoMensal', () => {
+  afterEach(() => {
+    api.defaults.adapter = adapterOriginal
+  })
+
+  it('busca o resumo do mês do estabelecimento', async () => {
+    const resumo = { servicosRealizados: 14, agendamentos: 30, faturamentoEstimado: 62000, agendamentosHoje: 4 }
+    const adapter = respondendo(200, resumo)
+    api.defaults.adapter = adapter
+
+    await expect(buscarResumoMensal('est-1')).resolves.toEqual(resumo)
+    expect(adapter.mock.calls[0][0].method).toBe('get')
+    expect(adapter.mock.calls[0][0].url).toBe('/agendamentos/resumo/est-1')
+  })
+
+  it('propaga a falha da requisição', async () => {
+    api.defaults.adapter = respondendo(500)
+
+    await expect(buscarResumoMensal('est-1')).rejects.toThrow()
   })
 })

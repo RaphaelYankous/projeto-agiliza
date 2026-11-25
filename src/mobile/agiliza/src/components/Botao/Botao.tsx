@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { Etiqueta } from '../Etiqueta/Etiqueta'
 import { Icone, type NomeIcone } from '../Icone/Icone'
 
 type Variante = 'primario' | 'secundario' | 'contorno' | 'perigo' | 'perigoContorno'
@@ -16,6 +17,7 @@ type BotaoProps = {
   icone?: NomeIcone
   rotuloAcessivel?: string
   compacto?: boolean
+  etiqueta?: string
 }
 
 const COR_DO_TEXTO: Record<Variante, string> = {
@@ -37,14 +39,16 @@ export function Botao({
   icone,
   rotuloAcessivel,
   compacto = false,
+  etiqueta,
 }: BotaoProps) {
   const inativo = desabilitado || carregando
   const corTexto = COR_DO_TEXTO[variante]
+  const rotulo = rotuloAcessivel ?? (etiqueta && typeof children === 'string' ? `${children}, ${etiqueta}` : undefined)
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={rotuloAcessivel}
+      accessibilityLabel={rotulo}
       accessibilityState={{ disabled: inativo, busy: carregando }}
       disabled={inativo}
       onPress={onPress}
@@ -67,6 +71,7 @@ export function Botao({
       >
         {carregando ? textoCarregando : children}
       </Text>
+      {etiqueta && !carregando && <Etiqueta>{etiqueta}</Etiqueta>}
     </Pressable>
   )
 }
