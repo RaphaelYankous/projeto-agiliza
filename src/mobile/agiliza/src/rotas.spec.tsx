@@ -384,13 +384,13 @@ describe('rotas', () => {
 
     it('atualiza o aviso de sem horários do cartão ao voltar', async () => {
       await abrirHorarios()
-      jest.mocked(listarProfissionais).mockResolvedValue([{ ...RAFAEL, temHorarios: true }])
+      jest.mocked(listarProfissionais).mockClear().mockResolvedValue([{ ...RAFAEL, temHorarios: true }])
 
       await act(async () => testRouter.back())
 
       await screen.findByRole('button', { name: 'Horários de Rafael Souza' })
       expect(screen.queryByText(SEM_HORARIOS)).not.toBeOnTheScreen()
-      expect(listarProfissionais).toHaveBeenCalledTimes(2)
+      expect(listarProfissionais).toHaveBeenCalledTimes(1)
     })
 
     it('continua abrindo a edição pelo endereço do profissional', async () => {

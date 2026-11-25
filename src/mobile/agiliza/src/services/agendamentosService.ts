@@ -76,3 +76,15 @@ function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoErr
   }
   return new AgendamentoError(`Não foi possível ${acao} o agendamento agora. Tente novamente em instantes.`)
 }
+
+export type ResumoMensal = {
+  servicosRealizados: number
+  agendamentos: number
+  faturamentoEstimado: number
+  agendamentosHoje: number
+}
+
+export async function buscarResumoMensal(estabelecimentoId: string): Promise<ResumoMensal> {
+  const { data } = await api.get<ResumoMensal>(`/agendamentos/resumo/${estabelecimentoId}`)
+  return data
+}
