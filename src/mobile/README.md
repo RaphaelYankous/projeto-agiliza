@@ -34,6 +34,4 @@ O profissional possui o **Perfil profissional**, adaptado do web: foto ou inicia
 
 O perfil ignora espaços nas pontas dos nomes ao gerar iniciais, usa o singular para uma avaliação e diferencia alertas de conexão, permissão, vínculo e falha do servidor.
 
-O gestor possui o **Painel**, adaptado do painel web: título com o nome do estabelecimento, selo de aberto ou fechado, endereço, telefone, horário, contagens de serviços e profissionais, os quatro indicadores do resumo do mês e a seção **Gestão**, com o atalho **Profissionais** e os atalhos **Dados do estabelecimento** e **Fotos do estabelecimento** marcados como "Em breve". A tela recarrega ao voltar à aba ou puxar para baixo, trata a falha da primeira carga com "Tentar novamente" e orienta o gestor sem estabelecimento.
-
 Instalação, configuração do `.env`, execução no Expo Go e no navegador e testes estão no [README do app](agiliza/README.md).
