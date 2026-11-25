@@ -15,11 +15,14 @@ describe('estabelecimentoService', () => {
   })
 
   describe('buscarMeuEstabelecimento', () => {
-    it('busca o estabelecimento do gestor e devolve o id, a fidelidade e o funcionamento', async () => {
+    it('busca o estabelecimento do gestor e devolve a identificação, o contato, a fidelidade e o funcionamento', async () => {
       const adapter = usarAdapter(
         respondendo(200, {
           id: 'est-1',
           nome: 'Barbearia',
+          razaoSocial: 'Barbearia LTDA',
+          endereco: 'Rua A, 10',
+          telefone: '31999990000',
           fidelidade: true,
           horarioAbertura: '08:00:00',
           horarioFechamento: '20:00:00',
@@ -29,6 +32,9 @@ describe('estabelecimentoService', () => {
       await expect(buscarMeuEstabelecimento()).resolves.toEqual({
         id: 'est-1',
         fidelidade: true,
+        nome: 'Barbearia',
+        endereco: 'Rua A, 10',
+        telefone: '31999990000',
         horarioAbertura: '08:00:00',
         horarioFechamento: '20:00:00',
       })

@@ -1,16 +1,203 @@
-import { router } from 'expo-router'
-import { ScrollView, StyleSheet, Text } from 'react-native'
+import { Stack, router } from 'expo-router'
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alerta } from '@/components/Alerta/Alerta'
+import { Botao } from '@/components/Botao/Botao'
+import { CartaoIndicador } from '@/components/CartaoIndicador/CartaoIndicador'
+import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
+import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
+import { Icone, type NomeIcone } from '@/components/Icone/Icone'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { useCargaDaTela } from '@/hooks/useCargaDaTela'
+import { buscarResumoMensal, type ResumoMensal } from '@/services/agendamentosService'
+import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
+import { listarProfissionais } from '@/services/profissionaisService'
+import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { formatarPreco } from '@/utils/formatacao'
+import { horaCurta, statusFuncionamento, type StatusFuncionamento } from '@/utils/horarios'
+import { mascararTelefone } from '@/utils/mascaras'
 
-export function PainelGestor() {
+const ERRO_CARGA = 'Não foi possível carregar o painel.'
+const EM_BREVE = 'Em breve'
+
+type DadosPainel = {
+  servicos: number | null
+  profissionais: number | null
+  resumo: ResumoMensal | null
+}
+
+async function contar(listar: () => Promise<unknown[]>): Promise<number | null> {
+  try {
+    return (await listar()).length
+  } catch {
+    return null
+  }
+}
+
+async function carregarResumo(estabelecimentoId: string): Promise<ResumoMensal | null> {
+  try {
+    return await buscarResumoMensal(estabelecimentoId)
+  } catch {
+    return null
+  }
+}
+
+async function buscarPainel(estabelecimento: MeuEstabelecimento): Promise<DadosPainel> {
+  const [servicos, profissionais, resumo] = await Promise.all([
+    contar(() => listarServicos(estabelecimento.id)),
+    contar(() => listarProfissionais(estabelecimento.id)),
+    carregarResumo(estabelecimento.id),
+  ])
+  return { servicos, profissionais, resumo }
+}
+
+const SELOS: Record<StatusFuncionamento, { texto: string; variante: 'sucesso' | 'perigo' | 'neutro' }> = {
+  aberto: { texto: 'Aberto agora', variante: 'sucesso' },
+  fechado: { texto: 'Fechado agora', variante: 'perigo' },
+  indefinido: { texto: 'Horário não informado', variante: 'neutro' },
+}
+
+function LinhaInfo({ icone, rotulo, valor }: { icone: NomeIcone; rotulo: string; valor: string }) {
   return (
-    <ScrollView style={styles.pagina} contentContainerStyle={styles.conteudo}>
-      <Text style={styles.secao} accessibilityRole="header">
+    <View accessible accessibilityLabel={`${rotulo}: ${valor}`} style={styles.linhaInfo}>
+      <Icone nome={icone} cor={cores.textoSuave} tamanho={18} />
+      <Text style={styles.textoInfo}>{valor}</Text>
+    </View>
+  )
+}
+
+function Contador({ valor, rotulo }: { valor: number | null; rotulo: string }) {
+  const texto = valor === null ? '—' : String(valor)
+  return (
+    <View accessible accessibilityLabel={`${rotulo}: ${texto}`} style={styles.contador}>
+      <Text style={styles.numeroContador}>{texto}</Text>
+      <Text style={styles.rotuloContador}>{rotulo}</Text>
+    </View>
+  )
+}
+
+function CartaoEstabelecimento({ estabelecimento, dados }: { estabelecimento: MeuEstabelecimento; dados: DadosPainel }) {
+  const selo = SELOS[statusFuncionamento(estabelecimento.horarioAbertura, estabelecimento.horarioFechamento)]
+  const horario =
+    estabelecimento.horarioAbertura && estabelecimento.horarioFechamento
+      ? `${horaCurta(estabelecimento.horarioAbertura)} às ${horaCurta(estabelecimento.horarioFechamento)}`
+      : 'Não informado'
+
+  return (
+    <View style={styles.cartao}>
+      <View style={styles.topoCartao}>
+        <Text style={styles.nome}>{estabelecimento.nome}</Text>
+        <Etiqueta variante={selo.variante}>{selo.texto}</Etiqueta>
+      </View>
+      {estabelecimento.endereco ? <LinhaInfo icone="local" rotulo="Endereço" valor={estabelecimento.endereco} /> : null}
+      {estabelecimento.telefone ? (
+        <LinhaInfo icone="telefone" rotulo="Telefone" valor={mascararTelefone(estabelecimento.telefone)} />
+      ) : null}
+      <LinhaInfo icone="relogio" rotulo="Horário" valor={horario} />
+      <View style={styles.contadores}>
+        <Contador valor={dados.servicos} rotulo="Serviços cadastrados" />
+        <Contador valor={dados.profissionais} rotulo="Profissionais na equipe" />
+      </View>
+    </View>
+  )
+}
+
+function ResumoDoMes({ resumo }: { resumo: ResumoMensal | null }) {
+  return (
+    <View style={styles.secao}>
+      <Text style={styles.tituloSecao} accessibilityRole="header">
+        Resumo do mês
+      </Text>
+      {resumo ? (
+        <View style={styles.grade}>
+          <CartaoIndicador icone="tesoura" valor={resumo.servicosRealizados} rotulo="Serviços realizados no mês" />
+          <CartaoIndicador icone="calendario" valor={resumo.agendamentos} rotulo="Agendamentos do mês" />
+          <CartaoIndicador
+            icone="painel"
+            valor={formatarPreco(resumo.faturamentoEstimado)}
+            rotulo="Faturamento estimado no mês"
+          />
+          <CartaoIndicador icone="relogio" valor={resumo.agendamentosHoje} rotulo="Agendamentos hoje" />
+        </View>
+      ) : (
+        <Text style={styles.indisponivel}>Resumo indisponível no momento.</Text>
+      )}
+    </View>
+  )
+}
+
+function Gestao() {
+  return (
+    <View style={styles.secao}>
+      <Text style={styles.tituloSecao} accessibilityRole="header">
         Gestão
       </Text>
+      <ItemAtalho icone="loja" rotulo="Dados do estabelecimento" desabilitado etiqueta={EM_BREVE} />
+      <ItemAtalho icone="imagem" rotulo="Fotos do estabelecimento" desabilitado etiqueta={EM_BREVE} />
       <ItemAtalho icone="pessoas" rotulo="Profissionais" onPress={() => router.push('/gestor/profissionais')} />
-    </ScrollView>
+    </View>
+  )
+}
+
+export function PainelGestor() {
+  const { carregando, atualizando, semEstabelecimento, estabelecimento, dados, mensagem, atualizar } = useCargaDaTela(
+    buscarPainel,
+    ERRO_CARGA,
+  )
+  const carregado = !semEstabelecimento && estabelecimento && dados
+  const titulo = carregado && estabelecimento.nome ? `Painel · ${estabelecimento.nome}` : 'Painel'
+
+  let conteudo
+  if (carregando) {
+    conteudo = (
+      <View style={styles.centro}>
+        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando painel" />
+      </View>
+    )
+  } else if (semEstabelecimento) {
+    conteudo = (
+      <View style={styles.vazio}>
+        <EstadoVazio
+          icone="loja"
+          titulo="Nenhum estabelecimento vinculado"
+          descricao="Você ainda não cadastrou um estabelecimento. Cadastre o seu para começar a receber agendamentos."
+        />
+        <Botao larguraTotal desabilitado etiqueta={EM_BREVE}>
+          Cadastrar estabelecimento
+        </Botao>
+      </View>
+    )
+  } else if (!carregado) {
+    conteudo = (
+      <>
+        <Alerta variante="erro">{ERRO_CARGA}</Alerta>
+        <Botao variante="secundario" larguraTotal carregando={atualizando} textoCarregando="Carregando…" onPress={atualizar}>
+          Tentar novamente
+        </Botao>
+      </>
+    )
+  } else {
+    conteudo = (
+      <>
+        {mensagem && <Alerta variante={mensagem.variante}>{mensagem.texto}</Alerta>}
+        <CartaoEstabelecimento estabelecimento={estabelecimento} dados={dados} />
+        <ResumoDoMes resumo={dados.resumo} />
+        <Gestao />
+      </>
+    )
+  }
+
+  return (
+    <>
+      <Stack.Screen options={{ title: titulo }} />
+      <ScrollView
+        testID="painel-gestor"
+        style={styles.pagina}
+        contentContainerStyle={styles.conteudo}
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
+      >
+        {conteudo}
+      </ScrollView>
+    </>
   )
 }
 
@@ -19,12 +206,89 @@ const styles = StyleSheet.create({
     backgroundColor: cores.fundo,
   },
   conteudo: {
-    gap: espacos.md,
+    flexGrow: 1,
+    gap: espacos.lg,
     padding: espacos.md,
   },
-  secao: {
+  centro: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vazio: {
+    gap: espacos.md,
+  },
+  cartao: {
+    gap: espacos.sm,
+    padding: espacos.md,
+    backgroundColor: cores.superficie,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    borderRadius: raios.cartao,
+  },
+  topoCartao: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: espacos.sm,
+    marginBottom: espacos.xs,
+  },
+  nome: {
+    flexShrink: 1,
     fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
+  },
+  linhaInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacos.sm,
+  },
+  textoInfo: {
+    flex: 1,
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.medio,
+    color: cores.texto,
+  },
+  contadores: {
+    flexDirection: 'row',
+    gap: espacos.sm,
+    marginTop: espacos.sm,
+  },
+  contador: {
+    flex: 1,
+    gap: espacos.xs,
+    padding: espacos.sm,
+    backgroundColor: cores.neutro,
+    borderRadius: raios.padrao,
+  },
+  numeroContador: {
+    fontFamily: fontes.negrito,
+    fontSize: tamanhosFonte.titulo,
+    color: cores.texto,
+  },
+  rotuloContador: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.pequeno,
+    color: cores.textoSuave,
+  },
+  secao: {
+    gap: espacos.md,
+  },
+  tituloSecao: {
+    fontFamily: fontes.negrito,
+    fontSize: tamanhosFonte.normal,
+    color: cores.texto,
+  },
+  grade: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: espacos.sm,
+  },
+  indisponivel: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.medio,
+    color: cores.textoSuave,
   },
 })

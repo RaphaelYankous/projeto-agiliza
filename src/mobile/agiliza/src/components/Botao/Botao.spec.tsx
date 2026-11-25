@@ -103,6 +103,22 @@ describe('Botao', () => {
     expect(screen.getByText('Horários').props.numberOfLines).toBeUndefined()
   })
 
+  it('mostra a etiqueta ao lado do texto e a inclui no rótulo acessível', async () => {
+    const aoTocar = jest.fn()
+    await render(
+      <Botao onPress={aoTocar} desabilitado etiqueta="Em breve">
+        Cadastrar estabelecimento
+      </Botao>,
+    )
+
+    const botao = screen.getByRole('button', { name: 'Cadastrar estabelecimento, Em breve' })
+    expect(botao).toBeDisabled()
+    expect(screen.getByText('Em breve')).toBeOnTheScreen()
+
+    await fireEvent.press(botao)
+    expect(aoTocar).not.toHaveBeenCalled()
+  })
+
   it('usa o rótulo acessível no lugar do texto quando recebe um', async () => {
     await render(<Botao rotuloAcessivel="Editar Carla Mendes">Editar</Botao>)
 
