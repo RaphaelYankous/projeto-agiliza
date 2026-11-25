@@ -49,6 +49,9 @@ export async function buscarEstabelecimentos(filtros: FiltrosBusca = {}): Promis
 export type MeuEstabelecimento = {
   id: string
   fidelidade: boolean
+  nome?: string
+  endereco?: string
+  telefone?: string
   horarioAbertura?: string | null
   horarioFechamento?: string | null
 }
@@ -73,6 +76,9 @@ export async function buscarMeuEstabelecimento(): Promise<MeuEstabelecimento | n
     return {
       id: data.id,
       fidelidade: data.fidelidade,
+      nome: data.nome,
+      endereco: data.endereco,
+      telefone: data.telefone,
       horarioAbertura: data.horarioAbertura ?? null,
       horarioFechamento: data.horarioFechamento ?? null,
     }

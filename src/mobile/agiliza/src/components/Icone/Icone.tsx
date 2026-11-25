@@ -8,15 +8,18 @@ import {
   EyeOff,
   Gift,
   House,
+  Image,
   Info,
   LayoutDashboard,
   LogOut,
   MapPin,
   Pencil,
+  Phone,
   Plus,
   Scissors,
   Search,
   Star,
+  Store,
   Trash2,
   TriangleAlert,
   User,
@@ -50,6 +53,9 @@ const ICONES = {
   local: MapPin,
   confirmar: Check,
   fechar: X,
+  loja: Store,
+  imagem: Image,
+  telefone: Phone,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES

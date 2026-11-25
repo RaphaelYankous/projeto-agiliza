@@ -1,8 +1,10 @@
 import { router, Stack, type Href } from 'expo-router'
 import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-router/testing-library'
 import { Text } from 'react-native'
+import { listarMeusAgendamentos } from '@/services/agendamentosService'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { entrar } from '@/services/authService'
+import { listarMinhasAvaliacoes } from '@/services/avaliacoesService'
 import { listarBloqueios } from '@/services/bloqueiosService'
 import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
@@ -18,6 +20,16 @@ import type { Aba } from './tabs'
 jest.mock('@/services/authService', () => {
   const real = jest.requireActual('@/services/authService')
   return { ...real, entrar: jest.fn() }
+})
+
+jest.mock('@/services/agendamentosService', () => {
+  const real = jest.requireActual('@/services/agendamentosService')
+  return { ...real, listarMeusAgendamentos: jest.fn() }
+})
+
+jest.mock('@/services/avaliacoesService', () => {
+  const real = jest.requireActual('@/services/avaliacoesService')
+  return { ...real, listarMinhasAvaliacoes: jest.fn() }
 })
 
 jest.mock('@/services/estabelecimentoService', () => ({
@@ -72,7 +84,7 @@ const ABA_INICIAL = {
 } as const
 
 const ABAS_HABILITADAS = {
-  cliente: ['Buscar', 'Perfil'],
+  cliente: ['Buscar', 'Agenda', 'Perfil'],
   profissional: ['Disponibilidade', 'Bloqueios', 'Perfil'],
   gestor: ['Painel', 'Serviços', 'Fidelidade', 'Perfil'],
 } as const
@@ -145,6 +157,8 @@ describe('navegação por abas', () => {
     jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
     jest.mocked(consultarPerfil).mockResolvedValue(PERFIL_PROFISSIONAL)
     jest.mocked(consultarAvaliacoes).mockResolvedValue(AVALIACOES_PROFISSIONAL)
+    jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
+    jest.mocked(listarMinhasAvaliacoes).mockClear().mockResolvedValue([])
     jest.mocked(lerToken).mockReset()
     jest.mocked(lerToken).mockImplementation(async () => tokenGuardado)
     jest.mocked(salvarToken).mockImplementation(async (token) => {
@@ -197,6 +211,22 @@ describe('navegação por abas', () => {
 
       expect(rotas.getPathname()).toBe('/cliente/busca')
       expect(screen.getByRole('heading', { name: 'Buscar' })).toBeOnTheScreen()
+    })
+
+    it('abre a aba Agenda do cliente com o título "Meus agendamentos" e recarrega ao voltar', async () => {
+      const rotas = await abrirLogado('cliente')
+
+      await fireEvent.press(aba('Agenda'))
+
+      expect(rotas.getPathname()).toBe('/cliente/agenda')
+      expect(await screen.findByRole('heading', { name: 'Meus agendamentos' })).toBeOnTheScreen()
+      expect(await screen.findByText('Nenhum agendamento próximo')).toBeOnTheScreen()
+      expect(aba('Agenda')).toBeSelected()
+      expect(abas()).toHaveLength(5)
+
+      await fireEvent.press(aba('Perfil'))
+      await fireEvent.press(aba('Agenda'))
+      expect(jest.mocked(listarMeusAgendamentos)).toHaveBeenCalledTimes(2)
     })
 
     it('mostra o cabeçalho com o título da aba', async () => {

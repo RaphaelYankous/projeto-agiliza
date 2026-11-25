@@ -384,13 +384,13 @@ describe('rotas', () => {
 
     it('atualiza o aviso de sem horários do cartão ao voltar', async () => {
       await abrirHorarios()
-      jest.mocked(listarProfissionais).mockResolvedValue([{ ...RAFAEL, temHorarios: true }])
+      jest.mocked(listarProfissionais).mockClear().mockResolvedValue([{ ...RAFAEL, temHorarios: true }])
 
       await act(async () => testRouter.back())
 
       await screen.findByRole('button', { name: 'Horários de Rafael Souza' })
       expect(screen.queryByText(SEM_HORARIOS)).not.toBeOnTheScreen()
-      expect(listarProfissionais).toHaveBeenCalledTimes(2)
+      expect(listarProfissionais).toHaveBeenCalledTimes(1)
     })
 
     it('continua abrindo a edição pelo endereço do profissional', async () => {
@@ -615,6 +615,34 @@ describe('rotas', () => {
 
     expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByText('Como foi seu atendimento?')).not.toBeOnTheScreen()
+    expect(listarMeusAgendamentos).not.toHaveBeenCalled()
+  })
+
+  it('abre a aba "Meus agendamentos" do cliente com a barra inferior visível', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+
+    const rotas = await renderRouter('./src/app', { initialUrl: '/cliente/agenda' })
+
+    expect(await screen.findByRole('heading', { name: 'Meus agendamentos' })).toBeOnTheScreen()
+    expect(await screen.findByText('Nenhum agendamento próximo')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/cliente/agenda')
+    expect(screen.getByLabelText(/^Agenda, tab, /)).toBeSelected()
+  })
+
+  it('não abre "Meus agendamentos" sem login', async () => {
+    const rotas = await abrirApp('/cliente/agenda')
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(listarMeusAgendamentos).not.toHaveBeenCalled()
+  })
+
+  it.each(['profissional', 'gestor'])('não abre "Meus agendamentos" do cliente para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/cliente/agenda')
+
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
+    expect(screen.queryByRole('heading', { name: 'Meus agendamentos' })).not.toBeOnTheScreen()
     expect(listarMeusAgendamentos).not.toHaveBeenCalled()
   })
 })

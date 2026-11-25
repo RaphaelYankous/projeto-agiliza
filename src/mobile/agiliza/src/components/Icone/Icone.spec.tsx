@@ -24,6 +24,9 @@ describe('Icone', () => {
     'informacao',
     'seta-direita',
     'confirmar',
+    'loja',
+    'imagem',
+    'telefone',
   ])('desenha o ícone %s', async (nome) => {
     await render(<Icone nome={nome} />)
 

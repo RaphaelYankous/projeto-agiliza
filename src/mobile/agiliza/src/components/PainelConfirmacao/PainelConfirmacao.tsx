@@ -18,6 +18,7 @@ type PainelConfirmacaoProps = {
   aviso?: ReactNode
   erro?: string
   rotuloConfirmar: string
+  rotuloCancelar?: string
   varianteConfirmar?: 'primario' | 'perigo'
   carregando?: boolean
   textoCarregando?: string
@@ -34,6 +35,7 @@ export function PainelConfirmacao({
   aviso,
   erro,
   rotuloConfirmar,
+  rotuloCancelar = 'Cancelar',
   varianteConfirmar = 'primario',
   carregando = false,
   textoCarregando,
@@ -54,7 +56,7 @@ export function PainelConfirmacao({
   )
   const botaoCancelar = (
     <Botao variante="secundario" larguraTotal desabilitado={carregando} onPress={aoFechar}>
-      Cancelar
+      {rotuloCancelar}
     </Botao>
   )
 

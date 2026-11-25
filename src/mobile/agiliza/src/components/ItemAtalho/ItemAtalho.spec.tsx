@@ -26,4 +26,17 @@ describe('ItemAtalho', () => {
     expect(item).toHaveProp('accessibilityHint', 'Veja os comentários dos clientes')
     expect(screen.getByText('Veja os comentários dos clientes')).toBeOnTheScreen()
   })
+
+  it('fica desabilitado, mostra a etiqueta no lugar da seta e ignora o toque', async () => {
+    const onPress = jest.fn()
+    await render(<ItemAtalho icone="loja" rotulo="Fotos" desabilitado etiqueta="Em breve" onPress={onPress} />)
+
+    const item = screen.getByRole('button', { name: 'Fotos, Em breve' })
+    expect(item).toBeDisabled()
+    expect(screen.getByText('Em breve')).toBeOnTheScreen()
+    expect(screen.queryByTestId('icone-seta-direita', { includeHiddenElements: true })).not.toBeOnTheScreen()
+
+    await fireEvent.press(item)
+    expect(onPress).not.toHaveBeenCalled()
+  })
 })

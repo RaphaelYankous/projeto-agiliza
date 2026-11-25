@@ -1,4 +1,12 @@
-import { descreverHorario, emOrdem, faixaDoHorario, horaCurta, minutosDoDia, validarHorario } from './horarios'
+import {
+  descreverHorario,
+  emOrdem,
+  faixaDoHorario,
+  horaCurta,
+  minutosDoDia,
+  statusFuncionamento,
+  validarHorario,
+} from './horarios'
 
 const funcionamento = { horarioAbertura: '08:00:00', horarioFechamento: '19:00:00' }
 const manha = { diaSemana: 1, horaInicio: '08:00:00', horaFim: '12:00:00' }
@@ -95,5 +103,32 @@ describe('emOrdem', () => {
     emOrdem(lista)
 
     expect(lista[0].horaInicio).toBe('13:00')
+  })
+})
+
+describe('statusFuncionamento', () => {
+  const as = (hora: number, minuto = 0) => new Date(2026, 10, 24, hora, minuto)
+
+  it('está aberto dentro do horário de funcionamento', () => {
+    expect(statusFuncionamento('09:00:00', '18:00:00', as(9))).toBe('aberto')
+    expect(statusFuncionamento('09:00', '18:00', as(17, 59))).toBe('aberto')
+  })
+
+  it('está fechado antes da abertura e a partir do fechamento', () => {
+    expect(statusFuncionamento('09:00', '18:00', as(8, 59))).toBe('fechado')
+    expect(statusFuncionamento('09:00', '18:00', as(18))).toBe('fechado')
+  })
+
+  it('considera o funcionamento que passa da meia-noite', () => {
+    expect(statusFuncionamento('18:00', '02:00', as(23))).toBe('aberto')
+    expect(statusFuncionamento('18:00', '02:00', as(1, 30))).toBe('aberto')
+    expect(statusFuncionamento('18:00', '02:00', as(2))).toBe('fechado')
+    expect(statusFuncionamento('18:00', '02:00', as(12))).toBe('fechado')
+  })
+
+  it('é indefinido quando o horário está ausente ou é inválido', () => {
+    expect(statusFuncionamento(null, '18:00', as(10))).toBe('indefinido')
+    expect(statusFuncionamento('09:00', undefined, as(10))).toBe('indefinido')
+    expect(statusFuncionamento('abc', '18:00', as(10))).toBe('indefinido')
   })
 })

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { Etiqueta } from '../Etiqueta/Etiqueta'
 import { Icone, type NomeIcone } from '../Icone/Icone'
 
 type ItemAtalhoProps = {
@@ -7,18 +8,29 @@ type ItemAtalhoProps = {
   rotulo: string
   descricao?: string
   expandido?: boolean
+  desabilitado?: boolean
+  etiqueta?: string
   onPress?: () => void
 }
 
-export function ItemAtalho({ icone, rotulo, descricao, expandido, onPress }: ItemAtalhoProps) {
+function estadoAcessivel(expandido?: boolean, desabilitado?: boolean) {
+  if (expandido === undefined && !desabilitado) return undefined
+  return {
+    ...(expandido !== undefined && { expanded: expandido }),
+    ...(desabilitado && { disabled: true }),
+  }
+}
+
+export function ItemAtalho({ icone, rotulo, descricao, expandido, desabilitado, etiqueta, onPress }: ItemAtalhoProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={rotulo}
+      accessibilityLabel={etiqueta ? `${rotulo}, ${etiqueta}` : rotulo}
       accessibilityHint={descricao}
-      accessibilityState={expandido === undefined ? undefined : { expanded: expandido }}
+      accessibilityState={estadoAcessivel(expandido, desabilitado)}
+      disabled={desabilitado}
       onPress={onPress}
-      style={({ pressed }) => [styles.item, pressed && styles.pressionado]}
+      style={({ pressed }) => [styles.item, desabilitado && styles.desabilitado, pressed && styles.pressionado]}
     >
       <View style={styles.circulo}>
         <Icone nome={icone} cor={cores.navy} />
@@ -27,7 +39,7 @@ export function ItemAtalho({ icone, rotulo, descricao, expandido, onPress }: Ite
         <Text style={styles.rotulo}>{rotulo}</Text>
         {descricao && <Text style={styles.descricao}>{descricao}</Text>}
       </View>
-      <Icone nome="seta-direita" cor={cores.textoSuave} />
+      {etiqueta ? <Etiqueta>{etiqueta}</Etiqueta> : <Icone nome="seta-direita" cor={cores.textoSuave} />}
     </Pressable>
   )
 }
@@ -45,6 +57,9 @@ const styles = StyleSheet.create({
   },
   pressionado: {
     opacity: 0.85,
+  },
+  desabilitado: {
+    opacity: 0.5,
   },
   circulo: {
     alignItems: 'center',

@@ -20,6 +20,29 @@ export function minutosDoDia(hora: string): number {
   return horas * 60 + minutos
 }
 
+export type StatusFuncionamento = 'aberto' | 'fechado' | 'indefinido'
+
+function minutosValidos(hora: string | null | undefined): number | null {
+  if (!hora) return null
+  const [horas, minutos] = hora.split(':').map(Number)
+  if (!Number.isInteger(horas) || !Number.isInteger(minutos)) return null
+  return horas * 60 + minutos
+}
+
+export function statusFuncionamento(
+  abertura: string | null | undefined,
+  fechamento: string | null | undefined,
+  agora: Date = new Date(),
+): StatusFuncionamento {
+  const inicio = minutosValidos(abertura)
+  const fim = minutosValidos(fechamento)
+  if (inicio === null || fim === null) return 'indefinido'
+
+  const minutoAtual = agora.getHours() * 60 + agora.getMinutes()
+  const aberto = inicio <= fim ? minutoAtual >= inicio && minutoAtual < fim : minutoAtual >= inicio || minutoAtual < fim
+  return aberto ? 'aberto' : 'fechado'
+}
+
 export function horaCurta(hora: string): string {
   return hora.slice(0, 5)
 }
