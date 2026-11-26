@@ -30,6 +30,8 @@ Na aba **Bloqueios** do profissional, o campo de data trata valores inválidos e
 
 O cliente possui a aba **Buscar**, com campo para serviço ou salão, ordenação por distância, preço, nome e avaliação, mapa visual, resultados carregados da API de estabelecimentos e link **Detalhes** em cada resultado, além da tela **Avaliar atendimento** (`/cliente/agendamentos/:id/avaliar`), com resumo do estabelecimento e serviço, classificação de 1 a 5 estrelas, comentário opcional multilinhas, anexo de foto pela câmera ou galeria e envio autenticado para a API de avaliações.
 
+A rota `/cliente/horarios` recebe os IDs do estabelecimento, serviço e profissional, consulta o funcionamento e os horários livres e cria o agendamento escolhido pela API. Tocar novamente no dia selecionado mantém o horário escolhido; a tela apresenta avisos de indisponibilidade, erro e confirmação.
+
 O profissional possui o **Perfil profissional**, adaptado do web: foto ou iniciais, edição de nome e sobrenome, função e estabelecimento, média de avaliações, serviços com preços e duração e comentários recebidos. A foto é escolhida pela câmera/galeria e removida com confirmação. Os serviços são apenas consultados; a edição pertence ao gestor. A tela usa a API autenticada, tem recarga ao voltar à aba ou puxar para baixo, trata falhas sem perder os dados já carregados e permite encerrar a sessão.
 
 O perfil ignora espaços nas pontas dos nomes ao gerar iniciais, usa o singular para uma avaliação e diferencia alertas de conexão, permissão, vínculo e falha do servidor.

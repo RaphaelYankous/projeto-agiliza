@@ -147,7 +147,7 @@ O problema pesa mais quando se olha o tamanho do setor. Segundo o Sebrae, o Bras
 | `RF-011` | O sistema deve permitir que o cliente busque e ordene estabelecimentos por proximidade via geolocalização ou endereço cadastrado (Web e Mobile). | Móvel | Média | `H38a` |
 | `RF-012` | O Gestor deve dispor de um painel de métricas analíticas com histórico de atendimentos, faturamento, fluxo de clientes, serviços mais procurados e profissionais de destaque. | API / Backend | Média | `H36a` |
 | `RF-013` | O sistema deve permitir que o cliente envie avaliações e comentários após a conclusão do serviço. | Web | Baixa | `H37a` |
-| `RF-014` | O sistema deve permitir que o cliente acumule pontos por meio dos serviços realizados no estabelecimento e, ao atingir a quantidade necessária, utilize seus pontos para trocar por serviços disponíveis, realizando a validação do saldo e registrando o resgate no histórico. | Móvel | Baixa | `H38a` |
+| `RF-014` | O sistema deve permitir que o cliente acumule pontos por estabelecimento e, ao atingir a quantidade necessária, utilize o saldo daquele local para resgatar serviços, validando os pontos e enviando o comprovante por e-mail ao cliente e ao estabelecimento. | Móvel | Baixa | `H38a` |
 
 ### Requisitos Não Funcionais (RNF)
 
@@ -626,7 +626,7 @@ Páginas principais:
 - Agenda do Profissional — visão do dia para quem trabalha no salão.
 - Avaliação Atendimento — permite avaliar o atendimento e deixar comentario.
 - Bloqueio / Folga — registrar ausências.
-- Perfil / Fidelidade — ver pontos e histórico.
+- Perfil / Fidelidade — consultar saldos por estabelecimento e iniciar resgates.
 - Perfil Profissional — ver e gerenciar dados da conta.
 - Painel do Gestor / Dados do Estabelecimento — alterar horários, endereço e dados da loja.
 
@@ -683,10 +683,10 @@ Páginas principais:
   Componentes visíveis: seletores De/Até, toggle “Dia inteiro”, campo para motivo, botão Salvar.  
   Ações principais: definir bloqueio e atualizar visual da agenda.
 
-- Tela 11 — Perfil / Fidelidade (RF-014)  
-  Objetivo: exibir saldo de pontos, progresso e opções de resgate.  
-  Componentes visíveis: cartão de pontos, barra de progresso, lista de recompensas.  
-  Ações principais: visualizar histórico e iniciar resgate.
+- Tela 11 — Perfil do cliente (RF-001)
+  Objetivo: exibir os dados e as configurações da conta do cliente.
+  Componentes visíveis: identificação do cliente, foto e opções de conta, sem cartão agregado de pontos ou barra de progresso.
+  Ações principais: acessar Meus dados e abrir a fidelidade por estabelecimento nas Telas 15 a 19.
 
 - Tela 12 — Perfil Profissional  
   Objetivo: mostrar informações do profissional, serviços e avaliações recebidas.  
@@ -772,7 +772,7 @@ Páginas principais:
 | 8 | Agenda do Profissional | Profissional | Visualização da agenda diária, com horários livres, atendimentos agendados e períodos bloqueados | `RF-007` |
 | 9 | Avaliação Pós-Atendimento | Cliente | Envio de avaliação após a conclusão do serviço, contendo nota, comentário e opção de foto | `RF-013` |
 | 10 | Bloqueio / Folga | Profissional | Cadastro de horários indisponíveis, períodos de folga e demais bloqueios na agenda | `RF-008` |
-| 11 | Perfil / Fidelidade | Cliente | Visualização dos dados do cliente, pontos de fidelidade e configurações da conta | `RF-014` |
+| 11 | Perfil do cliente | Cliente | Dados e configurações da conta; saldos e resgates por estabelecimento nas Telas 15 a 19 | `RF-001`, `RF-014` |
 | 12 | Perfil Profissional | Profissional | Consulta dos dados profissionais, serviços, avaliações, dados bancários, notificações e configurações da conta | — |
 | 13 | Painel do Gestor | Gestor | Resumo de atendimentos, faturamento e avaliações, com acesso às funcionalidades de gestão | `RF-002` |
 | 14 | Dados do Estabelecimento | Gestor | Gerenciamento do nome, endereço, telefone, horário e dias de funcionamento do estabelecimento | `RF-002` |
@@ -843,9 +843,9 @@ Páginas principais:
 <img width="1440" height="1024" alt="Folga" src="https://github.com/user-attachments/assets/7c23694e-34c7-4898-919e-70a1df791d9e" />
 
 
-### TELA 11 - PERFIL - FIDELIDADE (RF-014)
+### TELA 11 - PERFIL DO CLIENTE (RF-001)
 
-<img width="1440" height="1024" alt="Fidelidade" src="https://github.com/user-attachments/assets/198c74a2-a9e5-41ee-8af4-4a21e47c7857" />
+O perfil não mostra saldo agregado, meta de resgate ou histórico. Os saldos pertencem a cada estabelecimento; o fluxo de fidelidade está detalhado nas Telas 15 a 19.
 
 ### TELA 12 - PERFIL PROFISSIONAL 
 
@@ -926,7 +926,7 @@ O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **C
 | 6 | Confirmação de Agendamento | Cliente | Resumo do agendamento realizado | `RF-006` |
 | 7 | Meus Agendamentos | Cliente | Lista de agendamentos ativos/histórico e cancelamento | `RF-009`, `RF-010` |
 | 8 | Avaliação Pós-Atendimento | Cliente | Envio de nota e comentário | `RF-013` |
-| 9 | Perfil / Pontos de Fidelidade | Cliente | Saldo e resgate de pontos acumulados | `RF-014` |
+| 9 | Perfil do Cliente | Cliente | Dados e configurações da conta; fidelidade por estabelecimento nas Telas 15 a 20 | `RF-001`, `RF-014` |
 | 10 | Agenda do Profissional | Profissional | Visualização da agenda do dia em tempo real | `RF-007` |
 | 11 | Bloqueio de Agenda / Folga | Profissional | Registro de indisponibilidades e ausências | `RF-008` |
 | 12 | Perfil Profissional | Profissional | Avaliações recebidas e dados da conta | — |
@@ -954,11 +954,11 @@ O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **C
 - **Tela 2 – Home (Mapa/Listagem)**: logo abaixo da busca, uma faixa horizontal de *chips* de categoria (Todos/Cabelo/Unhas/Estética) permite pré-filtrar o mapa e a lista sem sair da tela — a categoria ativa fica destacada e é salva como preferência local (`AsyncStorage`/`SharedPreferences`); solicita a permissão nativa de localização (GPS) do dispositivo para centralizar o mapa nos estabelecimentos próximos (`RF-011`); o campo de busca abre o teclado padrão do sistema; a lista de destaques suporta o gesto de *pull-to-refresh*.
 - **Tela 3 – Busca e Filtros**: os filtros (serviço, avaliação, horário) abrem em uma *bottom sheet* nativa sobre a própria tela, sem navegar para uma tela nova; a faixa de preço usa um *slider* nativo de dois pontos; categorias aparecem como *chips* selecionáveis por toque, no mesmo padrão da faixa de categoria da Home.
 - **Tela 4 – Detalhe do Estabelecimento**: cabeçalho recolhível (*collapsing header*) ao rolar a tela para baixo; as abas internas "Serviços / Profissionais / Avaliações" respondem tanto a toque quanto a *swipe* horizontal, padrão nativo de `TabView`.
-- **Tela 5 – Horários Disponíveis**: seletor de data em carrossel horizontal com *scroll* nativo; a grade de horários aciona *haptic feedback* (vibração leve) ao selecionar um slot, confirmando o toque sem exigir que o usuário olhe para a tela.
+- **Tela 5 – Horários Disponíveis**: aberta em pilha a partir do detalhe do estabelecimento; recebe estabelecimento, serviço, duração, profissional e nomes pela rota `/cliente/horarios`. Consulta o funcionamento do local e os slots do profissional, apresenta os dias da semana, marca horários indisponíveis como desabilitados e mantém o botão de confirmação fixo na base (`GET /api/profissionais/{profissionalId}/horarios-disponiveis`, `POST /api/agendamentos`).
 - **Tela 6 – Confirmação de Agendamento**: abre como *bottom sheet modal* (desliza de baixo para cima), sem gesto de "voltar" disponível — único caminho é seguir adiante, reduzindo o risco de reenvio do mesmo agendamento (`RNF-005`).
 - **Tela 7 – Meus Agendamentos**: cada item usa o gesto nativo de lista com *swipe actions* (arrastar o card para revelar "Cancelar"), padrão comum em iOS/Android para ações destrutivas contextuais (`RF-009`, `RF-010`).
 - **Tela 8 – Avaliação Pós-Atendimento**: nota por toque em componente nativo de estrelas (*tap to rate*); campo de comentário abre teclado padrão com contador de caracteres (`RF-013`).
-- **Tela 9 – Perfil / Pontos de Fidelidade**: solicita permissão de notificações locais para avisos de pontos e promoções (`RF-014`); usa o *Share Sheet* nativo do sistema operacional para convidar amigos.
+- **Tela 9 – Perfil do Cliente**: mostra dados e configurações da conta, sem cartão agregado, barra de progresso ou histórico de resgates. Os saldos são consultados por estabelecimento nas Telas 15 a 20 (`RF-014`); usa o *Share Sheet* nativo do sistema operacional para convidar amigos.
 - **Tela 10 – Agenda do Profissional**: lista com *pull-to-refresh*; recebe atualizações em tempo real via notificação *push* nativa quando um agendamento é confirmado ou cancelado (`RF-007`).
 - **Tela 11 – Bloqueio de Agenda / Folga**: campos "De"/"Até" abrem o seletor nativo tipo *wheel picker* (iOS) / *time picker* (Android); a opção "Dia inteiro" usa um `Switch` (toggle) nativo (`RF-008`).
 - **Tela 12 – Perfil Profissional**: reaproveita os mesmos componentes nativos de autenticação/segurança da Tela 1 (reconfirmação biométrica) para alterações sensíveis de conta.
@@ -1028,9 +1028,7 @@ Retorna à navegação por tabs (aba "Agenda" ativa); ação "Cancelar" pensada 
 Transição em pilha a partir de "Meus Agendamentos" (voltar no cabeçalho); nota por toque num componente grande de estrelas — alvo de toque generoso, pensado para um único gesto — com o comentário e o botão Enviar avaliação mantidos abaixo, sempre alcançáveis com o polegar.
 
 9. Perfil / Fidelidade 
-<img width="220" height="486" alt="Tela 9 - Perfil/Fidelidade" src="img/09-perfil-fidelidade.png"> 
-
-Acessível pela tab "Perfil"; cartão de pontos com barra de progresso até o próximo resgate; lista de opções em linhas com chevron, padrão nativo de tela de configurações, cada linha já é um alvo de toque de altura confortável.
+O perfil acessível pela tab "Perfil" mostra dados e configurações da conta. Não há cartão agregado, barra de progresso nem histórico de resgates; os saldos e prêmios são consultados por estabelecimento nas Telas 15 a 20.
 
 10. Agenda do Profissional 
 <img width="220" height="486" alt="Tela 10 - Agenda do Profissional" src="img/10-agenda-do-profissional.png"> 

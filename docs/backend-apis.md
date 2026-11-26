@@ -259,7 +259,7 @@ erDiagram
 - **Localização do estabelecimento:** o endereço fica num campo de texto, e a latitude e a longitude ficam em colunas separadas. As coordenadas são o que permite ordenar os estabelecimentos por proximidade (RF-011).
 - **Fotos:** a foto de perfil fica no próprio banco (tipo blob), numa única coluna de `usuarios` usada pelos três perfis. A coluna não é lida nas consultas comuns (`select: false` na entidade), para que agenda, busca, listas e login não carreguem imagens: só a rota de foto, o perfil do profissional e a lista e o detalhe de profissionais do gestor pedem a foto explicitamente. A foto principal do estabelecimento segue o mesmo modelo, em `estabelecimentos.foto_perfil`. A galeria, que é uma lista, fica na tabela `estabelecimento_fotos`, com uma linha por foto: cada foto tem id próprio para ser removida e servida sozinha, a ordem vem de `created_at` e o limite de 10 é um `COUNT`. A busca e a Home não leem essa tabela.
 - **Prevenção de *double booking* (RNF-005):** o `data_hora_fim` (início + duração do serviço) permite à API verificar sobreposição de intervalos antes de gravar, respondendo `409 Conflict`. Agendamentos com status `cancelado` são ignorados nessa verificação, liberando o horário. O índice (`profissional_id`, `data_hora_inicio`) é comum, e não único, porque um índice único continuaria bloqueando o horário de um agendamento cancelado; ele só acelera a busca de conflitos.
-- **Fidelidade como saldo:** a tabela `cliente_estabelecimentos` guarda um saldo (`pontos`) por par cliente + estabelecimento. O crédito e o saldo estão implementados; o extrato de movimentos, incluindo histórico e resgate, permanece previsto.
+- **Fidelidade como saldo:** a tabela `cliente_estabelecimentos` guarda um saldo (`pontos`) por par cliente + estabelecimento. Crédito e resgate leem o saldo com bloqueio pessimista dentro da transação. O comprovante é devolvido na resposta e enviado por e-mail ao cliente e ao estabelecimento, sem tabela de movimentos ou histórico de resgates. Os testes usam banco simulado; a concorrência em banco real depende de um ambiente isolado.
 - **MongoDB:** logs, artefatos e as avaliações da coleção `avaliacoes` (RF-013) ficam no MongoDB (ver seção 5.2) e, por isso, não aparecem neste DER relacional.
 
 ## 2.2. Integracao e Infraestrutura Distribuida
@@ -371,7 +371,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `DELETE` | `/api/meu-perfil-profissional/foto` | Remoção da foto do profissional autenticado (volta às iniciais) | Sim | Vinícius Claret Nunes |
 | `GET` | `/api/meu-perfil-profissional/avaliacoes` | Avaliações recebidas e nota média do profissional autenticado | Sim | Vinícius Claret Nunes |
 | `GET` | `/api/meu-perfil-cliente` | Dados do perfil (nome, sobrenome e e-mail) do cliente autenticado | Sim | João Pedro Lopes  |
-| `GET` | `/api/meu-perfil-cliente/fidelidade` | Pontos de fidelidade e meta do próximo resgate do cliente autenticado | Sim | João Pedro Lopes |
+| `GET` | `/api/fidelidade/meus-pontos` | Saldos do cliente por estabelecimento, inclusive saldo zero | Sim | Leticia Beatriz da Silva |
+| `POST` | `/api/fidelidade/premios/{id}/resgatar` | Resgata um prêmio e devolve o comprovante com saldo restante | Sim | Leticia Beatriz da Silva |
 | `GET` | `/api/usuarios/me/foto` | Foto de perfil do usuário autenticado, de qualquer perfil | Sim | Pedro Dias |
 | `GET` | `/api/notificacoes` | Lista as notificações do usuário autenticado, de qualquer perfil | Sim | Leticia Beatriz da Silva |
 | `PATCH` | `/api/notificacoes/{id}/lida` | Marca uma notificação do usuário autenticado como lida | Sim | Leticia Beatriz da Silva |
@@ -2185,7 +2186,7 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
 <details>
 <summary><b>3.2.10. Perfil do cliente e pontos de fidelidade</b></summary>
  
-> **Implementação real:** controller em [`src/backend/agiliza-api/src/perfil-cliente/perfil-cliente.controller.ts`](../src/backend/agiliza-api/src/perfil-cliente/perfil-cliente.controller.ts). Os dados do perfil e o saldo de pontos ficam no **MySQL** (TypeORM); o saldo é guardado por cliente e por estabelecimento na tabela `cliente_estabelecimentos`. O prefixo global da API é `api`, então as rotas começam em `/api/...`.
+> **Implementação real:** os dados cadastrais do perfil ficam no controller [`src/backend/agiliza-api/src/perfil-cliente/perfil-cliente.controller.ts`](../src/backend/agiliza-api/src/perfil-cliente/perfil-cliente.controller.ts); os pontos e resgates ficam em [`src/backend/agiliza-api/src/fidelidade/fidelidade-cliente.controller.ts`](../src/backend/agiliza-api/src/fidelidade/fidelidade-cliente.controller.ts). O saldo é guardado por cliente e estabelecimento na tabela `cliente_estabelecimentos`. O prefixo global da API é `api`, então as rotas começam em `/api/...`.
 >
 > **Autorização:** estes endpoints usam `@Roles(Role.CLIENTE)`. Um profissional ou gestor autenticado recebe `403 Forbidden`; sem token válido, a resposta é `401 Unauthorized`.
 >
@@ -2214,29 +2215,41 @@ Endpoint: `/api/profissionais/{profissionalId}/horarios-disponiveis` (Cálculo d
   }
 ```
  
-#### Endpoint: `/api/meu-perfil-cliente/fidelidade` (Pontos de fidelidade)
+#### Endpoint: `/api/fidelidade/meus-pontos` (Saldos por estabelecimento)
 - **Método**: `GET`
 - **Autenticação**: Sim (perfil `cliente`)
-- **Resposta Sucesso (`200 OK`)**:
+- **Resposta Sucesso (`200 OK`)**: lista dos estabelecimentos vinculados ao cliente em `cliente_estabelecimentos`, ordenada pelo nome. A foto é uma URL `data:` ou `null`; vínculos com saldo zero também aparecem. Sem vínculos, retorna `[]`.
+```json
+  [
+    {
+      "id": "estabelecimento-1",
+      "nome": "Barbearia Central",
+      "foto": null,
+      "fidelidade": true,
+      "pontos": 320
+    }
+  ]
+```
+- **Erro (`404 Not Found` - usuário sem vínculo de cliente)**: `"Cliente não encontrado."`.
+
+#### Endpoint: `/api/fidelidade/premios/{id}/resgatar` (Resgate de prêmio)
+- **Método**: `POST`
+- **Autenticação**: Sim (perfil `cliente`)
+- **Resposta Sucesso (`201 Created`)**: comprovante devolvido na resposta para continuar disponível mesmo se o envio de e-mail falhar.
 ```json
   {
-    "pontos": 320,
-    "meta": 400
+    "estabelecimento": { "id": "estabelecimento-1", "nome": "Barbearia Central" },
+    "servico": { "id": "servico-1", "nome": "Corte" },
+    "desconto": 50,
+    "pontosGastos": 200,
+    "dataHora": "2026-11-22T22:00:00.000Z",
+    "saldoRestante": 120
   }
 ```
-  - `pontos`: soma do saldo do cliente em **todos** os estabelecimentos. Os pontos são creditados na rotina agendada do fim do dia (à meia-noite em Brasília) para os agendamentos concluídos dos dias anteriores, desde que o serviço tenha `pontoFidelidade` maior que zero e o estabelecimento esteja com a fidelidade ativa no momento do processamento.
-  - `meta`: pontos necessários para o próximo resgate. Hoje é um valor **fixo** (`400`), definido na constante `META_RESGATE_PONTOS`, em `src/fidelidade/fidelidade.constants.ts`, até a regra de resgate ser definida.
-  - O quanto falta para o resgate (`meta - pontos`) é calculado pela interface.
-  - Cliente sem pontos recebe `{ "pontos": 0, "meta": 400 }` (`200 OK`).
-  - Ainda não existe resgate: o saldo apenas acumula.
-- **Erro (`404 Not Found` - usuário sem vínculo de cliente)**:
-```json
-  {
-    "statusCode": 404,
-    "message": "Cliente não encontrado.",
-    "error": "Not Found"
-  }
-```
+- O resgate confere se o estabelecimento participa do programa e, em uma transação, bloqueia a linha do saldo com `pessimistic_write`, valida os pontos e os desconta. Os e-mails do comprovante são enviados após o commit: o cliente recebe os dados do resgate e o gestor recebe uma cópia com nome e e-mail do cliente. O comprovante orienta: **"Apresente este comprovante no balcão."**
+- **Erro (`404 Not Found`)**: cliente sem vínculo ou prêmio inexistente.
+- **Erro (`409 Conflict`)**: fidelidade desligada ou saldo insuficiente.
+- Falhas no envio de qualquer e-mail são registradas no log e não desfazem o resgate. Não existe tabela de resgates, histórico, código ou marcação de prêmio utilizado.
  
 </details>
 
@@ -2509,8 +2522,8 @@ A cobertura unitária medida sobre services, guards, política de acesso e valid
 | Notificações no aplicativo | Unitário + contrato HTTP | Três notificações (cliente, profissional e gestor) ao criar e ao cancelar, nada criado sem agendamento ou estabelecimento, lista das 50 mais recentes só do usuário do token, marcar como lida só a própria (404 para a de outro), 401 | ✔️ Unitários e HTTP entregues |
 | Foto do usuário | Unitário + contrato HTTP | Foto do usuário do token para os três perfis, foto nula, 401, leitura só da coluna de foto e das fotos da lista de profissionais numa só consulta, foto fora da resposta de `GET /usuarios` | ✔️ Unitários e HTTP entregues; integração com banco pendente |
 | Galeria do estabelecimento | Unitário + contrato HTTP | Lista em ordem de envio sem ler o arquivo, imagem pública com cache imutável, envio de várias fotos numa transação com trava, recusa do envio inteiro por arquivo inválido, tamanho ou limite de 10 (inclusive 11 arquivos numa requisição), 403 para outro perfil ou gestor, 404 da foto de outro estabelecimento e remoção | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Perfil do cliente | Unitário + contrato HTTP | Consulta do perfil sem dados sensíveis (apenas nome, sobrenome e e-mail), pontos de fidelidade somados pelo cliente do token com a meta de resgate, saldo zero, titular resolvido pelo token com id enviado na requisição ignorado, 401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
-| Fidelidade | Unitário + fluxo HTTP de agendamentos e do perfil do cliente | Primeiro crédito, incremento e consulta do saldo no service, soma do total de pontos do cliente (com e sem saldo), pontos inválidos, programa ativo/desativado, serviço sem pontos, repetição sem duplicidade, controle de commit/rollback com mocks | ✔️ Unitários e fluxo HTTP de crédito e de consulta aprovados; integração com banco pendente |
+| Perfil do cliente | Unitário + contrato HTTP | Consulta do perfil sem dados sensíveis (apenas nome, sobrenome e e-mail), titular resolvido pelo token com id enviado na requisição ignorado, 401/403/404 | ✔️ Unitários e HTTP entregues; integração com banco pendente |
+| Fidelidade | Unitário + contrato HTTP | Saldo por estabelecimento, saldo zero e lista vazia, role cliente, lock pessimista no resgate, saldo insuficiente, programa desligado, prêmio inexistente, comprovantes para cliente e gestor e falha de e-mail sem rollback | ✔️ Unitários e HTTP entregues; concorrência em banco real pendente |
 
 Os testes seguem o contrato atualmente implementado. A persistência simulada verifica as chamadas e a ordem das operações transacionais, mas não comprova rollback, constraints ou concorrência em bancos reais.
 

@@ -38,6 +38,8 @@ export class FidelidadeService {
 
     const relation = await manager.findOne(ClienteEstabelecimento, {
       where: { clienteId, estabelecimentoId },
+      lock: { mode: 'pessimistic_write' },
+      loadEagerRelations: false,
     });
 
     if (relation) {
@@ -64,9 +66,4 @@ export class FidelidadeService {
     });
   }
 
-  // Soma os pontos do cliente em todos os estabelecimentos.
-  async totalDePontos(clienteId: string): Promise<number> {
-    const total = await this.clienteEstabelecimentoRepository.sum('pontos', { clienteId });
-    return total ?? 0;
-  }
 }
