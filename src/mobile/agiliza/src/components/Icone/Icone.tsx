@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  Camera,
   ChevronRight,
   CalendarX,
   Check,
@@ -56,6 +57,7 @@ const ICONES = {
   loja: Store,
   imagem: Image,
   telefone: Phone,
+  camera: Camera,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES
