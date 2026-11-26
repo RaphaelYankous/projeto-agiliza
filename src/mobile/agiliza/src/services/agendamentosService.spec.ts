@@ -6,6 +6,9 @@ import {
   STATUS_AGENDAMENTO,
   cancelarAgendamento,
   buscarResumoMensal,
+  buscarFuncionamentoEstabelecimento,
+  criarAgendamento,
+  listarHorariosDisponiveis,
   listarMeusAgendamentos,
   podeCancelar,
   type AgendamentoDoCliente,
@@ -27,6 +30,35 @@ const AGENDAMENTO: AgendamentoDoCliente = {
 describe('agendamentosService', () => {
   afterEach(() => {
     api.defaults.adapter = adapterOriginal
+  })
+
+  it('carrega o funcionamento do estabelecimento informado', async () => {
+    const funcionamento = { nome: 'Barbearia Central', horarioAbertura: '09:00:00', horarioFechamento: '18:00:00' }
+    const adapter = respondendo(200, funcionamento)
+    api.defaults.adapter = adapter
+
+    await expect(buscarFuncionamentoEstabelecimento('est 1')).resolves.toEqual(funcionamento)
+    expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos/est%201')
+  })
+
+  it('consulta horários por profissional, serviço e data', async () => {
+    const adapter = respondendo(200, ['09:00:00', '09:30'])
+    api.defaults.adapter = adapter
+
+    await expect(listarHorariosDisponiveis('prof-1', 'serv-1', '2026-11-23')).resolves.toEqual(['09:00', '09:30'])
+    expect(adapter.mock.calls[0][0].url).toBe('/profissionais/prof-1/horarios-disponiveis')
+    expect(adapter.mock.calls[0][0].params).toEqual({ data: '2026-11-23', servicoId: 'serv-1' })
+  })
+
+  it('cria agendamento com o horário selecionado', async () => {
+    const adapter = respondendo(201)
+    api.defaults.adapter = adapter
+    const dados = { profissionalId: 'prof-1', servicoId: 'serv-1', dataHoraInicio: '2026-11-23T09:30:00' }
+
+    await expect(criarAgendamento(dados)).resolves.toBeUndefined()
+    expect(adapter.mock.calls[0][0].url).toBe('/agendamentos')
+    expect(adapter.mock.calls[0][0].method).toBe('post')
+    expect(JSON.parse(adapter.mock.calls[0][0].data)).toEqual(dados)
   })
 
   it('lista os agendamentos do cliente autenticado', async () => {

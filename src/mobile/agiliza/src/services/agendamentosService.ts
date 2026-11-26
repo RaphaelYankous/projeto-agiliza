@@ -1,6 +1,41 @@
 import { isAxiosError } from 'axios'
 import { api } from './api'
 
+export type FuncionamentoEstabelecimento = {
+  nome: string
+  horarioAbertura: string
+  horarioFechamento: string
+}
+
+export type NovoAgendamento = {
+  profissionalId: string
+  servicoId: string
+  dataHoraInicio: string
+}
+
+export async function buscarFuncionamentoEstabelecimento(estabelecimentoId: string): Promise<FuncionamentoEstabelecimento> {
+  const { data } = await api.get<FuncionamentoEstabelecimento>(
+    `/estabelecimentos/${encodeURIComponent(estabelecimentoId)}`,
+  )
+  return data
+}
+
+export async function listarHorariosDisponiveis(
+  profissionalId: string,
+  servicoId: string,
+  data: string,
+): Promise<string[]> {
+  const { data: horarios } = await api.get<string[]>(
+    `/profissionais/${encodeURIComponent(profissionalId)}/horarios-disponiveis`,
+    { params: { data, servicoId } },
+  )
+  return horarios.map((horario) => horario.slice(0, 5))
+}
+
+export async function criarAgendamento(dados: NovoAgendamento): Promise<void> {
+  await api.post('/agendamentos', dados)
+}
+
 // Mesmos valores do enum StatusAgendamento do backend
 export const STATUS_AGENDAMENTO = {
   PENDENTE: 0,

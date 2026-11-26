@@ -3,9 +3,7 @@ import { Link } from 'react-router'
 import { Icone } from '../../components/Icone'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import {
-  consultarFidelidade,
   consultarPerfil,
-  type Fidelidade,
   type PerfilCliente as DadosPerfil,
 } from '../../services/perfilClienteService'
 import styles from './PerfilCliente.module.css'
@@ -20,11 +18,8 @@ const OPCOES_SEM_LINK = [
 export function PerfilCliente() {
   const { foto } = useFotoPerfil()
   const [perfil, setPerfil] = useState<DadosPerfil | null>(null)
-  const [fidelidade, setFidelidade] = useState<Fidelidade | null>(null)
   const [carregando, setCarregando] = useState(true)
-  const [carregandoFidelidade, setCarregandoFidelidade] = useState(true)
   const [erro, setErro] = useState(false)
-  const [erroFidelidade, setErroFidelidade] = useState(false)
 
   useEffect(() => {
     let cancelado = false
@@ -40,26 +35,10 @@ export function PerfilCliente() {
         if (!cancelado) setCarregando(false)
       })
 
-    consultarFidelidade()
-      .then((dados) => {
-        if (!cancelado) setFidelidade(dados)
-      })
-      .catch(() => {
-        if (!cancelado) setErroFidelidade(true)
-      })
-      .finally(() => {
-        if (!cancelado) setCarregandoFidelidade(false)
-      })
-
     return () => {
       cancelado = true
     }
   }, [])
-
-  const pontos = fidelidade?.pontos ?? 0
-  const meta = fidelidade?.meta ?? null
-  const faltam = meta === null ? null : Math.max(meta - pontos, 0)
-  const percentual = meta ? Math.min((pontos / meta) * 100, 100) : 0
 
   return (
     <section className={styles.perfil}>
@@ -95,51 +74,6 @@ export function PerfilCliente() {
           </div>
         </div>
       )}
-
-      <section className={styles.fidelidade} aria-labelledby="titulo-fidelidade">
-        <div className={styles.fidelidadeTopo}>
-          <h2 id="titulo-fidelidade" className={styles.fidelidadeRotulo}>
-            Pontos de fidelidade
-          </h2>
-          {faltam !== null && (
-            <p className={styles.fidelidadeFaltam}>
-              {faltam === 0
-                ? 'Você já pode resgatar seus pontos'
-                : `Faltam ${faltam.toLocaleString('pt-BR')} pts para o próximo resgate`}
-            </p>
-          )}
-        </div>
-
-        {carregandoFidelidade && (
-          <p role="status" className={styles.fidelidadeAviso}>
-            Carregando pontos...
-          </p>
-        )}
-
-        {erroFidelidade && (
-          <p role="alert" className={styles.fidelidadeAviso}>
-            Não foi possível carregar seus pontos.
-          </p>
-        )}
-
-        {fidelidade && (
-          <>
-            <p className={styles.pontos}>{pontos.toLocaleString('pt-BR')} pts</p>
-            {meta !== null && (
-              <div
-                className={styles.trilha}
-                role="progressbar"
-                aria-label="Progresso para o próximo resgate"
-                aria-valuemin={0}
-                aria-valuemax={meta}
-                aria-valuenow={Math.min(pontos, meta)}
-              >
-                <div className={styles.progresso} style={{ width: `${percentual}%` }} />
-              </div>
-            )}
-          </>
-        )}
-      </section>
 
       <section className={styles.conta} aria-labelledby="titulo-conta">
         <h2 id="titulo-conta" className={styles.contaTitulo}>

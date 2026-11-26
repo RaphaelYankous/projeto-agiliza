@@ -3,9 +3,13 @@ import {
   montarEmailAgendamentoCanceladoPeloEstabelecimento,
   montarEmailAgendamentoConcluido,
   montarEmailAgendamentoCriado,
+  montarEmailComprovanteResgate,
+  montarEmailComprovanteResgateGestor,
   type DadosEmailAgendamento,
   type DadosEmailAgendamentoCanceladoPeloEstabelecimento,
   type DadosEmailAgendamentoConcluido,
+  type DadosEmailComprovanteResgate,
+  type DadosEmailComprovanteResgateGestor,
 } from './email.templates.js';
 
 // 13:00 UTC = 10:00 em Brasília, qualquer que seja o fuso da máquina.
@@ -25,6 +29,17 @@ const dadosConcluido: DadosEmailAgendamentoConcluido = {
   estabelecimentoNome: 'Barbearia Central',
   dataHoraInicio: new Date('2030-10-21T13:00:00Z'),
   linkAvaliacao: 'http://localhost:5173/cliente/agendamentos/agend-1/avaliar',
+};
+
+const dadosResgate: DadosEmailComprovanteResgate = {
+  destinatarioEmail: 'ana@exemplo.com',
+  destinatarioNome: 'Ana',
+  estabelecimentoNome: 'Barbearia Central',
+  servicoNome: 'Corte Degradê',
+  desconto: 50,
+  pontosGastos: 200,
+  dataHora: new Date('2030-10-21T13:00:00Z'),
+  saldoRestante: 25,
 };
 
 describe('email.templates', () => {
@@ -114,5 +129,34 @@ describe('email.templates', () => {
     expect(email.texto).toContain(dadosConcluido.linkAvaliacao);
     expect(email.texto).not.toContain('pontos de fidelidade');
     expect(email.html).not.toContain('pontos de fidelidade');
+  });
+
+  it('monta o comprovante de resgate com todos os dados e a instrução para apresentar no balcão', () => {
+    const email = montarEmailComprovanteResgate(dadosResgate);
+
+    expect(email.assunto).toBe('Comprovante de resgate de fidelidade - Agiliza');
+    expect(email.texto).toContain('Barbearia Central');
+    expect(email.texto).toContain('Corte Degradê');
+    expect(email.texto).toContain('Desconto: 50%');
+    expect(email.texto).toContain('Pontos gastos: 200');
+    expect(email.texto).toContain('Saldo restante: 25 pontos');
+    expect(email.texto).toContain('Apresente este comprovante no balcão.');
+    expect(email.html).toContain('<strong>Desconto:</strong> 50%');
+  });
+
+  it('inclui nome e e-mail do cliente na cópia do comprovante para o gestor', () => {
+    const dadosGestor: DadosEmailComprovanteResgateGestor = {
+      ...dadosResgate,
+      destinatarioEmail: 'gestor@exemplo.com',
+      destinatarioNome: 'Carlos Gestor',
+      clienteNome: '<Ana>',
+      clienteEmail: 'ana@exemplo.com',
+    };
+    const email = montarEmailComprovanteResgateGestor(dadosGestor);
+
+    expect(email.assunto).toBe('Resgate de fidelidade realizado - Agiliza');
+    expect(email.texto).toContain('Cliente: <Ana>');
+    expect(email.texto).toContain('E-mail do cliente: ana@exemplo.com');
+    expect(email.html).toContain('&lt;Ana&gt;');
   });
 });
