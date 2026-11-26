@@ -6,7 +6,6 @@ import { ClienteEstabelecimento } from './entities/cliente-estabelecimento.entit
 function createService(existing?: ClienteEstabelecimento) {
   const repository = {
     findOne: vi.fn(),
-    sum: vi.fn(),
   };
   const manager = {
     findOne: vi.fn().mockResolvedValue(existing),
@@ -67,6 +66,8 @@ describe('FidelidadeService', () => {
     });
     expect(manager.findOne).toHaveBeenCalledWith(ClienteEstabelecimento, {
       where: { clienteId: 'cliente-1', estabelecimentoId: 'salao-1' },
+      lock: { mode: 'pessimistic_write' },
+      loadEagerRelations: false,
     });
     expect(manager.save).toHaveBeenCalledWith(ClienteEstabelecimento, {
       clienteId: 'cliente-1',
@@ -158,27 +159,4 @@ describe('FidelidadeService', () => {
     ).rejects.toBe(erro);
   });
 
-  it('soma os pontos do cliente em todos os estabelecimentos', async () => {
-    const { service, repository, dataSource } = createService();
-    repository.sum.mockResolvedValueOnce(320);
-
-    await expect(service.totalDePontos('cliente-1')).resolves.toBe(320);
-    expect(repository.sum).toHaveBeenCalledWith('pontos', { clienteId: 'cliente-1' });
-    expect(dataSource.transaction).not.toHaveBeenCalled();
-  });
-
-  it('retorna zero quando o cliente não tem saldo em nenhum estabelecimento', async () => {
-    const { service, repository } = createService();
-    repository.sum.mockResolvedValueOnce(null);
-
-    await expect(service.totalDePontos('cliente-1')).resolves.toBe(0);
-  });
-
-  it('propaga erro ao somar os pontos', async () => {
-    const { service, repository } = createService();
-    const erro = new Error('Falha na soma');
-    repository.sum.mockRejectedValueOnce(erro);
-
-    await expect(service.totalDePontos('cliente-1')).rejects.toBe(erro);
-  });
 });

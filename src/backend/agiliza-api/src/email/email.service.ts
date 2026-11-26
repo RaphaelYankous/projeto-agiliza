@@ -5,11 +5,15 @@ import {
   montarEmailAgendamentoCanceladoPeloEstabelecimento,
   montarEmailAgendamentoConcluido,
   montarEmailAgendamentoCriado,
+  montarEmailComprovanteResgate,
+  montarEmailComprovanteResgateGestor,
   montarEmailRecuperacaoSenha,
   type ConteudoEmail,
   type DadosEmailAgendamento,
   type DadosEmailAgendamentoCanceladoPeloEstabelecimento,
   type DadosEmailAgendamentoConcluido,
+  type DadosEmailComprovanteResgate,
+  type DadosEmailComprovanteResgateGestor,
   type DadosEmailRecuperacaoSenha,
 } from './email.templates.js';
 
@@ -50,6 +54,18 @@ export class EmailService {
 
   enviarRecuperacaoSenha(dados: DadosEmailRecuperacaoSenha): Promise<boolean> {
     return this.enviar(dados.destinatarioEmail, dados.destinatarioNome, montarEmailRecuperacaoSenha(dados));
+  }
+
+  enviarComprovanteResgate(dados: DadosEmailComprovanteResgate): Promise<boolean> {
+    return this.enviar(dados.destinatarioEmail, dados.destinatarioNome, montarEmailComprovanteResgate(dados));
+  }
+
+  enviarComprovanteResgateGestor(dados: DadosEmailComprovanteResgateGestor): Promise<boolean> {
+    return this.enviar(
+      dados.destinatarioEmail,
+      dados.destinatarioNome,
+      montarEmailComprovanteResgateGestor(dados),
+    );
   }
 
   private async enviar(

@@ -44,6 +44,12 @@ O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funciona
 
 Os testes usam Jest (com o preset `jest-expo`) e React Native Testing Library. A API é simulada com `jest.mock`, então não é preciso subir o backend. Cada teste fica ao lado do arquivo testado, com o sufixo `.spec.tsx`. Arquivos de teste nunca ficam em `src/app/`, porque o Expo Router trata todo arquivo dessa pasta como tela.
 
+## Escolha de horário
+
+A rota `/cliente/horarios` mostra o funcionamento do estabelecimento, os dias da semana, os horários livres e indisponíveis do profissional para o serviço selecionado. Recebe `estabelecimentoId`, `profissionalId`, `servicoId`, `servicoNome`, `profissionalNome` e, opcionalmente, `duracao` como parâmetros de rota. Usa `GET /api/estabelecimentos/{id}`, `GET /api/profissionais/{profissionalId}/horarios-disponiveis?data={data}&servicoId={servicoId}` e `POST /api/agendamentos` para reservar o horário confirmado. O botão de confirmação permanece fixo na base e fica desabilitado até a escolha de um slot disponível.
+
+Tocar novamente no dia selecionado mantém os horários carregados e a escolha atual. A tela avisa quando não há horários disponíveis, mostra o motivo de uma recusa da API e confirma a reserva no rodapé, tanto no celular quanto no navegador.
+
 ## Estrutura
 
 ```text

@@ -76,6 +76,7 @@ async function abrir() {
       'gestor/(tabs)/servicos': Aba,
       'gestor/(tabs)/fidelidade': Aba,
       'gestor/(tabs)/perfil': Aba,
+      'gestor/fotos': () => <Text>Galeria do estabelecimento</Text>,
       'gestor/profissionais/index': () => <Text>Lista de profissionais</Text>,
     },
     { initialUrl: '/gestor/painel' },
@@ -184,7 +185,16 @@ describe('PainelGestor', () => {
       const atalhos = screen
         .getAllByRole('button', { name: /^(Dados do estabelecimento|Fotos do estabelecimento|Profissionais)/ })
         .map((botao) => botao.props.accessibilityLabel)
-      expect(atalhos).toEqual(['Dados do estabelecimento, Em breve', 'Fotos do estabelecimento, Em breve', 'Profissionais'])
+      expect(atalhos).toEqual(['Dados do estabelecimento, Em breve', 'Fotos do estabelecimento', 'Profissionais'])
+    })
+
+    it('abre as fotos do estabelecimento pelo atalho', async () => {
+      const rotas = await abrir()
+
+      await fireEvent.press(await screen.findByRole('button', { name: 'Fotos do estabelecimento' }))
+
+      expect(await screen.findByText('Galeria do estabelecimento')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/fotos')
     })
 
     it('abre a lista de profissionais pelo atalho', async () => {
@@ -196,26 +206,23 @@ describe('PainelGestor', () => {
       expect(rotas.getPathname()).toBe('/gestor/profissionais')
     })
 
-    it.each([/^Dados do estabelecimento/, /^Fotos do estabelecimento/])(
-      'deixa o atalho %s desabilitado, com "Em breve" e sem efeito ao toque',
-      async (nome) => {
-        const rotas = await abrir()
-        await screen.findByRole('header', { name: 'Gestão' })
+    it('deixa o atalho de Dados do estabelecimento desabilitado, com "Em breve" e sem efeito ao toque', async () => {
+      const rotas = await abrir()
+      await screen.findByRole('header', { name: 'Gestão' })
 
-        const atalho = botaoGestao(nome)
-        expect(within(atalho).getByText('Em breve')).toBeOnTheScreen()
-        await fireEvent.press(atalho)
+      const atalho = botaoGestao(/^Dados do estabelecimento/)
+      expect(within(atalho).getByText('Em breve')).toBeOnTheScreen()
+      await fireEvent.press(atalho)
 
-        expect(rotas.getPathname()).toBe('/gestor/painel')
-      },
-    )
+      expect(rotas.getPathname()).toBe('/gestor/painel')
+    })
 
-    it('anuncia os atalhos que ainda não existem como desabilitados', async () => {
+    it('anuncia os atalhos conforme a disponibilidade', async () => {
       await abrir()
       await screen.findByRole('header', { name: 'Gestão' })
 
       expect(botaoGestao(/^Dados do estabelecimento/)).toBeDisabled()
-      expect(botaoGestao(/^Fotos do estabelecimento/)).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Fotos do estabelecimento' })).toBeEnabled()
       expect(screen.getByRole('button', { name: 'Profissionais' })).toBeEnabled()
     })
   })

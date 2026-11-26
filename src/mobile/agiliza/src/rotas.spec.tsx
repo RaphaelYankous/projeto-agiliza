@@ -9,6 +9,7 @@ import { listarMinhasAvaliacoes } from '@/services/avaliacoesService'
 import { cadastrarUsuario } from '@/services/cadastroService'
 import { listarDisponibilidades, listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
+import { listarFotosGaleria } from '@/services/galeriaService'
 import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { buscarProfissional, listarProfissionais } from '@/services/profissionaisService'
@@ -42,6 +43,11 @@ jest.mock('@/services/estabelecimentoService', () => ({
   buscarMeuEstabelecimento: jest.fn(),
   listarServicos: jest.fn(),
 }))
+
+jest.mock('@/services/galeriaService', () => {
+  const real = jest.requireActual('@/services/galeriaService')
+  return { ...real, listarFotosGaleria: jest.fn() }
+})
 
 jest.mock('@/services/premiosService', () => ({
   listarPremios: jest.fn(),
@@ -152,6 +158,7 @@ describe('rotas', () => {
     buscarEstabelecimentoMock.mockReset()
     buscarEstabelecimentoMock.mockResolvedValue({ id: 'est-1', fidelidade: true })
     jest.mocked(listarServicos).mockClear().mockResolvedValue([])
+    jest.mocked(listarFotosGaleria).mockClear().mockResolvedValue([])
     jest.mocked(listarServicosDoCatalogo).mockClear().mockResolvedValue([])
     jest.mocked(listarPremios).mockResolvedValue([])
     jest.mocked(listarProfissionais).mockClear().mockResolvedValue([])
@@ -323,6 +330,40 @@ describe('rotas', () => {
 
     expect(rotas.getPathname()).toBe('/cliente/perfil')
     expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('abre as fotos do estabelecimento em pilha pelo atalho do Painel e volta ao Painel', async () => {
+    tokenGuardado = tokenDoPerfil('gestor')
+    const rotas = await abrirApp()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Fotos do estabelecimento' }))
+
+    expect(await screen.findByText('Nenhuma foto na galeria')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/gestor/fotos')
+    expect(screen.queryByLabelText(/^Painel, tab, /)).not.toBeOnTheScreen()
+    expect(testRouter.canGoBack()).toBe(true)
+
+    await act(async () => testRouter.back())
+
+    expect(await screen.findByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/gestor/painel')
+  })
+
+  it.each(['cliente', 'profissional'])('não abre as fotos do estabelecimento para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/gestor/fotos')
+
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
+    expect(screen.queryByText('Nenhuma foto na galeria')).not.toBeOnTheScreen()
+    expect(listarFotosGaleria).not.toHaveBeenCalled()
+  })
+
+  it('não abre as fotos do estabelecimento sem login', async () => {
+    const rotas = await abrirApp('/gestor/fotos')
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(listarFotosGaleria).not.toHaveBeenCalled()
   })
 
   it('abre a lista de profissionais em pilha pelo atalho do Painel e volta ao Painel', async () => {

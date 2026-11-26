@@ -19,9 +19,4 @@ export class PerfilClienteController {
     return this.service.consultar(user.sub);
   }
 
-  @Get('fidelidade')
-  @ApiOperation({ summary: 'Obtém os pontos de fidelidade do cliente autenticado' })
-  fidelidade(@CurrentUser() user: JwtPayload) {
-    return this.service.consultarFidelidade(user.sub);
-  }
 }
