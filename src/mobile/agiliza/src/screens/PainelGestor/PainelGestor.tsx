@@ -132,7 +132,7 @@ function Gestao() {
         Gestão
       </Text>
       <ItemAtalho icone="loja" rotulo="Dados do estabelecimento" desabilitado etiqueta={EM_BREVE} />
-      <ItemAtalho icone="imagem" rotulo="Fotos do estabelecimento" desabilitado etiqueta={EM_BREVE} />
+      <ItemAtalho icone="imagem" rotulo="Fotos do estabelecimento" onPress={() => router.push('/gestor/fotos')} />
       <ItemAtalho icone="pessoas" rotulo="Profissionais" onPress={() => router.push('/gestor/profissionais')} />
     </View>
   )

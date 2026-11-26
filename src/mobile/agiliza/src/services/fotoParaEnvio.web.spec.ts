@@ -19,4 +19,13 @@ describe('fotoParaEnvio no navegador', () => {
     expect(arquivo.type).toBe('image/jpeg')
     await expect(arquivo.text()).resolves.toBe('imagem')
   })
+
+  it('usa o nome informado no arquivo criado', async () => {
+    const conteudo = new Blob(['imagem'], { type: 'image/jpeg' })
+    globalThis.fetch = jest.fn().mockResolvedValue({ blob: () => Promise.resolve(conteudo) })
+
+    const arquivo = await fotoParaEnvio({ uri: 'blob:http://localhost:8081/foto' }, 'foto-3.jpg')
+
+    expect(arquivo.name).toBe('foto-3.jpg')
+  })
 })

@@ -8,4 +8,12 @@ describe('fotoParaEnvio no aparelho', () => {
       type: 'image/jpeg',
     })
   })
+
+  it('usa o nome informado quando passado', async () => {
+    await expect(fotoParaEnvio({ uri: 'file:///ajustada.jpg' }, 'foto-2.jpg')).resolves.toEqual({
+      uri: 'file:///ajustada.jpg',
+      name: 'foto-2.jpg',
+      type: 'image/jpeg',
+    })
+  })
 })
