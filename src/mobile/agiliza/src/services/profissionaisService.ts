@@ -53,6 +53,11 @@ export async function listarProfissionais(estabelecimentoId: string): Promise<Pr
   return data
 }
 
+export async function listarProfissionaisPublicos(estabelecimentoId: string): Promise<ProfissionalDaLista[]> {
+  const { data } = await api.get<ProfissionalDaLista[]>(`/estabelecimentos/${estabelecimentoId}/profissionais/publicos`)
+  return data
+}
+
 export async function buscarProfissional(estabelecimentoId: string, id: string): Promise<ProfissionalDetalhe> {
   try {
     const { data } = await api.get<ProfissionalDetalhe>(`/estabelecimentos/${estabelecimentoId}/profissionais/${id}`)
