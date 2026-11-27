@@ -36,4 +36,37 @@ describe('ListaOpcoes', () => {
 
     expect(screen.getByText('Escolha um serviço.')).toBeOnTheScreen()
   })
+
+  it('mostra a imagem da opção quando ela tem foto', async () => {
+    await render(
+      <ListaOpcoes
+        rotulo="Profissional"
+        opcoes={[{ valor: 'prof-1', rotulo: 'Ana Silva', imagem: 'https://cdn.agiliza.dev/ana.jpg' }]}
+        aoAlterar={jest.fn()}
+      />,
+    )
+
+    expect(screen.getByTestId('foto-opcao-prof-1')).toBeOnTheScreen()
+    expect(screen.getByRole('radio', { name: 'Ana Silva' })).toBeOnTheScreen()
+  })
+
+  it('mostra o ícone de pessoa quando a opção não tem foto', async () => {
+    await render(
+      <ListaOpcoes
+        rotulo="Profissional"
+        opcoes={[{ valor: 'prof-1', rotulo: 'Ana Silva', imagem: null }]}
+        aoAlterar={jest.fn()}
+      />,
+    )
+
+    expect(screen.getByTestId('opcao-sem-foto-prof-1')).toBeOnTheScreen()
+    expect(screen.queryByTestId('foto-opcao-prof-1')).not.toBeOnTheScreen()
+  })
+
+  it('não reserva espaço de imagem nas opções que não têm a propriedade', async () => {
+    await render(<ListaOpcoes rotulo="Serviço" opcoes={OPCOES} aoAlterar={jest.fn()} />)
+
+    expect(screen.queryByTestId(/opcao-sem-foto-/)).not.toBeOnTheScreen()
+    expect(screen.queryByTestId(/foto-opcao-/)).not.toBeOnTheScreen()
+  })
 })
