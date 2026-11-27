@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics'
 import { Stack, useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -6,10 +7,18 @@ import { Botao } from '@/components/Botao/Botao'
 import { CartaoPremio } from '@/components/CartaoPremio/CartaoPremio'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
-import { listarMeusPontos, listarPremiosDoEstabelecimento } from '@/services/fidelidadeService'
+import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirmacao'
+import {
+  ResgateError,
+  listarMeusPontos,
+  listarPremiosDoEstabelecimento,
+  resgatarPremio,
+  type ComprovanteResgate as Comprovante,
+} from '@/services/fidelidadeService'
 import type { Premio } from '@/services/premiosService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { faltamPontos, pontos } from '@/utils/formatoPremio'
+import { ComprovanteResgate } from './ComprovanteResgate'
 
 type Dados = {
   nome?: string
@@ -29,6 +38,7 @@ type PremiosEstabelecimentoProps = {
 }
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios. Verifique sua conexão e tente novamente.'
+const ERRO_INESPERADO = 'Ocorreu um erro inesperado. Tente novamente.'
 
 async function buscarDados(id: string): Promise<Dados> {
   const [estabelecimentos, premios] = await Promise.all([listarMeusPontos(), listarPremiosDoEstabelecimento(id)])
@@ -49,7 +59,14 @@ function Separador() {
 export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps) {
   const [estado, setEstado] = useState<EstadoCarga>({ status: 'carregando' })
   const [atualizando, setAtualizando] = useState(false)
+  const [paraResgatar, setParaResgatar] = useState<Premio | null>(null)
+  const [confirmando, setConfirmando] = useState(false)
+  const [resgatando, setResgatando] = useState(false)
+  const [erroResgate, setErroResgate] = useState<string>()
+  const [avisoResgate, setAvisoResgate] = useState<string>()
+  const [comprovante, setComprovante] = useState<Comprovante | null>(null)
   const ultimaCarga = useRef(0)
+  const resgateEmAndamento = useRef(false)
 
   const carregar = useCallback(async () => {
     const carga = ++ultimaCarga.current
@@ -70,13 +87,56 @@ export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps
   useFocusEffect(
     useCallback(() => {
       void carregar()
+      return () => {
+        setComprovante(null)
+        setAvisoResgate(undefined)
+      }
     }, [carregar]),
   )
 
   function atualizar() {
+    setAvisoResgate(undefined)
     setEstado((anterior) => (anterior.status === 'pronto' ? { ...anterior, falhouRecarga: false } : anterior))
     setAtualizando(true)
     void carregar()
+  }
+
+  function abrirResgate(premio: Premio) {
+    setAvisoResgate(undefined)
+    setErroResgate(undefined)
+    setParaResgatar(premio)
+    setConfirmando(true)
+  }
+
+  const fecharResgate = useCallback(() => {
+    if (resgateEmAndamento.current) return
+    setConfirmando(false)
+    setErroResgate(undefined)
+  }, [])
+
+  async function confirmarResgate() {
+    if (!paraResgatar || resgateEmAndamento.current) return
+    resgateEmAndamento.current = true
+    setResgatando(true)
+    setErroResgate(undefined)
+    try {
+      const novo = await resgatarPremio(paraResgatar.id)
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
+      setComprovante(novo)
+      setEstado((atual) => (atual.status === 'pronto' ? { ...atual, saldo: novo.saldoRestante } : atual))
+      setConfirmando(false)
+    } catch (erro) {
+      if (erro instanceof ResgateError && erro.recarregar) {
+        setConfirmando(false)
+        setAvisoResgate(erro.message)
+        void carregar()
+      } else {
+        setErroResgate(erro instanceof ResgateError ? erro.message : ERRO_INESPERADO)
+      }
+    } finally {
+      resgateEmAndamento.current = false
+      setResgatando(false)
+    }
   }
 
   function tentarNovamente() {
@@ -138,7 +198,7 @@ export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps
                 faltam > 0 ? (
                   <Etiqueta variante="neutro">{`Faltam ${pontos(faltam)}`}</Etiqueta>
                 ) : (
-                  <Botao onPress={() => {}}>Resgatar</Botao>
+                  <Botao onPress={() => abrirResgate(item)}>Resgatar</Botao>
                 )
               }
             />
@@ -149,6 +209,8 @@ export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps
         ListHeaderComponent={
           <View style={styles.cabecalho}>
             {falhouRecarga && <Alerta variante="erro">{ERRO_CARGA}</Alerta>}
+            {avisoResgate && <Alerta variante="erro">{avisoResgate}</Alerta>}
+            {comprovante && <ComprovanteResgate comprovante={comprovante} aoFechar={() => setComprovante(null)} />}
             <View style={[styles.saldo, pausado && styles.saldoPausado]} testID="cartao-saldo">
               <Text style={[styles.rotuloSaldo, pausado && styles.rotuloSaldoPausado]}>Seu saldo aqui</Text>
               <Text style={[styles.valorSaldo, pausado && styles.valorSaldoPausado]}>{pontos(saldo)}</Text>
@@ -186,6 +248,32 @@ export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps
             />
           )
         }
+      />
+      <PainelConfirmacao
+        visivel={confirmando}
+        titulo="Resgatar prêmio?"
+        descricao="Confira os dados. Os pontos são descontados na hora."
+        detalhes={
+          paraResgatar
+            ? [
+                { rotulo: 'Estabelecimento', valor: titulo },
+                { rotulo: 'Serviço', valor: paraResgatar.servico.nome },
+                { rotulo: 'Desconto', valor: `${paraResgatar.desconto}%` },
+                { rotulo: 'Pontos gastos', valor: pontos(paraResgatar.pontosNecessarios) },
+                {
+                  rotulo: 'Saldo depois do resgate',
+                  valor: pontos(saldo - paraResgatar.pontosNecessarios),
+                  destaque: true,
+                },
+              ]
+            : []
+        }
+        erro={erroResgate}
+        rotuloConfirmar="Confirmar resgate"
+        carregando={resgatando}
+        textoCarregando="Resgatando…"
+        aoConfirmar={confirmarResgate}
+        aoFechar={fecharResgate}
       />
     </>
   )

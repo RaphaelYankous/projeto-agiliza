@@ -1,20 +1,34 @@
-import { Stack } from 'expo-router'
+import * as Haptics from 'expo-haptics'
+import { router, Stack } from 'expo-router'
+import { Text } from 'react-native'
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library'
 import PremiosDoEstabelecimento from '@/app/(logado)/cliente/fidelidade/[id]'
 import {
+  ResgateError,
   listarMeusPontos,
   listarPremiosDoEstabelecimento,
+  resgatarPremio,
+  type ComprovanteResgate,
   type PontosNoEstabelecimento,
 } from '@/services/fidelidadeService'
 import type { Premio } from '@/services/premiosService'
 
-jest.mock('@/services/fidelidadeService', () => ({
-  listarMeusPontos: jest.fn(),
-  listarPremiosDoEstabelecimento: jest.fn(),
+jest.mock('@/services/fidelidadeService', () => {
+  const real = jest.requireActual('@/services/fidelidadeService')
+  return { ...real, listarMeusPontos: jest.fn(), listarPremiosDoEstabelecimento: jest.fn(), resgatarPremio: jest.fn() }
+})
+
+jest.mock('@/components/PainelInferior/PainelInferior', () => jest.requireActual('@/testes/PainelInferiorFalso'))
+
+jest.mock('expo-haptics', () => ({
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  NotificationFeedbackType: { Success: 'success' },
 }))
 
 const listarMeusPontosMock = jest.mocked(listarMeusPontos)
 const listarPremiosMock = jest.mocked(listarPremiosDoEstabelecimento)
+const resgatarMock = jest.mocked(resgatarPremio)
+const vibrarMock = jest.mocked(Haptics.notificationAsync)
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios. Verifique sua conexão e tente novamente.'
 
@@ -40,6 +54,7 @@ async function abrir(url = '/cliente/fidelidade/est-1?nome=Barbearia%20Agiliza')
   return renderRouter(
     {
       _layout: () => <Stack />,
+      inicio: () => <Text>Tela de origem</Text>,
       'cliente/fidelidade/[id]': PremiosDoEstabelecimento,
     },
     { initialUrl: url },
@@ -77,6 +92,8 @@ describe('PremiosEstabelecimento', () => {
   beforeEach(() => {
     listarMeusPontosMock.mockReset()
     listarPremiosMock.mockReset()
+    resgatarMock.mockReset()
+    vibrarMock.mockClear()
   })
 
   it('mostra só o indicador de carregamento enquanto a primeira carga não termina', async () => {
@@ -275,5 +292,232 @@ describe('PremiosEstabelecimento', () => {
     await act(async () => responderAntiga([{ ...PONTOS[0], pontos: 10 }]))
 
     expect(within(cartaoDoSaldo()).getByText('500 pts')).toBeOnTheScreen()
+  })
+
+  describe('resgate', () => {
+    const DATA_HORA = new Date(2026, 10, 15, 14, 32).toISOString()
+
+    function comprovante(premio: Premio, saldoRestante: number): ComprovanteResgate {
+      return {
+        estabelecimento: { id: 'est-1', nome: 'Barbearia Agiliza' },
+        servico: premio.servico,
+        desconto: premio.desconto,
+        pontosGastos: premio.pontosNecessarios,
+        dataHora: DATA_HORA,
+        saldoRestante,
+      }
+    }
+
+    function painel() {
+      return screen.getByText('Resgatar prêmio?').parent!.parent!.parent!
+    }
+
+    async function pedirResgate(desconto = '30% de desconto', servico = 'Corte Clássico') {
+      await fireEvent.press(within(cardDoPremio(desconto, servico)).getByRole('button', { name: 'Resgatar' }))
+    }
+
+    async function confirmar() {
+      await fireEvent.press(screen.getByRole('button', { name: 'Confirmar resgate' }))
+    }
+
+    function valoresDoPainel() {
+      return within(painel())
+        .getAllByText(/./)
+        .map((texto) => texto.props.children)
+        .filter((texto) => typeof texto === 'string')
+    }
+
+    it('abre a confirmação com o estabelecimento, o serviço, o desconto, os pontos e o saldo que vai sobrar', async () => {
+      responder()
+      await abrirCarregado()
+
+      await pedirResgate()
+
+      expect(screen.getByText('Confira os dados. Os pontos são descontados na hora.')).toBeOnTheScreen()
+      expect(valoresDoPainel()).toEqual(
+        expect.arrayContaining([
+          'Estabelecimento',
+          'Barbearia Agiliza',
+          'Serviço',
+          'Corte Clássico',
+          'Desconto',
+          '30%',
+          'Pontos gastos',
+          '150 pts',
+          'Saldo depois do resgate',
+          '170 pts',
+        ]),
+      )
+      const textos = valoresDoPainel()
+      expect(textos.indexOf('Confirmar resgate')).toBeLessThan(textos.indexOf('Cancelar'))
+    })
+
+    it('fecha sem resgatar ao tocar Cancelar', async () => {
+      responder()
+      await abrirCarregado()
+      await pedirResgate()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }))
+
+      expect(screen.queryByText('Resgatar prêmio?')).not.toBeOnTheScreen()
+      expect(resgatarMock).not.toHaveBeenCalled()
+    })
+
+    it('fecha sem resgatar quando o painel é dispensado', async () => {
+      responder()
+      await abrirCarregado()
+      await pedirResgate()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Fechar painel' }))
+
+      expect(screen.queryByText('Resgatar prêmio?')).not.toBeOnTheScreen()
+      expect(resgatarMock).not.toHaveBeenCalled()
+    })
+
+    it('trava o painel e não envia de novo enquanto o resgate não termina', async () => {
+      responder()
+      await abrirCarregado()
+      resgatarMock.mockReturnValue(new Promise(() => {}))
+      await pedirResgate()
+
+      const botao = screen.getByRole('button', { name: 'Confirmar resgate' })
+      await act(async () => {
+        fireEvent.press(botao)
+        fireEvent.press(botao)
+      })
+
+      const resgatando = screen.getByRole('button', { name: 'Resgatando…' })
+      expect(resgatando).toBeDisabled()
+      expect(resgatando).toBeBusy()
+      expect(screen.getByText('Resgatar prêmio?')).toBeOnTheScreen()
+      expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Fechar painel' })).toBeDisabled()
+      expect(resgatarMock).toHaveBeenCalledTimes(1)
+      expect(resgatarMock).toHaveBeenCalledWith('p-1')
+    })
+
+    it('vibra, fecha o painel e mostra o comprovante com o saldo e os prêmios recalculados', async () => {
+      responder()
+      await abrirCarregado()
+      resgatarMock.mockResolvedValue(comprovante(PREMIOS[0], 170))
+      await pedirResgate()
+
+      await confirmar()
+
+      const comprovanteNaTela = await screen.findByTestId('comprovante-resgate')
+      expect(vibrarMock).toHaveBeenCalledWith('success')
+      expect(screen.queryByText('Resgatar prêmio?')).not.toBeOnTheScreen()
+      expect(screen).toHavePathname('/cliente/fidelidade/est-1')
+      expect(within(comprovanteNaTela).getByRole('header', { name: 'Resgate confirmado' })).toBeOnTheScreen()
+      for (const texto of ['Barbearia Agiliza', 'Corte Clássico', '30%', '150 pts', '15/11/2026 às 14:32']) {
+        expect(within(comprovanteNaTela).getByText(texto)).toBeOnTheScreen()
+      }
+      expect(within(comprovanteNaTela).getByText('Apresente este comprovante no balcão.')).toBeOnTheScreen()
+      expect(within(comprovanteNaTela).getByText('Uma cópia também é enviada para o seu e-mail.')).toBeOnTheScreen()
+      expect(within(cartaoDoSaldo()).getByText('170 pts')).toBeOnTheScreen()
+      expect(within(cardDoPremio('30% de desconto', 'Corte Clássico')).getByRole('button', { name: 'Resgatar' })).toBeOnTheScreen()
+      expect(within(cardDoPremio('50% de desconto', 'Barba completa')).getByText('Faltam 150 pts')).toBeOnTheScreen()
+      expect(listarMeusPontosMock).toHaveBeenCalledTimes(1)
+      expect(listarPremiosMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('mantém o comprovante ao puxar a tela e só o tira pelo X', async () => {
+      responder()
+      await abrirCarregado()
+      resgatarMock.mockResolvedValue(comprovante(PREMIOS[0], 170))
+      await pedirResgate()
+      await confirmar()
+      await screen.findByTestId('comprovante-resgate')
+      responder([{ ...PONTOS[0], pontos: 170 }], PREMIOS)
+
+      await puxarParaAtualizar()
+
+      expect(screen.getByTestId('comprovante-resgate')).toBeOnTheScreen()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Fechar comprovante' }))
+
+      expect(screen.queryByTestId('comprovante-resgate')).not.toBeOnTheScreen()
+    })
+
+    it('troca o comprovante pelo do novo resgate', async () => {
+      responder()
+      await abrirCarregado()
+      resgatarMock.mockResolvedValueOnce(comprovante(PREMIOS[0], 170))
+      await pedirResgate()
+      await confirmar()
+      await screen.findByTestId('comprovante-resgate')
+      resgatarMock.mockResolvedValueOnce(comprovante(PREMIOS[0], 20))
+
+      await pedirResgate()
+      await confirmar()
+
+      expect(await within(cartaoDoSaldo()).findByText('20 pts')).toBeOnTheScreen()
+      expect(screen.getAllByTestId('comprovante-resgate')).toHaveLength(1)
+      expect(screen.getAllByText('Resgate confirmado')).toHaveLength(1)
+    })
+
+    it('não mostra mais o comprovante depois de sair da tela e voltar', async () => {
+      responder()
+      await abrir('/inicio')
+      await act(async () => router.push('/cliente/fidelidade/est-1?nome=Barbearia%20Agiliza'))
+      await screen.findByText('Seu saldo aqui')
+      resgatarMock.mockResolvedValue(comprovante(PREMIOS[0], 170))
+      await pedirResgate()
+      await confirmar()
+      await screen.findByTestId('comprovante-resgate')
+
+      await act(async () => router.back())
+      await screen.findByText('Tela de origem')
+      await act(async () => router.push('/cliente/fidelidade/est-1?nome=Barbearia%20Agiliza'))
+      await screen.findByText('Seu saldo aqui')
+
+      expect(screen.queryByTestId('comprovante-resgate')).not.toBeOnTheScreen()
+    })
+
+    it.each([
+      ['409', new ResgateError('Saldo de pontos insuficiente para resgatar este prêmio.', true)],
+      ['404', new ResgateError('Prêmio não encontrado.', true)],
+    ])('fecha o painel, mostra a mensagem e recarrega a tela num %s', async (_status, erro) => {
+      responder()
+      await abrirCarregado()
+      resgatarMock.mockRejectedValue(erro)
+      await pedirResgate()
+      responder([{ ...PONTOS[0], pontos: 100 }], PREMIOS)
+
+      await confirmar()
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(erro.message)
+      expect(screen.queryByText('Resgatar prêmio?')).not.toBeOnTheScreen()
+      expect(await within(cartaoDoSaldo()).findByText('100 pts')).toBeOnTheScreen()
+      expect(listarMeusPontosMock).toHaveBeenCalledTimes(2)
+      expect(listarPremiosMock).toHaveBeenCalledTimes(2)
+      expect(screen.queryByTestId('comprovante-resgate')).not.toBeOnTheScreen()
+      expect(vibrarMock).not.toHaveBeenCalled()
+    })
+
+    it('mantém o painel aberto com o erro e deixa tentar de novo sem mexer na tela', async () => {
+      responder()
+      await abrirCarregado()
+      resgatarMock.mockRejectedValueOnce(
+        new ResgateError('Não foi possível resgatar o prêmio. Verifique sua conexão e tente novamente.', false),
+      )
+      await pedirResgate()
+
+      await confirmar()
+
+      expect(await within(painel()).findByRole('alert')).toHaveTextContent(
+        'Não foi possível resgatar o prêmio. Verifique sua conexão e tente novamente.',
+      )
+      expect(screen.getByRole('button', { name: 'Confirmar resgate' })).toBeEnabled()
+      expect(within(cartaoDoSaldo()).getByText('320 pts')).toBeOnTheScreen()
+      expect(listarMeusPontosMock).toHaveBeenCalledTimes(1)
+      expect(vibrarMock).not.toHaveBeenCalled()
+      resgatarMock.mockResolvedValueOnce(comprovante(PREMIOS[0], 170))
+
+      await confirmar()
+
+      expect(await screen.findByTestId('comprovante-resgate')).toBeOnTheScreen()
+      expect(screen.queryByText('Resgatar prêmio?')).not.toBeOnTheScreen()
+    })
   })
 })

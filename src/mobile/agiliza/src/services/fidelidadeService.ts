@@ -24,3 +24,43 @@ export async function listarPremiosDoEstabelecimento(estabelecimentoId: string):
     throw erro
   }
 }
+
+export type ComprovanteResgate = {
+  estabelecimento: { id: string; nome: string }
+  servico: { id: string; nome: string }
+  desconto: number
+  pontosGastos: number
+  dataHora: string
+  saldoRestante: number
+}
+
+export class ResgateError extends Error {
+  constructor(
+    message: string,
+    readonly recarregar: boolean,
+  ) {
+    super(message)
+  }
+}
+
+export async function resgatarPremio(premioId: string): Promise<ComprovanteResgate> {
+  try {
+    const { data } = await api.post<ComprovanteResgate>(`/fidelidade/premios/${encodeURIComponent(premioId)}/resgatar`)
+    return data
+  } catch (erro) {
+    throw erroDeResgate(erro)
+  }
+}
+
+function erroDeResgate(erro: unknown): ResgateError {
+  if (!isAxiosError(erro) || !erro.response) {
+    return new ResgateError('Não foi possível resgatar o prêmio. Verifique sua conexão e tente novamente.', false)
+  }
+  const { status, data } = erro.response
+  if (status === 409) {
+    const mensagem = typeof data?.message === 'string' ? data.message : ''
+    return new ResgateError(mensagem || 'Não foi possível resgatar este prêmio.', true)
+  }
+  if (status === 404) return new ResgateError('Prêmio não encontrado.', true)
+  return new ResgateError('Não foi possível resgatar o prêmio agora. Tente novamente em instantes.', false)
+}
