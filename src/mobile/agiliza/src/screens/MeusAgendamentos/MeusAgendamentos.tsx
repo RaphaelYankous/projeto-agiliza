@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router'
-import { useCallback, useRef, useState } from 'react'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
@@ -47,6 +47,8 @@ const VAZIO: Record<Aba, { titulo: string; descricao: string }> = {
   },
 }
 
+const MENSAGEM_AGENDADO = 'Agendamento confirmado com sucesso.'
+
 const ERRO_CARGA = 'Não foi possível carregar seus agendamentos. Verifique sua conexão e tente novamente.'
 
 function inicioEmMs(agendamento: AgendamentoDoCliente): number {
@@ -54,6 +56,8 @@ function inicioEmMs(agendamento: AgendamentoDoCliente): number {
 }
 
 export function MeusAgendamentos() {
+  const { agendado } = useLocalSearchParams<{ agendado?: string }>()
+  const [agendadoAnterior, setAgendadoAnterior] = useState<string>()
   const [estado, setEstado] = useState<EstadoCarga>({ status: 'carregando' })
   const [estadoAvaliacoes, setEstadoAvaliacoes] = useState<EstadoAvaliacoes>({ status: 'carregando' })
   const [aba, setAba] = useState<Aba>('proximos')
@@ -66,6 +70,15 @@ export function MeusAgendamentos() {
   const [erroCancelamento, setErroCancelamento] = useState<string>()
   const ultimaCarga = useRef(0)
   const cancelamentoEmAndamento = useRef(false)
+
+  if (agendado !== agendadoAnterior) {
+    setAgendadoAnterior(agendado)
+    if (agendado) setSucesso(MENSAGEM_AGENDADO)
+  }
+
+  useEffect(() => {
+    if (agendado) router.setParams({ agendado: undefined })
+  }, [agendado])
 
   const carregar = useCallback(async () => {
     const carga = ++ultimaCarga.current
