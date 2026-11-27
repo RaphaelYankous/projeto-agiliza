@@ -227,7 +227,8 @@ describe('Bloqueios', () => {
     )
     const confirmar = screen.getByRole('button', { name: 'Remover' })
     await act(async () => {
-      await Promise.all([fireEvent.press(confirmar), fireEvent.press(confirmar)])
+      confirmar.props.onClick({ nativeEvent: {} })
+      confirmar.props.onClick({ nativeEvent: {} })
     })
     expect(removerMock).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: 'Removendo…' })).toBeDisabled()

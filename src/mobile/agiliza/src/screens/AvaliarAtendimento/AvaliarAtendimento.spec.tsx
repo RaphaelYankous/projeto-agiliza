@@ -60,10 +60,10 @@ async function abrir(id = 'ag-1') {
   return renderRouter(
     {
       _layout: () => <Stack />,
-      agenda: () => <Text>Meus agendamentos</Text>,
-      'agendamentos/[id]/avaliar': AvaliarAtendimento,
+      'cliente/agenda': () => <Text>Meus agendamentos</Text>,
+      'cliente/agendamentos/[id]/avaliar': AvaliarAtendimento,
     },
-    { initialUrl: `/agendamentos/${id}/avaliar` },
+    { initialUrl: `/cliente/agendamentos/${id}/avaliar` },
   )
 }
 
@@ -71,12 +71,12 @@ async function abrirComHistorico(id = 'ag-1') {
   const rotas = await renderRouter(
     {
       _layout: () => <Stack />,
-      agenda: () => <Text>Meus agendamentos</Text>,
-      'agendamentos/[id]/avaliar': AvaliarAtendimento,
+      'cliente/agenda': () => <Text>Meus agendamentos</Text>,
+      'cliente/agendamentos/[id]/avaliar': AvaliarAtendimento,
     },
-    { initialUrl: '/agenda' },
+    { initialUrl: '/cliente/agenda' },
   )
-  await act(async () => router.push(`/agendamentos/${id}/avaliar`))
+  await act(async () => router.push({ pathname: '/cliente/agendamentos/[id]/avaliar', params: { id } }))
   return rotas
 }
 
@@ -192,7 +192,7 @@ describe('AvaliarAtendimento', () => {
       foto: { uri: 'file:///corte.jpg' },
     })
     expect(await screen.findByText('Meus agendamentos')).toBeOnTheScreen()
-    expect(rotas.getPathname()).toBe('/agenda')
+    expect(rotas.getPathname()).toBe('/cliente/agenda')
   })
 
   it('mostra confirmação na própria tela quando enviada sem histórico para voltar', async () => {

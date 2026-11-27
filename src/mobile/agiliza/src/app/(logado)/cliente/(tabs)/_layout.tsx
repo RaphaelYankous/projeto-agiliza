@@ -1,7 +1,7 @@
 import { LayoutTabs } from '@/navigation/LayoutTabs'
-import { ABAS } from '@/navigation/tabs'
+import { ABAS, primeiraAbaHabilitada } from '@/navigation/tabs'
 
-export const unstable_settings = { anchor: 'perfil' }
+export const unstable_settings = { anchor: primeiraAbaHabilitada(ABAS.cliente).rota }
 
 export default function Layout() {
   return <LayoutTabs abas={ABAS.cliente} />

@@ -34,6 +34,7 @@ jest.mock('@/services/avaliacoesService', () => {
 })
 
 jest.mock('@/services/estabelecimentoService', () => ({
+  buscarEstabelecimentos: jest.fn(() => Promise.resolve([])),
   buscarMeuEstabelecimento: jest.fn(),
   listarServicos: jest.fn(),
 }))
@@ -84,7 +85,7 @@ const PERFIS = [
 ] as const
 
 const ABA_INICIAL = {
-  cliente: { rota: 'perfil', rotulo: 'Perfil' },
+  cliente: { rota: 'busca', rotulo: 'Buscar' },
   profissional: { rota: 'horarios', rotulo: 'Disponibilidade' },
   gestor: { rota: 'painel', rotulo: 'Painel' },
 } as const
@@ -214,6 +215,8 @@ describe('navegação por abas', () => {
 
     it('abre a tela Buscar ao tocar na aba correspondente', async () => {
       const rotas = await abrirLogado('cliente')
+      await fireEvent.press(aba('Perfil'))
+      await screen.findByRole('heading', { name: 'Perfil' })
 
       await fireEvent.press(aba('Buscar'))
 
@@ -298,9 +301,9 @@ describe('navegação por abas', () => {
       await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
       await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
       await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
-      await screen.findByRole('heading', { name: 'Perfil' })
+      await screen.findByRole('heading', { name: 'Buscar' })
 
-      expect(rotas.getPathname()).toBe('/cliente/perfil')
+      expect(rotas.getPathname()).toBe('/cliente/busca')
       expect(rotulosDasAbas()).toEqual(['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil'])
       expect(testRouter.canGoBack()).toBe(false)
     })
@@ -309,9 +312,9 @@ describe('navegação por abas', () => {
       tokenGuardado = tokenDoPerfil('cliente')
 
       const rotas = await renderRouter('./src/app', { initialUrl: '/gestor/perfil' })
-      await screen.findByRole('heading', { name: 'Perfil' })
+      await screen.findByRole('heading', { name: 'Buscar' })
 
-      expect(rotas.getPathname()).toBe('/cliente/perfil')
+      expect(rotas.getPathname()).toBe('/cliente/busca')
       expect(rotulosDasAbas()).not.toContain('Painel')
     })
   })
