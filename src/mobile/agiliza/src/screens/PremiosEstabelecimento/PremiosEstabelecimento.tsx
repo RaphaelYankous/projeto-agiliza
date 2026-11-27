@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics'
 import { Stack, useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -121,7 +120,6 @@ export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps
     setErroResgate(undefined)
     try {
       const novo = await resgatarPremio(paraResgatar.id)
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
       setComprovante(novo)
       setEstado((atual) => (atual.status === 'pronto' ? { ...atual, saldo: novo.saldoRestante } : atual))
       setConfirmando(false)

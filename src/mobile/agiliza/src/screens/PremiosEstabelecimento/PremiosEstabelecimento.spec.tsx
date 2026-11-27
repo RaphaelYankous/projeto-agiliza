@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics'
 import { router, Stack } from 'expo-router'
 import { Text } from 'react-native'
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library'
@@ -20,15 +19,9 @@ jest.mock('@/services/fidelidadeService', () => {
 
 jest.mock('@/components/PainelInferior/PainelInferior', () => jest.requireActual('@/testes/PainelInferiorFalso'))
 
-jest.mock('expo-haptics', () => ({
-  notificationAsync: jest.fn(() => Promise.resolve()),
-  NotificationFeedbackType: { Success: 'success' },
-}))
-
 const listarMeusPontosMock = jest.mocked(listarMeusPontos)
 const listarPremiosMock = jest.mocked(listarPremiosDoEstabelecimento)
 const resgatarMock = jest.mocked(resgatarPremio)
-const vibrarMock = jest.mocked(Haptics.notificationAsync)
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios. Verifique sua conexão e tente novamente.'
 
@@ -93,7 +86,6 @@ describe('PremiosEstabelecimento', () => {
     listarMeusPontosMock.mockReset()
     listarPremiosMock.mockReset()
     resgatarMock.mockReset()
-    vibrarMock.mockClear()
   })
 
   it('mostra só o indicador de carregamento enquanto a primeira carga não termina', async () => {
@@ -396,7 +388,7 @@ describe('PremiosEstabelecimento', () => {
       expect(resgatarMock).toHaveBeenCalledWith('p-1')
     })
 
-    it('vibra, fecha o painel e mostra o comprovante com o saldo e os prêmios recalculados', async () => {
+    it('fecha o painel e mostra o comprovante com o saldo e os prêmios recalculados', async () => {
       responder()
       await abrirCarregado()
       resgatarMock.mockResolvedValue(comprovante(PREMIOS[0], 170))
@@ -405,7 +397,6 @@ describe('PremiosEstabelecimento', () => {
       await confirmar()
 
       const comprovanteNaTela = await screen.findByTestId('comprovante-resgate')
-      expect(vibrarMock).toHaveBeenCalledWith('success')
       expect(screen.queryByText('Resgatar prêmio?')).not.toBeOnTheScreen()
       expect(screen).toHavePathname('/cliente/fidelidade/est-1')
       expect(within(comprovanteNaTela).getByRole('header', { name: 'Resgate confirmado' })).toBeOnTheScreen()
@@ -492,7 +483,6 @@ describe('PremiosEstabelecimento', () => {
       expect(listarMeusPontosMock).toHaveBeenCalledTimes(2)
       expect(listarPremiosMock).toHaveBeenCalledTimes(2)
       expect(screen.queryByTestId('comprovante-resgate')).not.toBeOnTheScreen()
-      expect(vibrarMock).not.toHaveBeenCalled()
     })
 
     it('mantém o painel aberto com o erro e deixa tentar de novo sem mexer na tela', async () => {
@@ -511,7 +501,6 @@ describe('PremiosEstabelecimento', () => {
       expect(screen.getByRole('button', { name: 'Confirmar resgate' })).toBeEnabled()
       expect(within(cartaoDoSaldo()).getByText('320 pts')).toBeOnTheScreen()
       expect(listarMeusPontosMock).toHaveBeenCalledTimes(1)
-      expect(vibrarMock).not.toHaveBeenCalled()
       resgatarMock.mockResolvedValueOnce(comprovante(PREMIOS[0], 170))
 
       await confirmar()
