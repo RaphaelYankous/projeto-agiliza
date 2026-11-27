@@ -46,6 +46,19 @@ export function DetalhesEstabelecimento() {
     }
   }, [id])
 
+  const prestaOServico = (profissional: ProfissionalDaLista, servicoSelecionado: string) =>
+    profissional.temHorarios && profissional.servicos.some((servico) => servico.id === servicoSelecionado)
+
+  const profissionaisDoServico = servicoId
+    ? profissionais.filter((profissional) => prestaOServico(profissional, servicoId))
+    : []
+
+  function escolherServico(novoServicoId: string) {
+    setServicoId(novoServicoId)
+    const selecionado = profissionais.find((profissional) => profissional.id === profissionalId)
+    if (!selecionado || !prestaOServico(selecionado, novoServicoId)) setProfissionalId(undefined)
+  }
+
   return (
     <ScrollView contentContainerStyle={styles.conteudo}>
       {carregando && (
@@ -69,19 +82,27 @@ export function DetalhesEstabelecimento() {
               detalhe: formatarPreco(servico.preco),
             }))}
             valor={servicoId}
-            aoAlterar={setServicoId}
+            aoAlterar={escolherServico}
           />
 
-          <ListaOpcoes
-            rotulo="Escolha um profissional"
-            opcoes={profissionais.map((profissional) => ({
-              valor: profissional.id,
-              rotulo: `${profissional.nome} ${profissional.sobrenome}`,
-              imagem: profissional.foto,
-            }))}
-            valor={profissionalId}
-            aoAlterar={setProfissionalId}
-          />
+          {!servicoId && (
+            <Text style={styles.texto}>Escolha um serviço para ver os profissionais disponíveis.</Text>
+          )}
+          {servicoId && profissionaisDoServico.length === 0 && (
+            <Text style={styles.texto}>Nenhum profissional disponível para este serviço.</Text>
+          )}
+          {servicoId && profissionaisDoServico.length > 0 && (
+            <ListaOpcoes
+              rotulo="Escolha um profissional"
+              opcoes={profissionaisDoServico.map((profissional) => ({
+                valor: profissional.id,
+                rotulo: `${profissional.nome} ${profissional.sobrenome}`,
+                imagem: profissional.foto,
+              }))}
+              valor={profissionalId}
+              aoAlterar={setProfissionalId}
+            />
+          )}
 
           <Botao larguraTotal desabilitado={!servicoId || !profissionalId} onPress={() => undefined}>
             Agendar horário
