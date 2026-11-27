@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useLocalSearchParams } from 'expo-router'
-import { ChevronLeft, ChevronRight } from 'lucide-react-native'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { router, useLocalSearchParams } from 'expo-router'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
+import { Icone } from '@/components/Icone/Icone'
 import {
   buscarFuncionamentoEstabelecimento,
   criarAgendamento,
@@ -21,6 +21,8 @@ type ParametrosHorario = {
   profissionalNome?: string
   duracao?: string
 }
+
+const DIAS_DE_BUSCA = 60
 
 function inicioDoDia(data: Date): Date {
   const resultado = new Date(data)
@@ -92,7 +94,9 @@ export function EscolhaHorarios() {
   const [salvando, setSalvando] = useState(false)
   const [erroFuncionamento, setErroFuncionamento] = useState('')
   const [erro, setErro] = useState('')
-  const [sucesso, setSucesso] = useState(false)
+  const [erroConfirmacao, setErroConfirmacao] = useState('')
+  const buscaInicial = useRef(true)
+  const diaJaConsultado = useRef<string | null>(null)
 
   const idsValidos = Boolean(estabelecimentoId && profissionalId && servicoId)
   const erroVisivel = !idsValidos
@@ -104,6 +108,7 @@ export function EscolhaHorarios() {
     [funcionamento],
   )
   const podeVoltarSemana = semana.getTime() > inicioDaSemana(hoje).getTime()
+  const podeVoltarMes = mes.getFullYear() !== hoje.getFullYear() || mes.getMonth() !== hoje.getMonth()
 
   useEffect(() => {
     if (!idsValidos) return
@@ -125,29 +130,62 @@ export function EscolhaHorarios() {
 
   useEffect(() => {
     if (!idsValidos) return
+    if (diaSelecionado === diaJaConsultado.current) {
+      diaJaConsultado.current = null
+      return
+    }
     let cancelado = false
 
-    listarHorariosDisponiveis(profissionalId, servicoId, diaSelecionado)
-      .then((dados) => {
-        if (!cancelado) setHorarios(dados)
-      })
-      .catch(() => {
-        if (!cancelado) setErro('Não foi possível carregar os horários. Tente novamente.')
-      })
-      .finally(() => {
-        if (!cancelado) setCarregandoHorarios(false)
-      })
+    async function buscarPrimeiroDiaLivre() {
+      for (let deslocamento = 0; deslocamento < DIAS_DE_BUSCA; deslocamento += 1) {
+        const data = new Date(hoje)
+        data.setDate(hoje.getDate() + deslocamento)
+        const valor = dataLocal(data)
+        const disponiveis = await listarHorariosDisponiveis(profissionalId, servicoId, valor)
+        if (cancelado) return
+        if (disponiveis.length > 0) {
+          buscaInicial.current = false
+          if (valor !== diaSelecionado) {
+            diaJaConsultado.current = valor
+            setDiaSelecionado(valor)
+            setSemana(inicioDaSemana(data))
+            setMes(new Date(data.getFullYear(), data.getMonth(), 1))
+          }
+          setHorarios(disponiveis)
+          return
+        }
+      }
+      buscaInicial.current = false
+      setErro(`Não há horários disponíveis nos próximos ${DIAS_DE_BUSCA} dias.`)
+    }
 
+    async function carregar() {
+      try {
+        if (buscaInicial.current) {
+          await buscarPrimeiroDiaLivre()
+          return
+        }
+        const dados = await listarHorariosDisponiveis(profissionalId, servicoId, diaSelecionado)
+        if (!cancelado) setHorarios(dados)
+      } catch {
+        if (!cancelado) setErro('Não foi possível carregar os horários. Tente novamente.')
+      } finally {
+        if (!cancelado) setCarregandoHorarios(false)
+      }
+    }
+
+    void carregar()
     return () => { cancelado = true }
-  }, [diaSelecionado, idsValidos, profissionalId, servicoId])
+  }, [diaSelecionado, hoje, idsValidos, profissionalId, servicoId])
 
   function selecionarDia(data: Date) {
     if (data < hoje) return
     const dataEscolhida = dataLocal(data)
     if (dataEscolhida === diaSelecionado) return
+    buscaInicial.current = false
     setCarregandoHorarios(true)
     setErro('')
-    setSucesso(false)
+    setErroConfirmacao('')
     setSelecionado('')
     setDiaSelecionado(dataEscolhida)
     setMes(new Date(data.getFullYear(), data.getMonth(), 1))
@@ -175,32 +213,22 @@ export function EscolhaHorarios() {
   async function confirmar() {
     if (!selecionado || salvando || !idsValidos) return
     setSalvando(true)
-    setErro('')
-    setSucesso(false)
+    setErroConfirmacao('')
     try {
       await criarAgendamento({
         profissionalId,
         servicoId,
         dataHoraInicio: `${diaSelecionado}T${selecionado}:00`,
       })
-      setSelecionado('')
-      setCarregandoHorarios(true)
-      try {
-        setHorarios(await listarHorariosDisponiveis(profissionalId, servicoId, diaSelecionado))
-      } catch {
-        setHorarios((atuais) => atuais.filter((horario) => horario !== selecionado))
-      } finally {
-        setCarregandoHorarios(false)
-      }
-      setSucesso(true)
+      router.dismissTo({ pathname: '/cliente/agenda', params: { agendado: '1' } })
     } catch (falha) {
-      setErro(mensagemDeErroDeHorario(falha, 'Não foi possível confirmar o agendamento. Tente novamente.'))
+      setErroConfirmacao(mensagemDeErroDeHorario(falha, 'Não foi possível confirmar o agendamento. Tente novamente.'))
+      setSelecionado('')
       try {
         setHorarios(await listarHorariosDisponiveis(profissionalId, servicoId, diaSelecionado))
       } catch {
         setHorarios([])
       }
-      setSelecionado('')
     } finally {
       setSalvando(false)
     }
@@ -221,15 +249,16 @@ export function EscolhaHorarios() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Mês anterior"
-              disabled={mes.getFullYear() === hoje.getFullYear() && mes.getMonth() === hoje.getMonth()}
+              accessibilityState={{ disabled: !podeVoltarMes }}
+              disabled={!podeVoltarMes}
               onPress={() => mudarMes(-1)}
-              style={styles.botaoSeta}
+              style={[styles.botaoSeta, !podeVoltarMes && styles.botaoDesabilitado]}
             >
-              <ChevronLeft size={22} color={cores.navy} />
+              <Icone nome="seta-esquerda" tamanho={22} cor={cores.navy} />
             </Pressable>
             <Text accessibilityRole="header" style={styles.tituloMes}>{nomeMes(mes)}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Próximo mês" onPress={() => mudarMes(1)} style={styles.botaoSeta}>
-              <ChevronRight size={22} color={cores.navy} />
+              <Icone nome="seta-direita" tamanho={22} cor={cores.navy} />
             </Pressable>
           </View>
 
@@ -237,11 +266,12 @@ export function EscolhaHorarios() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Semana anterior"
+              accessibilityState={{ disabled: !podeVoltarSemana }}
               disabled={!podeVoltarSemana}
               onPress={() => mudarSemana(-1)}
-              style={styles.botaoSeta}
+              style={[styles.botaoSeta, !podeVoltarSemana && styles.botaoDesabilitado]}
             >
-              <ChevronLeft size={20} color={cores.navy} />
+              <Icone nome="seta-esquerda" cor={cores.navy} />
             </Pressable>
             <View style={styles.dias}>
               {dias.map((data) => {
@@ -266,7 +296,7 @@ export function EscolhaHorarios() {
               })}
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Próxima semana" onPress={() => mudarSemana(1)} style={styles.botaoSeta}>
-              <ChevronRight size={20} color={cores.navy} />
+              <Icone nome="seta-direita" cor={cores.navy} />
             </Pressable>
           </View>
 
@@ -277,6 +307,7 @@ export function EscolhaHorarios() {
           </View>
 
           {!!erroVisivel && <Text accessibilityRole="alert" style={styles.erro}>{erroVisivel}</Text>}
+          {!erroVisivel && !!erroConfirmacao && <Alerta variante="erro">{erroConfirmacao}</Alerta>}
           {idsValidos && (carregandoEstabelecimento || carregandoHorarios) && (
             <View style={styles.carregando}>
               <ActivityIndicator color={cores.coral} accessibilityLabel="Carregando horários" />
@@ -295,10 +326,7 @@ export function EscolhaHorarios() {
                     accessibilityLabel={disponivel ? `Horário ${slot}` : `Indisponível às ${slot}`}
                     accessibilityState={{ selected: ativo, disabled: !disponivel }}
                     disabled={!disponivel}
-                    onPress={() => {
-                      setSucesso(false)
-                      setSelecionado(slot)
-                    }}
+                    onPress={() => setSelecionado(slot)}
                     style={[styles.horario, !disponivel && styles.horarioIndisponivel, ativo && styles.horarioSelecionado]}
                   >
                     <Text style={[styles.horarioTexto, ativo && styles.textoSelecionado, !disponivel && styles.textoIndisponivel]}>
@@ -315,7 +343,6 @@ export function EscolhaHorarios() {
         </ScrollView>
 
         <View style={styles.rodape}>
-          {sucesso && <Alerta variante="sucesso">Agendamento confirmado com sucesso.</Alerta>}
           <Botao
             larguraTotal
             desabilitado={!selecionado || salvando || !idsValidos}
@@ -341,6 +368,7 @@ const styles = StyleSheet.create({
   navegacaoMes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tituloMes: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.navy, textTransform: 'capitalize' },
   botaoSeta: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  botaoDesabilitado: { opacity: 0.4 },
   navegacaoDias: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   dias: { flex: 1, flexDirection: 'row', justifyContent: 'space-between' },
   dia: { flex: 1, minWidth: 0, maxWidth: 38, height: 64, alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 22, backgroundColor: cores.superficie },

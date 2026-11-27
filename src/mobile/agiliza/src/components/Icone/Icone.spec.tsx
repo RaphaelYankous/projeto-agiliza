@@ -22,6 +22,7 @@ describe('Icone', () => {
     'mais',
     'atencao',
     'informacao',
+    'seta-esquerda',
     'seta-direita',
     'confirmar',
     'loja',

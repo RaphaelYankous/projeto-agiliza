@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library'
 import { Text } from 'react-native'
 import {
@@ -104,6 +104,23 @@ describe('MeusAgendamentos', () => {
 
     expect(screen.getByLabelText('Carregando agendamentos')).toBeOnTheScreen()
     expect(screen.queryByRole('radiogroup', { name: 'Filtrar agendamentos' })).not.toBeOnTheScreen()
+  })
+
+  it('mostra o aviso de agendamento confirmado ao chegar da escolha de horários', async () => {
+    await renderRouter(
+      {
+        _layout: () => <Stack />,
+        'cliente/(tabs)/agenda': MeusAgendamentos,
+        'cliente/horarios': () => <Text>Horários</Text>,
+      },
+      { initialUrl: '/cliente/horarios' },
+    )
+    await screen.findByText('Horários')
+
+    await act(async () => router.navigate({ pathname: '/cliente/agenda', params: { agendado: '1' } }))
+
+    expect(await screen.findByText('Agendamento confirmado com sucesso.')).toBeOnTheScreen()
+    expect(screen).toHaveSearchParams({})
   })
 
   it('mostra erro na primeira carga e permite tentar novamente', async () => {
