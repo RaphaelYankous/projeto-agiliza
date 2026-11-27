@@ -9,7 +9,7 @@ import { listarMinhasAvaliacoes } from '@/services/avaliacoesService'
 import { cadastrarUsuario } from '@/services/cadastroService'
 import { listarDisponibilidades, listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
-import { listarMeusPontos } from '@/services/fidelidadeService'
+import { listarMeusPontos, listarPremiosDoEstabelecimento } from '@/services/fidelidadeService'
 import { listarFotosGaleria } from '@/services/galeriaService'
 import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
@@ -52,6 +52,7 @@ jest.mock('@/services/galeriaService', () => {
 
 jest.mock('@/services/fidelidadeService', () => ({
   listarMeusPontos: jest.fn(),
+  listarPremiosDoEstabelecimento: jest.fn(),
 }))
 
 jest.mock('@/services/premiosService', () => ({
@@ -175,6 +176,7 @@ describe('rotas', () => {
     jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
     jest.mocked(listarMinhasAvaliacoes).mockClear().mockResolvedValue([])
     jest.mocked(listarMeusPontos).mockClear().mockResolvedValue([])
+    jest.mocked(listarPremiosDoEstabelecimento).mockClear().mockResolvedValue([])
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
     tokenGuardado = null
@@ -712,7 +714,7 @@ describe('rotas', () => {
 
     await fireEvent.press(await screen.findByRole('button', { name: /^Barbearia Silva, / }))
 
-    expect(await screen.findByTestId('premios-do-estabelecimento')).toBeOnTheScreen()
+    expect(await screen.findByText('Seu saldo aqui')).toBeOnTheScreen()
     expect(rotas.getPathname()).toBe('/cliente/fidelidade/est-1')
     expect(screen.queryByLabelText(/^Perfil, tab, /)).not.toBeOnTheScreen()
 
@@ -727,6 +729,7 @@ describe('rotas', () => {
 
     expect(rotas.getPathname()).toBe('/')
     expect(listarMeusPontos).not.toHaveBeenCalled()
+    expect(listarPremiosDoEstabelecimento).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -740,7 +743,8 @@ describe('rotas', () => {
     const rotas = await abrirApp(url)
 
     expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
-    expect(screen.queryByTestId('premios-do-estabelecimento')).not.toBeOnTheScreen()
+    expect(screen.queryByText('Seu saldo aqui')).not.toBeOnTheScreen()
     expect(listarMeusPontos).not.toHaveBeenCalled()
+    expect(listarPremiosDoEstabelecimento).not.toHaveBeenCalled()
   })
 })

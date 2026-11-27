@@ -8,7 +8,7 @@ import { listarMinhasAvaliacoes } from '@/services/avaliacoesService'
 import { listarBloqueios } from '@/services/bloqueiosService'
 import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
-import { listarMeusPontos } from '@/services/fidelidadeService'
+import { listarMeusPontos, listarPremiosDoEstabelecimento } from '@/services/fidelidadeService'
 import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { listarServicos as listarServicosDoCatalogo } from '@/services/servicosService'
@@ -54,6 +54,7 @@ jest.mock('@/services/perfilProfissionalService', () => ({
 
 jest.mock('@/services/fidelidadeService', () => ({
   listarMeusPontos: jest.fn(),
+  listarPremiosDoEstabelecimento: jest.fn(),
 }))
 
 jest.mock('@/services/premiosService', () => ({
@@ -165,6 +166,7 @@ describe('navegação por abas', () => {
     jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
     jest.mocked(listarMinhasAvaliacoes).mockClear().mockResolvedValue([])
     jest.mocked(listarMeusPontos).mockClear().mockResolvedValue([])
+    jest.mocked(listarPremiosDoEstabelecimento).mockClear().mockResolvedValue([])
     jest.mocked(lerToken).mockReset()
     jest.mocked(lerToken).mockImplementation(async () => tokenGuardado)
     jest.mocked(salvarToken).mockImplementation(async (token) => {

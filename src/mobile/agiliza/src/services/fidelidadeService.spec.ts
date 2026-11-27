@@ -1,6 +1,11 @@
 import { respondendo } from '@/testes/api'
 import { api } from './api'
-import { listarMeusPontos, type PontosNoEstabelecimento } from './fidelidadeService'
+import { listarMeusPontos, listarPremiosDoEstabelecimento, type PontosNoEstabelecimento } from './fidelidadeService'
+import type { Premio } from './premiosService'
+
+const PREMIOS: Premio[] = [
+  { id: 'p-1', desconto: 30, pontosNecessarios: 150, servico: { id: 'srv-1', nome: 'Corte Clássico' } },
+]
 
 const adapterOriginal = api.defaults.adapter
 
@@ -27,5 +32,26 @@ describe('fidelidadeService', () => {
     api.defaults.adapter = respondendo(500)
 
     await expect(listarMeusPontos()).rejects.toThrow()
+  })
+
+  it('lista os prêmios do estabelecimento', async () => {
+    const adapter = respondendo(200, PREMIOS)
+    api.defaults.adapter = adapter
+
+    await expect(listarPremiosDoEstabelecimento('est 1')).resolves.toEqual(PREMIOS)
+    expect(adapter.mock.calls[0][0].method).toBe('get')
+    expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos/est%201/premios')
+  })
+
+  it('devolve null quando o estabelecimento está com a fidelidade desligada', async () => {
+    api.defaults.adapter = respondendo(404, { message: 'Este estabelecimento não participa do programa de fidelidade.' })
+
+    await expect(listarPremiosDoEstabelecimento('est-1')).resolves.toBeNull()
+  })
+
+  it('repassa os outros erros da consulta de prêmios', async () => {
+    api.defaults.adapter = respondendo(500)
+
+    await expect(listarPremiosDoEstabelecimento('est-1')).rejects.toThrow()
   })
 })

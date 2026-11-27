@@ -5,10 +5,13 @@ import PremiosDoEstabelecimento from '@/app/(logado)/cliente/fidelidade/[id]'
 import { LayoutStacks } from '@/navigation/LayoutStacks'
 import { LayoutTabs } from '@/navigation/LayoutTabs'
 import type { Aba } from '@/navigation/tabs'
-import { listarMeusPontos, type PontosNoEstabelecimento } from '@/services/fidelidadeService'
+import { listarMeusPontos, listarPremiosDoEstabelecimento, type PontosNoEstabelecimento } from '@/services/fidelidadeService'
 import { FidelidadeCliente } from './FidelidadeCliente'
 
-jest.mock('@/services/fidelidadeService', () => ({ listarMeusPontos: jest.fn() }))
+jest.mock('@/services/fidelidadeService', () => ({
+  listarMeusPontos: jest.fn(),
+  listarPremiosDoEstabelecimento: jest.fn(),
+}))
 
 const listarMeusPontosMock = jest.mocked(listarMeusPontos)
 
@@ -73,6 +76,7 @@ function tituloDaPilha() {
 describe('FidelidadeCliente', () => {
   beforeEach(() => {
     listarMeusPontosMock.mockReset()
+    jest.mocked(listarPremiosDoEstabelecimento).mockReset().mockResolvedValue([])
   })
 
   it('mostra só o indicador de carregamento enquanto a primeira carga não termina', async () => {
@@ -129,7 +133,7 @@ describe('FidelidadeCliente', () => {
 
     await fireEvent.press(card('Salão Aurora'))
 
-    expect(await screen.findByTestId('premios-do-estabelecimento')).toBeOnTheScreen()
+    expect(await screen.findByText('Seu saldo aqui')).toBeOnTheScreen()
     expect(screen).toHavePathname('/cliente/fidelidade/est-2')
     expect(screen).toHaveSearchParams({ id: 'est-2', nome: 'Salão Aurora' })
     expect(tituloDaPilha()).toBe('Salão Aurora')
