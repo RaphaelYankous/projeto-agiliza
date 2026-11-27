@@ -9,6 +9,7 @@ import { listarMinhasAvaliacoes } from '@/services/avaliacoesService'
 import { cadastrarUsuario } from '@/services/cadastroService'
 import { listarDisponibilidades, listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
+import { listarMeusPontos, listarPremiosDoEstabelecimento } from '@/services/fidelidadeService'
 import { listarFotosGaleria } from '@/services/galeriaService'
 import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
@@ -48,6 +49,11 @@ jest.mock('@/services/galeriaService', () => {
   const real = jest.requireActual('@/services/galeriaService')
   return { ...real, listarFotosGaleria: jest.fn() }
 })
+
+jest.mock('@/services/fidelidadeService', () => ({
+  listarMeusPontos: jest.fn(),
+  listarPremiosDoEstabelecimento: jest.fn(),
+}))
 
 jest.mock('@/services/premiosService', () => ({
   listarPremios: jest.fn(),
@@ -174,6 +180,8 @@ describe('rotas', () => {
     jest.mocked(consultarAvaliacoes).mockResolvedValue(AVALIACOES_PROFISSIONAL)
     jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
     jest.mocked(listarMinhasAvaliacoes).mockClear().mockResolvedValue([])
+    jest.mocked(listarMeusPontos).mockClear().mockResolvedValue([])
+    jest.mocked(listarPremiosDoEstabelecimento).mockClear().mockResolvedValue([])
     hideAsyncMock.mockClear()
     jest.mocked(AppState.addEventListener).mockClear()
     tokenGuardado = null
@@ -690,5 +698,58 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByRole('heading', { name: 'Meus agendamentos' })).not.toBeOnTheScreen()
     expect(listarMeusAgendamentos).not.toHaveBeenCalled()
+  })
+
+  it('abre a aba Fidelidade do cliente com a barra inferior visível', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+
+    const rotas = await renderRouter('./src/app', { initialUrl: '/cliente/fidelidade' })
+
+    expect(await screen.findByText('Nenhum ponto ainda')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/cliente/fidelidade')
+    expect(screen.getByLabelText(/^Fidelidade, tab, /)).toBeSelected()
+  })
+
+  it('abre os prêmios do estabelecimento em pilha sobre a barra e volta à aba Fidelidade', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+    jest.mocked(listarMeusPontos).mockResolvedValue([
+      { id: 'est-1', nome: 'Barbearia Silva', foto: null, fidelidade: true, pontos: 120 },
+    ])
+    const rotas = await renderRouter('./src/app', { initialUrl: '/cliente/fidelidade' })
+
+    await fireEvent.press(await screen.findByRole('button', { name: /^Barbearia Silva, / }))
+
+    expect(await screen.findByText('Seu saldo aqui')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/cliente/fidelidade/est-1')
+    expect(screen.queryByLabelText(/^Perfil, tab, /)).not.toBeOnTheScreen()
+
+    await act(async () => testRouter.back())
+
+    expect(rotas.getPathname()).toBe('/cliente/fidelidade')
+    expect(await screen.findByRole('button', { name: /^Barbearia Silva, / })).toBeOnTheScreen()
+  })
+
+  it.each(['/cliente/fidelidade', '/cliente/fidelidade/est-1?nome=Barbearia'])('não abre %s sem login', async (url) => {
+    const rotas = await abrirApp(url)
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(listarMeusPontos).not.toHaveBeenCalled()
+    expect(listarPremiosDoEstabelecimento).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['profissional', '/cliente/fidelidade'],
+    ['gestor', '/cliente/fidelidade'],
+    ['profissional', '/cliente/fidelidade/est-1?nome=Barbearia'],
+    ['gestor', '/cliente/fidelidade/est-1?nome=Barbearia'],
+  ])('não abre para o %s a fidelidade do cliente em %s, nem por link direto', async (perfil, url) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp(url)
+
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
+    expect(screen.queryByText('Seu saldo aqui')).not.toBeOnTheScreen()
+    expect(listarMeusPontos).not.toHaveBeenCalled()
+    expect(listarPremiosDoEstabelecimento).not.toHaveBeenCalled()
   })
 })

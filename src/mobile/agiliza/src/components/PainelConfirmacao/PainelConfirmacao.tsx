@@ -3,12 +3,10 @@ import { StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { PainelInferior } from '@/components/PainelInferior/PainelInferior'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { TabelaDetalhes, type Detalhe } from '@/components/TabelaDetalhes/TabelaDetalhes'
+import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
 
-export type DetalheConfirmacao = {
-  rotulo: string
-  valor: string
-}
+export type DetalheConfirmacao = Detalhe
 
 type PainelConfirmacaoProps = {
   visivel: boolean
@@ -69,16 +67,7 @@ export function PainelConfirmacao({
           </Text>
           <Text style={styles.descricao}>{descricao}</Text>
         </View>
-        {detalhes.length > 0 && (
-          <View style={styles.detalhes}>
-            {detalhes.map((detalhe, indice) => (
-              <View key={detalhe.rotulo} style={[styles.linha, indice > 0 && styles.linhaSeparada]}>
-                <Text style={styles.rotulo}>{detalhe.rotulo}</Text>
-                <Text style={styles.valor}>{detalhe.valor}</Text>
-              </View>
-            ))}
-          </View>
-        )}
+        <TabelaDetalhes detalhes={detalhes} />
         {aviso && <Alerta variante="atencao">{aviso}</Alerta>}
         {erro && <Alerta variante="erro">{erro}</Alerta>}
         <View style={[styles.botoes, botoesEmLinha && styles.botoesEmLinha]}>
@@ -115,35 +104,6 @@ const styles = StyleSheet.create({
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.normal,
     color: cores.textoSuave,
-  },
-  detalhes: {
-    borderWidth: 1,
-    borderColor: cores.borda,
-    borderRadius: raios.cartao,
-  },
-  linha: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: espacos.md,
-    paddingVertical: 12,
-    paddingHorizontal: espacos.md,
-  },
-  linhaSeparada: {
-    borderTopWidth: 1,
-    borderTopColor: cores.borda,
-  },
-  rotulo: {
-    fontFamily: fontes.regular,
-    fontSize: tamanhosFonte.normal,
-    color: cores.textoSuave,
-  },
-  valor: {
-    flexShrink: 1,
-    fontFamily: fontes.seminegrito,
-    fontSize: tamanhosFonte.normal,
-    color: cores.texto,
-    textAlign: 'right',
   },
   botoes: {
     gap: espacos.sm,

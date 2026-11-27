@@ -1,4 +1,4 @@
-import { formatarDataHora, formatarPreco } from './formatacao'
+import { formatarDataHora, formatarDataHoraCompleta, formatarPreco } from './formatacao'
 
 describe('formatarPreco', () => {
   it('formata centavos em reais', () => {
@@ -24,5 +24,15 @@ describe('formatarDataHora', () => {
 
   it('devolve texto vazio quando a data é inválida', () => {
     expect(formatarDataHora('data-invalida', agora)).toBe('')
+  })
+})
+
+describe('formatarDataHoraCompleta', () => {
+  it('mostra a data completa e o horário, no fuso do aparelho', () => {
+    expect(formatarDataHoraCompleta(new Date(2026, 10, 5, 9, 7).toISOString())).toBe('05/11/2026 às 09:07')
+  })
+
+  it('devolve texto vazio quando a data é inválida', () => {
+    expect(formatarDataHoraCompleta('data-invalida')).toBe('')
   })
 })
