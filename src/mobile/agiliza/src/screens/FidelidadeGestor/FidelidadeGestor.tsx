@@ -10,7 +10,7 @@ import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecime
 import { excluirPremio, listarPremios, type Premio } from '@/services/premiosService'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { CartaoPremio } from './CartaoPremio'
-import { pontos } from './formatoPremio'
+import { pontos } from '@/utils/formatoPremio'
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios agora. Tente novamente em instantes.'
 const ERRO_EXCLUSAO = 'Não foi possível excluir o prêmio agora. Tente novamente em instantes.'

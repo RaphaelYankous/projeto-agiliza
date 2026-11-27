@@ -1,3 +1,3 @@
-export default function Aba() {
-  return null
-}
+import { FidelidadeCliente } from '@/screens/FidelidadeCliente/FidelidadeCliente'
+
+export default FidelidadeCliente

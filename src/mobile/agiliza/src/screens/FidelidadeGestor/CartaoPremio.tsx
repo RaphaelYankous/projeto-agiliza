@@ -3,7 +3,7 @@ import { BotaoIcone } from '@/components/BotaoIcone/BotaoIcone'
 import { Icone } from '@/components/Icone/Icone'
 import type { Premio } from '@/services/premiosService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
-import { descontoPorExtenso, pontos } from './formatoPremio'
+import { descontoPorExtenso, pontos } from '@/utils/formatoPremio'
 
 type CartaoPremioProps = {
   premio: Premio
