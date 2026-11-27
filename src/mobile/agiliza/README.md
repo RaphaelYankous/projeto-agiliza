@@ -29,10 +29,6 @@ O app também abre no navegador, com `npm run web` (ou a tecla `w` no terminal d
 
 O navegador serve de apoio ao desenvolvimento. Algumas bibliotecas não funcionam nele, então toda entrega precisa ser testada no Expo Go, no celular. No navegador, o token da sessão fica no `localStorage`, e não no armazenamento seguro do celular.
 
-### Mapa no mobile
-
-A tela **Buscar** usa `react-native-maps` no Android e iOS, com marcadores baseados nas coordenadas dos estabelecimentos. A biblioteca é compatível com o Expo Go no SDK 58, portanto não é necessário configurar uma chave para testar no Expo Go. Para um build de produção usando Google Maps, configure a chave conforme a documentação do Expo e gere um novo build nativo.
-
 | Comando | O que faz |
 |---------|-----------|
 | `npm start` | Servidor de desenvolvimento (Metro) com QR code para o Expo Go |
