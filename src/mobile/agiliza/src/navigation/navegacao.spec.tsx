@@ -8,6 +8,7 @@ import { listarMinhasAvaliacoes } from '@/services/avaliacoesService'
 import { listarBloqueios } from '@/services/bloqueiosService'
 import { listarMinhasDisponibilidades } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
+import { listarMeusPontos, listarPremiosDoEstabelecimento } from '@/services/fidelidadeService'
 import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { listarServicos as listarServicosDoCatalogo } from '@/services/servicosService'
@@ -51,6 +52,11 @@ jest.mock('@/services/perfilProfissionalService', () => ({
   consultarAvaliacoes: jest.fn(),
 }))
 
+jest.mock('@/services/fidelidadeService', () => ({
+  listarMeusPontos: jest.fn(),
+  listarPremiosDoEstabelecimento: jest.fn(),
+}))
+
 jest.mock('@/services/premiosService', () => ({
   listarPremios: jest.fn(),
 }))
@@ -84,7 +90,7 @@ const ABA_INICIAL = {
 } as const
 
 const ABAS_HABILITADAS = {
-  cliente: ['Buscar', 'Agenda', 'Perfil'],
+  cliente: ['Buscar', 'Agenda', 'Fidelidade', 'Perfil'],
   profissional: ['Disponibilidade', 'Bloqueios', 'Perfil'],
   gestor: ['Painel', 'Serviços', 'Fidelidade', 'Perfil'],
 } as const
@@ -159,6 +165,8 @@ describe('navegação por abas', () => {
     jest.mocked(consultarAvaliacoes).mockResolvedValue(AVALIACOES_PROFISSIONAL)
     jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
     jest.mocked(listarMinhasAvaliacoes).mockClear().mockResolvedValue([])
+    jest.mocked(listarMeusPontos).mockClear().mockResolvedValue([])
+    jest.mocked(listarPremiosDoEstabelecimento).mockClear().mockResolvedValue([])
     jest.mocked(lerToken).mockReset()
     jest.mocked(lerToken).mockImplementation(async () => tokenGuardado)
     jest.mocked(salvarToken).mockImplementation(async (token) => {
@@ -227,6 +235,21 @@ describe('navegação por abas', () => {
       await fireEvent.press(aba('Perfil'))
       await fireEvent.press(aba('Agenda'))
       expect(jest.mocked(listarMeusAgendamentos)).toHaveBeenCalledTimes(2)
+    })
+
+    it('abre a aba Fidelidade do cliente com o título "Fidelidade" e recarrega ao voltar', async () => {
+      const rotas = await abrirLogado('cliente')
+
+      await fireEvent.press(aba('Fidelidade'))
+
+      expect(rotas.getPathname()).toBe('/cliente/fidelidade')
+      expect(await screen.findByRole('heading', { name: 'Fidelidade' })).toBeOnTheScreen()
+      expect(await screen.findByText('Nenhum ponto ainda')).toBeOnTheScreen()
+      expect(aba('Fidelidade')).toBeSelected()
+
+      await fireEvent.press(aba('Perfil'))
+      await fireEvent.press(aba('Fidelidade'))
+      expect(jest.mocked(listarMeusPontos)).toHaveBeenCalledTimes(2)
     })
 
     it('mostra o cabeçalho com o título da aba', async () => {

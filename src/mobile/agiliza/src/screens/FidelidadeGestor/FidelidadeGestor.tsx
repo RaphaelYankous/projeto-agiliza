@@ -3,14 +3,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
+import { BotaoIcone } from '@/components/BotaoIcone/BotaoIcone'
+import { CartaoPremio } from '@/components/CartaoPremio/CartaoPremio'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirmacao'
 import { useCargaDaTela } from '@/hooks/useCargaDaTela'
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { excluirPremio, listarPremios, type Premio } from '@/services/premiosService'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
-import { CartaoPremio } from './CartaoPremio'
-import { pontos } from './formatoPremio'
+import { descontoPorExtenso, pontos } from '@/utils/formatoPremio'
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios agora. Tente novamente em instantes.'
 const ERRO_EXCLUSAO = 'Não foi possível excluir o prêmio agora. Tente novamente em instantes.'
@@ -23,6 +24,10 @@ const MENSAGENS_SALVO: Record<string, string> = {
 async function buscarPremiosEServicos(estabelecimento: MeuEstabelecimento) {
   const [premios, servicos] = await Promise.all([listarPremios(), listarServicos(estabelecimento.id)])
   return { premios, servicos }
+}
+
+function descricaoDoPremio(premio: Premio) {
+  return `${descontoPorExtenso(premio.desconto)}, ${premio.servico.nome}`
 }
 
 export function FidelidadeGestor() {
@@ -125,7 +130,20 @@ export function FidelidadeGestor() {
         data={premios}
         keyExtractor={(premio) => premio.id}
         renderItem={({ item }) => (
-          <CartaoPremio premio={item} onEditar={() => editar(item)} onExcluir={() => pedirExclusao(item)} />
+          <CartaoPremio
+            premio={item}
+            acao={
+              <>
+                <BotaoIcone icone="lapis" rotulo={`Editar prêmio ${descricaoDoPremio(item)}`} onPress={() => editar(item)} />
+                <BotaoIcone
+                  icone="lixeira"
+                  rotulo={`Excluir prêmio ${descricaoDoPremio(item)}`}
+                  variante="perigo"
+                  onPress={() => pedirExclusao(item)}
+                />
+              </>
+            }
+          />
         )}
         ItemSeparatorComponent={Separador}
         refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}

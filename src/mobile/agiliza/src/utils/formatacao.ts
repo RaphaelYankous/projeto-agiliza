@@ -28,3 +28,10 @@ export function formatarDataHora(dataIso: string, agora: Date = new Date()): str
 
   return `${dia}/${mes}/${data.getFullYear()}, ${hora}`
 }
+
+export function formatarDataHoraCompleta(dataIso: string): string {
+  const data = new Date(dataIso)
+  if (Number.isNaN(data.getTime())) return ''
+  const dia = `${doisDigitos(data.getDate())}/${doisDigitos(data.getMonth() + 1)}/${data.getFullYear()}`
+  return `${dia} às ${doisDigitos(data.getHours())}:${doisDigitos(data.getMinutes())}`
+}

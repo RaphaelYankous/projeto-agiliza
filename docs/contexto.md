@@ -969,7 +969,7 @@ O aplicativo móvel do Agiliza atende os três perfis definidos em `RF-001`: **C
 - **Tela 17 – Prêmios do Estabelecimento**: lista de prêmios com *pull-to-refresh*; o botão `Resgatar` só fica ativo quando o saldo cobre o prêmio, e os demais itens ficam desabilitados para toque (`RF-014`).
 - **Tela 18 – Prêmios – Programa Pausado**: mesma tela da 17 sem a lista de prêmios; o aviso aparece em faixa logo abaixo do saldo.
 - **Tela 19 – Confirmação do Resgate**: *bottom sheet* feito com o `@gorhom/bottom-sheet`, que desliza de baixo para cima; fecha pelo botão voltar do Android, pelo toque no fundo escurecido e pelo arrasto para baixo.
-- **Tela 20 – Resgate Confirmado**: *haptic feedback* de sucesso ao confirmar o resgate, no mesmo padrão da Tela 5; o comprovante fica num cartão que o cliente fecha no X quando quiser.
+- **Tela 20 – Resgate Confirmado**: o comprovante fica num cartão no topo da tela de prêmios, que o cliente fecha no X quando quiser.
 - **Tela 21 – Fidelidade do Gestor**: lista com *pull-to-refresh*; editar e excluir são botões de ícone no próprio card, com área de toque confortável para o polegar (`RF-014`).
 - **Tela 22 – Fidelidade Desligada**: o link do aviso abre a Tela 14 em pilha, e a volta pelo cabeçalho retorna à lista de prêmios.
 - **Tela 23 – Prêmios sem Serviços**: o botão `Novo prêmio` usa o estado `disabled`, que também é anunciado pelos leitores de tela (VoiceOver/TalkBack).

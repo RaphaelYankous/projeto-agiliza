@@ -14,7 +14,7 @@ describe('tabs', () => {
   })
 
   it.each([
-    ['cliente', ['busca', 'agenda', 'perfil']],
+    ['cliente', ['busca', 'agenda', 'fidelidade', 'perfil']],
     ['profissional', ['horarios', 'bloqueios', 'perfil']],
     ['gestor', ['painel', 'servicos', 'fidelidade', 'perfil']],
   ] as const)('habilita só as abas com tela do %s', (perfil, rotas) => {
