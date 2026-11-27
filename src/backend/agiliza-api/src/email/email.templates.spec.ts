@@ -144,7 +144,7 @@ describe('email.templates', () => {
     expect(email.html).toContain('<strong>Desconto:</strong> 50%');
   });
 
-  it('inclui nome e e-mail do cliente na cópia do comprovante para o gestor', () => {
+  it('monta o aviso de resgate para o gestor com os dados do cliente, sem a instrução do balcão', () => {
     const dadosGestor: DadosEmailComprovanteResgateGestor = {
       ...dadosResgate,
       destinatarioEmail: 'gestor@exemplo.com',
@@ -155,8 +155,16 @@ describe('email.templates', () => {
     const email = montarEmailComprovanteResgateGestor(dadosGestor);
 
     expect(email.assunto).toBe('Resgate de fidelidade realizado - Agiliza');
+    expect(email.texto).toContain('Olá, Carlos Gestor!');
+    expect(email.texto).toContain('O cliente <Ana> resgatou um prêmio.');
     expect(email.texto).toContain('Cliente: <Ana>');
     expect(email.texto).toContain('E-mail do cliente: ana@exemplo.com');
+    expect(email.texto).toContain('Corte Degradê');
+    expect(email.texto).toContain('Saldo restante do cliente: 25 pontos');
     expect(email.html).toContain('&lt;Ana&gt;');
+    expect(email.html).not.toContain('<Ana>');
+    expect(email.texto).not.toContain('Seu resgate foi confirmado.');
+    expect(email.texto).not.toContain('Apresente este comprovante no balcão.');
+    expect(email.html).not.toContain('Apresente este comprovante no balcão.');
   });
 });

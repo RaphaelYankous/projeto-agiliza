@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Camera,
+  ChevronLeft,
   ChevronRight,
   CalendarX,
   Check,
@@ -50,6 +51,7 @@ const ICONES = {
   mais: Plus,
   atencao: TriangleAlert,
   informacao: Info,
+  'seta-esquerda': ChevronLeft,
   'seta-direita': ChevronRight,
   local: MapPin,
   confirmar: Check,
