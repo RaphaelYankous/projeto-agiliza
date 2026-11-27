@@ -1,4 +1,6 @@
+import { Stack, useLocalSearchParams } from 'expo-router'
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
+import { Text } from 'react-native'
 import {
   buscarFuncionamentoEstabelecimento,
   criarAgendamento,
@@ -16,9 +18,28 @@ const funcionamentoMock = jest.mocked(buscarFuncionamentoEstabelecimento)
 const horariosMock = jest.mocked(listarHorariosDisponiveis)
 const criarMock = jest.mocked(criarAgendamento)
 
+function dataLocal(dia: Date): string {
+  return `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`
+}
+
+function diaAPartirDeHoje(deslocamento: number): Date {
+  const dia = new Date()
+  dia.setDate(dia.getDate() + deslocamento)
+  return dia
+}
+
+function AgendaFalsa() {
+  const { agendado } = useLocalSearchParams<{ agendado?: string }>()
+  return <Text>Agenda {agendado}</Text>
+}
+
 async function abrir() {
   return renderRouter(
-    { 'cliente/horarios': EscolhaHorarios },
+    {
+      _layout: () => <Stack />,
+      'cliente/(tabs)/agenda': AgendaFalsa,
+      'cliente/horarios': EscolhaHorarios,
+    },
     {
       initialUrl: '/cliente/horarios?estabelecimentoId=est-1&profissionalId=prof-1&servicoId=serv-1&servicoNome=Corte%20cl%C3%A1ssico&profissionalNome=Roberto%20Silva&duracao=30',
     },
@@ -70,7 +91,7 @@ describe('EscolhaHorarios', () => {
 
     const proximaSemana = new Date()
     proximaSemana.setDate(proximaSemana.getDate() - ((proximaSemana.getDay() + 6) % 7) + 7)
-    const data = `${proximaSemana.getFullYear()}-${String(proximaSemana.getMonth() + 1).padStart(2, '0')}-${String(proximaSemana.getDate()).padStart(2, '0')}`
+    const data = dataLocal(proximaSemana)
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Próxima semana' })))
 
     await waitFor(() => expect(horariosMock).toHaveBeenLastCalledWith('prof-1', 'serv-1', data))
@@ -96,9 +117,34 @@ describe('EscolhaHorarios', () => {
     expect(criarMock).not.toHaveBeenCalled()
   })
 
-  it('avisa quando não há horários livres e mantém os horários indisponíveis desabilitados', async () => {
-    horariosMock.mockResolvedValueOnce([])
+  it('abre no primeiro dia com horário livre', async () => {
+    horariosMock.mockResolvedValueOnce([]).mockResolvedValueOnce([])
     await abrir()
+
+    expect(await screen.findByRole('button', { name: 'Horário 09:00' })).toBeOnTheScreen()
+    const diaLivre = diaAPartirDeHoje(2)
+    expect(horariosMock.mock.calls.map(([, , data]) => data)).toEqual([
+      dataLocal(new Date()),
+      dataLocal(diaAPartirDeHoje(1)),
+      dataLocal(diaLivre),
+    ])
+    expect(screen.getByRole('button', { name: new RegExp(`, ${diaLivre.getDate()}, selecionado$`) })).toBeOnTheScreen()
+  })
+
+  it('avisa quando não há horários livres nos próximos 60 dias', async () => {
+    horariosMock.mockResolvedValue([])
+    await abrir()
+
+    expect(await screen.findByText('Não há horários disponíveis nos próximos 60 dias.')).toBeOnTheScreen()
+    expect(horariosMock).toHaveBeenCalledTimes(60)
+    expect(screen.getByRole('button', { name: 'Selecione um horário' })).toBeDisabled()
+  })
+
+  it('avisa quando não há horários livres no dia e mantém os horários indisponíveis desabilitados', async () => {
+    await abrir()
+    await screen.findByRole('button', { name: 'Horário 09:00' })
+    horariosMock.mockResolvedValueOnce([])
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Próxima semana' })))
 
     expect(await screen.findByText('Não há horários disponíveis neste dia.')).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Indisponível às 09:00' })).toBeDisabled()
@@ -117,6 +163,26 @@ describe('EscolhaHorarios', () => {
 
     expect(await screen.findByText('Este horário já está ocupado.')).toBeOnTheScreen()
     expect(screen.queryByText('Request failed with status code 409')).not.toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Horário 10:00' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Selecione um horário' })).toBeDisabled()
+    expect(screen).toHavePathname('/cliente/horarios')
+  })
+
+  it('limpa o erro da confirmação ao trocar de dia', async () => {
+    criarMock.mockRejectedValueOnce(Object.assign(new Error('Request failed with status code 409'), {
+      isAxiosError: true,
+      response: { status: 409, data: { message: 'Este horário já está ocupado.' } },
+    }))
+    await abrir()
+    await screen.findByRole('button', { name: 'Horário 09:00' })
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Horário 09:00' })))
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Confirmar as 09:00' })))
+    await screen.findByText('Este horário já está ocupado.')
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Próxima semana' })))
+
+    expect(await screen.findByRole('button', { name: 'Horário 09:00' })).toBeOnTheScreen()
+    expect(screen.queryByText('Este horário já está ocupado.')).not.toBeOnTheScreen()
   })
 
   it('usa uma mensagem em português quando a reserva falha sem resposta', async () => {
@@ -129,23 +195,28 @@ describe('EscolhaHorarios', () => {
     expect(await screen.findByText('Não foi possível confirmar o agendamento. Tente novamente.')).toBeOnTheScreen()
   })
 
-  it('seleciona um slot e cria o agendamento no dia escolhido', async () => {
+  it('cria o agendamento no dia escolhido e volta para a Agenda com o aviso', async () => {
     await abrir()
 
     await screen.findByRole('button', { name: 'Horário 09:00' })
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Horário 09:00' })))
-    const dia = new Date()
-    const data = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Confirmar as 09:00' })))
 
     await waitFor(() => expect(criarMock).toHaveBeenCalledWith({
       profissionalId: 'prof-1',
       servicoId: 'serv-1',
-      dataHoraInicio: `${data}T09:00:00`,
+      dataHoraInicio: `${dataLocal(new Date())}T09:00:00`,
     }))
-    expect(horariosMock).toHaveBeenLastCalledWith('prof-1', 'serv-1', data)
-    expect(screen.getByRole('button', { name: 'Selecione um horário' })).toBeDisabled()
-    expect(await screen.findByText('Agendamento confirmado com sucesso.')).toBeOnTheScreen()
+    expect(await screen.findByText('Agenda 1')).toBeOnTheScreen()
+    expect(screen).toHavePathname('/cliente/agenda')
+  })
+
+  it('desabilita a volta para o mês e a semana anteriores no período atual', async () => {
+    await abrir()
+    await screen.findByRole('button', { name: 'Horário 09:00' })
+
+    expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Semana anterior' })).toBeDisabled()
   })
 
   it('mostra erro quando faltam IDs de contexto', async () => {

@@ -248,52 +248,69 @@ export function montarEmailRecuperacaoSenha(dados: DadosEmailRecuperacaoSenha): 
   return { assunto, texto, html };
 }
 
+function itensComprovanteResgate(
+  dados: DadosEmailComprovanteResgate,
+  rotuloSaldo: string,
+): [string, string][] {
+  return [
+    ['Estabelecimento', dados.estabelecimentoNome],
+    ['Serviço', dados.servicoNome],
+    ['Desconto', `${dados.desconto}%`],
+    ['Pontos gastos', String(dados.pontosGastos)],
+    [rotuloSaldo, `${dados.saldoRestante} pontos`],
+    ['Data e horário', formatarDataHora(dados.dataHora)],
+  ];
+}
+
+function montarEmailResgate(
+  assunto: string,
+  destinatarioNome: string,
+  abertura: string,
+  itens: [string, string][],
+  fechamento?: string,
+): ConteudoEmail {
+  const linhas = [
+    `Olá, ${destinatarioNome}!`,
+    '',
+    abertura,
+    '',
+    ...itens.map(([rotulo, valor]) => `${rotulo}: ${valor}`),
+    '',
+    ...(fechamento ? [fechamento, ''] : []),
+    'Equipe Agiliza',
+  ];
+  const html = `<p>Olá, ${escaparHtml(destinatarioNome)}!</p>
+<p>${escaparHtml(abertura)}</p>
+<ul>
+${itens.map(([rotulo, valor]) => `  <li><strong>${rotulo}:</strong> ${escaparHtml(valor)}</li>`).join('\n')}
+</ul>
+${fechamento ? `<p>${escaparHtml(fechamento)}</p>\n` : ''}<p>Equipe Agiliza</p>`;
+  return { assunto, texto: linhas.join('\n'), html };
+}
+
 export function montarEmailComprovanteResgate(
   dados: DadosEmailComprovanteResgate,
 ): ConteudoEmail {
-  const assunto = 'Comprovante de resgate de fidelidade - Agiliza';
-  const dataHora = formatarDataHora(dados.dataHora);
-  const mensagem = 'Apresente este comprovante no balcão.';
-  const linhas = [
-    `Olá, ${dados.destinatarioNome}!`,
-    '',
+  return montarEmailResgate(
+    'Comprovante de resgate de fidelidade - Agiliza',
+    dados.destinatarioNome,
     'Seu resgate foi confirmado.',
-    '',
-    `Estabelecimento: ${dados.estabelecimentoNome}`,
-    `Serviço: ${dados.servicoNome}`,
-    `Desconto: ${dados.desconto}%`,
-    `Pontos gastos: ${dados.pontosGastos}`,
-    `Saldo restante: ${dados.saldoRestante} pontos`,
-    `Data e horário: ${dataHora}`,
-    '',
-    mensagem,
-    '',
-    'Equipe Agiliza',
-  ];
-  const html = `<p>Olá, ${escaparHtml(dados.destinatarioNome)}!</p>
-<p>Seu resgate foi confirmado.</p>
-<ul>
-  <li><strong>Estabelecimento:</strong> ${escaparHtml(dados.estabelecimentoNome)}</li>
-  <li><strong>Serviço:</strong> ${escaparHtml(dados.servicoNome)}</li>
-  <li><strong>Desconto:</strong> ${dados.desconto}%</li>
-  <li><strong>Pontos gastos:</strong> ${dados.pontosGastos}</li>
-  <li><strong>Saldo restante:</strong> ${dados.saldoRestante} pontos</li>
-  <li><strong>Data e horário:</strong> ${escaparHtml(dataHora)}</li>
-</ul>
-<p>${mensagem}</p>
-<p>Equipe Agiliza</p>`;
-  return { assunto, texto: linhas.join('\n'), html };
+    itensComprovanteResgate(dados, 'Saldo restante'),
+    'Apresente este comprovante no balcão.',
+  );
 }
 
 export function montarEmailComprovanteResgateGestor(
   dados: DadosEmailComprovanteResgateGestor,
 ): ConteudoEmail {
-  const email = montarEmailComprovanteResgate(dados);
-  const linhas = email.texto.split('\n');
-  linhas.splice(2, 0, `Cliente: ${dados.clienteNome}`, `E-mail do cliente: ${dados.clienteEmail}`);
-  const html = email.html.replace(
-    '<p>Seu resgate foi confirmado.</p>',
-    `<p>Seu resgate foi confirmado.</p>\n<ul>\n  <li><strong>Cliente:</strong> ${escaparHtml(dados.clienteNome)}</li>\n  <li><strong>E-mail do cliente:</strong> ${escaparHtml(dados.clienteEmail)}</li>\n</ul>`,
+  return montarEmailResgate(
+    'Resgate de fidelidade realizado - Agiliza',
+    dados.destinatarioNome,
+    `O cliente ${dados.clienteNome} resgatou um prêmio.`,
+    [
+      ['Cliente', dados.clienteNome],
+      ['E-mail do cliente', dados.clienteEmail],
+      ...itensComprovanteResgate(dados, 'Saldo restante do cliente'),
+    ],
   );
-  return { ...email, assunto: 'Resgate de fidelidade realizado - Agiliza', texto: linhas.join('\n'), html };
 }
