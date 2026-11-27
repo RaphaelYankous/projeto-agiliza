@@ -374,8 +374,8 @@ describe('PremiosEstabelecimento', () => {
 
       const botao = screen.getByRole('button', { name: 'Confirmar resgate' })
       await act(async () => {
-        fireEvent.press(botao)
-        fireEvent.press(botao)
+        botao.props.onClick({ nativeEvent: {} })
+        botao.props.onClick({ nativeEvent: {} })
       })
 
       const resgatando = screen.getByRole('button', { name: 'Resgatando…' })
