@@ -1,29 +1,31 @@
 cff-version: 1.0.1
 message: Please cite this software using these metadata.
-title:
+title: Agiliza
 authors:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - name-suffix: Professor XXXX
+  - family-names: Pedro Lopes da Silva
+    given-names: João
+  - family-names: de Oliveira Nascimento
+    given-names: Julio
+  - family-names: Rodrigues da Silva
+    given-names: Kelven
+  - family-names: Beatriz da Silva
+    given-names: Leticia
+  - family-names: Ivo Dias Ferreira da Silva
+    given-names: Pedro
+  - family-names: Yankous Machado Clemente
+    given-names: Raphael
+  - family-names: Claret Nunes
+    given-names: Vinícius
+  - name-suffix: Professor
     affiliation: PUC Minas
-    family-names:
-    given-names:
+    family-names: Jacques Ferreira de Souza
+    given-names: Kleber
 keywords:
-  -
-  -
-repository-code:
+  - barbearias
+  - salões de beleza
+  - agendamento
+  - gestão de estabelecimentos
+repository-code: https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1
 license: CC-BY-4.0
 version: 1.0.0
 date-released: 2023-06-30
