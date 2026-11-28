@@ -48,9 +48,9 @@ export type StatusAgendamento = (typeof STATUS_AGENDAMENTO)[keyof typeof STATUS_
 
 export const ROTULOS_STATUS_AGENDAMENTO: Record<StatusAgendamento, string> = {
   [STATUS_AGENDAMENTO.PENDENTE]: 'Pendente',
-  [STATUS_AGENDAMENTO.CONCLUIDO]: 'concluído',
-  [STATUS_AGENDAMENTO.CANCELADO]: 'cancelado',
-  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: 'não compareceu',
+  [STATUS_AGENDAMENTO.CONCLUIDO]: 'Concluído',
+  [STATUS_AGENDAMENTO.CANCELADO]: 'Cancelado',
+  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: 'Não compareceu',
 }
 
 export const VARIANTES_STATUS_AGENDAMENTO: Record<

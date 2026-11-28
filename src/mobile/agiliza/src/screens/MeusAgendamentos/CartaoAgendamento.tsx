@@ -69,7 +69,7 @@ export function CartaoAgendamento({
               onPress={() => aoCancelar(agendamento)}
               style={({ pressed }) => [styles.botaoCancelar, pressed && styles.botaoCancelarPressionado]}
             >
-              <Text style={styles.textoCancelar}>Cancelar agendamento</Text>
+              <Text style={styles.textoCancelar}>Cancelar</Text>
             </Pressable>
           )}
 

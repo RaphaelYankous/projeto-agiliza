@@ -45,15 +45,16 @@ describe('CartaoAgendamento', () => {
     const botaoCancelar = screen.getByRole('button', {
       name: 'Cancelar agendamento de Combo Corte + Barba em Barbearia Silva',
     })
+    expect(screen.getByText('Cancelar')).toBeOnTheScreen()
     await fireEvent.press(botaoCancelar)
     expect(aoCancelar).toHaveBeenCalledWith(agendamento)
   })
 
   it.each([
     [STATUS_AGENDAMENTO.PENDENTE, 'Pendente'],
-    [STATUS_AGENDAMENTO.CONCLUIDO, 'concluído'],
-    [STATUS_AGENDAMENTO.CANCELADO, 'cancelado'],
-    [STATUS_AGENDAMENTO.NAO_COMPARECEU, 'não compareceu'],
+    [STATUS_AGENDAMENTO.CONCLUIDO, 'Concluído'],
+    [STATUS_AGENDAMENTO.CANCELADO, 'Cancelado'],
+    [STATUS_AGENDAMENTO.NAO_COMPARECEU, 'Não compareceu'],
   ])('exibe o rótulo certo para o status %i', async (status, rotulo) => {
     await render(
       <CartaoAgendamento

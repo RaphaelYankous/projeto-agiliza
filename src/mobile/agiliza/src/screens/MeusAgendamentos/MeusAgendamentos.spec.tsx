@@ -163,9 +163,9 @@ describe('MeusAgendamentos', () => {
       'Luzes',
       'Sobrancelha',
     ])
-    expect(screen.getByText('cancelado')).toBeOnTheScreen()
-    expect(screen.getByText('não compareceu')).toBeOnTheScreen()
-    expect(screen.getByText('concluído')).toBeOnTheScreen()
+    expect(screen.getByText('Cancelado')).toBeOnTheScreen()
+    expect(screen.getByText('Não compareceu')).toBeOnTheScreen()
+    expect(screen.getByText('Concluído')).toBeOnTheScreen()
     expect(screen.queryByRole('button', { name: /Cancelar agendamento de/ })).not.toBeOnTheScreen()
   })
 
