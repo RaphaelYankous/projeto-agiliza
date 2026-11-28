@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
+import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { ListaOpcoes } from '@/components/ListaOpcoes/ListaOpcoes'
 import {
   buscarEstabelecimento,
@@ -57,6 +58,11 @@ export function DetalhesEstabelecimento() {
   const prestaOServico = (profissional: ProfissionalDaLista, servicoSelecionado: string) =>
     profissional.temHorarios && profissional.servicos.some((servico) => servico.id === servicoSelecionado)
 
+  const servicoDisponivel = (servico: ServicoPublico) =>
+    profissionais.some((profissional) => prestaOServico(profissional, servico.id))
+
+  const nenhumDisponivel = !servicos.some(servicoDisponivel)
+
   const profissionaisDoServico = servicoId
     ? profissionais.filter((profissional) => prestaOServico(profissional, servicoId))
     : []
@@ -109,39 +115,50 @@ export function DetalhesEstabelecimento() {
             <Text style={styles.texto}>{estabelecimento.endereco}</Text>
             {estabelecimento.descricao && <Text style={styles.descricao}>{estabelecimento.descricao}</Text>}
 
-            <ListaOpcoes
-              rotulo="Escolha um serviço"
-              opcoes={servicos.map((servico) => ({
-                valor: servico.id,
-                rotulo: servico.nome,
-                detalhe: `${formatarPreco(servico.preco)} · ${servico.duracao} min`,
-              }))}
-              valor={servicoId}
-              aoAlterar={escolherServico}
-            />
-
-            {!servicoId && (
-              <Text style={styles.texto}>Escolha um serviço para ver os profissionais disponíveis.</Text>
-            )}
-            {servicoId && profissionaisDoServico.length === 0 && (
-              <Text style={styles.texto}>Nenhum profissional disponível para este serviço.</Text>
-            )}
-            {servicoId && profissionaisDoServico.length > 0 && (
-              <ListaOpcoes
-                rotulo="Escolha um profissional"
-                opcoes={profissionaisDoServico.map((profissional) => ({
-                  valor: profissional.id,
-                  rotulo: `${profissional.nome} ${profissional.sobrenome}`,
-                  imagem: profissional.foto,
-                }))}
-                valor={profissionalId}
-                aoAlterar={setProfissionalId}
+            {nenhumDisponivel ? (
+              <EstadoVazio
+                icone="tesoura"
+                titulo="Nenhum serviço disponível no momento"
+                descricao="Este estabelecimento ainda não tem horários para agendamento."
               />
-            )}
+            ) : (
+              <>
+                <ListaOpcoes
+                  rotulo="Escolha um serviço"
+                  opcoes={servicos.map((servico) => {
+                    const disponivel = servicoDisponivel(servico)
+                    return {
+                      valor: servico.id,
+                      rotulo: servico.nome,
+                      detalhe: `${formatarPreco(servico.preco)} · ${servico.duracao} min`,
+                      desabilitada: !disponivel,
+                      aviso: disponivel ? undefined : 'Indisponível no momento',
+                    }
+                  })}
+                  valor={servicoId}
+                  aoAlterar={escolherServico}
+                />
 
-            <Botao larguraTotal desabilitado={!servicoId || !profissionalId} onPress={agendarHorario}>
-              Agendar horário
-            </Botao>
+                {servicoId ? (
+                  <ListaOpcoes
+                    rotulo="Escolha um profissional"
+                    opcoes={profissionaisDoServico.map((profissional) => ({
+                      valor: profissional.id,
+                      rotulo: `${profissional.nome} ${profissional.sobrenome}`,
+                      imagem: profissional.foto,
+                    }))}
+                    valor={profissionalId}
+                    aoAlterar={setProfissionalId}
+                  />
+                ) : (
+                  <Text style={styles.texto}>Escolha um serviço para ver os profissionais disponíveis.</Text>
+                )}
+
+                <Botao larguraTotal desabilitado={!servicoId || !profissionalId} onPress={agendarHorario}>
+                  Agendar horário
+                </Botao>
+              </>
+            )}
           </>
         )}
       </ScrollView>

@@ -46,6 +46,18 @@ async function abrir() {
   )
 }
 
+function profissional(id: string, nome: string, servicos: string[], temHorarios = true) {
+  return {
+    id,
+    nome,
+    sobrenome: 'Silva',
+    email: '',
+    foto: null,
+    servicos: servicos.map((servicoId) => ({ id: servicoId, nome: servicoId })),
+    temHorarios,
+  }
+}
+
 function tituloDaPilha() {
   const cabecalhos = screen.container.queryAll((elemento) => elemento.type === 'RNSScreenStackHeaderConfig')
   return cabecalhos.at(-1)?.props.title
@@ -118,27 +130,6 @@ describe('DetalhesEstabelecimento', () => {
     await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
 
     expect(await screen.findByRole('radio', { name: 'Ana Silva' })).toBeOnTheScreen()
-    expect(screen.queryByRole('radio', { name: 'Bruno Souza' })).not.toBeOnTheScreen()
-  })
-
-  it('mostra aviso quando nenhum profissional presta o serviço selecionado', async () => {
-    listarProfissionaisMock.mockResolvedValue([
-      {
-        id: 'prof-2',
-        nome: 'Bruno',
-        sobrenome: 'Souza',
-        email: '',
-        foto: null,
-        servicos: [{ id: 'serv-2', nome: 'Escova' }],
-        temHorarios: true,
-      },
-    ])
-
-    await abrir()
-
-    await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
-
-    expect(await screen.findByText('Nenhum profissional disponível para este serviço.')).toBeOnTheScreen()
     expect(screen.queryByRole('radio', { name: 'Bruno Souza' })).not.toBeOnTheScreen()
   })
 
@@ -295,5 +286,87 @@ describe('DetalhesEstabelecimento', () => {
     expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeOnTheScreen()
     expect(screen.queryByText('Carregando detalhes…')).not.toBeOnTheScreen()
     expect(buscarEstabelecimentoMock).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    ['ninguém presta o serviço', [profissional('prof-1', 'Ana', ['serv-1'])]],
+    ['quem presta não tem horário', [profissional('prof-1', 'Ana', ['serv-1']), profissional('prof-2', 'Bruno', ['serv-2'], false)]],
+  ])('mostra esmaecido e sem toque o serviço indisponível quando %s', async (_, lista) => {
+    listarServicosMock.mockResolvedValue([
+      { id: 'serv-1', nome: 'Corte', preco: 8000, duracao: 30 },
+      { id: 'serv-2', nome: 'Escova', preco: 5000, duracao: 40 },
+    ])
+    listarProfissionaisMock.mockResolvedValue(lista)
+
+    await abrir()
+
+    const escova = await screen.findByRole('radio', { name: /Escova/ })
+    expect(escova).toBeDisabled()
+    expect(escova).toHaveTextContent(/R\$\s50,00 · 40 min/)
+    expect(escova).toHaveTextContent(/Indisponível no momento/)
+    expect(screen.getByRole('radio', { name: /Corte/ })).toBeEnabled()
+
+    await fireEvent.press(escova)
+
+    expect(escova).not.toBeChecked()
+    expect(screen.queryByText('Escolha um profissional')).not.toBeOnTheScreen()
+    expect(screen.getByText('Escolha um serviço para ver os profissionais disponíveis.')).toBeOnTheScreen()
+    expect(screen.queryByText('Nenhum profissional disponível para este serviço.')).not.toBeOnTheScreen()
+  })
+
+  it.each([
+    ['sem serviços', [], [profissional('prof-1', 'Ana', ['serv-1'])]],
+    ['com todos os serviços indisponíveis', [{ id: 'serv-1', nome: 'Corte', preco: 8000, duracao: 30 }], [profissional('prof-1', 'Ana', ['serv-1'], false)]],
+  ])('mostra o estado vazio, sem lista, dica nem botão, %s', async (_, servicos, lista) => {
+    listarServicosMock.mockResolvedValue(servicos)
+    listarProfissionaisMock.mockResolvedValue(lista)
+
+    await abrir()
+
+    expect(await screen.findByText('Nenhum serviço disponível no momento')).toBeOnTheScreen()
+    expect(screen.getByText('Este estabelecimento ainda não tem horários para agendamento.')).toBeOnTheScreen()
+    expect(screen.queryByText('Escolha um serviço')).not.toBeOnTheScreen()
+    expect(screen.queryByText('Escolha um serviço para ver os profissionais disponíveis.')).not.toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Agendar horário' })).not.toBeOnTheScreen()
+  })
+
+  it('esconde o profissional sem horário quando outro atende o serviço', async () => {
+    listarProfissionaisMock.mockResolvedValue([
+      profissional('prof-1', 'Ana', ['serv-1']),
+      profissional('prof-2', 'Bruno', ['serv-1'], false),
+    ])
+
+    await abrir()
+    await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
+
+    expect(await screen.findByRole('radio', { name: 'Ana Silva' })).toBeOnTheScreen()
+    expect(screen.queryByRole('radio', { name: 'Bruno Silva' })).not.toBeOnTheScreen()
+  })
+
+  it('mantém o profissional ao trocar para um serviço que ele também presta e limpa quando não presta', async () => {
+    listarServicosMock.mockResolvedValue([
+      { id: 'serv-1', nome: 'Corte', preco: 8000, duracao: 30 },
+      { id: 'serv-2', nome: 'Escova', preco: 5000, duracao: 40 },
+      { id: 'serv-3', nome: 'Barba', preco: 4000, duracao: 20 },
+    ])
+    listarProfissionaisMock.mockResolvedValue([
+      profissional('prof-1', 'Ana', ['serv-1', 'serv-2']),
+      profissional('prof-2', 'Bruno', ['serv-3']),
+    ])
+
+    await abrir()
+    await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Ana Silva' }))
+
+    await fireEvent.press(screen.getByRole('radio', { name: /Escova/ }))
+
+    expect(await screen.findByRole('radio', { name: 'Ana Silva' })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Agendar horário' })).toBeEnabled()
+
+    await fireEvent.press(screen.getByRole('radio', { name: /Barba/ }))
+
+    expect(await screen.findByRole('radio', { name: 'Bruno Silva' })).not.toBeChecked()
+    expect(screen.queryByRole('radio', { name: 'Ana Silva' })).not.toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Agendar horário' })).toBeDisabled()
   })
 })

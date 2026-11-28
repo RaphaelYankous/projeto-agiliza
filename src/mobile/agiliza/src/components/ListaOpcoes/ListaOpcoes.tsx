@@ -9,6 +9,8 @@ type Opcao = {
   rotulo: string
   detalhe?: string
   imagem?: string | null
+  desabilitada?: boolean
+  aviso?: string
 }
 
 type ListaOpcoesProps = {
@@ -35,12 +37,14 @@ export function ListaOpcoes({ rotulo, opcoes, valor, aoAlterar, erro }: ListaOpc
             <Pressable
               key={opcao.valor}
               accessibilityRole="radio"
-              accessibilityState={{ checked: selecionada }}
+              accessibilityState={{ checked: selecionada, disabled: !!opcao.desabilitada }}
+              disabled={opcao.desabilitada}
               onPress={() => aoAlterar(opcao.valor)}
               style={({ pressed }) => [
                 estilosLista.opcao,
                 indice > 0 && estilosLista.divisoria,
                 pressed && estilosLista.pressionada,
+                opcao.desabilitada && estilosLista.desabilitada,
               ]}
             >
               <View style={[styles.circulo, selecionada && styles.circuloSelecionado]}>
@@ -59,7 +63,14 @@ export function ListaOpcoes({ rotulo, opcoes, valor, aoAlterar, erro }: ListaOpc
                     <Icone nome="pessoa" cor={cores.textoSuave} tamanho={18} />
                   </View>
                 ))}
-              <Text style={estilosLista.texto}>{opcao.rotulo}</Text>
+              {opcao.aviso ? (
+                <View style={estilosLista.textos}>
+                  <Text style={estilosLista.textoNaColuna}>{opcao.rotulo}</Text>
+                  <Text style={estilosLista.aviso}>{opcao.aviso}</Text>
+                </View>
+              ) : (
+                <Text style={estilosLista.texto}>{opcao.rotulo}</Text>
+              )}
               {opcao.detalhe && <Text style={estilosLista.detalhe}>{opcao.detalhe}</Text>}
             </Pressable>
           )

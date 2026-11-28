@@ -69,4 +69,25 @@ describe('ListaOpcoes', () => {
     expect(screen.queryByTestId(/opcao-sem-foto-/)).not.toBeOnTheScreen()
     expect(screen.queryByTestId(/foto-opcao-/)).not.toBeOnTheScreen()
   })
+
+  it('mostra a opção desabilitada esmaecida, com o aviso, sem aceitar o toque', async () => {
+    const aoAlterar = jest.fn()
+    await render(
+      <ListaOpcoes
+        rotulo="Serviço"
+        opcoes={[OPCOES[0], { ...OPCOES[1], desabilitada: true, aviso: 'Indisponível no momento' }]}
+        aoAlterar={aoAlterar}
+      />,
+    )
+
+    const desabilitada = screen.getByRole('radio', { name: /Barba completa/ })
+    expect(desabilitada).toBeDisabled()
+    expect(screen.getByText('Indisponível no momento')).toBeOnTheScreen()
+    expect(screen.getByText('R$ 35,00')).toBeOnTheScreen()
+
+    await fireEvent.press(desabilitada)
+
+    expect(aoAlterar).not.toHaveBeenCalled()
+    expect(screen.getByRole('radio', { name: /Corte Clássico/ })).toBeEnabled()
+  })
 })
