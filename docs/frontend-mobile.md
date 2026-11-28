@@ -138,10 +138,30 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 *   **Avaliar atendimento**: tela em pilha sobre as abas do cliente (`cliente/agendamentos/[id]/avaliar`), com cabeçalho navy exibindo o botão de voltar e o título "Avaliar atendimento", fechada para visitantes, profissionais e gestores. Ao abrir, consulta ao mesmo tempo `GET /api/agendamentos/meus` e `GET /api/avaliacoes/cliente/minhas`, exibindo um indicador enquanto carrega e alerta com "Tentar novamente" em caso de falha. No card superior (`informacaoFundo`), destaca o nome do estabelecimento, o serviço realizado com a data formatada (`Serviço • DD/MM/AAAA`) e o profissional responsável. Para atendimentos concluídos ainda não avaliados, apresenta a pergunta "Como foi seu atendimento?" com o componente reutilizável `SeletorEstrelas` (5 estrelas interativas), o campo multilinhas `CampoTexto` "Deixe um comentário (opcional)" com placeholder "Conte como foi sua experiência..." e contador até 500 caracteres, o componente reutilizável `AnexoFoto` (card quadrado "+ foto" que abre câmera ou galeria, exibe prévia e permite trocar ou remover a imagem) e o botão "Enviar avaliação" fixo na base com `KeyboardStickyView`. A nota de 1 a 5 é obrigatória ("Escolha uma nota de 1 a 5."). O envio usa `POST /api/avaliacoes/agendamento/:agendamentoId` em `multipart/form-data`, trata conflito (`409`), recusa de foto (`413`/`400`) e falhas de rede preservando os dados preenchidos. Atendimentos não concluídos exibem o aviso correspondente, e atendimentos já avaliados mostram a avaliação enviada em modo somente leitura, incluindo a foto privada obtida por `GET /api/avaliacoes/agendamento/:agendamentoId/foto`.
 *   **Página 2: Visualizador Operacional com Mapa / GPS**: ...
 
-*Insira ou anexe Screenshots funcionais do aplicativo rodando em um emulador ou aparelho real:*
-```
-[Insira aqui fotos/capturas do app móvel para evidência física de telas e transições]
-```
+*Screenshots funcionais da tela Dados do estabelecimento, capturados no aparelho (Expo Go):*
+
+| Arquivo | Tela | O que a imagem mostra |
+| :--- | :--- | :--- |
+| `img/dados-estabelecimento-1.png` | Formulário (topo) | Foto principal com o botão de editar, Nome fantasia, Razão social, CNPJ e E-mail já preenchidos com os dados do estabelecimento |
+| `img/dados-estabelecimento-2.png` | Formulário (base) | Dias de funcionamento com segunda a sexta marcados, interruptor do Programa de fidelidade desligado, a dica sobre pontos, o campo Descrição (opcional) e o rodapé **Cancelar** / **Salvar alterações** |
+| `img/dados-estabelecimento-2b.png` | Formulário (meio) | E-mail, Endereço, Latitude e Longitude lado a lado, Telefone e os dois campos de horário de abertura e de fechamento |
+| `img/dados-estabelecimento-3.png` | Validação do CNPJ | Campo CNPJ em vermelho com a mensagem "Informe um CNPJ válido." logo abaixo, com o restante do formulário preenchido |
+| `img/dados-estabelecimento-4.png` | Formulário (base, nova captura) | Mesma região da base: lista de dias de segunda a sexta, Programa de fidelidade desligado e Descrição (opcional) antes do rodapé de ações |
+| `img/dados-estabelecimento-5.png` | Sucesso | Painel do gestor com o alerta verde "Dados do estabelecimento atualizados com sucesso." acima do cartão do estabelecimento |
+| `img/dados-estabelecimento-6.png` | CNPJ já cadastrado | CNPJ digitado em vermelho com a recusa da API "Este CNPJ já está cadastrado." (`409`) embaixo do campo |
+
+<details>
+<summary><b>7 prints da tela Dados do estabelecimento — capturados no aparelho (Expo Go)</b></summary>
+
+<img width="220" height="489" alt="Dados do estabelecimento - topo do formulário preenchido" src="img/dados-estabelecimento-1.png">
+<img width="220" height="489" alt="Dados do estabelecimento - base do formulário com dias, fidelidade e descrição" src="img/dados-estabelecimento-2.png">
+<img width="220" height="489" alt="Dados do estabelecimento - meio do formulário com endereço, coordenadas e horários" src="img/dados-estabelecimento-2b.png">
+<img width="220" height="489" alt="Dados do estabelecimento - CNPJ inválido" src="img/dados-estabelecimento-3.png">
+<img width="220" height="489" alt="Dados do estabelecimento - base do formulário em nova captura" src="img/dados-estabelecimento-4.png">
+<img width="220" height="489" alt="Dados do estabelecimento - alerta de sucesso no painel" src="img/dados-estabelecimento-5.png">
+<img width="220" height="489" alt="Dados do estabelecimento - CNPJ já cadastrado" src="img/dados-estabelecimento-6.png">
+
+</details>
 
 ## 2.2. Integração de Hardware e Recursos Nativos
 
