@@ -1,7 +1,6 @@
 import { router, Stack, type Href } from 'expo-router'
 import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-router/testing-library'
 import { Text } from 'react-native'
-import { consultarMinhaAgenda } from '@/services/agendaProfissionalService'
 import { listarMeusAgendamentos } from '@/services/agendamentosService'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { entrar } from '@/services/authService'
@@ -27,11 +26,6 @@ jest.mock('@/services/authService', () => {
 jest.mock('@/services/agendamentosService', () => {
   const real = jest.requireActual('@/services/agendamentosService')
   return { ...real, listarMeusAgendamentos: jest.fn() }
-})
-
-jest.mock('@/services/agendaProfissionalService', () => {
-  const real = jest.requireActual('@/services/agendaProfissionalService')
-  return { ...real, consultarMinhaAgenda: jest.fn() }
 })
 
 jest.mock('@/services/avaliacoesService', () => {
@@ -92,13 +86,13 @@ const PERFIS = [
 
 const ABA_INICIAL = {
   cliente: { rota: 'busca', rotulo: 'Buscar' },
-  profissional: { rota: 'agenda', rotulo: 'Agenda' },
+  profissional: { rota: 'horarios', rotulo: 'Disponibilidade' },
   gestor: { rota: 'painel', rotulo: 'Painel' },
 } as const
 
 const ABAS_HABILITADAS = {
   cliente: ['Buscar', 'Agenda', 'Fidelidade', 'Perfil'],
-  profissional: ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil'],
+  profissional: ['Disponibilidade', 'Bloqueios', 'Perfil'],
   gestor: ['Painel', 'Serviços', 'Fidelidade', 'Perfil'],
 } as const
 
@@ -127,7 +121,7 @@ function rotulosDasAbas() {
 async function abrirLogado(perfil: PerfilTeste) {
   tokenGuardado = tokenDoPerfil(perfil)
   const rotas = await renderRouter('./src/app', { initialUrl: '/' })
-  await screen.findByRole('heading', { name: perfil === 'profissional' ? 'Minha agenda' : ABA_INICIAL[perfil].rotulo })
+  await screen.findByRole('heading', { name: ABA_INICIAL[perfil].rotulo })
   return rotas
 }
 
@@ -171,12 +165,6 @@ describe('navegação por abas', () => {
     jest.mocked(consultarPerfil).mockResolvedValue(PERFIL_PROFISSIONAL)
     jest.mocked(consultarAvaliacoes).mockResolvedValue(AVALIACOES_PROFISSIONAL)
     jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
-    jest.mocked(consultarMinhaAgenda).mockClear().mockResolvedValue({
-      data: '2026-11-28',
-      disponibilidades: [],
-      bloqueios: [],
-      agendamentos: [],
-    })
     jest.mocked(listarMinhasAvaliacoes).mockClear().mockResolvedValue([])
     jest.mocked(listarMeusPontos).mockClear().mockResolvedValue([])
     jest.mocked(listarPremiosDoEstabelecimento).mockClear().mockResolvedValue([])
@@ -273,11 +261,11 @@ describe('navegação por abas', () => {
       expect(screen.getByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
     })
 
-    it('mostra a barra e o título "Minha agenda" na aba inicial do profissional', async () => {
+    it('mostra a barra e o título "Disponibilidade" na aba inicial do profissional', async () => {
       await abrirLogado('profissional')
 
-      expect(screen.getByRole('heading', { name: 'Minha agenda' })).toBeOnTheScreen()
-      expect(await screen.findByText('Nenhum agendamento neste dia')).toBeOnTheScreen()
+      expect(screen.getByRole('heading', { name: 'Disponibilidade' })).toBeOnTheScreen()
+      expect(await screen.findByText('Adicionar horário semanal')).toBeOnTheScreen()
       expect(abas()).toHaveLength(4)
     })
 
