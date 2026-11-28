@@ -154,6 +154,9 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 | `img/servicos-gestor-8-exclusao.png` | Sucesso ao excluir | Alerta verde na lista: "Serviço Combo Natal excluído com sucesso." |
 | `img/servicos-gestor-9.png` | Exclusão recusada | Alerta vermelho na lista com a mensagem da API (`409`): "Não é possível excluir o serviço porque existem agendamentos vinculados a ele." |
 
+<details>
+<summary><b>11 prints da aba Serviços — capturados no aparelho (Expo Go)</b></summary>
+
 <img width="220" height="489" alt="Tela Serviços - lista com dois serviços cadastrados" src="img/servicos-gestor-1.png">
 <img width="220" height="489" alt="Tela Serviços - lista vazia" src="img/servicos-gestor-2.png">
 <img width="220" height="489" alt="Tela Serviços - formulário de novo serviço" src="img/servicos-gestor-3.png">
@@ -165,6 +168,8 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 <img width="220" height="489" alt="Tela Serviços - alerta de sucesso ao cadastrar" src="img/servicos-gestor-8-cadastro.png">
 <img width="220" height="489" alt="Tela Serviços - alerta de sucesso ao excluir" src="img/servicos-gestor-8-exclusao.png">
 <img width="220" height="489" alt="Tela Serviços - exclusão recusada pela API" src="img/servicos-gestor-9.png">
+
+</details>
 
 ## 2.2. Integração de Hardware e Recursos Nativos
 
