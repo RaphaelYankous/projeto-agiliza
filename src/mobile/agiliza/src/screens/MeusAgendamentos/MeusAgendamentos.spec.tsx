@@ -148,7 +148,7 @@ describe('MeusAgendamentos', () => {
       'Combo Corte + Barba',
       'Manicure Spa',
     ])
-    expect(screen.getAllByText('pendente')).toHaveLength(2)
+    expect(screen.getAllByText('Pendente')).toHaveLength(2)
   })
 
   it('mostra no Histórico os concluídos, cancelados e não compareceu do mais recente ao mais antigo, sem botão Cancelar', async () => {
@@ -163,9 +163,9 @@ describe('MeusAgendamentos', () => {
       'Luzes',
       'Sobrancelha',
     ])
-    expect(screen.getByText('cancelado')).toBeOnTheScreen()
-    expect(screen.getByText('não compareceu')).toBeOnTheScreen()
-    expect(screen.getByText('concluído')).toBeOnTheScreen()
+    expect(screen.getByText('Cancelado')).toBeOnTheScreen()
+    expect(screen.getByText('Não compareceu')).toBeOnTheScreen()
+    expect(screen.getByText('Concluído')).toBeOnTheScreen()
     expect(screen.queryByRole('button', { name: /Cancelar agendamento de/ })).not.toBeOnTheScreen()
   })
 
