@@ -27,3 +27,6 @@ src/
 ## 🛠️ Como Executar a Aplicação
 
 Instalação, configuração do `.env`, execução no Expo Go e no navegador e testes estão no [README do app](agiliza/README.md).
+
+A agenda do cliente exibe o status **Pendente** e a acao **Cancelar agendamento** nos cartoes elegiveis, com confirmacao antes do cancelamento.
+

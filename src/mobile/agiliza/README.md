@@ -60,3 +60,8 @@ src/
 ├── testes/     # Funções de apoio aos testes, como a criação de tokens
 └── utils/      # Funções de apoio, como as validações dos formulários e a formatação de preços e datas
 ```
+
+## Agenda do cliente
+
+Os cartoes de agendamento exibem o status **Pendente** e, quando o horario ainda pode ser cancelado, a acao **Cancelar agendamento** com confirmacao.
+

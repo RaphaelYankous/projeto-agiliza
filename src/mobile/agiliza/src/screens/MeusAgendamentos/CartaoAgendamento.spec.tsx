@@ -36,7 +36,7 @@ describe('CartaoAgendamento', () => {
     )
 
     expect(screen.getByText('Barbearia Silva')).toBeOnTheScreen()
-    expect(screen.getByText('pendente')).toBeOnTheScreen()
+    expect(screen.getByText('Pendente')).toBeOnTheScreen()
     expect(screen.getByText('Hoje, 10:30')).toBeOnTheScreen()
     expect(screen.getByTestId('icone-relogio', { includeHiddenElements: true })).toBeOnTheScreen()
     expect(screen.getByText('Combo Corte + Barba')).toBeOnTheScreen()
@@ -50,7 +50,7 @@ describe('CartaoAgendamento', () => {
   })
 
   it.each([
-    [STATUS_AGENDAMENTO.PENDENTE, 'pendente'],
+    [STATUS_AGENDAMENTO.PENDENTE, 'Pendente'],
     [STATUS_AGENDAMENTO.CONCLUIDO, 'concluído'],
     [STATUS_AGENDAMENTO.CANCELADO, 'cancelado'],
     [STATUS_AGENDAMENTO.NAO_COMPARECEU, 'não compareceu'],

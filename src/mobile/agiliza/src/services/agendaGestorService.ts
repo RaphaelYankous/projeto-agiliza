@@ -19,6 +19,7 @@ export type AgendamentoDaEquipe = {
 }
 export type AgendaDoProfissional = {
   data: string
+  fidelidade?: boolean
   disponibilidades: DisponibilidadeDaEquipe[]
   bloqueios: BloqueioDaEquipe[]
   agendamentos: AgendamentoDaEquipe[]

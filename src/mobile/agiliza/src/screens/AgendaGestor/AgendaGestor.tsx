@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { Alerta } from '@/components/Alerta/Alerta'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
+import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirmacao'
 import { useCargaDaTela } from '@/hooks/useCargaDaTela'
 import { listarProfissionais } from '@/services/profissionaisService'
 import {
@@ -12,7 +13,16 @@ import {
   type AgendaDoProfissional,
   type AgendamentoDaEquipe,
 } from '@/services/agendaGestorService'
-import { STATUS_AGENDAMENTO } from '@/services/agendamentosService'
+import {
+  AgendamentoError,
+  cancelarAgendamento,
+  marcarNaoCompareceu,
+  podeCancelar,
+  podeMarcarNaoCompareceu,
+  STATUS_AGENDAMENTO,
+  ROTULOS_STATUS_AGENDAMENTO,
+  VARIANTES_STATUS_AGENDAMENTO,
+} from '@/services/agendamentosService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { dataDeHoje, formatarData, formatarParaISO } from '@/utils/datas'
 
@@ -34,10 +44,10 @@ function periodo(item: AgendamentoDaEquipe) {
 }
 
 function statusDo(item: AgendamentoDaEquipe) {
-  if (item.status === STATUS_AGENDAMENTO.CONCLUIDO) return { texto: 'Concluído', variante: 'sucesso' as const }
-  if (item.status === STATUS_AGENDAMENTO.CANCELADO) return { texto: 'Cancelado', variante: 'perigo' as const }
-  if (item.status === STATUS_AGENDAMENTO.NAO_COMPARECEU) return { texto: 'Não compareceu', variante: 'neutro' as const }
-  return { texto: 'Pendente', variante: 'destaque' as const }
+  return {
+    texto: ROTULOS_STATUS_AGENDAMENTO[item.status],
+    variante: VARIANTES_STATUS_AGENDAMENTO[item.status],
+  }
 }
 
 export function AgendaGestor() {
@@ -46,6 +56,12 @@ export function AgendaGestor() {
   const [agenda, setAgenda] = useState<AgendaDoProfissional | null>(null)
   const [carregandoAgenda, setCarregandoAgenda] = useState(false)
   const [erroAgenda, setErroAgenda] = useState('')
+  const [acaoPendente, setAcaoPendente] = useState<{
+    tipo: 'cancelar' | 'naoCompareceu'
+    agendamento: AgendamentoDaEquipe
+  } | null>(null)
+  const [cancelando, setCancelando] = useState(false)
+  const [erroCancelamento, setErroCancelamento] = useState('')
   const cargaAgenda = useRef(0)
   const buscarEquipe = useCallback((estabelecimento: { id: string }) => listarProfissionais(estabelecimento.id), [])
   const equipe = useCargaDaTela(buscarEquipe, ERRO_EQUIPE)
@@ -79,6 +95,56 @@ export function AgendaGestor() {
 
   const tituloData = useMemo(() => data === dataDeHoje() ? 'Hoje' : formatarData(data), [data])
 
+  function selecionarData(novaData: string) {
+    setAgenda(null)
+    setErroAgenda('')
+    setData(novaData)
+  }
+
+  function abrirAcao(tipo: 'cancelar' | 'naoCompareceu', item: AgendamentoDaEquipe) {
+    setErroCancelamento('')
+    setAcaoPendente({ tipo, agendamento: item })
+  }
+
+  function fecharCancelamento() {
+    if (!cancelando) setAcaoPendente(null)
+  }
+
+  async function confirmarCancelamento() {
+    if (!acaoPendente || cancelando) return
+    setCancelando(true)
+    setErroCancelamento('')
+    try {
+      if (acaoPendente.tipo === 'cancelar') {
+        await cancelarAgendamento(acaoPendente.agendamento.id)
+        setAgenda((atual) => atual
+          ? { ...atual, agendamentos: atual.agendamentos.filter((item) => item.id !== acaoPendente.agendamento.id) }
+          : atual)
+      } else {
+        await marcarNaoCompareceu(acaoPendente.agendamento.id)
+        setAgenda((atual) => atual
+          ? {
+              ...atual,
+              agendamentos: atual.agendamentos.map((item) =>
+                item.id === acaoPendente.agendamento.id
+                  ? { ...item, status: STATUS_AGENDAMENTO.NAO_COMPARECEU }
+                  : item,
+              ),
+            }
+          : atual)
+      }
+      setAcaoPendente(null)
+    } catch (erro) {
+      setErroCancelamento(
+        erro instanceof AgendamentoError
+          ? erro.message
+          : 'Ocorreu um erro inesperado. Tente novamente.',
+      )
+    } finally {
+      setCancelando(false)
+    }
+  }
+
   if (equipe.carregando) {
     return <View style={styles.centro}><ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando profissionais" /></View>
   }
@@ -105,7 +171,12 @@ export function AgendaGestor() {
         ) : (
           <>
             <Text style={styles.tituloSecao}>Profissionais</Text>
-            <View style={styles.listaProfissionais} accessibilityLabel="Profissionais da equipe">
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.listaProfissionais}
+              accessibilityLabel="Profissionais da equipe"
+            >
               {equipe.dados?.map((profissional) => (
                 <Pressable
                   key={profissional.id}
@@ -130,10 +201,9 @@ export function AgendaGestor() {
                     <Text style={styles.nomeProfissional}>{profissional.nome} {profissional.sobrenome}</Text>
                     <Text style={styles.servicos}>{profissional.servicos.length} {profissional.servicos.length === 1 ? 'serviço oferecido' : 'serviços oferecidos'}</Text>
                   </View>
-                  <Text style={styles.chevron}>›</Text>
                 </Pressable>
               ))}
-            </View>
+            </ScrollView>
 
             {selecionado && (
               <View style={styles.painel}>
@@ -142,30 +212,73 @@ export function AgendaGestor() {
                     <Text style={styles.tituloSecao}>Agenda de {selecionado.nome} {selecionado.sobrenome}</Text>
                     <Text style={styles.subtitulo}>{tituloData}</Text>
                   </View>
-                  {data !== dataDeHoje() && <Pressable accessibilityRole="button" onPress={() => setData(dataDeHoje())} style={styles.botaoHoje}><Text style={styles.textoBotao}>Hoje</Text></Pressable>}
-                </View>
-                <View style={styles.navegacao}>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Dia anterior" onPress={() => setData((atual) => deslocar(atual, -1))} style={styles.botaoNavegacao}><Text style={styles.seta}>‹</Text></Pressable>
-                  <Text style={styles.dataSelecionada}>{formatarData(data)}</Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Próximo dia" onPress={() => setData((atual) => deslocar(atual, 1))} style={styles.botaoNavegacao}><Text style={styles.seta}>›</Text></Pressable>
-                </View>
+                   {data !== dataDeHoje() && <Pressable accessibilityRole="button" onPress={() => selecionarData(dataDeHoje())} style={styles.botaoHoje}><Text style={styles.textoBotao}>Hoje</Text></Pressable>}
+                 </View>
+                 <View style={styles.navegacao}>
+                   <Pressable accessibilityRole="button" accessibilityLabel="Dia anterior" onPress={() => selecionarData(deslocar(data, -1))} style={styles.botaoNavegacao}><Text style={styles.seta}>‹</Text></Pressable>
+                   <Text style={styles.dataSelecionada}>{formatarData(data)}</Text>
+                   <Pressable accessibilityRole="button" accessibilityLabel="Próximo dia" onPress={() => selecionarData(deslocar(data, 1))} style={styles.botaoNavegacao}><Text style={styles.seta}>›</Text></Pressable>
+                 </View>
                 {erroAgenda && <Alerta variante="erro">{erroAgenda}</Alerta>}
                 {carregandoAgenda ? <ActivityIndicator color={cores.navy} accessibilityLabel="Carregando agenda" /> : agenda && agenda.agendamentos.length > 0 ? (
                   <View style={styles.listaAtendimentos}>
                     {agenda.agendamentos.map((item) => { const status = statusDo(item); return (
                       <View key={item.id} style={styles.atendimento}>
                         <View style={styles.dadosAtendimento}><Text style={styles.horario}>{periodo(item)}</Text><Text style={styles.cliente}>{item.cliente}</Text><Text style={styles.servico}>{item.servico}</Text></View>
-                        <Etiqueta variante={status.variante}>{status.texto}</Etiqueta>
+                        <View style={styles.acoesAtendimento}>
+                          <Etiqueta variante={status.variante}>{status.texto}</Etiqueta>
+                          {podeCancelar(item.status, item.horaInicio) && (
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={`Cancelar agendamento de ${item.servico} para ${item.cliente}`}
+                              onPress={() => abrirAcao('cancelar', item)}
+                              style={({ pressed }) => [styles.botaoCancelar, pressed && styles.botaoCancelarPressionado]}
+                            >
+                              <Text style={styles.textoCancelar}>Cancelar agendamento</Text>
+                            </Pressable>
+                          )}
+                          {podeMarcarNaoCompareceu(item.status, item.horaInicio) && (
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={`Marcar não comparecimento de ${item.servico} para ${item.cliente}`}
+                              onPress={() => abrirAcao('naoCompareceu', item)}
+                              style={({ pressed }) => [styles.botaoNaoCompareceu, pressed && styles.botaoNaoCompareceuPressionado]}
+                            >
+                              <Text style={styles.textoNaoCompareceu}>Não compareceu</Text>
+                            </Pressable>
+                          )}
+                        </View>
                       </View>
                     ) })}
                   </View>
                 ) : agenda ? <EstadoVazio icone="calendario" titulo="Nenhum atendimento neste dia" descricao="Escolha outra data para consultar a agenda." /> : null}
-                {agenda && agenda.bloqueios.length > 0 && <View style={styles.bloqueios}><Text style={styles.tituloSecao}>Bloqueios do dia</Text>{agenda.bloqueios.map((item) => <Text key={item.id} style={styles.textoBloqueio}>{item.horaInicio && item.horaFim ? `${hora(item.horaInicio)} às ${hora(item.horaFim)}` : 'Dia inteiro'}{item.motivo ? ` · ${item.motivo}` : ''}</Text>)}</View>}
+                 {!carregandoAgenda && agenda && agenda.bloqueios.length > 0 && <View style={styles.bloqueios}><Text style={styles.tituloSecao}>Bloqueios do dia</Text>{agenda.bloqueios.map((item) => <Text key={item.id} style={styles.textoBloqueio}>{item.horaInicio && item.horaFim ? `${hora(item.horaInicio)} às ${hora(item.horaFim)}` : 'Dia inteiro'}{item.motivo ? ` · ${item.motivo}` : ''}</Text>)}</View>}
               </View>
             )}
           </>
         )}
       </ScrollView>
+      <PainelConfirmacao
+        visivel={acaoPendente !== null}
+        titulo={acaoPendente?.tipo === 'cancelar' ? 'Cancelar agendamento' : 'Marcar como não compareceu'}
+        descricao={acaoPendente?.tipo === 'cancelar'
+          ? 'O horário voltará a ficar livre na agenda e o cliente receberá um e-mail informando o cancelamento.'
+          : 'Esta marcação é definitiva e não pode ser desfeita.'}
+        detalhes={acaoPendente ? [
+          { rotulo: 'Cliente', valor: acaoPendente.agendamento.cliente },
+          { rotulo: 'Serviço', valor: acaoPendente.agendamento.servico },
+          { rotulo: 'Data', valor: formatarData(data) },
+          { rotulo: 'Horário', valor: periodo(acaoPendente.agendamento) },
+        ] : []}
+        erro={erroCancelamento}
+        rotuloConfirmar={acaoPendente?.tipo === 'cancelar' ? 'Confirmar cancelamento' : 'Confirmar não compareceu'}
+        rotuloCancelar={acaoPendente?.tipo === 'cancelar' ? 'Manter agendamento' : 'Voltar'}
+        varianteConfirmar="perigo"
+        carregando={cancelando}
+        textoCarregando="Cancelando…"
+        aoConfirmar={() => void confirmarCancelamento()}
+        aoFechar={fecharCancelamento}
+      />
     </View>
   )
 }
@@ -177,15 +290,14 @@ const styles = StyleSheet.create({
   titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
   subtitulo: { marginTop: 4, fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   tituloSecao: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
-  listaProfissionais: { gap: espacos.sm },
-  cartaoProfissional: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, padding: espacos.md, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.cartao, backgroundColor: cores.superficie },
+  listaProfissionais: { gap: espacos.sm, paddingRight: espacos.md },
+  cartaoProfissional: { width: 190, alignItems: 'flex-start', gap: espacos.sm, padding: espacos.md, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.cartao, backgroundColor: cores.superficie },
   cartaoSelecionado: { borderColor: cores.coral, backgroundColor: cores.coralClaro },
   avatar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: cores.navy },
   avatarTexto: { fontFamily: fontes.seminegrito, color: cores.branco },
-  dadosProfissional: { flex: 1, gap: 3 },
+  dadosProfissional: { gap: 3 },
   nomeProfissional: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
   servicos: { fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
-  chevron: { fontSize: 28, color: cores.textoSuave },
   painel: { gap: espacos.md, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie },
   painelCabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacos.sm },
   botaoHoje: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: raios.padrao, backgroundColor: cores.coralClaro },
@@ -197,6 +309,13 @@ const styles = StyleSheet.create({
   listaAtendimentos: { gap: espacos.sm },
   atendimento: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacos.sm, padding: espacos.md, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.padrao },
   dadosAtendimento: { flex: 1, gap: 3 },
+  acoesAtendimento: { alignItems: 'flex-end', gap: espacos.xs },
+  botaoCancelar: { minHeight: 36, justifyContent: 'center', paddingHorizontal: espacos.sm, borderRadius: raios.padrao },
+  botaoCancelarPressionado: { backgroundColor: cores.coralClaro },
+  textoCancelar: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.pequeno, color: cores.coral },
+  botaoNaoCompareceu: { minHeight: 36, justifyContent: 'center', paddingHorizontal: espacos.sm, borderRadius: raios.padrao },
+  botaoNaoCompareceuPressionado: { backgroundColor: cores.informacaoFundo },
+  textoNaoCompareceu: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.navy },
   horario: { fontFamily: fontes.seminegrito, color: cores.coralEscuro },
   cliente: { fontFamily: fontes.seminegrito, color: cores.texto },
   servico: { fontFamily: fontes.regular, color: cores.textoSuave },

@@ -148,7 +148,7 @@ describe('MeusAgendamentos', () => {
       'Combo Corte + Barba',
       'Manicure Spa',
     ])
-    expect(screen.getAllByText('pendente')).toHaveLength(2)
+    expect(screen.getAllByText('Pendente')).toHaveLength(2)
   })
 
   it('mostra no Histórico os concluídos, cancelados e não compareceu do mais recente ao mais antigo, sem botão Cancelar', async () => {
