@@ -299,6 +299,21 @@ describe('Busca', () => {
       expect(buscarMock).toHaveBeenCalledWith({ nome: '', ordenarPor: 'avaliacao' })
     })
 
+    it('mostra o ponto do cliente no mapa com a posição', async () => {
+      concederPermissao()
+      await abrir()
+      await screen.findByText('Barbearia Nova')
+
+      expect(screen.getByTestId('mapa', { includeHiddenElements: true })).toHaveProp('showsUserLocation', true)
+    })
+
+    it('não mostra o ponto do cliente no mapa sem a posição', async () => {
+      await abrir()
+      await screen.findByText('Barbearia Nova')
+
+      expect(screen.getByTestId('mapa', { includeHiddenElements: true })).toHaveProp('showsUserLocation', false)
+    })
+
     it('manda a posição em todas as buscas e a obtém uma vez só', async () => {
       concederPermissao()
       await abrir()

@@ -182,7 +182,7 @@ export function Busca() {
           ))}
         </ScrollView>
 
-        <MapaEstabelecimentos estabelecimentos={resultadosFiltrados} />
+        <MapaEstabelecimentos estabelecimentos={resultadosFiltrados} cliente={localizacao.posicao} />
 
         {buscando && (
           <View style={styles.carregando}>
