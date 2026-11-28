@@ -1,6 +1,6 @@
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library'
 import * as Location from 'expo-location'
-import { View } from 'react-native'
+import { Alert, AppState, Linking, View, type AlertButton, type AppStateStatus } from 'react-native'
 import { LIMITE_POSICAO_MS } from '@/hooks/useLocalizacao'
 import { api } from '@/services/api'
 import { buscarEstabelecimentos } from '@/services/estabelecimentoService'
@@ -18,8 +18,8 @@ const posicaoMock = jest.mocked(Location.getCurrentPositionAsync)
 
 type Permissao = Awaited<ReturnType<typeof Location.getForegroundPermissionsAsync>>
 
-function permissao(status: 'granted' | 'denied' | 'undetermined'): Permissao {
-  return { status, granted: status === 'granted', canAskAgain: status !== 'denied', expires: 'never' } as Permissao
+function permissao(status: 'granted' | 'denied' | 'undetermined', canAskAgain = status !== 'denied'): Permissao {
+  return { status, granted: status === 'granted', canAskAgain, expires: 'never' } as Permissao
 }
 
 const CLIENTE = { latitude: -19.91, longitude: -43.95 }
@@ -316,6 +316,192 @@ describe('Busca', () => {
       expect(selecionado('Preço')).toBe(true)
       expect(within(card(/^Barbearia Nova/)).getByText('500 m')).toBeOnTheScreen()
       expect(posicaoMock).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('pílula "Usar distância" sem localização', () => {
+    const MENSAGEM_RECUSADA = 'Para ordenar por distância, aceite o acesso à localização.'
+    const MENSAGEM_BLOQUEADA = 'Permissão de localização negada. Libere o acesso nas configurações do aparelho.'
+    const MENSAGEM_FALHA = 'Não foi possível obter sua localização. Tente novamente.'
+    const POSICAO = { coords: CLIENTE, timestamp: 0 } as Location.LocationObject
+
+    let alerta: jest.SpyInstance
+    let abrirConfiguracoes: jest.SpyInstance
+
+    const selecionado = (nome: string) => screen.getByRole('button', { name: nome }).props.accessibilityState.selected
+    const tocar = (nome: string) => act(async () => fireEvent.press(screen.getByRole('button', { name: nome })))
+    const botoesDoAlerta = () => alerta.mock.lastCall[2] as AlertButton[]
+    const tocarNoAlerta = (texto: string) =>
+      act(async () => botoesDoAlerta().find((botao) => botao.text === texto)?.onPress?.())
+
+    async function voltarAoApp() {
+      const ouvinte = jest.mocked(AppState.addEventListener).mock.lastCall?.[1] as (estado: AppStateStatus) => void
+      await act(async () => ouvinte('active'))
+    }
+
+    async function abrirSemPosicao(podePerguntar: boolean) {
+      consultarPermissaoMock.mockResolvedValue(permissao('denied', podePerguntar))
+      await abrir()
+      await screen.findByText('Salão Cabelo & Cia')
+    }
+
+    beforeEach(() => {
+      alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+      abrirConfiguracoes = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined)
+    })
+
+    afterEach(() => {
+      alerta.mockRestore()
+      abrirConfiguracoes.mockRestore()
+    })
+
+    it('mostra a janela de permissão de novo quando o sistema ainda deixa perguntar', async () => {
+      await abrirSemPosicao(true)
+
+      await tocar('Usar distância')
+
+      expect(pedirPermissaoMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('seleciona "Usar distância" e busca até ordenar por distância quando a permissão é concedida', async () => {
+      await abrirSemPosicao(true)
+      pedirPermissaoMock.mockResolvedValue(permissao('granted'))
+      let entregarPosicao: (posicao: Location.LocationObject) => void = () => {}
+      posicaoMock.mockReturnValue(new Promise((resolve) => (entregarPosicao = resolve)))
+      buscarMock.mockResolvedValue([
+        { ...resultados[0], distanciaKm: 3.4 },
+        { ...resultados[1], distanciaKm: 0.5 },
+      ])
+
+      await tocar('Usar distância')
+
+      expect(selecionado('Usar distância')).toBe(true)
+      expect(screen.getByText('Buscando estabelecimentos…')).toBeOnTheScreen()
+      expect(screen.queryByText('Salão Cabelo & Cia')).not.toBeOnTheScreen()
+
+      await act(async () => entregarPosicao(POSICAO))
+
+      expect(screen.getByText('Buscando estabelecimentos…')).toBeOnTheScreen()
+      await waitFor(() =>
+        expect(buscarMock).toHaveBeenLastCalledWith({ nome: '', ordenarPor: 'distancia', lat: CLIENTE.latitude, lng: CLIENTE.longitude }),
+      )
+      expect(await screen.findByText('Barbearia Nova')).toBeOnTheScreen()
+      expect(within(card(/^Barbearia Nova/)).getByText('500 m')).toBeOnTheScreen()
+      expect(selecionado('Usar distância')).toBe(true)
+      expect(alerta).not.toHaveBeenCalled()
+    })
+
+    it('avisa e mantém a ordenação anterior quando a permissão é recusada de novo', async () => {
+      await abrirSemPosicao(true)
+
+      await tocar('Usar distância')
+
+      expect(alerta).toHaveBeenCalledWith(MENSAGEM_RECUSADA, undefined, [{ text: 'OK' }])
+      expect(selecionado('Avaliação')).toBe(true)
+      expect(selecionado('Usar distância')).toBe(false)
+      expect(posicaoMock).not.toHaveBeenCalled()
+    })
+
+    it('mostra o alerta das configurações sem pedir quando o sistema não deixa mais perguntar', async () => {
+      await abrirSemPosicao(false)
+
+      await tocar('Usar distância')
+
+      expect(pedirPermissaoMock).not.toHaveBeenCalled()
+      expect(alerta).toHaveBeenCalledWith(MENSAGEM_BLOQUEADA, undefined, [
+        expect.objectContaining({ text: 'Cancelar', style: 'cancel' }),
+        expect.objectContaining({ text: 'Abrir configurações' }),
+      ])
+    })
+
+    it('mantém a ordenação anterior ao tocar em "Cancelar"', async () => {
+      await abrirSemPosicao(false)
+      await tocar('Usar distância')
+
+      await tocarNoAlerta('Cancelar')
+
+      expect(abrirConfiguracoes).not.toHaveBeenCalled()
+      expect(selecionado('Avaliação')).toBe(true)
+    })
+
+    it('abre as configurações e mantém a ordenação anterior ao tocar em "Abrir configurações"', async () => {
+      await abrirSemPosicao(false)
+      await tocar('Usar distância')
+
+      await tocarNoAlerta('Abrir configurações')
+
+      expect(abrirConfiguracoes).toHaveBeenCalledTimes(1)
+      expect(selecionado('Avaliação')).toBe(true)
+    })
+
+    it('ordena por distância ao voltar das configurações com a permissão liberada', async () => {
+      await abrirSemPosicao(false)
+      await tocar('Usar distância')
+      await tocarNoAlerta('Abrir configurações')
+      consultarPermissaoMock.mockResolvedValue(permissao('granted'))
+      posicaoMock.mockResolvedValue(POSICAO)
+
+      await voltarAoApp()
+
+      await waitFor(() => expect(selecionado('Usar distância')).toBe(true))
+      await waitFor(() =>
+        expect(buscarMock).toHaveBeenLastCalledWith({ nome: '', ordenarPor: 'distancia', lat: CLIENTE.latitude, lng: CLIENTE.longitude }),
+      )
+      expect(alerta).toHaveBeenCalledTimes(1)
+    })
+
+    it('avisa a falha e mantém a ordenação ao voltar das configurações com a permissão e sem a posição', async () => {
+      await abrirSemPosicao(false)
+      await tocar('Usar distância')
+      await tocarNoAlerta('Abrir configurações')
+      consultarPermissaoMock.mockResolvedValue(permissao('granted'))
+
+      await voltarAoApp()
+
+      await waitFor(() => expect(alerta).toHaveBeenLastCalledWith(MENSAGEM_FALHA, undefined, [{ text: 'OK' }]))
+      expect(selecionado('Avaliação')).toBe(true)
+    })
+
+    it('não muda nada ao voltar das configurações sem liberar a permissão', async () => {
+      await abrirSemPosicao(false)
+      await tocar('Usar distância')
+      await tocarNoAlerta('Abrir configurações')
+
+      await voltarAoApp()
+
+      expect(alerta).toHaveBeenCalledTimes(1)
+      expect(pedirPermissaoMock).not.toHaveBeenCalled()
+      expect(posicaoMock).not.toHaveBeenCalled()
+      expect(selecionado('Avaliação')).toBe(true)
+    })
+
+    it('avisa a falha e volta à ordenação anterior quando a posição falha depois de conceder', async () => {
+      await abrirSemPosicao(true)
+      pedirPermissaoMock.mockResolvedValue(permissao('granted'))
+
+      await tocar('Usar distância')
+
+      expect(alerta).toHaveBeenCalledWith(MENSAGEM_FALHA, undefined, [{ text: 'OK' }])
+      expect(selecionado('Avaliação')).toBe(true)
+      expect(selecionado('Usar distância')).toBe(false)
+      expect(await screen.findByText('Salão Cabelo & Cia')).toBeOnTheScreen()
+    })
+
+    it('mantém outra ordenação escolhida enquanto a posição chega', async () => {
+      await abrirSemPosicao(true)
+      pedirPermissaoMock.mockResolvedValue(permissao('granted'))
+      let entregarPosicao: (posicao: Location.LocationObject) => void = () => {}
+      posicaoMock.mockReturnValue(new Promise((resolve) => (entregarPosicao = resolve)))
+
+      await tocar('Usar distância')
+      await tocar('Preço')
+      await act(async () => entregarPosicao(POSICAO))
+
+      expect(selecionado('Preço')).toBe(true)
+      await waitFor(() =>
+        expect(buscarMock).toHaveBeenLastCalledWith({ nome: '', ordenarPor: 'preco', lat: CLIENTE.latitude, lng: CLIENTE.longitude }),
+      )
+      expect(alerta).not.toHaveBeenCalled()
     })
   })
 })

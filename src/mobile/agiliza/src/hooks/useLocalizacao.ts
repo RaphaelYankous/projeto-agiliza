@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import * as Location from 'expo-location'
 
 export type Posicao = {
@@ -7,6 +7,9 @@ export type Posicao = {
 }
 
 export const LIMITE_POSICAO_MS = 10_000
+
+export type ResultadoSolicitacao = 'obtida' | 'recusada' | 'bloqueada' | 'falhou'
+export type ModoSolicitacao = 'pedir' | 'consultar'
 
 async function permissaoConcedida(): Promise<boolean> {
   const atual = await Location.getForegroundPermissionsAsync()
@@ -27,6 +30,26 @@ async function posicaoComLimite(): Promise<Posicao | null> {
     return await Promise.race([posicao, limite])
   } finally {
     clearTimeout(temporizador)
+  }
+}
+
+async function solicitarPosicao(
+  modo: ModoSolicitacao,
+  aoConceder?: () => void,
+): Promise<{ resultado: ResultadoSolicitacao; posicao: Posicao | null }> {
+  try {
+    let permissao = await Location.getForegroundPermissionsAsync()
+    if (!permissao.granted) {
+      if (modo === 'consultar') return { resultado: 'recusada', posicao: null }
+      if (!permissao.canAskAgain) return { resultado: 'bloqueada', posicao: null }
+      permissao = await Location.requestForegroundPermissionsAsync()
+      if (!permissao.granted) return { resultado: 'recusada', posicao: null }
+    }
+    aoConceder?.()
+    const posicao = await posicaoComLimite()
+    return { resultado: posicao ? 'obtida' : 'falhou', posicao }
+  } catch {
+    return { resultado: 'falhou', posicao: null }
   }
 }
 
@@ -55,5 +78,11 @@ export function useLocalizacao() {
     }
   }, [])
 
-  return { carregando, posicao }
+  const solicitar = useCallback(async (modo: ModoSolicitacao, aoConceder?: () => void) => {
+    const { resultado, posicao: obtida } = await solicitarPosicao(modo, aoConceder)
+    if (obtida) setPosicao(obtida)
+    return resultado
+  }, [])
+
+  return { carregando, posicao, solicitar }
 }

@@ -1,10 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ActivityIndicator,
+  Alert,
+  AppState,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type NativeEventSubscription,
+} from 'react-native'
 import { Stack } from 'expo-router'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
 import { MapaEstabelecimentos } from '@/components/MapaEstabelecimentos/MapaEstabelecimentos'
-import { useLocalizacao } from '@/hooks/useLocalizacao'
+import { useLocalizacao, type ModoSolicitacao } from '@/hooks/useLocalizacao'
 import {
   buscarEstabelecimentos,
   type EstabelecimentoBusca,
@@ -20,6 +32,14 @@ const FILTROS = [
   { value: 'avaliacao', label: 'Avaliação' },
 ] as const
 type Filtro = (typeof FILTROS)[number]['value']
+
+const MENSAGEM_RECUSADA = 'Para ordenar por distância, aceite o acesso à localização.'
+const MENSAGEM_BLOQUEADA = 'Permissão de localização negada. Libere o acesso nas configurações do aparelho.'
+const MENSAGEM_FALHA = 'Não foi possível obter sua localização. Tente novamente.'
+
+function avisar(mensagem: string) {
+  Alert.alert(mensagem, undefined, [{ text: 'OK' }])
+}
 
 function ordenarResultados(resultados: EstabelecimentoBusca[], filtro: Filtro): EstabelecimentoBusca[] {
   return [...resultados].sort((a, b) => {
@@ -41,9 +61,61 @@ export function Busca() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string>()
   const { latitude: lat, longitude: lng } = localizacao.posicao ?? {}
+  const [localizando, setLocalizando] = useState(false)
+  const solicitando = useRef(false)
+  const escolhaDuranteSolicitacao = useRef(false)
+  const voltaDasConfiguracoes = useRef<NativeEventSubscription | null>(null)
+  const filtroExibido: Filtro = localizando ? 'distancia' : filtro
+  const buscando = carregando || localizando
+
+  useEffect(() => () => voltaDasConfiguracoes.current?.remove(), [])
+
+  async function solicitarLocalizacao(modo: ModoSolicitacao) {
+    solicitando.current = true
+    escolhaDuranteSolicitacao.current = false
+    const resultado = await localizacao.solicitar(modo, () => setLocalizando(true))
+    solicitando.current = false
+    if (escolhaDuranteSolicitacao.current) return
+    if (resultado === 'obtida') {
+      setCarregando(true)
+      setFiltroEscolhido('distancia')
+    }
+    setLocalizando(false)
+    if (resultado === 'falhou') avisar(MENSAGEM_FALHA)
+    if (resultado === 'recusada' && modo === 'pedir') avisar(MENSAGEM_RECUSADA)
+    if (resultado === 'bloqueada') {
+      Alert.alert(MENSAGEM_BLOQUEADA, undefined, [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Abrir configurações', onPress: abrirConfiguracoes },
+      ])
+    }
+  }
+
+  function abrirConfiguracoes() {
+    voltaDasConfiguracoes.current?.remove()
+    voltaDasConfiguracoes.current = AppState.addEventListener('change', (estado) => {
+      if (estado !== 'active') return
+      voltaDasConfiguracoes.current?.remove()
+      voltaDasConfiguracoes.current = null
+      void solicitarLocalizacao('consultar')
+    })
+    void Linking.openSettings()
+  }
+
+  function escolherFiltro(escolhido: Filtro) {
+    if (escolhido === 'distancia' && !localizacao.posicao) {
+      if (!solicitando.current) void solicitarLocalizacao('pedir')
+      return
+    }
+    if (solicitando.current) {
+      escolhaDuranteSolicitacao.current = true
+      setLocalizando(false)
+    }
+    setFiltroEscolhido(escolhido)
+  }
 
   useEffect(() => {
-    if (localizacao.carregando) return
+    if (localizacao.carregando || localizando) return
     let ativo = true
     const temporizador = setTimeout(() => {
       setCarregando(true)
@@ -64,7 +136,7 @@ export function Busca() {
       ativo = false
       clearTimeout(temporizador)
     }
-  }, [filtro, lat, lng, localizacao.carregando, nome])
+  }, [filtro, lat, lng, localizacao.carregando, localizando, nome])
 
   const resultadosFiltrados = useMemo(
     () => ordenarResultados(resultados, filtro),
@@ -101,28 +173,28 @@ export function Busca() {
             <Pressable
               key={opcao.value}
               accessibilityRole="button"
-              accessibilityState={{ selected: filtro === opcao.value }}
-              onPress={() => setFiltroEscolhido(opcao.value)}
-              style={[styles.filtro, filtro === opcao.value && styles.filtroAtivo]}
+              accessibilityState={{ selected: filtroExibido === opcao.value }}
+              onPress={() => escolherFiltro(opcao.value)}
+              style={[styles.filtro, filtroExibido === opcao.value && styles.filtroAtivo]}
             >
-              <Text style={[styles.filtroTexto, filtro === opcao.value && styles.filtroTextoAtivo]}>{opcao.label}</Text>
+              <Text style={[styles.filtroTexto, filtroExibido === opcao.value && styles.filtroTextoAtivo]}>{opcao.label}</Text>
             </Pressable>
           ))}
         </ScrollView>
 
         <MapaEstabelecimentos estabelecimentos={resultadosFiltrados} />
 
-        {carregando && (
+        {buscando && (
           <View style={styles.carregando}>
             <ActivityIndicator color={cores.coral} />
             <Text style={styles.textoSuave}>Buscando estabelecimentos…</Text>
           </View>
         )}
         {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
-        {!carregando && !erro && resultadosFiltrados.length === 0 && (
+        {!buscando && !erro && resultadosFiltrados.length === 0 && (
           <EstadoVazio icone="busca" titulo="Nenhum estabelecimento encontrado" descricao="Tente outro serviço ou categoria." />
         )}
-        {!carregando && !erro && resultadosFiltrados.length > 0 && (
+        {!buscando && !erro && resultadosFiltrados.length > 0 && (
           <View style={styles.lista}>
             <Text style={styles.subtitulo}>
               {resultadosFiltrados.length === 1

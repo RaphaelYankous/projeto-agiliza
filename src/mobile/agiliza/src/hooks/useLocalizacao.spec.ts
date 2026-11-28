@@ -117,4 +117,90 @@ describe('useLocalizacao', () => {
 
     expect(posicaoMock).toHaveBeenCalledTimes(1)
   })
+
+  describe('solicitar', () => {
+    async function montarSemPosicao() {
+      consultarMock.mockResolvedValue(permissao('denied'))
+      const result = await montar()
+      await waitFor(() => expect(result.current.carregando).toBe(false))
+      return result
+    }
+
+    it('pede de novo quando o sistema ainda deixa e devolve a posição', async () => {
+      const result = await montarSemPosicao()
+      pedirMock.mockResolvedValue(permissao('granted'))
+      const aoConceder = jest.fn()
+
+      let resultado
+      await act(async () => {
+        resultado = await result.current.solicitar('pedir', aoConceder)
+      })
+
+      expect(resultado).toBe('obtida')
+      expect(pedirMock).toHaveBeenCalledTimes(1)
+      expect(aoConceder).toHaveBeenCalledTimes(1)
+      expect(result.current.posicao).toEqual({ latitude: -19.92, longitude: -43.94 })
+    })
+
+    it('devolve recusada quando a janela é recusada de novo', async () => {
+      const result = await montarSemPosicao()
+      pedirMock.mockResolvedValue(permissao('denied'))
+      const aoConceder = jest.fn()
+
+      let resultado
+      await act(async () => {
+        resultado = await result.current.solicitar('pedir', aoConceder)
+      })
+
+      expect(resultado).toBe('recusada')
+      expect(aoConceder).not.toHaveBeenCalled()
+      expect(result.current.posicao).toBeNull()
+    })
+
+    it('devolve bloqueada sem pedir quando o sistema não deixa mais perguntar', async () => {
+      consultarMock.mockResolvedValue(permissao('denied', false))
+      const result = await montar()
+      await waitFor(() => expect(result.current.carregando).toBe(false))
+
+      let resultado
+      await act(async () => {
+        resultado = await result.current.solicitar('pedir')
+      })
+
+      expect(resultado).toBe('bloqueada')
+      expect(pedirMock).not.toHaveBeenCalled()
+    })
+
+    it('devolve falhou quando a posição falha com a permissão concedida', async () => {
+      const result = await montarSemPosicao()
+      pedirMock.mockResolvedValue(permissao('granted'))
+      posicaoMock.mockRejectedValue(new Error('GPS desligado'))
+
+      let resultado
+      await act(async () => {
+        resultado = await result.current.solicitar('pedir')
+      })
+
+      expect(resultado).toBe('falhou')
+      expect(result.current.posicao).toBeNull()
+    })
+
+    it('só consulta a permissão no modo consultar, sem pedir', async () => {
+      const result = await montarSemPosicao()
+
+      let resultado
+      await act(async () => {
+        resultado = await result.current.solicitar('consultar')
+      })
+      expect(resultado).toBe('recusada')
+      expect(pedirMock).not.toHaveBeenCalled()
+
+      consultarMock.mockResolvedValue(permissao('granted'))
+      await act(async () => {
+        resultado = await result.current.solicitar('consultar')
+      })
+      expect(resultado).toBe('obtida')
+      expect(result.current.posicao).toEqual({ latitude: -19.92, longitude: -43.94 })
+    })
+  })
 })
