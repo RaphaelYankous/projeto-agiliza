@@ -57,7 +57,7 @@ export type AgendamentoDoCliente = {
   estabelecimento: { id: string; nome: string; fotoAtualizadaEm?: string | null }
 }
 
-type AcaoAgendamento = 'carregar' | 'cancelar'
+type AcaoAgendamento = 'carregar' | 'cancelar' | 'naoCompareceu'
 
 export class AgendamentoError extends Error {}
 
@@ -70,6 +70,23 @@ export function podeCancelar(
     status === STATUS_AGENDAMENTO.PENDENTE &&
     new Date(dataHoraInicio).getTime() > agora.getTime()
   )
+}
+
+function fimDoDia(data: Date): number {
+  return new Date(data.getFullYear(), data.getMonth(), data.getDate(), 23, 59, 59, 999).getTime()
+}
+
+export function podeMarcarNaoCompareceu(
+  status: StatusAgendamento,
+  dataHoraInicio: string | Date,
+  agora: Date = new Date(),
+): boolean {
+  if (status !== STATUS_AGENDAMENTO.PENDENTE && status !== STATUS_AGENDAMENTO.CONCLUIDO) {
+    return false
+  }
+  const inicio = new Date(dataHoraInicio)
+  const agoraMs = agora.getTime()
+  return agoraMs >= inicio.getTime() && agoraMs <= fimDoDia(inicio)
 }
 
 export async function listarMeusAgendamentos(): Promise<AgendamentoDoCliente[]> {
@@ -89,8 +106,21 @@ export async function cancelarAgendamento(id: string): Promise<void> {
   }
 }
 
+export async function marcarNaoCompareceu(id: string): Promise<void> {
+  try {
+    await api.post(`/agendamentos/${encodeURIComponent(id)}/nao-compareceu`)
+  } catch (erro) {
+    throw erroDeAgendamento(erro, 'naoCompareceu')
+  }
+}
+
 function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoError {
   if (!isAxiosError(erro) || !erro.response) {
+    if (acao === 'naoCompareceu') {
+      return new AgendamentoError(
+        'Não foi possível registrar o não comparecimento. Verifique sua conexão e tente novamente.',
+      )
+    }
     return new AgendamentoError(
       `Não foi possível ${acao} o agendamento. Verifique sua conexão e tente novamente.`,
     )
@@ -98,6 +128,23 @@ function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoErr
 
   const { status, data } = erro.response
   const mensagem = typeof data?.message === 'string' ? data.message : ''
+
+  if (acao === 'naoCompareceu') {
+    if (status === 409) {
+      return new AgendamentoError(
+        mensagem || 'Não é possível marcar este atendimento como não compareceu.',
+      )
+    }
+    if (status === 404) return new AgendamentoError('Agendamento não encontrado.')
+    if (status === 403) {
+      return new AgendamentoError(
+        mensagem || 'Você não tem permissão para marcar este atendimento como não compareceu.',
+      )
+    }
+    return new AgendamentoError(
+      'Não foi possível registrar o não comparecimento agora. Tente novamente em instantes.',
+    )
+  }
 
   if (status === 409) {
     return new AgendamentoError(mensagem || 'Este agendamento não pode mais ser cancelado.')
