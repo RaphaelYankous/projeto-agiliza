@@ -242,4 +242,58 @@ describe('DetalhesEstabelecimento', () => {
     expect(await screen.findByText('Não foi possível carregar os detalhes do estabelecimento.')).toBeOnTheScreen()
     expect(tituloDaPilha()).toBe('Detalhes')
   })
+
+  it.each([
+    ['o estabelecimento', () => buscarEstabelecimentoMock.mockRejectedValueOnce(new Error('falha'))],
+    ['os serviços', () => listarServicosMock.mockRejectedValueOnce(new Error('falha'))],
+    ['os profissionais', () => listarProfissionaisMock.mockRejectedValueOnce(new Error('falha'))],
+  ])('mostra o erro com "Tentar novamente" quando falha ao carregar %s', async (_, falhar) => {
+    falhar()
+
+    await abrir()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar os detalhes do estabelecimento.')
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeOnTheScreen()
+    expect(screen.queryByRole('radio', { name: /Corte/ })).not.toBeOnTheScreen()
+  })
+
+  it('troca o erro pelo indicador e consulta tudo de novo ao tentar novamente', async () => {
+    buscarEstabelecimentoMock.mockRejectedValueOnce(new Error('falha'))
+    await abrir()
+    await screen.findByRole('button', { name: 'Tentar novamente' })
+    buscarEstabelecimentoMock.mockReturnValueOnce(new Promise(() => undefined))
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar novamente' }))
+
+    expect(screen.getByText('Carregando detalhes…')).toBeOnTheScreen()
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeOnTheScreen()
+    expect(buscarEstabelecimentoMock).toHaveBeenCalledTimes(2)
+    expect(listarServicosMock).toHaveBeenCalledTimes(2)
+    expect(listarProfissionaisMock).toHaveBeenCalledTimes(2)
+    expect(buscarEstabelecimentoMock).toHaveBeenLastCalledWith('est-1')
+  })
+
+  it('mostra os detalhes quando a nova tentativa dá certo', async () => {
+    listarServicosMock.mockRejectedValueOnce(new Error('falha'))
+    await abrir()
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Tentar novamente' }))
+
+    expect(await screen.findByRole('radio', { name: /Corte/ })).toBeOnTheScreen()
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+    expect(screen.queryByText('Carregando detalhes…')).not.toBeOnTheScreen()
+  })
+
+  it('volta a mostrar o erro com "Tentar novamente" quando a nova tentativa também falha', async () => {
+    buscarEstabelecimentoMock.mockRejectedValueOnce(new Error('falha')).mockRejectedValueOnce(new Error('falha'))
+    await abrir()
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Tentar novamente' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar os detalhes do estabelecimento.')
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeOnTheScreen()
+    expect(screen.queryByText('Carregando detalhes…')).not.toBeOnTheScreen()
+    expect(buscarEstabelecimentoMock).toHaveBeenCalledTimes(2)
+  })
 })

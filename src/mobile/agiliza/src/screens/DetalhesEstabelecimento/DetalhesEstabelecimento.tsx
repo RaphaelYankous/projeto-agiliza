@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
+import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { ListaOpcoes } from '@/components/ListaOpcoes/ListaOpcoes'
 import {
@@ -22,6 +23,7 @@ export function DetalhesEstabelecimento() {
   const [profissionalId, setProfissionalId] = useState<string>()
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string>()
+  const [tentativa, setTentativa] = useState(0)
 
   useEffect(() => {
     let ativo = true
@@ -44,7 +46,13 @@ export function DetalhesEstabelecimento() {
     return () => {
       ativo = false
     }
-  }, [id])
+  }, [id, tentativa])
+
+  function tentarDeNovo() {
+    setErro(undefined)
+    setCarregando(true)
+    setTentativa((atual) => atual + 1)
+  }
 
   const prestaOServico = (profissional: ProfissionalDaLista, servicoSelecionado: string) =>
     profissional.temHorarios && profissional.servicos.some((servico) => servico.id === servicoSelecionado)
@@ -87,7 +95,14 @@ export function DetalhesEstabelecimento() {
             <Text style={styles.texto}>Carregando detalhes…</Text>
           </View>
         )}
-        {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
+        {erro && (
+          <>
+            <Alerta variante="erro">{erro}</Alerta>
+            <Botao variante="secundario" larguraTotal onPress={tentarDeNovo}>
+              Tentar novamente
+            </Botao>
+          </>
+        )}
         {!carregando && !erro && estabelecimento && (
           <>
             <Text accessibilityRole="header" style={styles.titulo}>{estabelecimento.nome}</Text>
@@ -140,5 +155,4 @@ const styles = StyleSheet.create({
   texto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   descricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },
   carregando: { alignItems: 'center', gap: espacos.sm, paddingVertical: espacos.xl },
-  erro: { padding: espacos.md, fontFamily: fontes.media, color: cores.perigo, backgroundColor: cores.perigoFundo },
 })
