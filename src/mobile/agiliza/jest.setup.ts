@@ -20,3 +20,16 @@ jest.mock('react-native-maps', () => {
 
   return { __esModule: true, default: MapView, MapView, Marker }
 })
+
+jest.mock('expo-location', () => {
+  const negada = { status: 'denied', granted: false, canAskAgain: false, expires: 'never' }
+  return {
+    PermissionStatus: { GRANTED: 'granted', DENIED: 'denied', UNDETERMINED: 'undetermined' },
+    Accuracy: { Lowest: 1, Low: 2, Balanced: 3, High: 4, Highest: 5, BestForNavigation: 6 },
+    getForegroundPermissionsAsync: jest.fn(async () => negada),
+    requestForegroundPermissionsAsync: jest.fn(async () => negada),
+    getCurrentPositionAsync: jest.fn(async () => {
+      throw new Error('Localização indisponível')
+    }),
+  }
+})

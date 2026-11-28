@@ -1,19 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
 import {
+  ROTULOS_STATUS_AGENDAMENTO,
   STATUS_AGENDAMENTO,
   type AgendamentoDoCliente,
   type StatusAgendamento,
 } from '@/services/agendamentosService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarDataHora } from '@/utils/formatacao'
-
-const ROTULO_STATUS: Record<StatusAgendamento, string> = {
-  [STATUS_AGENDAMENTO.PENDENTE]: 'pendente',
-  [STATUS_AGENDAMENTO.CONCLUIDO]: 'concluído',
-  [STATUS_AGENDAMENTO.CANCELADO]: 'cancelado',
-  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: 'não compareceu',
-}
 
 const CORES_STATUS: Record<StatusAgendamento, { fundo: string; texto: string }> = {
   [STATUS_AGENDAMENTO.PENDENTE]: { fundo: cores.informacaoFundo, texto: cores.navy },
@@ -53,7 +47,7 @@ export function CartaoAgendamento({
         <Text style={styles.estabelecimento}>{estabelecimento.nome}</Text>
         <View style={[styles.badge, { backgroundColor: estiloStatus.fundo }]}>
           <Text style={[styles.textoBadge, { color: estiloStatus.texto }]}>
-            {ROTULO_STATUS[status]}
+            {ROTULOS_STATUS_AGENDAMENTO[status]}
           </Text>
         </View>
       </View>

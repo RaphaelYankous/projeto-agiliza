@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { formatarDataHora, formatarDistancia, formatarNota, formatarPreco } from './formatacao'
+import {
+  formatarData,
+  formatarDataHora,
+  formatarDataHoraCompleta,
+  formatarDistancia,
+  formatarNota,
+  formatarPreco,
+} from './formatacao'
 
 const semEspacoRigido = (texto: string) => texto.replace(/\u00a0/g, ' ')
 
@@ -46,5 +53,19 @@ describe('formatarDataHora', () => {
 
   it('inclui o ano quando a data é de outro ano', () => {
     expect(formatarDataHora(new Date(2027, 0, 2, 8, 5).toISOString(), agora)).toBe('02/01/2027, 08:05')
+  })
+})
+
+describe('formatarData e formatarDataHoraCompleta', () => {
+  it('formata data no padrão DD/MM/AAAA e retorna vazio para data inválida', () => {
+    expect(formatarData(new Date(2026, 10, 2, 9, 0).toISOString())).toBe('02/11/2026')
+    expect(formatarData('invalida')).toBe('')
+  })
+
+  it('formata data e hora completa para comprovante e retorna vazio para data inválida', () => {
+    expect(formatarDataHoraCompleta(new Date(2026, 10, 16, 14, 30).toISOString())).toBe(
+      '16/11/2026 às 14:30',
+    )
+    expect(formatarDataHoraCompleta('invalida')).toBe('')
   })
 })

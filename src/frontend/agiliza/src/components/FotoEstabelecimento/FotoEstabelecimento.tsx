@@ -7,6 +7,7 @@ type FotoEstabelecimentoProps = {
   id: string
   nome: string
   fotoAtualizadaEm?: string | null
+  src?: string | null
   className?: string
   alt?: string
   carregamento?: 'lazy' | 'eager'
@@ -17,12 +18,13 @@ export function FotoEstabelecimento({
   id,
   nome,
   fotoAtualizadaEm,
+  src,
   className,
   alt = `Foto de ${nome}`,
   carregamento,
   tamanhoIcone = 24,
 }: FotoEstabelecimentoProps) {
-  const url = urlFotoEstabelecimento(id, fotoAtualizadaEm)
+  const url = src ?? urlFotoEstabelecimento(id, fotoAtualizadaEm)
   const [urlComFalha, setUrlComFalha] = useState<string | null>(null)
   const classes = (base: string) => [styles.base, base, className].filter(Boolean).join(' ')
 

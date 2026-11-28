@@ -2,20 +2,22 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { router } from 'expo-router'
 import MapView, { Marker } from 'react-native-maps'
 import { StyleSheet, View } from 'react-native'
+import type { Posicao } from '@/hooks/useLocalizacao'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
 import { espacos, raios } from '@/styles/tema'
 import { chaveDosPontos, pontosValidos, regiaoDosPontos } from '@/utils/regiaoMapa'
 
 type Props = {
   estabelecimentos: EstabelecimentoBusca[]
+  cliente?: Posicao | null
 }
 
 const DURACAO_ANIMACAO = 500
 
-export function MapaEstabelecimentos({ estabelecimentos }: Props) {
+export function MapaEstabelecimentos({ estabelecimentos, cliente }: Props) {
   const pontos = pontosValidos(estabelecimentos)
-  const chave = chaveDosPontos(pontos)
-  const regiao = regiaoDosPontos(pontos)
+  const chave = chaveDosPontos(pontos, cliente)
+  const regiao = regiaoDosPontos(pontos, cliente)
   const [regiaoInicial] = useState(regiao)
 
   const [pronto, setPronto] = useState(false)
@@ -42,6 +44,8 @@ export function MapaEstabelecimentos({ estabelecimentos }: Props) {
         ref={mapa}
         initialRegion={regiaoInicial}
         onMapReady={() => setPronto(true)}
+        showsUserLocation={!!cliente}
+        showsMyLocationButton={false}
         style={styles.mapa}
       >
         {pontos.map(({ estabelecimento, latitude, longitude }) => (

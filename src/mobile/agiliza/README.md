@@ -23,6 +23,15 @@ O `npm start` mostra um QR code. Leia com a câmera (iOS) ou com o Expo Go (Andr
 
 Depois de alterar o `.env`, reinicie com `npx expo start -c`. O `-c` limpa o cache, e as variáveis só entram no app nesse momento.
 
+## Localização no Expo Go
+
+A aba Buscar pede a permissão de localização. No Expo Go, a permissão é do app Expo Go, e não do Agiliza: depois da primeira resposta, a janela não aparece de novo. Para testar outra vez a abertura com a permissão concedida ou negada, mude a permissão do Expo Go e reabra o app:
+
+- Android: Configurações > Apps > Expo Go > Permissões > Localização. Escolha "Permitir só durante o uso", "Perguntar sempre" ou "Não permitir".
+- iOS: Ajustes > Expo Go > Localização. Escolha "Durante o Uso do App", "Perguntar na Próxima Vez" ou "Nunca".
+
+Para testar a falha da posição, desligue a localização do aparelho com a permissão concedida.
+
 ## Navegador
 
 O app também abre no navegador, com `npm run web` (ou a tecla `w` no terminal do `npm start`), em `http://localhost:8081`. O backend precisa aceitar essa origem: inclua `http://localhost:8081` no `CORS_ORIGIN` do backend, separado por vírgula das outras origens.
