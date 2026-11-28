@@ -41,6 +41,23 @@ export const estilosLista = StyleSheet.create({
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
   },
+  textos: {
+    flex: 1,
+    gap: 2,
+  },
+  textoNaColuna: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.normal,
+    color: cores.texto,
+  },
+  aviso: {
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.pequeno,
+    color: cores.textoSuave,
+  },
+  desabilitada: {
+    opacity: 0.5,
+  },
   detalhe: {
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.medio,

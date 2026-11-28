@@ -1,27 +1,61 @@
-import { useEffect, useState } from 'react'
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { useLocalSearchParams } from 'expo-router'
+import { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
+import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
+import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
+import { Icone } from '@/components/Icone/Icone'
+import { LinhaInfo } from '@/components/LinhaInfo/LinhaInfo'
 import { ListaOpcoes } from '@/components/ListaOpcoes/ListaOpcoes'
+import { SeloFidelidade } from '@/components/SeloFidelidade/SeloFidelidade'
 import {
   buscarEstabelecimento,
   listarServicosPublicos,
   type EstabelecimentoDetalhe,
-  type Servico,
+  type ServicoPublico,
 } from '@/services/estabelecimentoService'
 import { listarProfissionaisPublicos, type ProfissionalDaLista } from '@/services/profissionaisService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
+import { horaCurta } from '@/utils/horarios'
+import { mascararTelefone } from '@/utils/mascaras'
+
+type Escolha = {
+  servicoId?: string
+  profissionalId?: string
+}
+
+function prestaOServico(profissional: ProfissionalDaLista, servicoId: string) {
+  return profissional.temHorarios && profissional.servicos.some((servico) => servico.id === servicoId)
+}
+
+function escolhaValida(escolha: Escolha, servicos: ServicoPublico[], profissionais: ProfissionalDaLista[]): Escolha {
+  const { servicoId, profissionalId } = escolha
+  const servicoMantido =
+    servicoId &&
+    servicos.some((servico) => servico.id === servicoId) &&
+    profissionais.some((profissional) => prestaOServico(profissional, servicoId))
+  if (!servicoMantido) return {}
+
+  const profissionalMantido = profissionais.some(
+    (profissional) => profissional.id === profissionalId && prestaOServico(profissional, servicoId),
+  )
+  return profissionalMantido ? escolha : { servicoId }
+}
 
 export function DetalhesEstabelecimento() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const [estabelecimento, setEstabelecimento] = useState<EstabelecimentoDetalhe>()
-  const [servicos, setServicos] = useState<Servico[]>([])
+  const [servicos, setServicos] = useState<ServicoPublico[]>([])
   const [profissionais, setProfissionais] = useState<ProfissionalDaLista[]>([])
-  const [servicoId, setServicoId] = useState<string>()
-  const [profissionalId, setProfissionalId] = useState<string>()
+  const [escolha, setEscolha] = useState<Escolha>({})
   const [carregando, setCarregando] = useState(true)
+  const [atualizando, setAtualizando] = useState(false)
   const [erro, setErro] = useState<string>()
+  const [erroAtualizacao, setErroAtualizacao] = useState<string>()
+  const [tentativa, setTentativa] = useState(0)
+  const tipoDaCarga = useRef<'carga' | 'atualizacao'>('carga')
+  const { servicoId, profissionalId } = escolha
 
   useEffect(() => {
     let ativo = true
@@ -33,93 +67,216 @@ export function DetalhesEstabelecimento() {
         setEstabelecimento(dadosEstabelecimento)
         setServicos(dadosServicos)
         setProfissionais(dadosProfissionais)
+        setErroAtualizacao(undefined)
+        setEscolha((atual) => escolhaValida(atual, dadosServicos, dadosProfissionais))
       })
       .catch(() => {
-        if (ativo) setErro('Não foi possível carregar os detalhes do estabelecimento.')
+        if (!ativo) return
+        if (tipoDaCarga.current === 'atualizacao') {
+          setErroAtualizacao('Não foi possível atualizar os detalhes do estabelecimento.')
+        } else {
+          setErro('Não foi possível carregar os detalhes do estabelecimento.')
+        }
       })
       .finally(() => {
-        if (ativo) setCarregando(false)
+        if (!ativo) return
+        setCarregando(false)
+        setAtualizando(false)
       })
 
     return () => {
       ativo = false
     }
-  }, [id])
+  }, [id, tentativa])
 
-  const prestaOServico = (profissional: ProfissionalDaLista, servicoSelecionado: string) =>
-    profissional.temHorarios && profissional.servicos.some((servico) => servico.id === servicoSelecionado)
+  function tentarDeNovo() {
+    tipoDaCarga.current = 'carga'
+    setErro(undefined)
+    setCarregando(true)
+    setTentativa((atual) => atual + 1)
+  }
+
+  function atualizar() {
+    tipoDaCarga.current = 'atualizacao'
+    setAtualizando(true)
+    setTentativa((atual) => atual + 1)
+  }
+
+  const servicoDisponivel = (servico: ServicoPublico) =>
+    profissionais.some((profissional) => prestaOServico(profissional, servico.id))
+
+  const nenhumDisponivel = !servicos.some(servicoDisponivel)
 
   const profissionaisDoServico = servicoId
     ? profissionais.filter((profissional) => prestaOServico(profissional, servicoId))
     : []
 
+  function agendarHorario() {
+    const servico = servicos.find((item) => item.id === servicoId)
+    const profissional = profissionais.find((item) => item.id === profissionalId)
+    if (!servico || !profissional) return
+
+    router.push({
+      pathname: '/cliente/horarios',
+      params: {
+        estabelecimentoId: id,
+        servicoId: servico.id,
+        profissionalId: profissional.id,
+        servicoNome: servico.nome,
+        profissionalNome: `${profissional.nome} ${profissional.sobrenome}`,
+        duracao: String(servico.duracao),
+      },
+    })
+  }
+
   function escolherServico(novoServicoId: string) {
-    setServicoId(novoServicoId)
-    const selecionado = profissionais.find((profissional) => profissional.id === profissionalId)
-    if (!selecionado || !prestaOServico(selecionado, novoServicoId)) setProfissionalId(undefined)
+    setEscolha((atual) => {
+      const selecionado = profissionais.find((profissional) => profissional.id === atual.profissionalId)
+      const mantemProfissional = selecionado && prestaOServico(selecionado, novoServicoId)
+      return { servicoId: novoServicoId, profissionalId: mantemProfissional ? atual.profissionalId : undefined }
+    })
+  }
+
+  function escolherProfissional(novoProfissionalId: string) {
+    setEscolha((atual) => ({ ...atual, profissionalId: novoProfissionalId }))
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.conteudo}>
-      {carregando && (
-        <View style={styles.carregando}>
-          <ActivityIndicator color={cores.coral} />
-          <Text style={styles.texto}>Carregando detalhes…</Text>
-        </View>
-      )}
-      {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
-      {!carregando && !erro && estabelecimento && (
-        <>
-          <Text accessibilityRole="header" style={styles.titulo}>{estabelecimento.nome}</Text>
-          <Text style={styles.texto}>{estabelecimento.endereco}</Text>
-          {estabelecimento.descricao && <Text style={styles.descricao}>{estabelecimento.descricao}</Text>}
+    <>
+      <Stack.Screen options={{ title: estabelecimento?.nome ?? 'Detalhes' }} />
+      <ScrollView
+        testID="detalhes-estabelecimento"
+        contentContainerStyle={styles.conteudo}
+        refreshControl={
+          <RefreshControl refreshing={atualizando} onRefresh={erro ? tentarDeNovo : atualizar} colors={[cores.coral]} />
+        }
+      >
+        {carregando && (
+          <View style={styles.carregando}>
+            <ActivityIndicator color={cores.coral} />
+            <Text style={styles.texto}>Carregando detalhes…</Text>
+          </View>
+        )}
+        {erro && (
+          <>
+            <Alerta variante="erro">{erro}</Alerta>
+            <Botao variante="secundario" larguraTotal onPress={tentarDeNovo}>
+              Tentar novamente
+            </Botao>
+          </>
+        )}
+        {!carregando && !erro && estabelecimento && (
+          <>
+            {erroAtualizacao ? <Alerta variante="erro">{erroAtualizacao}</Alerta> : null}
+            {estabelecimento.descricao ? <Text style={styles.descricao}>{estabelecimento.descricao}</Text> : null}
+            <View style={styles.cartao}>
+              <LinhaInfo icone="local" rotulo="Endereço" valor={estabelecimento.endereco} />
+              {estabelecimento.horarioAbertura && estabelecimento.horarioFechamento ? (
+                <LinhaInfo
+                  icone="relogio"
+                  rotulo="Horário de funcionamento"
+                  valor={`${horaCurta(estabelecimento.horarioAbertura)} às ${horaCurta(estabelecimento.horarioFechamento)}`}
+                />
+              ) : null}
+              {estabelecimento.telefone ? (
+                <LinhaInfo icone="telefone" rotulo="Telefone" valor={mascararTelefone(estabelecimento.telefone)} />
+              ) : null}
+            </View>
+            {estabelecimento.fidelidade ? (
+              <View style={styles.fidelidade}>
+                <SeloFidelidade />
+                <View style={styles.fidelidadeTextos}>
+                  <Text style={styles.fidelidadeTitulo}>Programa de fidelidade</Text>
+                  <Text style={styles.fidelidadeDescricao}>
+                    Ganhe pontos a cada atendimento concluído e troque por prêmios.
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/cliente/fidelidade/[id]',
+                        params: { id: estabelecimento.id, nome: estabelecimento.nome },
+                      })
+                    }
+                    style={({ pressed }) => [styles.verPremios, pressed && styles.pressionado]}
+                  >
+                    <Text style={styles.verPremiosTexto}>Ver prêmios</Text>
+                    <Icone nome="seta-direita" tamanho={16} cor={cores.ouroEscuro} />
+                  </Pressable>
+                </View>
+              </View>
+            ) : null}
 
-          <ListaOpcoes
-            rotulo="Escolha um serviço"
-            opcoes={servicos.map((servico) => ({
-              valor: servico.id,
-              rotulo: servico.nome,
-              detalhe: formatarPreco(servico.preco),
-            }))}
-            valor={servicoId}
-            aoAlterar={escolherServico}
-          />
+            {nenhumDisponivel ? (
+              <EstadoVazio
+                icone="tesoura"
+                titulo="Nenhum serviço disponível no momento"
+                descricao="Este estabelecimento ainda não tem horários para agendamento."
+              />
+            ) : (
+              <>
+                <ListaOpcoes
+                  rotulo="Escolha um serviço"
+                  opcoes={servicos.map((servico) => {
+                    const disponivel = servicoDisponivel(servico)
+                    return {
+                      valor: servico.id,
+                      rotulo: servico.nome,
+                      detalhe: `${formatarPreco(servico.preco)} · ${servico.duracao} min`,
+                      desabilitada: !disponivel,
+                      aviso: disponivel ? undefined : 'Indisponível no momento',
+                    }
+                  })}
+                  valor={servicoId}
+                  aoAlterar={escolherServico}
+                />
 
-          {!servicoId && (
-            <Text style={styles.texto}>Escolha um serviço para ver os profissionais disponíveis.</Text>
-          )}
-          {servicoId && profissionaisDoServico.length === 0 && (
-            <Text style={styles.texto}>Nenhum profissional disponível para este serviço.</Text>
-          )}
-          {servicoId && profissionaisDoServico.length > 0 && (
-            <ListaOpcoes
-              rotulo="Escolha um profissional"
-              opcoes={profissionaisDoServico.map((profissional) => ({
-                valor: profissional.id,
-                rotulo: `${profissional.nome} ${profissional.sobrenome}`,
-                imagem: profissional.foto,
-              }))}
-              valor={profissionalId}
-              aoAlterar={setProfissionalId}
-            />
-          )}
+                {servicoId ? (
+                  <ListaOpcoes
+                    rotulo="Escolha um profissional"
+                    opcoes={profissionaisDoServico.map((profissional) => ({
+                      valor: profissional.id,
+                      rotulo: `${profissional.nome} ${profissional.sobrenome}`,
+                      imagem: profissional.foto,
+                    }))}
+                    valor={profissionalId}
+                    aoAlterar={escolherProfissional}
+                  />
+                ) : (
+                  <Text style={styles.texto}>Escolha um serviço para ver os profissionais disponíveis.</Text>
+                )}
 
-          <Botao larguraTotal desabilitado={!servicoId || !profissionalId} onPress={() => undefined}>
-            Agendar horário
-          </Botao>
-          <Text style={styles.rodape}>A escolha da data e do horário será adicionada depois.</Text>
-        </>
-      )}
-    </ScrollView>
+                <Botao larguraTotal desabilitado={!servicoId || !profissionalId} onPress={agendarHorario}>
+                  Agendar horário
+                </Botao>
+              </>
+            )}
+          </>
+        )}
+      </ScrollView>
+    </>
   )
 }
 
 const styles = StyleSheet.create({
   conteudo: { padding: espacos.md, gap: espacos.sm, backgroundColor: cores.fundo },
-  titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
   texto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
-  descricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },
+  descricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
+  cartao: {
+    gap: espacos.sm,
+    padding: espacos.md,
+    backgroundColor: cores.superficie,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    borderRadius: raios.cartao,
+  },
   carregando: { alignItems: 'center', gap: espacos.sm, paddingVertical: espacos.xl },
-  erro: { padding: espacos.md, fontFamily: fontes.media, color: cores.perigo, backgroundColor: cores.perigoFundo },
-  rodape: { textAlign: 'center', fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
+  fidelidade: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.ouroFundo },
+  fidelidadeTextos: { flex: 1, gap: espacos.xs },
+  fidelidadeTitulo: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
+  fidelidadeDescricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },
+  verPremios: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2, marginTop: espacos.xs },
+  verPremiosTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.ouroEscuro },
+  pressionado: { opacity: 0.7 },
 })
