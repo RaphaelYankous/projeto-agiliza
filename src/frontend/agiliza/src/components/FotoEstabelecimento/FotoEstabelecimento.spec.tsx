@@ -40,4 +40,17 @@ describe('FotoEstabelecimento', () => {
     expect(imagem).toHaveAttribute('alt', '')
     expect(imagem).toHaveAttribute('loading', 'lazy')
   })
+
+  it('aceita a imagem pronta via prop src e volta para o ícone se falhar', () => {
+    const { container } = render(
+      <FotoEstabelecimento id="est-1" nome="Barbearia" src="data:image/png;base64,AAA" />,
+    )
+
+    const imagem = screen.getByRole('img', { name: 'Foto de Barbearia' })
+    expect(imagem).toHaveAttribute('src', 'data:image/png;base64,AAA')
+
+    fireEvent.error(imagem)
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(container.querySelector('svg')).toBeInTheDocument()
+  })
 })
