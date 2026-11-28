@@ -99,7 +99,7 @@ const ABA_INICIAL = {
 const ABAS_HABILITADAS = {
   cliente: ['Buscar', 'Agenda', 'Fidelidade', 'Perfil'],
   profissional: ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil'],
-  gestor: ['Painel', 'Serviços', 'Fidelidade', 'Perfil'],
+  gestor: ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil'],
 } as const
 
 type PerfilTeste = keyof typeof ABA_INICIAL

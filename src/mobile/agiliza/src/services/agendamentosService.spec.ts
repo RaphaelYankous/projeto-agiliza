@@ -5,6 +5,7 @@ import {
   AgendamentoError,
   STATUS_AGENDAMENTO,
   cancelarAgendamento,
+  marcarNaoCompareceu,
   buscarResumoMensal,
   buscarFuncionamentoEstabelecimento,
   criarAgendamento,
@@ -12,7 +13,6 @@ import {
   listarMeusAgendamentos,
   podeCancelar,
   podeMarcarNaoCompareceu,
-  marcarNaoCompareceu,
   type AgendamentoDoCliente,
 } from './agendamentosService'
 
@@ -100,6 +100,14 @@ describe('agendamentosService', () => {
     expect(podeCancelar(STATUS_AGENDAMENTO.NAO_COMPARECEU, '2026-11-09T11:00:00', agora)).toBe(false)
   })
 
+  it('libera o registro de não comparecimento do início até o fim do dia', () => {
+    const agora = new Date('2026-11-09T10:00:00')
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T10:00:00', agora)).toBe(true)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.CONCLUIDO, '2026-11-09T09:00:00', agora)).toBe(true)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T23:59:59', new Date('2026-11-10T00:00:00'))).toBe(false)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.CANCELADO, '2026-11-09T09:00:00', agora)).toBe(false)
+  })
+
   it('cancela o agendamento enviando DELETE com o id codificado', async () => {
     const adapter = respondendo(204)
     api.defaults.adapter = adapter
@@ -107,6 +115,15 @@ describe('agendamentosService', () => {
     await expect(cancelarAgendamento('ag/1')).resolves.toBeUndefined()
     expect(adapter.mock.calls[0][0].method).toBe('delete')
     expect(adapter.mock.calls[0][0].url).toBe('/agendamentos/ag%2F1')
+  })
+
+  it('marca não comparecimento enviando POST com o id codificado', async () => {
+    const adapter = respondendo(204)
+    api.defaults.adapter = adapter
+
+    await expect(marcarNaoCompareceu('ag/1')).resolves.toBeUndefined()
+    expect(adapter.mock.calls[0][0].method).toBe('post')
+    expect(adapter.mock.calls[0][0].url).toBe('/agendamentos/ag%2F1/nao-compareceu')
   })
 
   it('traduz erro de conexão sem resposta ao cancelar', async () => {

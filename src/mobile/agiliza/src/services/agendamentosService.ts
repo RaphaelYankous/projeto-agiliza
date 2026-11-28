@@ -46,6 +46,23 @@ export const STATUS_AGENDAMENTO = {
 
 export type StatusAgendamento = (typeof STATUS_AGENDAMENTO)[keyof typeof STATUS_AGENDAMENTO]
 
+export const ROTULOS_STATUS_AGENDAMENTO: Record<StatusAgendamento, string> = {
+  [STATUS_AGENDAMENTO.PENDENTE]: 'Pendente',
+  [STATUS_AGENDAMENTO.CONCLUIDO]: 'Concluído',
+  [STATUS_AGENDAMENTO.CANCELADO]: 'Cancelado',
+  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: 'Não compareceu',
+}
+
+export const VARIANTES_STATUS_AGENDAMENTO: Record<
+  StatusAgendamento,
+  'destaque' | 'sucesso' | 'perigo' | 'neutro'
+> = {
+  [STATUS_AGENDAMENTO.PENDENTE]: 'destaque',
+  [STATUS_AGENDAMENTO.CONCLUIDO]: 'sucesso',
+  [STATUS_AGENDAMENTO.CANCELADO]: 'perigo',
+  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: 'neutro',
+}
+
 export type AgendamentoDoCliente = {
   id: string
   status: StatusAgendamento
@@ -72,21 +89,15 @@ export function podeCancelar(
   )
 }
 
-function fimDoDia(data: Date): number {
-  return new Date(data.getFullYear(), data.getMonth(), data.getDate(), 23, 59, 59, 999).getTime()
-}
-
 export function podeMarcarNaoCompareceu(
   status: StatusAgendamento,
   dataHoraInicio: string | Date,
   agora: Date = new Date(),
 ): boolean {
-  if (status !== STATUS_AGENDAMENTO.PENDENTE && status !== STATUS_AGENDAMENTO.CONCLUIDO) {
-    return false
-  }
+  if (status !== STATUS_AGENDAMENTO.PENDENTE && status !== STATUS_AGENDAMENTO.CONCLUIDO) return false
   const inicio = new Date(dataHoraInicio)
-  const agoraMs = agora.getTime()
-  return agoraMs >= inicio.getTime() && agoraMs <= fimDoDia(inicio)
+  const fimDoDia = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate(), 23, 59, 59, 999)
+  return agora.getTime() >= inicio.getTime() && agora.getTime() <= fimDoDia.getTime()
 }
 
 export async function listarMeusAgendamentos(): Promise<AgendamentoDoCliente[]> {
