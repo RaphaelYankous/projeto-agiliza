@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
@@ -18,16 +18,42 @@ import { formatarPreco } from '@/utils/formatacao'
 import { horaCurta } from '@/utils/horarios'
 import { mascararTelefone } from '@/utils/mascaras'
 
+type Escolha = {
+  servicoId?: string
+  profissionalId?: string
+}
+
+function prestaOServico(profissional: ProfissionalDaLista, servicoId: string) {
+  return profissional.temHorarios && profissional.servicos.some((servico) => servico.id === servicoId)
+}
+
+function escolhaValida(escolha: Escolha, servicos: ServicoPublico[], profissionais: ProfissionalDaLista[]): Escolha {
+  const { servicoId, profissionalId } = escolha
+  const servicoMantido =
+    servicoId &&
+    servicos.some((servico) => servico.id === servicoId) &&
+    profissionais.some((profissional) => prestaOServico(profissional, servicoId))
+  if (!servicoMantido) return {}
+
+  const profissionalMantido = profissionais.some(
+    (profissional) => profissional.id === profissionalId && prestaOServico(profissional, servicoId),
+  )
+  return profissionalMantido ? escolha : { servicoId }
+}
+
 export function DetalhesEstabelecimento() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const [estabelecimento, setEstabelecimento] = useState<EstabelecimentoDetalhe>()
   const [servicos, setServicos] = useState<ServicoPublico[]>([])
   const [profissionais, setProfissionais] = useState<ProfissionalDaLista[]>([])
-  const [servicoId, setServicoId] = useState<string>()
-  const [profissionalId, setProfissionalId] = useState<string>()
+  const [escolha, setEscolha] = useState<Escolha>({})
   const [carregando, setCarregando] = useState(true)
+  const [atualizando, setAtualizando] = useState(false)
   const [erro, setErro] = useState<string>()
+  const [erroAtualizacao, setErroAtualizacao] = useState<string>()
   const [tentativa, setTentativa] = useState(0)
+  const tipoDaCarga = useRef<'carga' | 'atualizacao'>('carga')
+  const { servicoId, profissionalId } = escolha
 
   useEffect(() => {
     let ativo = true
@@ -39,12 +65,21 @@ export function DetalhesEstabelecimento() {
         setEstabelecimento(dadosEstabelecimento)
         setServicos(dadosServicos)
         setProfissionais(dadosProfissionais)
+        setErroAtualizacao(undefined)
+        setEscolha((atual) => escolhaValida(atual, dadosServicos, dadosProfissionais))
       })
       .catch(() => {
-        if (ativo) setErro('Não foi possível carregar os detalhes do estabelecimento.')
+        if (!ativo) return
+        if (tipoDaCarga.current === 'atualizacao') {
+          setErroAtualizacao('Não foi possível atualizar os detalhes do estabelecimento.')
+        } else {
+          setErro('Não foi possível carregar os detalhes do estabelecimento.')
+        }
       })
       .finally(() => {
-        if (ativo) setCarregando(false)
+        if (!ativo) return
+        setCarregando(false)
+        setAtualizando(false)
       })
 
     return () => {
@@ -53,13 +88,17 @@ export function DetalhesEstabelecimento() {
   }, [id, tentativa])
 
   function tentarDeNovo() {
+    tipoDaCarga.current = 'carga'
     setErro(undefined)
     setCarregando(true)
     setTentativa((atual) => atual + 1)
   }
 
-  const prestaOServico = (profissional: ProfissionalDaLista, servicoSelecionado: string) =>
-    profissional.temHorarios && profissional.servicos.some((servico) => servico.id === servicoSelecionado)
+  function atualizar() {
+    tipoDaCarga.current = 'atualizacao'
+    setAtualizando(true)
+    setTentativa((atual) => atual + 1)
+  }
 
   const servicoDisponivel = (servico: ServicoPublico) =>
     profissionais.some((profissional) => prestaOServico(profissional, servico.id))
@@ -89,15 +128,27 @@ export function DetalhesEstabelecimento() {
   }
 
   function escolherServico(novoServicoId: string) {
-    setServicoId(novoServicoId)
-    const selecionado = profissionais.find((profissional) => profissional.id === profissionalId)
-    if (!selecionado || !prestaOServico(selecionado, novoServicoId)) setProfissionalId(undefined)
+    setEscolha((atual) => {
+      const selecionado = profissionais.find((profissional) => profissional.id === atual.profissionalId)
+      const mantemProfissional = selecionado && prestaOServico(selecionado, novoServicoId)
+      return { servicoId: novoServicoId, profissionalId: mantemProfissional ? atual.profissionalId : undefined }
+    })
+  }
+
+  function escolherProfissional(novoProfissionalId: string) {
+    setEscolha((atual) => ({ ...atual, profissionalId: novoProfissionalId }))
   }
 
   return (
     <>
       <Stack.Screen options={{ title: estabelecimento?.nome ?? 'Detalhes' }} />
-      <ScrollView contentContainerStyle={styles.conteudo}>
+      <ScrollView
+        testID="detalhes-estabelecimento"
+        contentContainerStyle={styles.conteudo}
+        refreshControl={
+          <RefreshControl refreshing={atualizando} onRefresh={erro ? tentarDeNovo : atualizar} colors={[cores.coral]} />
+        }
+      >
         {carregando && (
           <View style={styles.carregando}>
             <ActivityIndicator color={cores.coral} />
@@ -114,6 +165,7 @@ export function DetalhesEstabelecimento() {
         )}
         {!carregando && !erro && estabelecimento && (
           <>
+            {erroAtualizacao ? <Alerta variante="erro">{erroAtualizacao}</Alerta> : null}
             {estabelecimento.descricao ? <Text style={styles.descricao}>{estabelecimento.descricao}</Text> : null}
             <View style={styles.cartao}>
               <LinhaInfo icone="local" rotulo="Endereço" valor={estabelecimento.endereco} />
@@ -162,7 +214,7 @@ export function DetalhesEstabelecimento() {
                       imagem: profissional.foto,
                     }))}
                     valor={profissionalId}
-                    aoAlterar={setProfissionalId}
+                    aoAlterar={escolherProfissional}
                   />
                 ) : (
                   <Text style={styles.texto}>Escolha um serviço para ver os profissionais disponíveis.</Text>

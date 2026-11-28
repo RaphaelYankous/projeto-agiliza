@@ -58,6 +58,14 @@ function profissional(id: string, nome: string, servicos: string[], temHorarios 
   }
 }
 
+async function puxarParaAtualizar() {
+  await act(async () => screen.getByTestId('detalhes-estabelecimento').props.refreshControl.props.onRefresh())
+}
+
+function atualizando() {
+  return screen.getByTestId('detalhes-estabelecimento').props.refreshControl.props.refreshing
+}
+
 function tituloDaPilha() {
   const cabecalhos = screen.container.queryAll((elemento) => elemento.type === 'RNSScreenStackHeaderConfig')
   return cabecalhos.at(-1)?.props.title
@@ -431,5 +439,136 @@ describe('DetalhesEstabelecimento', () => {
     expect(await screen.findByLabelText('Endereço: Av. Afonso Pena, 1500')).toBeOnTheScreen()
     expect(screen.getByRole('radio', { name: /Corte/ })).toBeOnTheScreen()
     expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+  })
+
+  it('atualiza ao puxar a tela sem esconder o conteúdo', async () => {
+    await abrir()
+    await screen.findByText('Corte e tratamento de cabelo')
+    buscarEstabelecimentoMock.mockReturnValueOnce(new Promise(() => undefined))
+
+    await puxarParaAtualizar()
+
+    expect(atualizando()).toBe(true)
+    expect(screen.getByText('Corte e tratamento de cabelo')).toBeOnTheScreen()
+    expect(screen.getByRole('radio', { name: /Corte/ })).toBeOnTheScreen()
+    expect(screen.queryByText('Carregando detalhes…')).not.toBeOnTheScreen()
+    expect(buscarEstabelecimentoMock).toHaveBeenCalledTimes(2)
+    expect(listarServicosMock).toHaveBeenCalledTimes(2)
+    expect(listarProfissionaisMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('mostra os dados novos depois de atualizar', async () => {
+    await abrir()
+    await screen.findByLabelText('Telefone: (31) 99999-0000')
+    buscarEstabelecimentoMock.mockResolvedValueOnce({
+      id: 'est-1',
+      nome: 'Salão Cabelo & Cia',
+      endereco: 'Av. Afonso Pena, 1500',
+      telefone: '3133334444',
+    })
+    listarServicosMock.mockResolvedValueOnce([
+      { id: 'serv-1', nome: 'Corte', preco: 8000, duracao: 30 },
+      { id: 'serv-4', nome: 'Hidratação', preco: 9000, duracao: 50 },
+    ])
+    listarProfissionaisMock.mockResolvedValueOnce([profissional('prof-1', 'Ana', ['serv-1', 'serv-4'])])
+
+    await puxarParaAtualizar()
+
+    expect(await screen.findByLabelText('Telefone: (31) 3333-4444')).toBeOnTheScreen()
+    expect(screen.getByRole('radio', { name: /Hidratação/ })).toBeOnTheScreen()
+    expect(atualizando()).toBe(false)
+  })
+
+  it('mantém os dados e mostra o alerta quando a atualização falha, e esconde o alerta na próxima que dá certo', async () => {
+    await abrir()
+    await screen.findByText('Corte e tratamento de cabelo')
+    listarServicosMock.mockRejectedValueOnce(new Error('falha'))
+
+    await puxarParaAtualizar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível atualizar os detalhes do estabelecimento.')
+    expect(screen.getByText('Corte e tratamento de cabelo')).toBeOnTheScreen()
+    expect(screen.getByRole('radio', { name: /Corte/ })).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeOnTheScreen()
+    expect(atualizando()).toBe(false)
+
+    await puxarParaAtualizar()
+
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeOnTheScreen())
+    expect(screen.getByText('Corte e tratamento de cabelo')).toBeOnTheScreen()
+  })
+
+  describe('escolha depois de atualizar', () => {
+    const servicos = [
+      { id: 'serv-1', nome: 'Corte', preco: 8000, duracao: 30 },
+      { id: 'serv-2', nome: 'Escova', preco: 5000, duracao: 40 },
+    ]
+
+    async function escolherCorteComAna() {
+      listarServicosMock.mockResolvedValue(servicos)
+      listarProfissionaisMock.mockResolvedValue([
+        profissional('prof-1', 'Ana', ['serv-1', 'serv-2']),
+        profissional('prof-2', 'Bruno', ['serv-1']),
+      ])
+      await abrir()
+      await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
+      await fireEvent.press(await screen.findByRole('radio', { name: 'Ana Silva' }))
+    }
+
+    it('mantém o serviço e o profissional quando continuam válidos', async () => {
+      await escolherCorteComAna()
+
+      await puxarParaAtualizar()
+
+      await waitFor(() => expect(atualizando()).toBe(false))
+      expect(screen.getByRole('radio', { name: /Corte/ })).toBeChecked()
+      expect(screen.getByRole('radio', { name: 'Ana Silva' })).toBeChecked()
+      expect(screen.getByRole('button', { name: 'Agendar horário' })).toBeEnabled()
+    })
+
+    it('desfaz só o profissional quando ele deixa de atender o serviço', async () => {
+      await escolherCorteComAna()
+      listarProfissionaisMock.mockResolvedValue([
+        profissional('prof-1', 'Ana', ['serv-2']),
+        profissional('prof-2', 'Bruno', ['serv-1']),
+      ])
+
+      await puxarParaAtualizar()
+
+      await waitFor(() => expect(screen.queryByRole('radio', { name: 'Ana Silva' })).not.toBeOnTheScreen())
+      expect(screen.getByRole('radio', { name: /Corte/ })).toBeChecked()
+      expect(screen.getByRole('radio', { name: 'Bruno Silva' })).not.toBeChecked()
+      expect(screen.getByRole('button', { name: 'Agendar horário' })).toBeDisabled()
+    })
+
+    it('desfaz o serviço e o profissional quando o serviço fica indisponível, sem voltar a marcá-los depois', async () => {
+      await escolherCorteComAna()
+      listarProfissionaisMock.mockResolvedValue([profissional('prof-1', 'Ana', ['serv-2'])])
+
+      await puxarParaAtualizar()
+
+      await waitFor(() => expect(screen.getByRole('radio', { name: /Corte/ })).toBeDisabled())
+      expect(screen.getByRole('radio', { name: /Corte/ })).not.toBeChecked()
+      expect(screen.getByText('Escolha um serviço para ver os profissionais disponíveis.')).toBeOnTheScreen()
+      expect(screen.getByRole('button', { name: 'Agendar horário' })).toBeDisabled()
+
+      listarProfissionaisMock.mockResolvedValue([profissional('prof-1', 'Ana', ['serv-1', 'serv-2'])])
+      await puxarParaAtualizar()
+
+      await waitFor(() => expect(screen.getByRole('radio', { name: /Corte/ })).toBeEnabled())
+      expect(screen.getByRole('radio', { name: /Corte/ })).not.toBeChecked()
+    })
+  })
+
+  it('tenta carregar de novo ao puxar a tela de erro', async () => {
+    buscarEstabelecimentoMock.mockRejectedValueOnce(new Error('falha'))
+    await abrir()
+    await screen.findByRole('button', { name: 'Tentar novamente' })
+
+    await puxarParaAtualizar()
+
+    expect(await screen.findByText('Corte e tratamento de cabelo')).toBeOnTheScreen()
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+    expect(buscarEstabelecimentoMock).toHaveBeenCalledTimes(2)
   })
 })
