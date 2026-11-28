@@ -26,6 +26,12 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
       caminho: '/cliente/agendamentos',
       descricao: 'Acompanhe seus agendamentos.',
     },
+    {
+      rotulo: 'Fidelidade',
+      icone: 'presente',
+      caminho: '/cliente/fidelidade',
+      descricao: 'Veja seus pontos e resgate prêmios.',
+    },
   ],
   profissional: [
     INICIO,
