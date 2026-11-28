@@ -77,6 +77,7 @@ async function abrir() {
       'gestor/(tabs)/fidelidade': Aba,
       'gestor/(tabs)/perfil': Aba,
       'gestor/fotos': () => <Text>Galeria do estabelecimento</Text>,
+      'gestor/dados': () => <Text>Formulário de dados do estabelecimento</Text>,
       'gestor/profissionais/index': () => <Text>Lista de profissionais</Text>,
     },
     { initialUrl: '/gestor/painel' },
@@ -185,7 +186,7 @@ describe('PainelGestor', () => {
       const atalhos = screen
         .getAllByRole('button', { name: /^(Dados do estabelecimento|Fotos do estabelecimento|Profissionais)/ })
         .map((botao) => botao.props.accessibilityLabel)
-      expect(atalhos).toEqual(['Dados do estabelecimento, Em breve', 'Fotos do estabelecimento', 'Profissionais'])
+      expect(atalhos).toEqual(['Dados do estabelecimento', 'Fotos do estabelecimento', 'Profissionais'])
     })
 
     it('abre as fotos do estabelecimento pelo atalho', async () => {
@@ -206,22 +207,21 @@ describe('PainelGestor', () => {
       expect(rotas.getPathname()).toBe('/gestor/profissionais')
     })
 
-    it('deixa o atalho de Dados do estabelecimento desabilitado, com "Em breve" e sem efeito ao toque', async () => {
+    it('abre os dados do estabelecimento pelo atalho', async () => {
       const rotas = await abrir()
       await screen.findByRole('header', { name: 'Gestão' })
 
-      const atalho = botaoGestao(/^Dados do estabelecimento/)
-      expect(within(atalho).getByText('Em breve')).toBeOnTheScreen()
-      await fireEvent.press(atalho)
+      await fireEvent.press(botaoGestao(/^Dados do estabelecimento/))
 
-      expect(rotas.getPathname()).toBe('/gestor/painel')
+      expect(await screen.findByText('Formulário de dados do estabelecimento')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/dados')
     })
 
     it('anuncia os atalhos conforme a disponibilidade', async () => {
       await abrir()
       await screen.findByRole('header', { name: 'Gestão' })
 
-      expect(botaoGestao(/^Dados do estabelecimento/)).toBeDisabled()
+      expect(botaoGestao(/^Dados do estabelecimento/)).toBeEnabled()
       expect(screen.getByRole('button', { name: 'Fotos do estabelecimento' })).toBeEnabled()
       expect(screen.getByRole('button', { name: 'Profissionais' })).toBeEnabled()
     })

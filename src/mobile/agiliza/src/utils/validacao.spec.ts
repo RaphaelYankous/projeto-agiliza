@@ -1,5 +1,7 @@
 import {
+  cnpjValido,
   cpfValido,
+  validarCnpj,
   validarConfirmacaoSenha,
   validarCpf,
   validarEmail,
@@ -42,6 +44,27 @@ describe('cpfValido e validarCpf', () => {
     expect(validarCpf('123.456.789-00')).toBe('Informe um CPF válido.')
     expect(validarCpf('000.000.000-00')).toBe('Informe um CPF válido.')
     expect(validarCpf('529.982.247-25')).toBeUndefined()
+  })
+})
+
+describe('cnpjValido e validarCnpj', () => {
+  it('aceita CNPJ com dígitos verificadores corretos, com ou sem máscara', () => {
+    expect(cnpjValido('11.222.333/0001-81')).toBe(true)
+    expect(cnpjValido('11222333000181')).toBe(true)
+    expect(cnpjValido('12.345.678/0001-95')).toBe(true)
+  })
+
+  it('recusa dígito verificador errado, tamanho errado e dígitos repetidos', () => {
+    expect(cnpjValido('11.222.333/0001-82')).toBe(false)
+    expect(cnpjValido('112223330001')).toBe(false)
+    expect(cnpjValido('111.111.111/111-11')).toBe(false)
+  })
+
+  it('mostra a mensagem certa para vazio e inválido', () => {
+    expect(validarCnpj('')).toBe('Campo obrigatório.')
+    expect(validarCnpj('123')).toBe('Informe um CNPJ válido.')
+    expect(validarCnpj('11.222.333/0001-82')).toBe('Informe um CNPJ válido.')
+    expect(validarCnpj('11.222.333/0001-81')).toBeUndefined()
   })
 })
 

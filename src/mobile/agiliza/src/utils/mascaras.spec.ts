@@ -1,4 +1,12 @@
-import { mascararCpf, mascararInteiro, mascararMoeda, mascararTelefone, somenteDigitos } from './mascaras'
+import {
+  mascararCnpj,
+  mascararCpf,
+  mascararInteiro,
+  mascararMoeda,
+  mascararTelefone,
+  somenteAlfanumericos,
+  somenteDigitos,
+} from './mascaras'
 
 describe('somenteDigitos', () => {
   it('remove tudo que não é número', () => {
@@ -61,5 +69,28 @@ describe('mascararInteiro', () => {
   it('limita a quantidade de dígitos', () => {
     expect(mascararInteiro('1234567', 6)).toBe('123456')
     expect(mascararInteiro('123456789')).toBe('123456')
+  })
+})
+
+describe('somenteAlfanumericos', () => {
+  it('remove tudo que não é letra ou número e converte para maiúsculas', () => {
+    expect(somenteAlfanumericos('12.345.678/0001-95')).toBe('12345678000195')
+    expect(somenteAlfanumericos('abc def')).toBe('ABCDEF')
+  })
+})
+
+describe('mascararCnpj', () => {
+  it('formata o CNPJ enquanto o usuário digita', () => {
+    expect(mascararCnpj('')).toBe('')
+    expect(mascararCnpj('1')).toBe('1')
+    expect(mascararCnpj('123')).toBe('12.3')
+    expect(mascararCnpj('1234567')).toBe('12.345.67')
+    expect(mascararCnpj('123456780001')).toBe('12.345.678/0001')
+    expect(mascararCnpj('12345678000195')).toBe('12.345.678/0001-95')
+  })
+
+  it('ignora caracteres além do 14º e aceita valor já mascarado', () => {
+    expect(mascararCnpj('1234567800019555')).toBe('12.345.678/0001-95')
+    expect(mascararCnpj('12.345.678/0001-95')).toBe('12.345.678/0001-95')
   })
 })

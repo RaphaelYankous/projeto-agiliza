@@ -1,4 +1,4 @@
-import { somenteDigitos } from './mascaras'
+import { somenteAlfanumericos, somenteDigitos } from './mascaras'
 
 export const SENHA_TAMANHO_MINIMO = 6
 
@@ -35,6 +35,28 @@ export function cpfValido(cpf: string): boolean {
 export function validarCpf(cpf: string): string | undefined {
   if (cpf.trim() === '') return 'Campo obrigatório.'
   return cpfValido(cpf) ? undefined : 'Informe um CPF válido.'
+}
+
+export function cnpjValido(valor: string): boolean {
+  if (somenteAlfanumericos(valor).length !== 14) return false
+
+  const digitos = somenteDigitos(valor)
+  if (digitos.length !== 14 || /^(\d)\1{13}$/.test(digitos)) return false
+
+  const calcularDigito = (base: string, pesos: number[]) => {
+    const soma = [...base].reduce((total, digito, indice) => total + Number(digito) * pesos[indice], 0)
+    const resto = soma % 11
+    return resto < 2 ? 0 : 11 - resto
+  }
+
+  const primeiro = calcularDigito(digitos.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2])
+  const segundo = calcularDigito(digitos.slice(0, 13), [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2])
+  return primeiro === Number(digitos[12]) && segundo === Number(digitos[13])
+}
+
+export function validarCnpj(valor: string): string | undefined {
+  if (valor.trim() === '') return 'Campo obrigatório.'
+  return cnpjValido(valor) ? undefined : 'Informe um CNPJ válido.'
 }
 
 export function validarTelefone(telefone: string): string | undefined {

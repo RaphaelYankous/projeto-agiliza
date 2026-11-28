@@ -1,4 +1,5 @@
-import { Stack, router } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
@@ -122,7 +123,7 @@ function Gestao() {
       <Text style={styles.tituloSecao} accessibilityRole="header">
         Gestão
       </Text>
-      <ItemAtalho icone="loja" rotulo="Dados do estabelecimento" desabilitado etiqueta={EM_BREVE} />
+            <ItemAtalho icone="loja" rotulo="Dados do estabelecimento" onPress={() => router.push('/gestor/dados')} />
       <ItemAtalho icone="imagem" rotulo="Fotos do estabelecimento" onPress={() => router.push('/gestor/fotos')} />
       <ItemAtalho icone="pessoas" rotulo="Profissionais" onPress={() => router.push('/gestor/profissionais')} />
     </View>
@@ -130,10 +131,31 @@ function Gestao() {
 }
 
 export function PainelGestor() {
-  const { carregando, atualizando, semEstabelecimento, estabelecimento, dados, mensagem, atualizar } = useCargaDaTela(
+  const { aviso } = useLocalSearchParams<{ aviso?: string }>()
+  const {
+    carregando,
+    atualizando,
+    semEstabelecimento,
+    estabelecimento,
+    dados,
+    mensagem,
+    setMensagem,
+    atualizar,
+  } = useCargaDaTela(
     buscarPainel,
     ERRO_CARGA,
   )
+  const [avisoAnterior, setAvisoAnterior] = useState<string>()
+
+  if (aviso !== avisoAnterior) {
+    setAvisoAnterior(aviso)
+    if (aviso) setMensagem({ variante: 'sucesso', texto: aviso })
+  }
+
+  useEffect(() => {
+    if (aviso) router.setParams({ aviso: undefined })
+  }, [aviso])
+
   const carregado = !semEstabelecimento && estabelecimento && dados
   const titulo = carregado && estabelecimento.nome ? `Painel · ${estabelecimento.nome}` : 'Painel'
 
