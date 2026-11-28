@@ -1,6 +1,6 @@
 import { respondendo } from '@/testes/api'
 import { api } from './api'
-import { buscarMeuEstabelecimento, listarServicos } from './estabelecimentoService'
+import { buscarMeuEstabelecimento, listarServicos, listarServicosPublicos } from './estabelecimentoService'
 
 const adapterOriginal = api.defaults.adapter
 
@@ -73,6 +73,19 @@ describe('estabelecimentoService', () => {
 
       await expect(listarServicos('est-1')).resolves.toEqual([{ id: 'srv-1', nome: 'Corte Clássico', preco: 4500 }])
       expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos/est-1/servicos')
+    })
+  })
+
+  describe('listarServicosPublicos', () => {
+    it('lista os serviços públicos do estabelecimento com id, nome, preço e duração', async () => {
+      const adapter = usarAdapter(
+        respondendo(200, [{ id: 'srv-1', nome: 'Corte Clássico', preco: 4500, duracao: 30, descricao: 'Corte', estabelecimentoId: 'est-1' }]),
+      )
+
+      await expect(listarServicosPublicos('est-1')).resolves.toEqual([
+        { id: 'srv-1', nome: 'Corte Clássico', preco: 4500, duracao: 30 },
+      ])
+      expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos/est-1/servicos/publicos')
     })
   })
 })

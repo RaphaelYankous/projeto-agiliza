@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { useLocalSearchParams } from 'expo-router'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { Botao } from '@/components/Botao/Botao'
 import { ListaOpcoes } from '@/components/ListaOpcoes/ListaOpcoes'
 import {
   buscarEstabelecimento,
   listarServicosPublicos,
   type EstabelecimentoDetalhe,
-  type Servico,
+  type ServicoPublico,
 } from '@/services/estabelecimentoService'
 import { listarProfissionaisPublicos, type ProfissionalDaLista } from '@/services/profissionaisService'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
@@ -16,7 +16,7 @@ import { formatarPreco } from '@/utils/formatacao'
 export function DetalhesEstabelecimento() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const [estabelecimento, setEstabelecimento] = useState<EstabelecimentoDetalhe>()
-  const [servicos, setServicos] = useState<Servico[]>([])
+  const [servicos, setServicos] = useState<ServicoPublico[]>([])
   const [profissionais, setProfissionais] = useState<ProfissionalDaLista[]>([])
   const [servicoId, setServicoId] = useState<string>()
   const [profissionalId, setProfissionalId] = useState<string>()
@@ -53,6 +53,24 @@ export function DetalhesEstabelecimento() {
     ? profissionais.filter((profissional) => prestaOServico(profissional, servicoId))
     : []
 
+  function agendarHorario() {
+    const servico = servicos.find((item) => item.id === servicoId)
+    const profissional = profissionais.find((item) => item.id === profissionalId)
+    if (!servico || !profissional) return
+
+    router.push({
+      pathname: '/cliente/horarios',
+      params: {
+        estabelecimentoId: id,
+        servicoId: servico.id,
+        profissionalId: profissional.id,
+        servicoNome: servico.nome,
+        profissionalNome: `${profissional.nome} ${profissional.sobrenome}`,
+        duracao: String(servico.duracao),
+      },
+    })
+  }
+
   function escolherServico(novoServicoId: string) {
     setServicoId(novoServicoId)
     const selecionado = profissionais.find((profissional) => profissional.id === profissionalId)
@@ -60,57 +78,59 @@ export function DetalhesEstabelecimento() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.conteudo}>
-      {carregando && (
-        <View style={styles.carregando}>
-          <ActivityIndicator color={cores.coral} />
-          <Text style={styles.texto}>Carregando detalhes…</Text>
-        </View>
-      )}
-      {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
-      {!carregando && !erro && estabelecimento && (
-        <>
-          <Text accessibilityRole="header" style={styles.titulo}>{estabelecimento.nome}</Text>
-          <Text style={styles.texto}>{estabelecimento.endereco}</Text>
-          {estabelecimento.descricao && <Text style={styles.descricao}>{estabelecimento.descricao}</Text>}
+    <>
+      <Stack.Screen options={{ title: estabelecimento?.nome ?? 'Detalhes' }} />
+      <ScrollView contentContainerStyle={styles.conteudo}>
+        {carregando && (
+          <View style={styles.carregando}>
+            <ActivityIndicator color={cores.coral} />
+            <Text style={styles.texto}>Carregando detalhes…</Text>
+          </View>
+        )}
+        {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
+        {!carregando && !erro && estabelecimento && (
+          <>
+            <Text accessibilityRole="header" style={styles.titulo}>{estabelecimento.nome}</Text>
+            <Text style={styles.texto}>{estabelecimento.endereco}</Text>
+            {estabelecimento.descricao && <Text style={styles.descricao}>{estabelecimento.descricao}</Text>}
 
-          <ListaOpcoes
-            rotulo="Escolha um serviço"
-            opcoes={servicos.map((servico) => ({
-              valor: servico.id,
-              rotulo: servico.nome,
-              detalhe: formatarPreco(servico.preco),
-            }))}
-            valor={servicoId}
-            aoAlterar={escolherServico}
-          />
-
-          {!servicoId && (
-            <Text style={styles.texto}>Escolha um serviço para ver os profissionais disponíveis.</Text>
-          )}
-          {servicoId && profissionaisDoServico.length === 0 && (
-            <Text style={styles.texto}>Nenhum profissional disponível para este serviço.</Text>
-          )}
-          {servicoId && profissionaisDoServico.length > 0 && (
             <ListaOpcoes
-              rotulo="Escolha um profissional"
-              opcoes={profissionaisDoServico.map((profissional) => ({
-                valor: profissional.id,
-                rotulo: `${profissional.nome} ${profissional.sobrenome}`,
-                imagem: profissional.foto,
+              rotulo="Escolha um serviço"
+              opcoes={servicos.map((servico) => ({
+                valor: servico.id,
+                rotulo: servico.nome,
+                detalhe: `${formatarPreco(servico.preco)} · ${servico.duracao} min`,
               }))}
-              valor={profissionalId}
-              aoAlterar={setProfissionalId}
+              valor={servicoId}
+              aoAlterar={escolherServico}
             />
-          )}
 
-          <Botao larguraTotal desabilitado={!servicoId || !profissionalId} onPress={() => undefined}>
-            Agendar horário
-          </Botao>
-          <Text style={styles.rodape}>A escolha da data e do horário será adicionada depois.</Text>
-        </>
-      )}
-    </ScrollView>
+            {!servicoId && (
+              <Text style={styles.texto}>Escolha um serviço para ver os profissionais disponíveis.</Text>
+            )}
+            {servicoId && profissionaisDoServico.length === 0 && (
+              <Text style={styles.texto}>Nenhum profissional disponível para este serviço.</Text>
+            )}
+            {servicoId && profissionaisDoServico.length > 0 && (
+              <ListaOpcoes
+                rotulo="Escolha um profissional"
+                opcoes={profissionaisDoServico.map((profissional) => ({
+                  valor: profissional.id,
+                  rotulo: `${profissional.nome} ${profissional.sobrenome}`,
+                  imagem: profissional.foto,
+                }))}
+                valor={profissionalId}
+                aoAlterar={setProfissionalId}
+              />
+            )}
+
+            <Botao larguraTotal desabilitado={!servicoId || !profissionalId} onPress={agendarHorario}>
+              Agendar horário
+            </Botao>
+          </>
+        )}
+      </ScrollView>
+    </>
   )
 }
 
@@ -121,5 +141,4 @@ const styles = StyleSheet.create({
   descricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },
   carregando: { alignItems: 'center', gap: espacos.sm, paddingVertical: espacos.xl },
   erro: { padding: espacos.md, fontFamily: fontes.media, color: cores.perigo, backgroundColor: cores.perigoFundo },
-  rodape: { textAlign: 'center', fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
 })

@@ -1,4 +1,11 @@
-import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, renderRouter, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { Text } from 'react-native'
+import { LayoutStacks } from '@/navigation/LayoutStacks'
+import { EscolhaHorarios } from '@/screens/EscolhaHorarios/EscolhaHorarios'
+import {
+  buscarFuncionamentoEstabelecimento,
+  listarHorariosDisponiveis,
+} from '@/services/agendamentosService'
 import {
   buscarEstabelecimento,
   listarServicosPublicos,
@@ -15,19 +22,47 @@ jest.mock('@/services/profissionaisService', () => ({
   listarProfissionaisPublicos: jest.fn(),
 }))
 
+jest.mock('@/services/agendamentosService', () => ({
+  buscarFuncionamentoEstabelecimento: jest.fn(),
+  criarAgendamento: jest.fn(),
+  listarHorariosDisponiveis: jest.fn(),
+}))
+
 const buscarEstabelecimentoMock = jest.mocked(buscarEstabelecimento)
 const listarServicosMock = jest.mocked(listarServicosPublicos)
 const listarProfissionaisMock = jest.mocked(listarProfissionaisPublicos)
+const funcionamentoMock = jest.mocked(buscarFuncionamentoEstabelecimento)
+const horariosMock = jest.mocked(listarHorariosDisponiveis)
+
+async function abrir() {
+  return renderRouter(
+    {
+      'cliente/_layout': LayoutStacks,
+      'cliente/(tabs)/_layout': () => <Text>Abas</Text>,
+      'cliente/estabelecimento/[id]': DetalhesEstabelecimento,
+      'cliente/horarios': EscolhaHorarios,
+    },
+    { initialUrl: '/cliente/estabelecimento/est-1' },
+  )
+}
+
+function tituloDaPilha() {
+  const cabecalhos = screen.container.queryAll((elemento) => elemento.type === 'RNSScreenStackHeaderConfig')
+  return cabecalhos.at(-1)?.props.title
+}
 
 describe('DetalhesEstabelecimento', () => {
   beforeEach(() => {
+    jest.clearAllMocks()
+    funcionamentoMock.mockResolvedValue({ nome: 'Salão Cabelo & Cia', horarioAbertura: '09:00:00', horarioFechamento: '18:00:00' })
+    horariosMock.mockResolvedValue([])
     buscarEstabelecimentoMock.mockResolvedValue({
       id: 'est-1',
       nome: 'Salão Cabelo & Cia',
       endereco: 'Av. Afonso Pena, 1500',
       descricao: 'Corte e tratamento de cabelo',
     })
-    listarServicosMock.mockResolvedValue([{ id: 'serv-1', nome: 'Corte', preco: 8000 }])
+    listarServicosMock.mockResolvedValue([{ id: 'serv-1', nome: 'Corte', preco: 8000, duracao: 30 }])
     listarProfissionaisMock.mockResolvedValue([{
       id: 'prof-1',
       nome: 'Ana',
@@ -40,10 +75,7 @@ describe('DetalhesEstabelecimento', () => {
   })
 
   it('mostra o serviço, permite escolher profissional e exibe o botão de agendamento', async () => {
-    await renderRouter(
-      { 'cliente/estabelecimento/[id]': DetalhesEstabelecimento },
-      { initialUrl: '/cliente/estabelecimento/est-1' },
-    )
+    await abrir()
 
     expect(await screen.findByText('Salão Cabelo & Cia')).toBeOnTheScreen()
     expect(screen.getByRole('radio', { name: /Corte/ })).toBeOnTheScreen()
@@ -81,10 +113,7 @@ describe('DetalhesEstabelecimento', () => {
       },
     ])
 
-    await renderRouter(
-      { 'cliente/estabelecimento/[id]': DetalhesEstabelecimento },
-      { initialUrl: '/cliente/estabelecimento/est-1' },
-    )
+    await abrir()
 
     await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
 
@@ -105,10 +134,7 @@ describe('DetalhesEstabelecimento', () => {
       },
     ])
 
-    await renderRouter(
-      { 'cliente/estabelecimento/[id]': DetalhesEstabelecimento },
-      { initialUrl: '/cliente/estabelecimento/est-1' },
-    )
+    await abrir()
 
     await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
 
@@ -129,15 +155,91 @@ describe('DetalhesEstabelecimento', () => {
       },
     ])
 
-    await renderRouter(
-      { 'cliente/estabelecimento/[id]': DetalhesEstabelecimento },
-      { initialUrl: '/cliente/estabelecimento/est-1' },
-    )
+    await abrir()
 
     await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
 
     expect(await screen.findByTestId('foto-opcao-prof-1')).toBeOnTheScreen()
     expect(screen.getByRole('radio', { name: 'Ana Silva' })).toBeOnTheScreen()
     expect(screen.queryByTestId('opcao-sem-foto-prof-1')).not.toBeOnTheScreen()
+  })
+
+  it('mostra o preço e a duração de cada serviço', async () => {
+    listarServicosMock.mockResolvedValue([
+      { id: 'serv-1', nome: 'Corte', preco: 8000, duracao: 30 },
+      { id: 'serv-2', nome: 'Coloração', preco: 12000, duracao: 90 },
+    ])
+
+    await abrir()
+
+    expect(await screen.findByText(/^R\$\s80,00 · 30 min$/)).toBeOnTheScreen()
+    expect(screen.getByText(/^R\$\s120,00 · 90 min$/)).toBeOnTheScreen()
+  })
+
+  it('não mostra mais o aviso de que a escolha de horário será adicionada depois', async () => {
+    await abrir()
+
+    await screen.findByRole('radio', { name: /Corte/ })
+    expect(screen.queryByText('A escolha da data e do horário será adicionada depois.')).not.toBeOnTheScreen()
+  })
+
+  it('abre a escolha de horários em pilha com o serviço, a duração e o profissional escolhidos', async () => {
+    const rotas = await abrir()
+
+    await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Ana Silva' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Agendar horário' }))
+
+    expect(await screen.findByText('Corte · 30 min')).toBeOnTheScreen()
+    expect(screen.getByText('Profissional: Ana Silva')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/cliente/horarios')
+    expect(rotas.getSearchParams()).toMatchObject({
+      estabelecimentoId: 'est-1',
+      servicoId: 'serv-1',
+      profissionalId: 'prof-1',
+      servicoNome: 'Corte',
+      profissionalNome: 'Ana Silva',
+      duracao: '30',
+    })
+    expect(testRouter.canGoBack()).toBe(true)
+  })
+
+  it('volta da escolha de horários com o serviço e o profissional ainda escolhidos', async () => {
+    const rotas = await abrir()
+
+    await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Ana Silva' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Agendar horário' }))
+    await screen.findByText('Corte · 30 min')
+
+    await act(async () => testRouter.back())
+
+    expect(rotas.getPathname()).toBe('/cliente/estabelecimento/est-1')
+    expect(await screen.findByRole('radio', { name: /Corte/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Ana Silva' })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Agendar horário' })).toBeEnabled()
+  })
+
+  it('mostra "Detalhes" no cabeçalho durante a carga e o nome do estabelecimento depois', async () => {
+    let responder: (valor: Awaited<ReturnType<typeof buscarEstabelecimento>>) => void = () => undefined
+    buscarEstabelecimentoMock.mockReturnValueOnce(new Promise((resolver) => { responder = resolver }))
+
+    await abrir()
+
+    expect(screen.getByText('Carregando detalhes…')).toBeOnTheScreen()
+    expect(tituloDaPilha()).toBe('Detalhes')
+
+    await act(async () => responder({ id: 'est-1', nome: 'Salão Cabelo & Cia', endereco: 'Av. Afonso Pena, 1500' }))
+
+    await waitFor(() => expect(tituloDaPilha()).toBe('Salão Cabelo & Cia'))
+  })
+
+  it('mantém "Detalhes" no cabeçalho quando a carga falha', async () => {
+    buscarEstabelecimentoMock.mockRejectedValueOnce(new Error('falha'))
+
+    await abrir()
+
+    expect(await screen.findByText('Não foi possível carregar os detalhes do estabelecimento.')).toBeOnTheScreen()
+    expect(tituloDaPilha()).toBe('Detalhes')
   })
 })
