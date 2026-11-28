@@ -5,6 +5,7 @@ import {
   coordenada,
   pontosValidos,
   regiaoDosEstabelecimentos,
+  regiaoDosPontos,
 } from './regiaoMapa'
 
 function estabelecimento(id: string, latitude: unknown, longitude: unknown): EstabelecimentoBusca {
@@ -94,5 +95,39 @@ describe('chaveDosPontos', () => {
     expect(chaveDosPontos(pontosValidos([primeiro, segundo]))).not.toBe(
       chaveDosPontos(pontosValidos([primeiro])),
     )
+  })
+})
+
+describe('cliente no mapa', () => {
+  const cliente = { latitude: -19.8, longitude: -44.1 }
+  const centro = estabelecimento('1', -19.92, -43.94)
+  const savassi = estabelecimento('2', -19.94, -43.93)
+
+  it('enquadra o cliente junto com os resultados, mesmo longe deles', () => {
+    const regiao = regiaoDosPontos(pontosValidos([centro, savassi]), cliente)
+
+    expect(regiao.latitude).toBeCloseTo((-19.94 + -19.8) / 2)
+    expect(regiao.longitude).toBeCloseTo((-44.1 + -43.93) / 2)
+    expect(regiao.latitudeDelta).toBeCloseTo((-19.8 - -19.94) * 1.6)
+    expect(regiao.longitudeDelta).toBeCloseTo((-43.93 - -44.1) * 1.6)
+  })
+
+  it('centraliza no cliente com o zoom de bairro sem resultados com coordenadas', () => {
+    expect(regiaoDosPontos(pontosValidos([estabelecimento('3', null, null)]), cliente)).toEqual({
+      ...cliente,
+      latitudeDelta: 0.04 * 1.6,
+      longitudeDelta: 0.04 * 1.6,
+    })
+  })
+
+  it('continua na região padrão sem resultados e sem cliente', () => {
+    expect(regiaoDosPontos([], null)).toEqual(REGIAO_PADRAO)
+  })
+
+  it('muda a chave quando o cliente entra', () => {
+    const pontos = pontosValidos([centro])
+
+    expect(chaveDosPontos(pontos, cliente)).not.toBe(chaveDosPontos(pontos))
+    expect(chaveDosPontos(pontos, null)).toBe(chaveDosPontos(pontos))
   })
 })
