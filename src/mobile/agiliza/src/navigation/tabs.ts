@@ -24,7 +24,13 @@ export const ABAS: Record<Perfil, Aba[]> = {
     { rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa', habilitada: true },
   ],
   profissional: [
-    { rota: 'agenda', rotulo: 'Agenda', icone: 'calendario', habilitada: false },
+    {
+      rota: 'agenda',
+      rotulo: 'Agenda',
+      icone: 'calendario',
+      habilitada: true,
+      tituloCabecalho: 'Minha agenda',
+    },
     { rota: 'horarios', rotulo: 'Disponibilidade', icone: 'relogio', habilitada: true },
     {
       rota: 'bloqueios',
