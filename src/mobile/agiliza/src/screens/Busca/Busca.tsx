@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { Link, Stack } from 'expo-router'
+import { Stack } from 'expo-router'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
 import { MapaEstabelecimentos } from '@/components/MapaEstabelecimentos/MapaEstabelecimentos'
@@ -10,6 +10,7 @@ import {
   BuscaEstabelecimentoError,
 } from '@/services/estabelecimentoService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { CartaoEstabelecimento } from './CartaoEstabelecimento'
 
 const FILTROS = [
   { value: 'distancia', label: 'Usar distância' },
@@ -18,15 +19,6 @@ const FILTROS = [
   { value: 'avaliacao', label: 'Avaliação' },
 ] as const
 type Filtro = (typeof FILTROS)[number]['value']
-
-function distancia(valor: number | null): string {
-  if (valor === null) return 'Distância não informada'
-  return valor < 1 ? `${Math.round(valor * 1000)} m` : `${valor.toFixed(1).replace('.', ',')} km`
-}
-
-function nota(valor: number | null): string {
-  return valor === null ? 'Sem avaliações' : `★ ${valor.toFixed(1).replace('.', ',')}`
-}
 
 function ordenarResultados(resultados: EstabelecimentoBusca[], filtro: Filtro): EstabelecimentoBusca[] {
   return [...resultados].sort((a, b) => {
@@ -127,25 +119,13 @@ export function Busca() {
         )}
         {!carregando && !erro && resultadosFiltrados.length > 0 && (
           <View style={styles.lista}>
-            <Text style={styles.subtitulo}>{resultadosFiltrados.length} estabelecimentos encontrados</Text>
+            <Text style={styles.subtitulo}>
+              {resultadosFiltrados.length === 1
+                ? '1 estabelecimento encontrado'
+                : `${resultadosFiltrados.length} estabelecimentos encontrados`}
+            </Text>
             {resultadosFiltrados.map((estabelecimento) => (
-              <View key={estabelecimento.id} style={styles.cartao}>
-                <View style={styles.iconeCartao}><Icone nome="casa" cor={cores.coral} /></View>
-                <View style={styles.dados}>
-                  <Text style={styles.nome}>{estabelecimento.nome}</Text>
-                  <Text style={styles.endereco} numberOfLines={2}>{estabelecimento.endereco}</Text>
-                <View style={styles.metricas}>
-                    <Text style={styles.metrica}>{nota(estabelecimento.avaliacaoMedia)}</Text>
-                    <Text style={styles.metrica}>{distancia(estabelecimento.distanciaKm)}</Text>
-                  </View>
-                </View>
-                <Link
-                  href={{ pathname: '/cliente/estabelecimento/[id]', params: { id: estabelecimento.id } }}
-                  style={styles.detalhes}
-                >
-                  Detalhes
-                </Link>
-              </View>
+              <CartaoEstabelecimento key={estabelecimento.id} estabelecimento={estabelecimento} />
             ))}
           </View>
         )}
@@ -170,12 +150,4 @@ const styles = StyleSheet.create({
   erro: { padding: espacos.md, borderRadius: raios.padrao, backgroundColor: cores.perigoFundo, fontFamily: fontes.media, color: cores.perigo },
   lista: { gap: espacos.sm, marginTop: espacos.sm },
   subtitulo: { marginBottom: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.texto },
-  cartao: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.cartao, backgroundColor: cores.superficie },
-  iconeCartao: { alignItems: 'center', justifyContent: 'center', width: 44, height: 44, borderRadius: 22, backgroundColor: cores.coralClaro },
-  dados: { flex: 1, gap: 4 },
-  nome: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
-  endereco: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
-  metricas: { flexDirection: 'row', gap: espacos.md },
-  metrica: { fontFamily: fontes.media, fontSize: tamanhosFonte.pequeno, color: cores.texto },
-  detalhes: { alignSelf: 'flex-start', marginTop: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.coral },
 })
