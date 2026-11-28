@@ -32,6 +32,12 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permita que o Agiliza use sua localização para mostrar a distância até os estabelecimentos."
+        }
       ]
     ],
     "experiments": {

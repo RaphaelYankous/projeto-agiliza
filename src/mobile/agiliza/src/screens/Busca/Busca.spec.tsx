@@ -1,5 +1,7 @@
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library'
+import * as Location from 'expo-location'
 import { View } from 'react-native'
+import { LIMITE_POSICAO_MS } from '@/hooks/useLocalizacao'
 import { api } from '@/services/api'
 import { buscarEstabelecimentos } from '@/services/estabelecimentoService'
 import { Busca } from './Busca'
@@ -10,6 +12,17 @@ jest.mock('@/services/estabelecimentoService', () => ({
 }))
 
 const buscarMock = jest.mocked(buscarEstabelecimentos)
+const consultarPermissaoMock = jest.mocked(Location.getForegroundPermissionsAsync)
+const pedirPermissaoMock = jest.mocked(Location.requestForegroundPermissionsAsync)
+const posicaoMock = jest.mocked(Location.getCurrentPositionAsync)
+
+type Permissao = Awaited<ReturnType<typeof Location.getForegroundPermissionsAsync>>
+
+function permissao(status: 'granted' | 'denied' | 'undetermined'): Permissao {
+  return { status, granted: status === 'granted', canAskAgain: status !== 'denied', expires: 'never' } as Permissao
+}
+
+const CLIENTE = { latitude: -19.91, longitude: -43.95 }
 
 const resultados = [
   {
@@ -60,6 +73,9 @@ describe('Busca', () => {
   beforeEach(() => {
     buscarMock.mockReset()
     buscarMock.mockResolvedValue(resultados)
+    consultarPermissaoMock.mockReset().mockResolvedValue(permissao('denied'))
+    pedirPermissaoMock.mockReset().mockResolvedValue(permissao('denied'))
+    posicaoMock.mockReset().mockRejectedValue(new Error('Localização indisponível'))
   })
 
   it('mostra busca, ordenações, mapa e estabelecimentos da API', async () => {
@@ -185,6 +201,121 @@ describe('Busca', () => {
 
       expect(await screen.findByTestId('tela-detalhes')).toBeOnTheScreen()
       expect(screen).toHavePathname('/cliente/estabelecimento/est-2')
+    })
+  })
+
+  describe('localização', () => {
+    const selecionado = (nome: string) => screen.getByRole('button', { name: nome }).props.accessibilityState.selected
+    const ordemDosCards = () =>
+      screen.getAllByText(/^(Salão Cabelo & Cia|Barbearia Nova)$/).map((texto) => texto.props.children)
+
+    function concederPermissao() {
+      consultarPermissaoMock.mockResolvedValue(permissao('granted'))
+      posicaoMock.mockResolvedValue({ coords: CLIENTE, timestamp: 0 } as Location.LocationObject)
+      buscarMock.mockResolvedValue([
+        { ...resultados[0], distanciaKm: 3.4 },
+        { ...resultados[1], distanciaKm: 0.5 },
+      ])
+    }
+
+    it('pede a permissão ao abrir quando ainda não há resposta', async () => {
+      consultarPermissaoMock.mockResolvedValue(permissao('undetermined'))
+      await abrir()
+
+      await waitFor(() => expect(pedirPermissaoMock).toHaveBeenCalledTimes(1))
+    })
+
+    it('espera a resposta da permissão para fazer a primeira busca', async () => {
+      consultarPermissaoMock.mockResolvedValue(permissao('undetermined'))
+      let responder: (resposta: Permissao) => void = () => {}
+      pedirPermissaoMock.mockReturnValue(new Promise((resolve) => (responder = resolve)))
+      posicaoMock.mockResolvedValue({ coords: CLIENTE, timestamp: 0 } as Location.LocationObject)
+      await abrir()
+
+      await act(async () => jest.advanceTimersByTime(400))
+      expect(screen.getByText('Buscando estabelecimentos…')).toBeOnTheScreen()
+      expect(screen.queryByText('Salão Cabelo & Cia')).not.toBeOnTheScreen()
+      expect(buscarMock).not.toHaveBeenCalled()
+
+      await act(async () => responder(permissao('granted')))
+
+      expect(await screen.findByText('Salão Cabelo & Cia')).toBeOnTheScreen()
+      expect(buscarMock).toHaveBeenCalledWith({ nome: '', ordenarPor: 'distancia', lat: CLIENTE.latitude, lng: CLIENTE.longitude })
+    })
+
+    it('abre ordenada por distância com a permissão concedida', async () => {
+      concederPermissao()
+      await abrir()
+
+      expect(await screen.findByText('Barbearia Nova')).toBeOnTheScreen()
+      expect(selecionado('Usar distância')).toBe(true)
+      expect(selecionado('Avaliação')).toBe(false)
+      expect(ordemDosCards()).toEqual(['Barbearia Nova', 'Salão Cabelo & Cia'])
+    })
+
+    it('manda a posição na busca e mostra a distância nos cards', async () => {
+      concederPermissao()
+      await abrir()
+      await screen.findByText('Barbearia Nova')
+
+      expect(buscarMock).toHaveBeenCalledWith({ nome: '', ordenarPor: 'distancia', lat: CLIENTE.latitude, lng: CLIENTE.longitude })
+      expect(within(card(/^Barbearia Nova/)).getByText('500 m')).toBeOnTheScreen()
+      expect(within(card(/^Salão Cabelo/)).getByText('3,4 km')).toBeOnTheScreen()
+    })
+
+    it('abre ordenada por avaliação, sem alerta, com a permissão negada', async () => {
+      await abrir()
+      await screen.findByText('Salão Cabelo & Cia')
+
+      expect(selecionado('Avaliação')).toBe(true)
+      expect(selecionado('Usar distância')).toBe(false)
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+      expect(pedirPermissaoMock).not.toHaveBeenCalled()
+      expect(buscarMock).toHaveBeenCalledWith({ nome: '', ordenarPor: 'avaliacao' })
+    })
+
+    it('abre ordenada por avaliação, sem alerta, quando a posição falha', async () => {
+      consultarPermissaoMock.mockResolvedValue(permissao('granted'))
+      await abrir()
+      await screen.findByText('Salão Cabelo & Cia')
+
+      expect(posicaoMock).toHaveBeenCalled()
+      expect(selecionado('Avaliação')).toBe(true)
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+    })
+
+    it('abre ordenada por avaliação, sem alerta, quando a posição não chega em 10 segundos', async () => {
+      consultarPermissaoMock.mockResolvedValue(permissao('granted'))
+      posicaoMock.mockReturnValue(new Promise(() => {}))
+      await abrir()
+
+      await act(async () => jest.advanceTimersByTime(LIMITE_POSICAO_MS - 1))
+      expect(buscarMock).not.toHaveBeenCalled()
+      await act(async () => jest.advanceTimersByTime(1 + 300))
+
+      expect(await screen.findByText('Salão Cabelo & Cia')).toBeOnTheScreen()
+      expect(selecionado('Avaliação')).toBe(true)
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+      expect(buscarMock).toHaveBeenCalledWith({ nome: '', ordenarPor: 'avaliacao' })
+    })
+
+    it('manda a posição em todas as buscas e a obtém uma vez só', async () => {
+      concederPermissao()
+      await abrir()
+      await screen.findByText('Barbearia Nova')
+
+      await act(async () => fireEvent.changeText(screen.getByLabelText('Buscar serviço ou salão'), 'cabelo'))
+      await waitFor(() =>
+        expect(buscarMock).toHaveBeenLastCalledWith({ nome: 'cabelo', ordenarPor: 'distancia', lat: CLIENTE.latitude, lng: CLIENTE.longitude }),
+      )
+      await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Preço' })))
+      await waitFor(() =>
+        expect(buscarMock).toHaveBeenLastCalledWith({ nome: 'cabelo', ordenarPor: 'preco', lat: CLIENTE.latitude, lng: CLIENTE.longitude }),
+      )
+
+      expect(selecionado('Preço')).toBe(true)
+      expect(within(card(/^Barbearia Nova/)).getByText('500 m')).toBeOnTheScreen()
+      expect(posicaoMock).toHaveBeenCalledTimes(1)
     })
   })
 })

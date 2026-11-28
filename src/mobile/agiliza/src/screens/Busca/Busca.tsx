@@ -4,6 +4,7 @@ import { Stack } from 'expo-router'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
 import { MapaEstabelecimentos } from '@/components/MapaEstabelecimentos/MapaEstabelecimentos'
+import { useLocalizacao } from '@/hooks/useLocalizacao'
 import {
   buscarEstabelecimentos,
   type EstabelecimentoBusca,
@@ -33,17 +34,21 @@ function ordenarResultados(resultados: EstabelecimentoBusca[], filtro: Filtro): 
 
 export function Busca() {
   const [nome, setNome] = useState('')
-  const [filtro, setFiltro] = useState<Filtro>('avaliacao')
+  const localizacao = useLocalizacao()
+  const [filtroEscolhido, setFiltroEscolhido] = useState<Filtro>()
+  const filtro: Filtro = filtroEscolhido ?? (localizacao.posicao ? 'distancia' : 'avaliacao')
   const [resultados, setResultados] = useState<EstabelecimentoBusca[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string>()
+  const { latitude: lat, longitude: lng } = localizacao.posicao ?? {}
 
   useEffect(() => {
+    if (localizacao.carregando) return
     let ativo = true
     const temporizador = setTimeout(() => {
       setCarregando(true)
       setErro(undefined)
-      buscarEstabelecimentos({ nome, ordenarPor: filtro })
+      buscarEstabelecimentos({ nome, ordenarPor: filtro, lat, lng })
         .then((dados) => {
           if (ativo) setResultados(dados)
         })
@@ -59,7 +64,7 @@ export function Busca() {
       ativo = false
       clearTimeout(temporizador)
     }
-  }, [filtro, nome])
+  }, [filtro, lat, lng, localizacao.carregando, nome])
 
   const resultadosFiltrados = useMemo(
     () => ordenarResultados(resultados, filtro),
@@ -97,7 +102,7 @@ export function Busca() {
               key={opcao.value}
               accessibilityRole="button"
               accessibilityState={{ selected: filtro === opcao.value }}
-              onPress={() => setFiltro(opcao.value)}
+              onPress={() => setFiltroEscolhido(opcao.value)}
               style={[styles.filtro, filtro === opcao.value && styles.filtroAtivo]}
             >
               <Text style={[styles.filtroTexto, filtro === opcao.value && styles.filtroTextoAtivo]}>{opcao.label}</Text>
