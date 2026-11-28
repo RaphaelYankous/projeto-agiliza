@@ -62,6 +62,8 @@ export type EstabelecimentoDetalhe = {
   endereco: string
   descricao?: string | null
   telefone?: string
+  horarioAbertura?: string | null
+  horarioFechamento?: string | null
 }
 
 export type Servico = {

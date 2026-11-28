@@ -73,6 +73,9 @@ describe('DetalhesEstabelecimento', () => {
       nome: 'Salão Cabelo & Cia',
       endereco: 'Av. Afonso Pena, 1500',
       descricao: 'Corte e tratamento de cabelo',
+      telefone: '31999990000',
+      horarioAbertura: '09:00:00',
+      horarioFechamento: '18:00:00',
     })
     listarServicosMock.mockResolvedValue([{ id: 'serv-1', nome: 'Corte', preco: 8000, duracao: 30 }])
     listarProfissionaisMock.mockResolvedValue([{
@@ -89,7 +92,7 @@ describe('DetalhesEstabelecimento', () => {
   it('mostra o serviço, permite escolher profissional e exibe o botão de agendamento', async () => {
     await abrir()
 
-    expect(await screen.findByText('Salão Cabelo & Cia')).toBeOnTheScreen()
+    expect(await screen.findByText('Corte e tratamento de cabelo')).toBeOnTheScreen()
     expect(screen.getByRole('radio', { name: /Corte/ })).toBeOnTheScreen()
     expect(screen.queryByRole('radio', { name: 'Ana Silva' })).not.toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Agendar horário' })).toBeDisabled()
@@ -368,5 +371,65 @@ describe('DetalhesEstabelecimento', () => {
     expect(await screen.findByRole('radio', { name: 'Bruno Silva' })).not.toBeChecked()
     expect(screen.queryByRole('radio', { name: 'Ana Silva' })).not.toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Agendar horário' })).toBeDisabled()
+  })
+
+  it('mostra a descrição no topo e não repete o nome do estabelecimento no corpo', async () => {
+    await abrir()
+
+    expect(await screen.findByText('Corte e tratamento de cabelo')).toBeOnTheScreen()
+    await waitFor(() => expect(tituloDaPilha()).toBe('Salão Cabelo & Cia'))
+    expect(screen.queryByText('Salão Cabelo & Cia')).not.toBeOnTheScreen()
+  })
+
+  it('mostra o endereço, o horário de funcionamento e o telefone no cartão', async () => {
+    await abrir()
+
+    expect(await screen.findByLabelText('Endereço: Av. Afonso Pena, 1500')).toBeOnTheScreen()
+    expect(screen.getByLabelText('Horário de funcionamento: 09:00 às 18:00')).toBeOnTheScreen()
+    expect(screen.getByLabelText('Telefone: (31) 99999-0000')).toBeOnTheScreen()
+  })
+
+  it('formata o telefone fixo', async () => {
+    buscarEstabelecimentoMock.mockResolvedValue({
+      id: 'est-1',
+      nome: 'Salão Cabelo & Cia',
+      endereco: 'Av. Afonso Pena, 1500',
+      telefone: '3133334444',
+    })
+
+    await abrir()
+
+    expect(await screen.findByLabelText('Telefone: (31) 3333-4444')).toBeOnTheScreen()
+  })
+
+  it('esconde a linha do horário sem horário cadastrado', async () => {
+    buscarEstabelecimentoMock.mockResolvedValue({
+      id: 'est-1',
+      nome: 'Salão Cabelo & Cia',
+      endereco: 'Av. Afonso Pena, 1500',
+      telefone: '31999990000',
+      horarioAbertura: null,
+      horarioFechamento: null,
+    })
+
+    await abrir()
+
+    expect(await screen.findByLabelText('Endereço: Av. Afonso Pena, 1500')).toBeOnTheScreen()
+    expect(screen.queryByLabelText(/^Horário de funcionamento/)).not.toBeOnTheScreen()
+  })
+
+  it('abre normalmente um estabelecimento com descrição vazia', async () => {
+    buscarEstabelecimentoMock.mockResolvedValue({
+      id: 'est-1',
+      nome: 'Salão Cabelo & Cia',
+      endereco: 'Av. Afonso Pena, 1500',
+      descricao: '',
+    })
+
+    await abrir()
+
+    expect(await screen.findByLabelText('Endereço: Av. Afonso Pena, 1500')).toBeOnTheScreen()
+    expect(screen.getByRole('radio', { name: /Corte/ })).toBeOnTheScreen()
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
   })
 })

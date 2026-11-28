@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
+import { LinhaInfo } from '@/components/LinhaInfo/LinhaInfo'
 import { ListaOpcoes } from '@/components/ListaOpcoes/ListaOpcoes'
 import {
   buscarEstabelecimento,
@@ -12,8 +13,10 @@ import {
   type ServicoPublico,
 } from '@/services/estabelecimentoService'
 import { listarProfissionaisPublicos, type ProfissionalDaLista } from '@/services/profissionaisService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
+import { horaCurta } from '@/utils/horarios'
+import { mascararTelefone } from '@/utils/mascaras'
 
 export function DetalhesEstabelecimento() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -111,9 +114,20 @@ export function DetalhesEstabelecimento() {
         )}
         {!carregando && !erro && estabelecimento && (
           <>
-            <Text accessibilityRole="header" style={styles.titulo}>{estabelecimento.nome}</Text>
-            <Text style={styles.texto}>{estabelecimento.endereco}</Text>
-            {estabelecimento.descricao && <Text style={styles.descricao}>{estabelecimento.descricao}</Text>}
+            {estabelecimento.descricao ? <Text style={styles.descricao}>{estabelecimento.descricao}</Text> : null}
+            <View style={styles.cartao}>
+              <LinhaInfo icone="local" rotulo="Endereço" valor={estabelecimento.endereco} />
+              {estabelecimento.horarioAbertura && estabelecimento.horarioFechamento ? (
+                <LinhaInfo
+                  icone="relogio"
+                  rotulo="Horário de funcionamento"
+                  valor={`${horaCurta(estabelecimento.horarioAbertura)} às ${horaCurta(estabelecimento.horarioFechamento)}`}
+                />
+              ) : null}
+              {estabelecimento.telefone ? (
+                <LinhaInfo icone="telefone" rotulo="Telefone" valor={mascararTelefone(estabelecimento.telefone)} />
+              ) : null}
+            </View>
 
             {nenhumDisponivel ? (
               <EstadoVazio
@@ -168,8 +182,15 @@ export function DetalhesEstabelecimento() {
 
 const styles = StyleSheet.create({
   conteudo: { padding: espacos.md, gap: espacos.sm, backgroundColor: cores.fundo },
-  titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
   texto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
-  descricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },
+  descricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
+  cartao: {
+    gap: espacos.sm,
+    padding: espacos.md,
+    backgroundColor: cores.superficie,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    borderRadius: raios.cartao,
+  },
   carregando: { alignItems: 'center', gap: espacos.sm, paddingVertical: espacos.xl },
 })
