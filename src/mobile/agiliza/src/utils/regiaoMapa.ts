@@ -1,4 +1,5 @@
 import type { Region } from 'react-native-maps'
+import type { Posicao } from '@/hooks/useLocalizacao'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
 
 export type PontoMapa = {
@@ -31,11 +32,12 @@ export function pontosValidos(estabelecimentos: EstabelecimentoBusca[]): PontoMa
   })
 }
 
-export function regiaoDosPontos(pontos: PontoMapa[]): Region {
-  if (pontos.length === 0) return REGIAO_PADRAO
+export function regiaoDosPontos(pontos: PontoMapa[], cliente?: Posicao | null): Region {
+  const coordenadas: Posicao[] = cliente ? [...pontos, cliente] : pontos
+  if (coordenadas.length === 0) return REGIAO_PADRAO
 
-  const latitudes = pontos.map(({ latitude }) => latitude)
-  const longitudes = pontos.map(({ longitude }) => longitude)
+  const latitudes = coordenadas.map(({ latitude }) => latitude)
+  const longitudes = coordenadas.map(({ longitude }) => longitude)
   const menorLatitude = Math.min(...latitudes)
   const maiorLatitude = Math.max(...latitudes)
   const menorLongitude = Math.min(...longitudes)
@@ -53,9 +55,10 @@ export function regiaoDosEstabelecimentos(estabelecimentos: EstabelecimentoBusca
   return regiaoDosPontos(pontosValidos(estabelecimentos))
 }
 
-export function chaveDosPontos(pontos: PontoMapa[]): string {
-  return pontos
+export function chaveDosPontos(pontos: PontoMapa[], cliente?: Posicao | null): string {
+  const chave = pontos
     .map(({ estabelecimento, latitude, longitude }) => `${estabelecimento.id}:${latitude},${longitude}`)
     .sort()
     .join('|')
+  return cliente ? `${chave}|cliente:${cliente.latitude},${cliente.longitude}` : chave
 }

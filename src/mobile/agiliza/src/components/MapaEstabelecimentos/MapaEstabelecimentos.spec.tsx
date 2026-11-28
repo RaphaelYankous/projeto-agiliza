@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import MapView from 'react-native-maps'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
-import { REGIAO_PADRAO, regiaoDosEstabelecimentos } from '@/utils/regiaoMapa'
+import { REGIAO_PADRAO, pontosValidos, regiaoDosEstabelecimentos, regiaoDosPontos } from '@/utils/regiaoMapa'
 import { MapaEstabelecimentos } from './MapaEstabelecimentos'
 
 function estabelecimento(id: string, latitude: number | null, longitude: number | null): EstabelecimentoBusca {
@@ -91,5 +91,45 @@ describe('MapaEstabelecimentos', () => {
     await fireEvent(mapa(), 'mapReady')
     expect(animarAteARegiao).toHaveBeenCalledTimes(1)
     expect(animarAteARegiao).toHaveBeenCalledWith(regiaoDosEstabelecimentos([centro, pampulha]), 500)
+  })
+
+  describe('cliente', () => {
+    const cliente = { latitude: -19.8, longitude: -44.1 }
+
+    it('mostra o ponto azul do cliente sem o botão "minha localização"', async () => {
+      await render(<MapaEstabelecimentos estabelecimentos={[centro]} cliente={cliente} />)
+
+      expect(mapa()).toHaveProp('showsUserLocation', true)
+      expect(mapa()).toHaveProp('showsMyLocationButton', false)
+    })
+
+    it('não mostra o ponto azul sem o cliente', async () => {
+      await render(<MapaEstabelecimentos estabelecimentos={[centro]} cliente={null} />)
+
+      expect(mapa()).toHaveProp('showsUserLocation', false)
+    })
+
+    it('abre enquadrando o cliente e os resultados', async () => {
+      await render(<MapaEstabelecimentos estabelecimentos={[centro, savassi]} cliente={cliente} />)
+
+      expect(mapa()).toHaveProp('initialRegion', regiaoDosPontos(pontosValidos([centro, savassi]), cliente))
+    })
+
+    it('abre centralizado no cliente sem resultados com coordenadas', async () => {
+      await render(<MapaEstabelecimentos estabelecimentos={[semCoordenadas]} cliente={cliente} />)
+
+      expect(mapa()).toHaveProp('initialRegion', regiaoDosPontos([], cliente))
+      expect(marcadores()).toHaveLength(0)
+    })
+
+    it('desliza para incluir o cliente quando a posição chega depois', async () => {
+      await render(<MapaEstabelecimentos estabelecimentos={[centro, savassi]} cliente={null} />)
+      await fireEvent(mapa(), 'mapReady')
+
+      await screen.rerender(<MapaEstabelecimentos estabelecimentos={[centro, savassi]} cliente={cliente} />)
+
+      expect(animarAteARegiao).toHaveBeenCalledTimes(1)
+      expect(animarAteARegiao).toHaveBeenCalledWith(regiaoDosPontos(pontosValidos([centro, savassi]), cliente), 500)
+    })
   })
 })

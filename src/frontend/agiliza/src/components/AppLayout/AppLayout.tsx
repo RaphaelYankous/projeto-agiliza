@@ -102,7 +102,7 @@ export function AppLayout() {
                 {item.caminho ? (
                   <NavLink
                     to={item.caminho}
-                    end
+                    end={item.caminho === '/' || item.caminho === '/gestor'}
                     className={({ isActive }) => [styles.item, isActive ? styles.ativo : ''].join(' ')}
                     onClick={() => celular && fecharPainel()}
                   >

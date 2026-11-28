@@ -141,11 +141,22 @@ function erroDeAgendamento(erro: unknown, acao: AcaoAgendamento): AgendamentoErr
   const mensagem = typeof data?.message === 'string' ? data.message : ''
 
   if (acao === 'naoCompareceu') {
-    if (status === 409) return new AgendamentoError(mensagem || 'Não é possível marcar este atendimento como não compareceu.')
+    if (status === 409) {
+      return new AgendamentoError(
+        mensagem || 'Não é possível marcar este atendimento como não compareceu.',
+      )
+    }
     if (status === 404) return new AgendamentoError('Agendamento não encontrado.')
-    if (status === 403) return new AgendamentoError(mensagem || 'Você não tem permissão para marcar este atendimento como não compareceu.')
-    return new AgendamentoError('Não foi possível registrar o não comparecimento agora. Tente novamente em instantes.')
+    if (status === 403) {
+      return new AgendamentoError(
+        mensagem || 'Você não tem permissão para marcar este atendimento como não compareceu.',
+      )
+    }
+    return new AgendamentoError(
+      'Não foi possível registrar o não comparecimento agora. Tente novamente em instantes.',
+    )
   }
+
   if (status === 409) {
     return new AgendamentoError(mensagem || 'Este agendamento não pode mais ser cancelado.')
   }

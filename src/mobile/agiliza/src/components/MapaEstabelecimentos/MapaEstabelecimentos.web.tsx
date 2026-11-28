@@ -1,10 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
+import type { Posicao } from '@/hooks/useLocalizacao'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 
 type Props = {
   estabelecimentos: EstabelecimentoBusca[]
+  cliente?: Posicao | null
 }
 
 export function MapaEstabelecimentos({ estabelecimentos }: Props) {
