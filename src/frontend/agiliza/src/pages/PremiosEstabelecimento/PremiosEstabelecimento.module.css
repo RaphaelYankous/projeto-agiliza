@@ -1,0 +1,343 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-coral);
+  text-decoration: none;
+}
+
+.voltar:hover {
+  text-decoration: underline;
+}
+
+.voltar:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.titulo {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.subtitulo {
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+.carregando {
+  color: var(--color-text-muted);
+}
+
+.acoesErro {
+  display: flex;
+}
+
+.bannerSaldo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+  border-radius: 12px;
+  background-color: var(--color-gold);
+  color: #ffffff;
+}
+
+.bannerSaldoPausado {
+  background-color: var(--color-neutral-200);
+  color: var(--color-navy);
+}
+
+.textosSaldo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rotuloSaldo {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.valorSaldo {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.legendaSaldo {
+  font-size: 13px;
+  opacity: 0.92;
+}
+
+.bannerSaldoPausado .legendaSaldo {
+  color: var(--color-text-muted);
+}
+
+.iconeBanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+
+.tituloSecao {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.listaPremios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px;
+  list-style: none;
+}
+
+.iconePremio,
+.iconePequeno {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--color-neutral-200);
+  color: var(--color-text-muted);
+}
+
+.iconePremio {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+}
+
+.iconePequeno {
+  width: 40px;
+  height: 40px;
+}
+
+.desconto {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.pontosPremio {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.botaoFaltam {
+  background-color: var(--color-neutral-100);
+  color: var(--color-text-muted);
+  border-color: var(--color-border);
+}
+
+.rodape {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.vazio h3 {
+  font-size: 18px;
+  color: var(--color-navy);
+}
+
+.vazio p {
+  font-size: 14px;
+}
+
+.comprovante {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.cabecalhoComprovante {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.tituloComprovante {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.instrucaoComprovante {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.seloConcluido {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--color-success-bg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-success);
+  flex-shrink: 0;
+}
+
+.gradeComprovante {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+.gradeComprovante dt {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.gradeComprovante dd {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.rodapeComprovante {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.resumoPremio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-neutral-100);
+}
+
+.resumoPremio strong {
+  display: block;
+  font-size: 15px;
+  color: var(--color-navy);
+}
+
+.resumoPremio p {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.detalhesModal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detalhesModal > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.detalhesModal dt {
+  color: var(--color-text-muted);
+}
+
+.detalhesModal dd {
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.avisoEmail {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: var(--color-info-bg);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-navy);
+}
+
+.avisoEmail svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.acoesModal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .bannerSaldo {
+    padding: 20px;
+  }
+
+  .valorSaldo {
+    font-size: 30px;
+  }
+
+  .cabecalhoComprovante {
+    flex-direction: column;
+  }
+
+  .gradeComprovante {
+    grid-template-columns: 1fr;
+  }
+
+  .rodapeComprovante > * {
+    width: 100%;
+  }
+}
