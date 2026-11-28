@@ -32,3 +32,20 @@ export function formatarDataHora(dataIso: string, agora: Date = new Date()): str
   })
   return `${dia}, ${hora}`
 }
+
+function doisDigitos(valor: number): string {
+  return String(valor).padStart(2, '0')
+}
+
+export function formatarData(dataIso: string): string {
+  const data = new Date(dataIso)
+  if (Number.isNaN(data.getTime())) return ''
+  return `${doisDigitos(data.getDate())}/${doisDigitos(data.getMonth() + 1)}/${data.getFullYear()}`
+}
+
+export function formatarDataHoraCompleta(dataIso: string): string {
+  const data = new Date(dataIso)
+  if (Number.isNaN(data.getTime())) return ''
+  const dia = formatarData(dataIso)
+  return `${dia} às ${doisDigitos(data.getHours())}:${doisDigitos(data.getMinutes())}`
+}
