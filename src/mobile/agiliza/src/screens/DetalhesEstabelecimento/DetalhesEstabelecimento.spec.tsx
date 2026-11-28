@@ -41,6 +41,7 @@ async function abrir() {
       'cliente/(tabs)/_layout': () => <Text>Abas</Text>,
       'cliente/estabelecimento/[id]': DetalhesEstabelecimento,
       'cliente/horarios': EscolhaHorarios,
+      'cliente/fidelidade/[id]': () => <Text>Tela de prêmios</Text>,
     },
     { initialUrl: '/cliente/estabelecimento/est-1' },
   )
@@ -570,5 +571,47 @@ describe('DetalhesEstabelecimento', () => {
     expect(await screen.findByText('Corte e tratamento de cabelo')).toBeOnTheScreen()
     expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
     expect(buscarEstabelecimentoMock).toHaveBeenCalledTimes(2)
+  })
+
+  describe('programa de fidelidade', () => {
+    it('mostra o quadro do programa de fidelidade quando o estabelecimento participa', async () => {
+      buscarEstabelecimentoMock.mockResolvedValue({
+        id: 'est-1',
+        nome: 'Salão Cabelo & Cia',
+        endereco: 'Av. Afonso Pena, 1500',
+        fidelidade: true,
+      })
+      await abrir()
+
+      expect(await screen.findByText('Programa de fidelidade')).toBeOnTheScreen()
+      expect(screen.getByText('Ganhe pontos a cada atendimento concluído e troque por prêmios.')).toBeOnTheScreen()
+      expect(screen.getByTestId('selo-fidelidade', { includeHiddenElements: true })).toBeOnTheScreen()
+      expect(screen.getByRole('button', { name: 'Ver prêmios' })).toBeOnTheScreen()
+    })
+
+    it('não mostra o quadro quando o estabelecimento não participa', async () => {
+      await abrir()
+
+      expect(await screen.findByText('Corte e tratamento de cabelo')).toBeOnTheScreen()
+      expect(screen.queryByText('Programa de fidelidade')).not.toBeOnTheScreen()
+      expect(screen.queryByRole('button', { name: 'Ver prêmios' })).not.toBeOnTheScreen()
+    })
+
+    it('abre os prêmios do estabelecimento em pilha ao tocar em "Ver prêmios"', async () => {
+      buscarEstabelecimentoMock.mockResolvedValue({
+        id: 'est-1',
+        nome: 'Salão Cabelo & Cia',
+        endereco: 'Av. Afonso Pena, 1500',
+        fidelidade: true,
+      })
+      const rotas = await abrir()
+
+      await fireEvent.press(await screen.findByRole('button', { name: 'Ver prêmios' }))
+
+      expect(await screen.findByText('Tela de prêmios')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/cliente/fidelidade/est-1')
+      expect(rotas.getSearchParams()).toMatchObject({ id: 'est-1', nome: 'Salão Cabelo & Cia' })
+      expect(testRouter.canGoBack()).toBe(true)
+    })
   })
 })

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
+import { Icone } from '@/components/Icone/Icone'
 import { LinhaInfo } from '@/components/LinhaInfo/LinhaInfo'
 import { ListaOpcoes } from '@/components/ListaOpcoes/ListaOpcoes'
+import { SeloFidelidade } from '@/components/SeloFidelidade/SeloFidelidade'
 import {
   buscarEstabelecimento,
   listarServicosPublicos,
@@ -180,6 +182,31 @@ export function DetalhesEstabelecimento() {
                 <LinhaInfo icone="telefone" rotulo="Telefone" valor={mascararTelefone(estabelecimento.telefone)} />
               ) : null}
             </View>
+            {estabelecimento.fidelidade ? (
+              <View style={styles.fidelidade}>
+                <SeloFidelidade />
+                <View style={styles.fidelidadeTextos}>
+                  <Text style={styles.fidelidadeTitulo}>Programa de fidelidade</Text>
+                  <Text style={styles.fidelidadeDescricao}>
+                    Ganhe pontos a cada atendimento concluído e troque por prêmios.
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/cliente/fidelidade/[id]',
+                        params: { id: estabelecimento.id, nome: estabelecimento.nome },
+                      })
+                    }
+                    style={({ pressed }) => [styles.verPremios, pressed && styles.pressionado]}
+                  >
+                    <Text style={styles.verPremiosTexto}>Ver prêmios</Text>
+                    <Icone nome="seta-direita" tamanho={16} cor={cores.ouroEscuro} />
+                  </Pressable>
+                </View>
+              </View>
+            ) : null}
 
             {nenhumDisponivel ? (
               <EstadoVazio
@@ -245,4 +272,11 @@ const styles = StyleSheet.create({
     borderRadius: raios.cartao,
   },
   carregando: { alignItems: 'center', gap: espacos.sm, paddingVertical: espacos.xl },
+  fidelidade: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.ouroFundo },
+  fidelidadeTextos: { flex: 1, gap: espacos.xs },
+  fidelidadeTitulo: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
+  fidelidadeDescricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },
+  verPremios: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2, marginTop: espacos.xs },
+  verPremiosTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.ouroEscuro },
+  pressionado: { opacity: 0.7 },
 })

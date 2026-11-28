@@ -26,6 +26,11 @@ export type EstabelecimentoBusca = {
 
 export class BuscaEstabelecimentoError extends Error {}
 
+export function urlFotoEstabelecimento(id: string, fotoAtualizadaEm?: string | null): string | null {
+  if (!fotoAtualizadaEm) return null
+  return `${api.defaults.baseURL}/estabelecimentos/${id}/foto?v=${new Date(fotoAtualizadaEm).getTime()}`
+}
+
 export async function buscarEstabelecimentos(filtros: FiltrosBusca = {}): Promise<EstabelecimentoBusca[]> {
   try {
     const resposta = await api.get<EstabelecimentoBusca[]>('/estabelecimentos/busca', {
@@ -64,6 +69,7 @@ export type EstabelecimentoDetalhe = {
   telefone?: string
   horarioAbertura?: string | null
   horarioFechamento?: string | null
+  fidelidade?: boolean
 }
 
 export type Servico = {

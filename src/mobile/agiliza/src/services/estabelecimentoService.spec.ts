@@ -1,6 +1,11 @@
 import { respondendo } from '@/testes/api'
 import { api } from './api'
-import { buscarMeuEstabelecimento, listarServicos, listarServicosPublicos } from './estabelecimentoService'
+import {
+  buscarMeuEstabelecimento,
+  listarServicos,
+  listarServicosPublicos,
+  urlFotoEstabelecimento,
+} from './estabelecimentoService'
 
 const adapterOriginal = api.defaults.adapter
 
@@ -86,6 +91,27 @@ describe('estabelecimentoService', () => {
         { id: 'srv-1', nome: 'Corte Clássico', preco: 4500, duracao: 30 },
       ])
       expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos/est-1/servicos/publicos')
+    })
+  })
+
+  describe('urlFotoEstabelecimento', () => {
+    it('devolve null quando o estabelecimento não tem foto', () => {
+      expect(urlFotoEstabelecimento('est-1', null)).toBeNull()
+      expect(urlFotoEstabelecimento('est-1')).toBeNull()
+    })
+
+    it('monta a URL da foto com a versão da última atualização', () => {
+      const atualizadaEm = '2026-11-20T10:00:00.000Z'
+
+      expect(urlFotoEstabelecimento('est-1', atualizadaEm)).toBe(
+        `${api.defaults.baseURL}/estabelecimentos/est-1/foto?v=${new Date(atualizadaEm).getTime()}`,
+      )
+    })
+
+    it('muda a URL quando a foto é atualizada', () => {
+      expect(urlFotoEstabelecimento('est-1', '2026-11-20T10:00:00.000Z')).not.toBe(
+        urlFotoEstabelecimento('est-1', '2026-11-21T10:00:00.000Z'),
+      )
     })
   })
 })
