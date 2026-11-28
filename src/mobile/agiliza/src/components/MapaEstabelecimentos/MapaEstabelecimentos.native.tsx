@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { router } from 'expo-router'
 import MapView, { Marker } from 'react-native-maps'
 import { StyleSheet, View } from 'react-native'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
@@ -49,6 +50,9 @@ export function MapaEstabelecimentos({ estabelecimentos }: Props) {
             coordinate={{ latitude, longitude }}
             title={estabelecimento.nome}
             description={estabelecimento.endereco}
+            onCalloutPress={() =>
+              router.push({ pathname: '/cliente/estabelecimento/[id]', params: { id: estabelecimento.id } })
+            }
           />
         ))}
       </MapView>

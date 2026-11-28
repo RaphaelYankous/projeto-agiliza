@@ -163,4 +163,28 @@ describe('Busca', () => {
       expect(screen).toHavePathname('/cliente/estabelecimento/est-1')
     })
   })
+
+  describe('mapa', () => {
+    const marcadores = () => screen.getAllByTestId('marcador', { includeHiddenElements: true })
+
+    it('mostra só o nome e o endereço no balão de cada marcador', async () => {
+      await abrir()
+      await screen.findByText('Salão Cabelo & Cia')
+
+      const [primeiro] = marcadores()
+      expect(primeiro).toHaveProp('title', 'Salão Cabelo & Cia')
+      expect(primeiro).toHaveProp('description', 'Av. Afonso Pena, 1500')
+    })
+
+    it('abre os detalhes do estabelecimento ao tocar no balão do marcador', async () => {
+      await abrir()
+      await screen.findByText('Barbearia Nova')
+
+      const barbearia = marcadores().find((marcador) => marcador.props.title === 'Barbearia Nova')
+      await act(async () => fireEvent(barbearia!, 'calloutPress'))
+
+      expect(await screen.findByTestId('tela-detalhes')).toBeOnTheScreen()
+      expect(screen).toHavePathname('/cliente/estabelecimento/est-2')
+    })
+  })
 })
