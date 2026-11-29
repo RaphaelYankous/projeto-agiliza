@@ -34,7 +34,7 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 
 ## Etapa 4
 
-- [João Pedro Lopes da Silva](https://youtu.be/)
+- [João Pedro Lopes da Silva](https://youtu.be/x4hrHstYIBY)
 - [Raphael Yankous Machado Clemente](https://youtu.be/)
 - [Kelven Rodrigues da Silva](https://youtu.be/v4aB1_MLvco)
 - [Leticia Beatriz da Silva](https://youtu.be/)
