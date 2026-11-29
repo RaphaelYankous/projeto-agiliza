@@ -1,4 +1,5 @@
-import { Stack, router } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
@@ -17,7 +18,6 @@ import { horaCurta, statusFuncionamento, type StatusFuncionamento } from '@/util
 import { mascararTelefone } from '@/utils/mascaras'
 
 const ERRO_CARGA = 'Não foi possível carregar o painel.'
-const EM_BREVE = 'Em breve'
 
 type DadosPainel = {
   servicos: number | null
@@ -122,7 +122,7 @@ function Gestao() {
       <Text style={styles.tituloSecao} accessibilityRole="header">
         Gestão
       </Text>
-      <ItemAtalho icone="loja" rotulo="Dados do estabelecimento" desabilitado etiqueta={EM_BREVE} />
+            <ItemAtalho icone="loja" rotulo="Dados do estabelecimento" onPress={() => router.push('/gestor/dados')} />
       <ItemAtalho icone="imagem" rotulo="Fotos do estabelecimento" onPress={() => router.push('/gestor/fotos')} />
       <ItemAtalho icone="pessoas" rotulo="Profissionais" onPress={() => router.push('/gestor/profissionais')} />
     </View>
@@ -130,10 +130,31 @@ function Gestao() {
 }
 
 export function PainelGestor() {
-  const { carregando, atualizando, semEstabelecimento, estabelecimento, dados, mensagem, atualizar } = useCargaDaTela(
+  const { aviso } = useLocalSearchParams<{ aviso?: string }>()
+  const {
+    carregando,
+    atualizando,
+    semEstabelecimento,
+    estabelecimento,
+    dados,
+    mensagem,
+    setMensagem,
+    atualizar,
+  } = useCargaDaTela(
     buscarPainel,
     ERRO_CARGA,
   )
+  const [avisoAnterior, setAvisoAnterior] = useState<string>()
+
+  if (aviso !== avisoAnterior) {
+    setAvisoAnterior(aviso)
+    if (aviso) setMensagem({ variante: 'sucesso', texto: aviso })
+  }
+
+  useEffect(() => {
+    if (aviso) router.setParams({ aviso: undefined })
+  }, [aviso])
+
   const carregado = !semEstabelecimento && estabelecimento && dados
   const titulo = carregado && estabelecimento.nome ? `Painel · ${estabelecimento.nome}` : 'Painel'
 
@@ -152,7 +173,10 @@ export function PainelGestor() {
           titulo="Nenhum estabelecimento vinculado"
           descricao="Você ainda não cadastrou um estabelecimento. Cadastre o seu para começar a receber agendamentos."
         />
-        <Botao larguraTotal desabilitado etiqueta={EM_BREVE}>
+        <Botao
+          larguraTotal
+          onPress={() => router.push({ pathname: '/gestor/dados', params: { modo: 'cadastro' } })}
+        >
           Cadastrar estabelecimento
         </Botao>
       </View>
