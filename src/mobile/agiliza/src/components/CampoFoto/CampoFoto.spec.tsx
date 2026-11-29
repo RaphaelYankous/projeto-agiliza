@@ -71,7 +71,7 @@ describe('CampoFoto', () => {
     await render(<CampoFoto {...props} />)
 
     expect(screen.getByRole('image', { name: 'Prévia da sua foto' })).toBeOnTheScreen()
-    expect(screen.queryByTestId('campo-foto-vazio')).not.toBeOnTheScreen()
+    expect(screen.queryByTestId('avatar-sem-foto')).not.toBeOnTheScreen()
 
     await abrirMenu('Trocar foto')
     await fireEvent.press(screen.getByRole('button', { name: 'Remover foto' }))
@@ -86,7 +86,7 @@ describe('CampoFoto', () => {
     expect(screen.getByRole('image', { name: 'Foto atual' })).toHaveProp('source', [
       { uri: 'https://cdn.agiliza.dev/carla.jpg' },
     ])
-    expect(screen.queryByTestId('campo-foto-vazio')).not.toBeOnTheScreen()
+    expect(screen.queryByTestId('avatar-sem-foto')).not.toBeOnTheScreen()
 
     await abrirMenu('Trocar foto')
 

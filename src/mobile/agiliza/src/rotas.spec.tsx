@@ -12,6 +12,11 @@ import { listarDisponibilidades, listarMinhasDisponibilidades } from '@/services
 import { buscarMeuEstabelecimento, listarServicos } from '@/services/estabelecimentoService'
 import { listarMeusPontos, listarPremiosDoEstabelecimento } from '@/services/fidelidadeService'
 import { listarFotosGaleria } from '@/services/galeriaService'
+import {
+  buscarMeusDados,
+  consultarFoto,
+  consultarPerfil as consultarPerfilCliente,
+} from '@/services/perfilClienteService'
 import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { buscarProfissional, listarProfissionais } from '@/services/profissionaisService'
@@ -80,6 +85,11 @@ jest.mock('@/services/disponibilidadesService', () => ({
   listarMinhasDisponibilidades: jest.fn(),
 }))
 
+jest.mock('@/services/perfilClienteService', () => {
+  const real = jest.requireActual('@/services/perfilClienteService')
+  return { ...real, consultarPerfil: jest.fn(), consultarFoto: jest.fn(), buscarMeusDados: jest.fn() }
+})
+
 jest.mock('@/services/perfilProfissionalService', () => ({
   buscarMeuFuncionamento: jest.fn(),
   consultarPerfil: jest.fn(),
@@ -107,6 +117,8 @@ const ABA_INICIAL: Record<string, string> = {
   profissional: '/profissional/agenda',
   gestor: '/gestor/painel',
 }
+const PERFIL_CLIENTE = { id: 'cli-1', nome: 'Ana', sobrenome: 'Souza', email: 'ana@exemplo.com' }
+const DADOS_CLIENTE = { ...PERFIL_CLIENTE, cpf: '52998224725', telefone: '31988881001' }
 const AVISO_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
 const AVISO_CONTA_CRIADA = 'Conta criada com sucesso! Entre com seu e-mail e senha.'
 
@@ -184,6 +196,9 @@ describe('rotas', () => {
     jest.mocked(buscarMeuFuncionamento).mockResolvedValue(undefined)
     jest.mocked(consultarPerfil).mockResolvedValue(PERFIL_PROFISSIONAL)
     jest.mocked(consultarAvaliacoes).mockResolvedValue(AVALIACOES_PROFISSIONAL)
+    jest.mocked(consultarPerfilCliente).mockClear().mockResolvedValue(PERFIL_CLIENTE)
+    jest.mocked(consultarFoto).mockClear().mockResolvedValue(null)
+    jest.mocked(buscarMeusDados).mockClear().mockResolvedValue(DADOS_CLIENTE)
     jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
     jest.mocked(consultarMinhaAgenda).mockReset().mockResolvedValue({
       data: '2026-11-24',
@@ -261,6 +276,51 @@ describe('rotas', () => {
     expect(await screen.findByRole('header', { name: 'Entrar' })).toBeOnTheScreen()
     expect(rotas.getPathname()).toBe('/')
     expect(testRouter.canGoBack()).toBe(false)
+  })
+
+  it('abre a aba Perfil do cliente pela barra, com os dados da conta', async () => {
+    entrarMock.mockResolvedValue(tokenDoPerfil('cliente'))
+    const rotas = await abrirApp()
+    await fazerLogin()
+
+    await fireEvent.press(screen.getByLabelText(/^Perfil, tab, /))
+
+    expect(await screen.findByText('Ana Souza')).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Meus dados' })).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/cliente/perfil')
+  })
+
+  it('abre "Meus dados" em pilha sobre a barra pelo Perfil do cliente e volta ao Perfil', async () => {
+    tokenGuardado = tokenDoPerfil('cliente')
+    const rotas = await renderRouter('./src/app', { initialUrl: '/cliente/perfil' })
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Meus dados' }))
+
+    expect(await screen.findByLabelText('Nome')).toHaveDisplayValue('Ana')
+    expect(rotas.getPathname()).toBe('/cliente/meus-dados')
+    expect(screen.queryByLabelText(/^Perfil, tab, /)).not.toBeOnTheScreen()
+
+    await act(async () => testRouter.back())
+
+    expect(rotas.getPathname()).toBe('/cliente/perfil')
+    expect(await screen.findByText('Ana Souza')).toBeOnTheScreen()
+  })
+
+  it('não abre "Meus dados" sem login', async () => {
+    const rotas = await abrirApp('/cliente/meus-dados')
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(buscarMeusDados).not.toHaveBeenCalled()
+  })
+
+  it.each(['profissional', 'gestor'])('não abre "Meus dados" do cliente para o %s, nem por link direto', async (perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp('/cliente/meus-dados')
+
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
+    expect(screen.queryByLabelText('CPF')).not.toBeOnTheScreen()
+    expect(buscarMeusDados).not.toHaveBeenCalled()
   })
 
   it('sai sem confirmação e não deixa a tela inicial no histórico', async () => {

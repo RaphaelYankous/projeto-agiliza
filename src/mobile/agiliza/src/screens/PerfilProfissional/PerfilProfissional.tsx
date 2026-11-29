@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
+import { iniciaisDe } from '@/components/Avatar/Avatar'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoFoto } from '@/components/CampoFoto/CampoFoto'
 import { EditorNome } from '@/components/EditorNome/EditorNome'
@@ -130,7 +131,7 @@ export function PerfilProfissional() {
             <CampoFoto
               rotulo={perfil.foto ? 'Alterar foto' : 'Adicionar foto'}
               fotoAtual={perfil.foto}
-              iniciais={`${perfil.nome.trim().charAt(0)}${perfil.sobrenome.trim().charAt(0)}`}
+              iniciais={iniciaisDe(perfil.nome, perfil.sobrenome)}
               legenda=""
               desabilitado={fotoOcupada}
               permitirRemoverFotoAtual
