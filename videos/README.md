@@ -37,7 +37,7 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 - [João Pedro Lopes da Silva](https://youtu.be/x4hrHstYIBY)
 - [Raphael Yankous Machado Clemente](https://youtu.be/)
 - [Kelven Rodrigues da Silva](https://youtu.be/v4aB1_MLvco)
-- [Leticia Beatriz da Silva](https://youtu.be/)
+- [Leticia Beatriz da Silva](https://youtube.com/shorts/HMf2TpQTY50?feature=share)
 - [Pedro Ivo Dias Ferreira da Silva](https://www.youtube.com/watch?v=SNEMzaAk3mM)
 - [Vinícius Claret Nunes](https://youtu.be/)
 - [Julio de Oliveira Nascimento](https://youtu.be/mASdyouagzk)
