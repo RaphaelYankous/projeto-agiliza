@@ -163,6 +163,15 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 
 </details>
 
+*Print do estado vazio do Painel do gestor, com o botão de cadastro ativo:*
+
+<details>
+<summary><b>Estado vazio do Painel com "Cadastrar estabelecimento" ativo</b></summary>
+
+<img width="220" height="489" alt="Painel do gestor - Nenhum estabelecimento vinculado com o botão Cadastrar estabelecimento ativo, sem a etiqueta Em breve" src="img/painel-cadastrar-estabelecimento.png">
+
+</details>
+
 *Screenshots funcionais da aba Serviços do gestor, capturados no aparelho (Expo Go):*
 
 <details>
