@@ -72,7 +72,7 @@ describe('Aplicação: rotas e layout', () => {
 
   it('mostra o menu de cada perfil e marca a página atual', async () => {
     const { unmount } = abrir('/buscar', 'cliente')
-    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Início', 'Buscar', 'Agenda'])
+    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Início', 'Buscar', 'Agenda', 'Fidelidade'])
     expect(menuPrincipal().getByRole('link', { name: 'Buscar' })).toHaveAttribute('aria-current', 'page')
     await screen.findByText('0 estabelecimento(s) encontrado(s)')
     unmount()
@@ -116,6 +116,25 @@ describe('Aplicação: rotas e layout', () => {
 
     expect(window.location.pathname).toBe('/gestor')
     await screen.findByRole('heading', { name: 'Nenhum estabelecimento vinculado' })
+  })
+
+  it('protege as telas de fidelidade do cliente por perfil e mantém o item ativo nos prêmios', async () => {
+    servidor.use(
+      http.get(`${API}/fidelidade/meus-pontos`, () =>
+        HttpResponse.json([{ id: 'est-1', nome: 'Barbearia 1', foto: null, fidelidade: true, pontos: 50 }]),
+      ),
+      http.get(`${API}/estabelecimentos/est-1/premios`, () => HttpResponse.json([])),
+    )
+
+    const { unmount } = abrir('/cliente/fidelidade/est-1', 'cliente')
+    expect(await screen.findByRole('heading', { name: 'Barbearia 1' })).toBeInTheDocument()
+    expect(menuPrincipal().getByRole('link', { name: 'Fidelidade' })).toHaveAttribute('aria-current', 'page')
+    unmount()
+    localStorage.clear()
+
+    abrir('/cliente/fidelidade', 'profissional')
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByRole('alert')).toHaveTextContent('Você não tem permissão para acessar essa página.')
   })
 
   it('manda quem já está logado do login para o início', () => {

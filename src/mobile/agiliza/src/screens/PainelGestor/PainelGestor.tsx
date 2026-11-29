@@ -5,8 +5,8 @@ import { Botao } from '@/components/Botao/Botao'
 import { CartaoIndicador } from '@/components/CartaoIndicador/CartaoIndicador'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
-import { Icone, type NomeIcone } from '@/components/Icone/Icone'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
+import { LinhaInfo } from '@/components/LinhaInfo/LinhaInfo'
 import { useCargaDaTela } from '@/hooks/useCargaDaTela'
 import { buscarResumoMensal, type ResumoMensal } from '@/services/agendamentosService'
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
@@ -54,15 +54,6 @@ const SELOS: Record<StatusFuncionamento, { texto: string; variante: 'sucesso' | 
   aberto: { texto: 'Aberto agora', variante: 'sucesso' },
   fechado: { texto: 'Fechado agora', variante: 'perigo' },
   indefinido: { texto: 'Horário não informado', variante: 'neutro' },
-}
-
-function LinhaInfo({ icone, rotulo, valor }: { icone: NomeIcone; rotulo: string; valor: string }) {
-  return (
-    <View accessible accessibilityLabel={`${rotulo}: ${valor}`} style={styles.linhaInfo}>
-      <Icone nome={icone} cor={cores.textoSuave} tamanho={18} />
-      <Text style={styles.textoInfo}>{valor}</Text>
-    </View>
-  )
 }
 
 function Contador({ valor, rotulo }: { valor: number | null; rotulo: string }) {
@@ -238,17 +229,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.normal,
-    color: cores.texto,
-  },
-  linhaInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacos.sm,
-  },
-  textoInfo: {
-    flex: 1,
-    fontFamily: fontes.regular,
-    fontSize: tamanhosFonte.medio,
     color: cores.texto,
   },
   contadores: {

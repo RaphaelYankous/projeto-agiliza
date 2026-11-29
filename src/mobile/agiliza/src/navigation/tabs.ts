@@ -24,7 +24,13 @@ export const ABAS: Record<Perfil, Aba[]> = {
     { rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa', habilitada: true },
   ],
   profissional: [
-    { rota: 'agenda', rotulo: 'Agenda', icone: 'calendario', habilitada: false },
+    {
+      rota: 'agenda',
+      rotulo: 'Agenda',
+      icone: 'calendario',
+      habilitada: true,
+      tituloCabecalho: 'Minha agenda',
+    },
     { rota: 'horarios', rotulo: 'Disponibilidade', icone: 'relogio', habilitada: true },
     {
       rota: 'bloqueios',
@@ -37,7 +43,7 @@ export const ABAS: Record<Perfil, Aba[]> = {
   ],
   gestor: [
     { rota: 'painel', rotulo: 'Painel', icone: 'painel', habilitada: true },
-    { rota: 'agenda', rotulo: 'Agenda', icone: 'calendario', habilitada: false },
+    { rota: 'agenda', rotulo: 'Agenda', icone: 'calendario', habilitada: true, tituloCabecalho: 'Agenda da equipe' },
     { rota: 'servicos', rotulo: 'Serviços', icone: 'tesoura', habilitada: true },
     { rota: 'fidelidade', rotulo: 'Fidelidade', icone: 'presente', habilitada: true },
     { rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa', habilitada: true },

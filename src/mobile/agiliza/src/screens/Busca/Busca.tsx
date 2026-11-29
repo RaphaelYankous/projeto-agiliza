@@ -1,15 +1,29 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { Link, Stack } from 'expo-router'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ActivityIndicator,
+  Alert,
+  AppState,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type NativeEventSubscription,
+} from 'react-native'
+import { Stack } from 'expo-router'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
 import { MapaEstabelecimentos } from '@/components/MapaEstabelecimentos/MapaEstabelecimentos'
+import { useLocalizacao, type ModoSolicitacao } from '@/hooks/useLocalizacao'
 import {
   buscarEstabelecimentos,
   type EstabelecimentoBusca,
   BuscaEstabelecimentoError,
 } from '@/services/estabelecimentoService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { CartaoEstabelecimento } from './CartaoEstabelecimento'
 
 const FILTROS = [
   { value: 'distancia', label: 'Usar distância' },
@@ -19,13 +33,12 @@ const FILTROS = [
 ] as const
 type Filtro = (typeof FILTROS)[number]['value']
 
-function distancia(valor: number | null): string {
-  if (valor === null) return 'Distância não informada'
-  return valor < 1 ? `${Math.round(valor * 1000)} m` : `${valor.toFixed(1).replace('.', ',')} km`
-}
+const MENSAGEM_RECUSADA = 'Para ordenar por distância, aceite o acesso à localização.'
+const MENSAGEM_BLOQUEADA = 'Permissão de localização negada. Libere o acesso nas configurações do aparelho.'
+const MENSAGEM_FALHA = 'Não foi possível obter sua localização. Tente novamente.'
 
-function nota(valor: number | null): string {
-  return valor === null ? 'Sem avaliações' : `★ ${valor.toFixed(1).replace('.', ',')}`
+function avisar(mensagem: string) {
+  Alert.alert(mensagem, undefined, [{ text: 'OK' }])
 }
 
 function ordenarResultados(resultados: EstabelecimentoBusca[], filtro: Filtro): EstabelecimentoBusca[] {
@@ -41,17 +54,73 @@ function ordenarResultados(resultados: EstabelecimentoBusca[], filtro: Filtro): 
 
 export function Busca() {
   const [nome, setNome] = useState('')
-  const [filtro, setFiltro] = useState<Filtro>('avaliacao')
+  const localizacao = useLocalizacao()
+  const [filtroEscolhido, setFiltroEscolhido] = useState<Filtro>()
+  const filtro: Filtro = filtroEscolhido ?? (localizacao.posicao ? 'distancia' : 'avaliacao')
   const [resultados, setResultados] = useState<EstabelecimentoBusca[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string>()
+  const { latitude: lat, longitude: lng } = localizacao.posicao ?? {}
+  const [localizando, setLocalizando] = useState(false)
+  const solicitando = useRef(false)
+  const escolhaDuranteSolicitacao = useRef(false)
+  const voltaDasConfiguracoes = useRef<NativeEventSubscription | null>(null)
+  const filtroExibido: Filtro = localizando ? 'distancia' : filtro
+  const buscando = carregando || localizando
+
+  useEffect(() => () => voltaDasConfiguracoes.current?.remove(), [])
+
+  async function solicitarLocalizacao(modo: ModoSolicitacao) {
+    solicitando.current = true
+    escolhaDuranteSolicitacao.current = false
+    const resultado = await localizacao.solicitar(modo, () => setLocalizando(true))
+    solicitando.current = false
+    if (escolhaDuranteSolicitacao.current) return
+    if (resultado === 'obtida') {
+      setCarregando(true)
+      setFiltroEscolhido('distancia')
+    }
+    setLocalizando(false)
+    if (resultado === 'falhou') avisar(MENSAGEM_FALHA)
+    if (resultado === 'recusada' && modo === 'pedir') avisar(MENSAGEM_RECUSADA)
+    if (resultado === 'bloqueada') {
+      Alert.alert(MENSAGEM_BLOQUEADA, undefined, [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Abrir configurações', onPress: abrirConfiguracoes },
+      ])
+    }
+  }
+
+  function abrirConfiguracoes() {
+    voltaDasConfiguracoes.current?.remove()
+    voltaDasConfiguracoes.current = AppState.addEventListener('change', (estado) => {
+      if (estado !== 'active') return
+      voltaDasConfiguracoes.current?.remove()
+      voltaDasConfiguracoes.current = null
+      void solicitarLocalizacao('consultar')
+    })
+    void Linking.openSettings()
+  }
+
+  function escolherFiltro(escolhido: Filtro) {
+    if (escolhido === 'distancia' && !localizacao.posicao) {
+      if (!solicitando.current) void solicitarLocalizacao('pedir')
+      return
+    }
+    if (solicitando.current) {
+      escolhaDuranteSolicitacao.current = true
+      setLocalizando(false)
+    }
+    setFiltroEscolhido(escolhido)
+  }
 
   useEffect(() => {
+    if (localizacao.carregando || localizando) return
     let ativo = true
     const temporizador = setTimeout(() => {
       setCarregando(true)
       setErro(undefined)
-      buscarEstabelecimentos({ nome, ordenarPor: filtro })
+      buscarEstabelecimentos({ nome, ordenarPor: filtro, lat, lng })
         .then((dados) => {
           if (ativo) setResultados(dados)
         })
@@ -67,7 +136,7 @@ export function Busca() {
       ativo = false
       clearTimeout(temporizador)
     }
-  }, [filtro, nome])
+  }, [filtro, lat, lng, localizacao.carregando, localizando, nome])
 
   const resultadosFiltrados = useMemo(
     () => ordenarResultados(resultados, filtro),
@@ -104,48 +173,36 @@ export function Busca() {
             <Pressable
               key={opcao.value}
               accessibilityRole="button"
-              accessibilityState={{ selected: filtro === opcao.value }}
-              onPress={() => setFiltro(opcao.value)}
-              style={[styles.filtro, filtro === opcao.value && styles.filtroAtivo]}
+              accessibilityState={{ selected: filtroExibido === opcao.value }}
+              onPress={() => escolherFiltro(opcao.value)}
+              style={[styles.filtro, filtroExibido === opcao.value && styles.filtroAtivo]}
             >
-              <Text style={[styles.filtroTexto, filtro === opcao.value && styles.filtroTextoAtivo]}>{opcao.label}</Text>
+              <Text style={[styles.filtroTexto, filtroExibido === opcao.value && styles.filtroTextoAtivo]}>{opcao.label}</Text>
             </Pressable>
           ))}
         </ScrollView>
 
-        <MapaEstabelecimentos estabelecimentos={resultadosFiltrados} />
+        <MapaEstabelecimentos estabelecimentos={resultadosFiltrados} cliente={localizacao.posicao} />
 
-        {carregando && (
+        {buscando && (
           <View style={styles.carregando}>
             <ActivityIndicator color={cores.coral} />
             <Text style={styles.textoSuave}>Buscando estabelecimentos…</Text>
           </View>
         )}
         {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
-        {!carregando && !erro && resultadosFiltrados.length === 0 && (
+        {!buscando && !erro && resultadosFiltrados.length === 0 && (
           <EstadoVazio icone="busca" titulo="Nenhum estabelecimento encontrado" descricao="Tente outro serviço ou categoria." />
         )}
-        {!carregando && !erro && resultadosFiltrados.length > 0 && (
+        {!buscando && !erro && resultadosFiltrados.length > 0 && (
           <View style={styles.lista}>
-            <Text style={styles.subtitulo}>{resultadosFiltrados.length} estabelecimentos encontrados</Text>
+            <Text style={styles.subtitulo}>
+              {resultadosFiltrados.length === 1
+                ? '1 estabelecimento encontrado'
+                : `${resultadosFiltrados.length} estabelecimentos encontrados`}
+            </Text>
             {resultadosFiltrados.map((estabelecimento) => (
-              <View key={estabelecimento.id} style={styles.cartao}>
-                <View style={styles.iconeCartao}><Icone nome="casa" cor={cores.coral} /></View>
-                <View style={styles.dados}>
-                  <Text style={styles.nome}>{estabelecimento.nome}</Text>
-                  <Text style={styles.endereco} numberOfLines={2}>{estabelecimento.endereco}</Text>
-                <View style={styles.metricas}>
-                    <Text style={styles.metrica}>{nota(estabelecimento.avaliacaoMedia)}</Text>
-                    <Text style={styles.metrica}>{distancia(estabelecimento.distanciaKm)}</Text>
-                  </View>
-                </View>
-                <Link
-                  href={{ pathname: '/cliente/estabelecimento/[id]', params: { id: estabelecimento.id } }}
-                  style={styles.detalhes}
-                >
-                  Detalhes
-                </Link>
-              </View>
+              <CartaoEstabelecimento key={estabelecimento.id} estabelecimento={estabelecimento} />
             ))}
           </View>
         )}
@@ -170,12 +227,4 @@ const styles = StyleSheet.create({
   erro: { padding: espacos.md, borderRadius: raios.padrao, backgroundColor: cores.perigoFundo, fontFamily: fontes.media, color: cores.perigo },
   lista: { gap: espacos.sm, marginTop: espacos.sm },
   subtitulo: { marginBottom: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.texto },
-  cartao: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.cartao, backgroundColor: cores.superficie },
-  iconeCartao: { alignItems: 'center', justifyContent: 'center', width: 44, height: 44, borderRadius: 22, backgroundColor: cores.coralClaro },
-  dados: { flex: 1, gap: 4 },
-  nome: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
-  endereco: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
-  metricas: { flexDirection: 'row', gap: espacos.md },
-  metrica: { fontFamily: fontes.media, fontSize: tamanhosFonte.pequeno, color: cores.texto },
-  detalhes: { alignSelf: 'flex-start', marginTop: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.coral },
 })

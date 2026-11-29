@@ -36,7 +36,7 @@ describe('CartaoAgendamento', () => {
     )
 
     expect(screen.getByText('Barbearia Silva')).toBeOnTheScreen()
-    expect(screen.getByText('pendente')).toBeOnTheScreen()
+    expect(screen.getByText('Pendente')).toBeOnTheScreen()
     expect(screen.getByText('Hoje, 10:30')).toBeOnTheScreen()
     expect(screen.getByTestId('icone-relogio', { includeHiddenElements: true })).toBeOnTheScreen()
     expect(screen.getByText('Combo Corte + Barba')).toBeOnTheScreen()
@@ -45,15 +45,16 @@ describe('CartaoAgendamento', () => {
     const botaoCancelar = screen.getByRole('button', {
       name: 'Cancelar agendamento de Combo Corte + Barba em Barbearia Silva',
     })
+    expect(screen.getByText('Cancelar')).toBeOnTheScreen()
     await fireEvent.press(botaoCancelar)
     expect(aoCancelar).toHaveBeenCalledWith(agendamento)
   })
 
   it.each([
-    [STATUS_AGENDAMENTO.PENDENTE, 'pendente'],
-    [STATUS_AGENDAMENTO.CONCLUIDO, 'concluído'],
-    [STATUS_AGENDAMENTO.CANCELADO, 'cancelado'],
-    [STATUS_AGENDAMENTO.NAO_COMPARECEU, 'não compareceu'],
+    [STATUS_AGENDAMENTO.PENDENTE, 'Pendente'],
+    [STATUS_AGENDAMENTO.CONCLUIDO, 'Concluído'],
+    [STATUS_AGENDAMENTO.CANCELADO, 'Cancelado'],
+    [STATUS_AGENDAMENTO.NAO_COMPARECEU, 'Não compareceu'],
   ])('exibe o rótulo certo para o status %i', async (status, rotulo) => {
     await render(
       <CartaoAgendamento

@@ -2,6 +2,7 @@ import { act, fireEvent, renderRouter, screen, testRouter } from 'expo-router/te
 import * as SplashScreen from 'expo-splash-screen'
 import { AppState, type AppStateStatus } from 'react-native'
 import { api } from '@/services/api'
+import { consultarMinhaAgenda } from '@/services/agendaProfissionalService'
 import { STATUS_AGENDAMENTO, listarMeusAgendamentos } from '@/services/agendamentosService'
 import { lerToken, removerToken, salvarToken } from '@/services/armazenamentoToken'
 import { LoginError, entrar } from '@/services/authService'
@@ -32,6 +33,11 @@ jest.mock('@/services/authService', () => {
 jest.mock('@/services/agendamentosService', () => {
   const real = jest.requireActual('@/services/agendamentosService')
   return { ...real, listarMeusAgendamentos: jest.fn() }
+})
+
+jest.mock('@/services/agendaProfissionalService', () => {
+  const real = jest.requireActual('@/services/agendaProfissionalService')
+  return { ...real, consultarMinhaAgenda: jest.fn() }
 })
 
 jest.mock('@/services/avaliacoesService', () => {
@@ -108,7 +114,7 @@ const cadastrarMock = jest.mocked(cadastrarUsuario)
 const buscarEstabelecimentoMock = jest.mocked(buscarMeuEstabelecimento)
 const ABA_INICIAL: Record<string, string> = {
   cliente: '/cliente/busca',
-  profissional: '/profissional/horarios',
+  profissional: '/profissional/agenda',
   gestor: '/gestor/painel',
 }
 const PERFIL_CLIENTE = { id: 'cli-1', nome: 'Ana', sobrenome: 'Souza', email: 'ana@exemplo.com' }
@@ -122,7 +128,7 @@ async function fazerLogin() {
   await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
   await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
   await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
-  await screen.findByRole('heading', { name: /^(Buscar|Painel|Disponibilidade)$/ })
+  await screen.findByRole('heading', { name: /^(Buscar|Painel|Disponibilidade|Minha agenda)$/ })
 }
 
 async function sairPeloPerfil() {
@@ -159,7 +165,7 @@ async function criarConta() {
 
 async function abrirApp(initialUrl = '/') {
   const rotas = await renderRouter('./src/app', { initialUrl })
-  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Buscar|Perfil|Painel|Fidelidade|Disponibilidade|Criar conta/ })
+  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Buscar|Perfil|Painel|Fidelidade|Disponibilidade|Minha agenda|Criar conta/ })
   return rotas
 }
 
@@ -194,6 +200,12 @@ describe('rotas', () => {
     jest.mocked(consultarFoto).mockClear().mockResolvedValue(null)
     jest.mocked(buscarMeusDados).mockClear().mockResolvedValue(DADOS_CLIENTE)
     jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
+    jest.mocked(consultarMinhaAgenda).mockReset().mockResolvedValue({
+      data: '2026-11-24',
+      disponibilidades: [],
+      bloqueios: [],
+      agendamentos: [],
+    })
     jest.mocked(listarMinhasAvaliacoes).mockClear().mockResolvedValue([])
     jest.mocked(listarMeusPontos).mockClear().mockResolvedValue([])
     jest.mocked(listarPremiosDoEstabelecimento).mockClear().mockResolvedValue([])
@@ -230,7 +242,7 @@ describe('rotas', () => {
 
   it.each([
     ['cliente', 'busca', 'Encontre seu próximo cuidado'],
-    ['profissional', 'horarios', 'Adicionar horário semanal'],
+    ['profissional', 'agenda', 'Sem horários de atendimento neste dia.'],
     ['gestor', 'painel', 'Profissionais'],
   ])('entra como %s e abre a aba %s sem a tela de login no histórico', async (perfil, aba, texto) => {
     entrarMock.mockResolvedValue(tokenDoPerfil(perfil))

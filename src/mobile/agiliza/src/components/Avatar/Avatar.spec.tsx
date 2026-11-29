@@ -3,7 +3,7 @@ import { Avatar, iniciaisDe } from './Avatar'
 
 describe('Avatar', () => {
   it('mostra a foto quando ela existe', async () => {
-    await render(<Avatar foto="data:image/jpeg;base64,AAA" nome="Camila" sobrenome="Ferreira" />)
+    await render(<Avatar foto="data:image/jpeg;base64,AAA" iniciais="CF" />)
 
     expect(screen.getByRole('image', { name: 'Sua foto de perfil' })).toBeOnTheScreen()
     expect(screen.queryByText('CF')).not.toBeOnTheScreen()
@@ -16,7 +16,7 @@ describe('Avatar', () => {
   })
 
   it('mostra as iniciais sem foto', async () => {
-    await render(<Avatar foto={null} nome="camila" sobrenome="ferreira" />)
+    await render(<Avatar foto={null} iniciais="CF" />)
 
     expect(screen.getByText('CF')).toBeOnTheScreen()
     expect(screen.queryByRole('image')).not.toBeOnTheScreen()

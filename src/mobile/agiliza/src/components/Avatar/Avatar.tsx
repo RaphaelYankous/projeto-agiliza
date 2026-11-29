@@ -5,8 +5,7 @@ import { Icone } from '../Icone/Icone'
 
 type AvatarProps = {
   foto?: string | null
-  nome?: string
-  sobrenome?: string
+  iniciais?: string
   tamanho?: number
   rotuloFoto?: string
 }
@@ -15,9 +14,8 @@ export function iniciaisDe(nome = '', sobrenome = ''): string {
   return `${nome.trim().charAt(0)}${sobrenome.trim().charAt(0)}`.toUpperCase()
 }
 
-export function Avatar({ foto, nome, sobrenome, tamanho = 96, rotuloFoto = 'Sua foto de perfil' }: AvatarProps) {
+export function Avatar({ foto, iniciais, tamanho = 96, rotuloFoto = 'Sua foto de perfil' }: AvatarProps) {
   const circulo = { width: tamanho, height: tamanho, borderRadius: tamanho / 2 }
-  const iniciais = iniciaisDe(nome, sobrenome)
 
   if (foto) {
     return (
@@ -35,7 +33,7 @@ export function Avatar({ foto, nome, sobrenome, tamanho = 96, rotuloFoto = 'Sua 
   return (
     <View style={[circulo, styles.semFoto]} testID="avatar-sem-foto">
       {iniciais ? (
-        <Text style={[styles.iniciais, { fontSize: tamanho * 0.36 }]}>{iniciais}</Text>
+        <Text style={[styles.iniciais, { fontSize: tamanho * 0.36 }]}>{iniciais.toUpperCase()}</Text>
       ) : (
         <Icone nome="pessoa" tamanho={tamanho * 0.4} cor={cores.textoSuave} />
       )}

@@ -2,7 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
-import { Avatar } from '@/components/Avatar/Avatar'
+import { Avatar, iniciaisDe } from '@/components/Avatar/Avatar'
 import { Botao } from '@/components/Botao/Botao'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
 import { useAuth } from '@/contexts/AuthContext'
@@ -89,7 +89,7 @@ export function PerfilCliente() {
       {perfil && (
         <>
           <View style={styles.resumo}>
-            <Avatar foto={foto} nome={perfil.nome} sobrenome={perfil.sobrenome} />
+            <Avatar foto={foto} iniciais={iniciaisDe(perfil.nome, perfil.sobrenome)} />
             <Text style={styles.nome}>
               {perfil.nome} {perfil.sobrenome}
             </Text>

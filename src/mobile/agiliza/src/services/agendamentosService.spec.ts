@@ -5,12 +5,14 @@ import {
   AgendamentoError,
   STATUS_AGENDAMENTO,
   cancelarAgendamento,
+  marcarNaoCompareceu,
   buscarResumoMensal,
   buscarFuncionamentoEstabelecimento,
   criarAgendamento,
   listarHorariosDisponiveis,
   listarMeusAgendamentos,
   podeCancelar,
+  podeMarcarNaoCompareceu,
   type AgendamentoDoCliente,
 } from './agendamentosService'
 
@@ -98,6 +100,14 @@ describe('agendamentosService', () => {
     expect(podeCancelar(STATUS_AGENDAMENTO.NAO_COMPARECEU, '2026-11-09T11:00:00', agora)).toBe(false)
   })
 
+  it('libera o registro de não comparecimento do início até o fim do dia', () => {
+    const agora = new Date('2026-11-09T10:00:00')
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T10:00:00', agora)).toBe(true)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.CONCLUIDO, '2026-11-09T09:00:00', agora)).toBe(true)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.PENDENTE, '2026-11-09T23:59:59', new Date('2026-11-10T00:00:00'))).toBe(false)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.CANCELADO, '2026-11-09T09:00:00', agora)).toBe(false)
+  })
+
   it('cancela o agendamento enviando DELETE com o id codificado', async () => {
     const adapter = respondendo(204)
     api.defaults.adapter = adapter
@@ -105,6 +115,15 @@ describe('agendamentosService', () => {
     await expect(cancelarAgendamento('ag/1')).resolves.toBeUndefined()
     expect(adapter.mock.calls[0][0].method).toBe('delete')
     expect(adapter.mock.calls[0][0].url).toBe('/agendamentos/ag%2F1')
+  })
+
+  it('marca não comparecimento enviando POST com o id codificado', async () => {
+    const adapter = respondendo(204)
+    api.defaults.adapter = adapter
+
+    await expect(marcarNaoCompareceu('ag/1')).resolves.toBeUndefined()
+    expect(adapter.mock.calls[0][0].method).toBe('post')
+    expect(adapter.mock.calls[0][0].url).toBe('/agendamentos/ag%2F1/nao-compareceu')
   })
 
   it('traduz erro de conexão sem resposta ao cancelar', async () => {
@@ -126,6 +145,60 @@ describe('agendamentosService', () => {
     api.defaults.adapter = respondendo(status, corpo)
 
     await expect(cancelarAgendamento('ag-1')).rejects.toThrow(new AgendamentoError(mensagem))
+  })
+
+  it('libera não compareceu só do início até o fim do dia do atendimento', () => {
+    const inicio = '2026-11-09T10:00:00'
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.PENDENTE, inicio, new Date('2026-11-09T09:59:00'))).toBe(false)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.PENDENTE, inicio, new Date('2026-11-09T10:00:00'))).toBe(true)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.CONCLUIDO, inicio, new Date('2026-11-09T23:59:00'))).toBe(true)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.PENDENTE, inicio, new Date('2026-11-10T00:00:00'))).toBe(false)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.CANCELADO, inicio, new Date('2026-11-09T11:00:00'))).toBe(false)
+    expect(podeMarcarNaoCompareceu(STATUS_AGENDAMENTO.NAO_COMPARECEU, inicio, new Date('2026-11-09T11:00:00'))).toBe(false)
+  })
+
+  it('marca o não compareceu enviando POST com o id codificado', async () => {
+    const adapter = respondendo(204)
+    api.defaults.adapter = adapter
+
+    await expect(marcarNaoCompareceu('ag/1')).resolves.toBeUndefined()
+    expect(adapter.mock.calls[0][0].method).toBe('post')
+    expect(adapter.mock.calls[0][0].url).toBe('/agendamentos/ag%2F1/nao-compareceu')
+  })
+
+  it('traduz erro de conexão sem resposta ao marcar não compareceu', async () => {
+    api.defaults.adapter = jest.fn(() => Promise.reject(new AxiosError('Network Error')))
+
+    await expect(marcarNaoCompareceu('ag-1')).rejects.toThrow(
+      new AgendamentoError(
+        'Não foi possível registrar o não comparecimento. Verifique sua conexão e tente novamente.',
+      ),
+    )
+  })
+
+  it.each([
+    [
+      409,
+      { message: 'Atendimento ainda não começou.' },
+      'Atendimento ainda não começou.',
+    ],
+    [409, {}, 'Não é possível marcar este atendimento como não compareceu.'],
+    [404, { message: 'erro interno' }, 'Agendamento não encontrado.'],
+    [
+      403,
+      { message: 'Este atendimento é de outro profissional.' },
+      'Este atendimento é de outro profissional.',
+    ],
+    [403, {}, 'Você não tem permissão para marcar este atendimento como não compareceu.'],
+    [
+      500,
+      { message: 'erro interno' },
+      'Não foi possível registrar o não comparecimento agora. Tente novamente em instantes.',
+    ],
+  ])('traduz o status %i ao marcar não compareceu', async (status, corpo, mensagem) => {
+    api.defaults.adapter = respondendo(status, corpo)
+
+    await expect(marcarNaoCompareceu('ag-1')).rejects.toThrow(new AgendamentoError(mensagem))
   })
 })
 
