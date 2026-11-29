@@ -98,7 +98,7 @@ function camposIniciais(valores: DadosDoEstabelecimento): Campos {
 
 function validarCoordenada(valor: string, rotulo: string, minimo: number, maximo: number): string | undefined {
   if (!valor.trim()) return 'Campo obrigatório.'
-  const numero = Number(valor)
+  const numero = Number(valor.trim().replace(',', '.'))
   if (!Number.isFinite(numero) || numero < minimo || numero > maximo) {
     return `Informe uma ${rotulo.toLowerCase()} entre ${minimo} e ${maximo}.`
   }
