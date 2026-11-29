@@ -31,3 +31,13 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 - [Pedro Ivo Dias Ferreira da Silva](https://www.youtube.com/watch?v=IKVmaJnHu-Q)
 - [Vinícius Claret Nunes](https://www.youtube.com/watch?v=G40QrS56Da8)
 - [Julio de Oliveira Nascimento](https://youtu.be/xSLo5zIiEbY)
+
+## Etapa 4
+
+- [João Pedro Lopes da Silva](https://youtu.be/)
+- [Raphael Yankous Machado Clemente](https://youtu.be/)
+- [Kelven Rodrigues da Silva](https://youtu.be/)
+- [Leticia Beatriz da Silva](https://youtu.be/)
+- [Pedro Ivo Dias Ferreira da Silva](https://youtu.be/)
+- [Vinícius Claret Nunes](https://youtu.be/)
+- [Julio de Oliveira Nascimento](https://youtu.be/mASdyouagzk)
