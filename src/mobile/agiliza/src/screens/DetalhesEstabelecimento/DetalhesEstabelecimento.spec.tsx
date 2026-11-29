@@ -10,12 +10,22 @@ import {
   buscarEstabelecimento,
   listarServicosPublicos,
 } from '@/services/estabelecimentoService'
+import { api } from '@/services/api'
+import { listarFotosGaleria } from '@/services/galeriaService'
 import { listarProfissionaisPublicos } from '@/services/profissionaisService'
 import { DetalhesEstabelecimento } from './DetalhesEstabelecimento'
 
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
+
 jest.mock('@/services/estabelecimentoService', () => ({
+  ...jest.requireActual('@/services/estabelecimentoService'),
   buscarEstabelecimento: jest.fn(),
   listarServicosPublicos: jest.fn(),
+}))
+
+jest.mock('@/services/galeriaService', () => ({
+  ...jest.requireActual('@/services/galeriaService'),
+  listarFotosGaleria: jest.fn(),
 }))
 
 jest.mock('@/services/profissionaisService', () => ({
@@ -33,6 +43,11 @@ const listarServicosMock = jest.mocked(listarServicosPublicos)
 const listarProfissionaisMock = jest.mocked(listarProfissionaisPublicos)
 const funcionamentoMock = jest.mocked(buscarFuncionamentoEstabelecimento)
 const horariosMock = jest.mocked(listarHorariosDisponiveis)
+const listarFotosGaleriaMock = jest.mocked(listarFotosGaleria)
+
+const FOTO_ATUALIZADA_EM = '2026-11-20T10:00:00.000Z'
+const URL_PRINCIPAL = `${api.defaults.baseURL}/estabelecimentos/est-1/foto?v=${new Date(FOTO_ATUALIZADA_EM).getTime()}`
+const urlDaGaleria = (fotoId: string) => `${api.defaults.baseURL}/estabelecimentos/est-1/fotos/${fotoId}`
 
 async function abrir() {
   return renderRouter(
@@ -77,6 +92,7 @@ describe('DetalhesEstabelecimento', () => {
     jest.clearAllMocks()
     funcionamentoMock.mockResolvedValue({ nome: 'Salão Cabelo & Cia', horarioAbertura: '09:00:00', horarioFechamento: '18:00:00' })
     horariosMock.mockResolvedValue([])
+    listarFotosGaleriaMock.mockResolvedValue([])
     buscarEstabelecimentoMock.mockResolvedValue({
       id: 'est-1',
       nome: 'Salão Cabelo & Cia',
@@ -612,6 +628,167 @@ describe('DetalhesEstabelecimento', () => {
       expect(rotas.getPathname()).toBe('/cliente/fidelidade/est-1')
       expect(rotas.getSearchParams()).toMatchObject({ id: 'est-1', nome: 'Salão Cabelo & Cia' })
       expect(testRouter.canGoBack()).toBe(true)
+    })
+  })
+
+  describe('fotos', () => {
+    const galeria = [
+      { id: 'foto-a', criadaEm: '2026-11-01T10:00:00.000Z' },
+      { id: 'foto-b', criadaEm: '2026-11-02T10:00:00.000Z' },
+    ]
+
+    function comFotoPrincipal() {
+      buscarEstabelecimentoMock.mockResolvedValue({
+        id: 'est-1',
+        nome: 'Salão Cabelo & Cia',
+        endereco: 'Av. Afonso Pena, 1500',
+        descricao: 'Corte e tratamento de cabelo',
+        fotoAtualizadaEm: FOTO_ATUALIZADA_EM,
+      })
+    }
+
+    function urlsDosSlides() {
+      return screen
+        .getAllByRole('image', { name: /de Salão Cabelo & Cia$/, includeHiddenElements: true })
+        .filter((imagem) => imagem.props.source)
+        .map((imagem) => imagem.props.source[0].uri)
+    }
+
+    function posicaoNaTela(elemento: object) {
+      return screen.container.queryAll(() => true).indexOf(elemento as never)
+    }
+
+    it('não mostra o carrossel durante a carga', async () => {
+      buscarEstabelecimentoMock.mockReturnValueOnce(new Promise(() => undefined))
+
+      await abrir()
+
+      expect(screen.getByText('Carregando detalhes…')).toBeOnTheScreen()
+      expect(screen.queryByTestId('carrossel-fotos')).not.toBeOnTheScreen()
+    })
+
+    it('não mostra o carrossel na tela de erro', async () => {
+      buscarEstabelecimentoMock.mockRejectedValueOnce(new Error('falha'))
+
+      await abrir()
+
+      await screen.findByRole('button', { name: 'Tentar novamente' })
+      expect(screen.queryByTestId('carrossel-fotos')).not.toBeOnTheScreen()
+    })
+
+    it('mostra o carrossel acima da descrição e abaixo do alerta de atualização', async () => {
+      await abrir()
+      const descricao = await screen.findByText('Corte e tratamento de cabelo')
+
+      expect(posicaoNaTela(screen.getByTestId('carrossel-fotos'))).toBeLessThan(posicaoNaTela(descricao))
+
+      listarServicosMock.mockRejectedValueOnce(new Error('falha'))
+      await puxarParaAtualizar()
+      const alerta = await screen.findByRole('alert')
+
+      expect(posicaoNaTela(alerta)).toBeLessThan(posicaoNaTela(screen.getByTestId('carrossel-fotos')))
+    })
+
+    it('mostra a foto principal primeiro e depois a galeria na ordem de envio', async () => {
+      comFotoPrincipal()
+      listarFotosGaleriaMock.mockResolvedValue(galeria)
+
+      await abrir()
+
+      await waitFor(() => expect(urlsDosSlides()).toEqual([URL_PRINCIPAL, urlDaGaleria('foto-a'), urlDaGaleria('foto-b')]))
+      expect(screen.getByRole('image', { name: 'Foto 1 de 3 de Salão Cabelo & Cia' })).toBeOnTheScreen()
+      expect(listarFotosGaleriaMock).toHaveBeenCalledWith('est-1')
+    })
+
+    it('começa pela galeria quando não há foto principal', async () => {
+      listarFotosGaleriaMock.mockResolvedValue(galeria)
+
+      await abrir()
+
+      await waitFor(() => expect(urlsDosSlides()).toEqual([urlDaGaleria('foto-a'), urlDaGaleria('foto-b')]))
+    })
+
+    it('mostra o ícone de loja quando não há fotos', async () => {
+      await abrir()
+
+      await screen.findByText('Corte e tratamento de cabelo')
+      expect(screen.getByTestId('carrossel-fotos')).toBeOnTheScreen()
+      expect(screen.queryByRole('image', { name: /de Salão Cabelo & Cia$/ })).not.toBeOnTheScreen()
+      expect(screen.getByTestId('icone-loja', { includeHiddenElements: true })).toBeOnTheScreen()
+    })
+
+    it('mostra a foto principal sem esperar a galeria e ganha os slides quando ela chega', async () => {
+      comFotoPrincipal()
+      let entregarGaleria: (fotos: typeof galeria) => void = () => undefined
+      listarFotosGaleriaMock.mockReturnValue(new Promise((resolver) => { entregarGaleria = resolver }))
+
+      await abrir()
+
+      await screen.findByText('Corte e tratamento de cabelo')
+      expect(urlsDosSlides()).toEqual([URL_PRINCIPAL])
+      expect(screen.getByRole('radio', { name: /Corte/ })).toBeEnabled()
+
+      await act(async () => entregarGaleria(galeria))
+
+      expect(urlsDosSlides()).toEqual([URL_PRINCIPAL, urlDaGaleria('foto-a'), urlDaGaleria('foto-b')])
+    })
+
+    it('fica só com a foto principal, sem aviso, quando a galeria falha', async () => {
+      comFotoPrincipal()
+      listarFotosGaleriaMock.mockRejectedValue(new Error('falha'))
+
+      await abrir()
+
+      await fireEvent.press(await screen.findByRole('radio', { name: /Corte/ }))
+      await fireEvent.press(await screen.findByRole('radio', { name: 'Ana Silva' }))
+      expect(urlsDosSlides()).toEqual([URL_PRINCIPAL])
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Agendar horário' }))
+
+      expect(await screen.findByText('Corte · 30 min')).toBeOnTheScreen()
+    })
+
+    it('recarrega a galeria ao puxar para atualizar', async () => {
+      listarFotosGaleriaMock.mockResolvedValueOnce([galeria[0]])
+      await abrir()
+      await waitFor(() => expect(urlsDosSlides()).toEqual([urlDaGaleria('foto-a')]))
+      listarFotosGaleriaMock.mockResolvedValueOnce(galeria)
+
+      await puxarParaAtualizar()
+
+      await waitFor(() => expect(urlsDosSlides()).toEqual([urlDaGaleria('foto-a'), urlDaGaleria('foto-b')]))
+      expect(listarFotosGaleriaMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('abre a foto em tela cheia ao tocar no slide e fecha pelo botão', async () => {
+      comFotoPrincipal()
+      listarFotosGaleriaMock.mockResolvedValue(galeria)
+      await abrir()
+      await waitFor(() => expect(urlsDosSlides()).toHaveLength(3))
+
+      await fireEvent.press(screen.getByRole('image', { name: 'Foto 1 de 3 de Salão Cabelo & Cia' }))
+
+      expect(screen.getByTestId('visualizador')).toBeOnTheScreen()
+      expect(screen.getAllByRole('image', { name: 'Foto 1 de 3 de Salão Cabelo & Cia' })).toHaveLength(2)
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }))
+
+      expect(screen.queryByTestId('visualizador')).not.toBeOnTheScreen()
+    })
+
+    it('mantém as fotos, sem aviso, quando a recarga da galeria falha', async () => {
+      listarFotosGaleriaMock.mockResolvedValueOnce(galeria)
+      await abrir()
+      await waitFor(() => expect(urlsDosSlides()).toHaveLength(2))
+      listarFotosGaleriaMock.mockRejectedValueOnce(new Error('falha'))
+
+      await puxarParaAtualizar()
+
+      await waitFor(() => expect(atualizando()).toBe(false))
+      expect(listarFotosGaleriaMock).toHaveBeenCalledTimes(2)
+      expect(urlsDosSlides()).toEqual([urlDaGaleria('foto-a'), urlDaGaleria('foto-b')])
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen()
     })
   })
 })

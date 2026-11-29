@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
+import { CarrosselFotos, type FotoCarrossel } from '@/components/CarrosselFotos/CarrosselFotos'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
 import { LinhaInfo } from '@/components/LinhaInfo/LinhaInfo'
@@ -11,9 +12,11 @@ import { SeloFidelidade } from '@/components/SeloFidelidade/SeloFidelidade'
 import {
   buscarEstabelecimento,
   listarServicosPublicos,
+  urlFotoEstabelecimento,
   type EstabelecimentoDetalhe,
   type ServicoPublico,
 } from '@/services/estabelecimentoService'
+import { listarFotosGaleria, urlFotoGaleria, type FotoGaleria } from '@/services/galeriaService'
 import { listarProfissionaisPublicos, type ProfissionalDaLista } from '@/services/profissionaisService'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
@@ -48,6 +51,7 @@ export function DetalhesEstabelecimento() {
   const [estabelecimento, setEstabelecimento] = useState<EstabelecimentoDetalhe>()
   const [servicos, setServicos] = useState<ServicoPublico[]>([])
   const [profissionais, setProfissionais] = useState<ProfissionalDaLista[]>([])
+  const [galeria, setGaleria] = useState<FotoGaleria[]>([])
   const [escolha, setEscolha] = useState<Escolha>({})
   const [carregando, setCarregando] = useState(true)
   const [atualizando, setAtualizando] = useState(false)
@@ -89,6 +93,21 @@ export function DetalhesEstabelecimento() {
     }
   }, [id, tentativa])
 
+  useEffect(() => {
+    let ativo = true
+    if (!id) return
+
+    listarFotosGaleria(id)
+      .then((fotos) => {
+        if (ativo) setGaleria(fotos)
+      })
+      .catch(() => {})
+
+    return () => {
+      ativo = false
+    }
+  }, [id, tentativa])
+
   function tentarDeNovo() {
     tipoDaCarga.current = 'carga'
     setErro(undefined)
@@ -110,6 +129,12 @@ export function DetalhesEstabelecimento() {
   const profissionaisDoServico = servicoId
     ? profissionais.filter((profissional) => prestaOServico(profissional, servicoId))
     : []
+
+  function fotosDoCarrossel(detalhe: EstabelecimentoDetalhe): FotoCarrossel[] {
+    const principal = urlFotoEstabelecimento(detalhe.id, detalhe.fotoAtualizadaEm)
+    const daGaleria = galeria.map((foto) => ({ chave: foto.id, uri: urlFotoGaleria(detalhe.id, foto.id) }))
+    return principal ? [{ chave: 'principal', uri: principal }, ...daGaleria] : daGaleria
+  }
 
   function agendarHorario() {
     const servico = servicos.find((item) => item.id === servicoId)
@@ -168,6 +193,7 @@ export function DetalhesEstabelecimento() {
         {!carregando && !erro && estabelecimento && (
           <>
             {erroAtualizacao ? <Alerta variante="erro">{erroAtualizacao}</Alerta> : null}
+            <CarrosselFotos fotos={fotosDoCarrossel(estabelecimento)} nome={estabelecimento.nome} />
             {estabelecimento.descricao ? <Text style={styles.descricao}>{estabelecimento.descricao}</Text> : null}
             <View style={styles.cartao}>
               <LinhaInfo icone="local" rotulo="Endereço" valor={estabelecimento.endereco} />

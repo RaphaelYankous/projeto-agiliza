@@ -23,6 +23,7 @@ export const cores = {
   ouroEscuro: '#8f5f14',
   ouroFundo: '#fbf1e3',
   branco: '#ffffff',
+  sobreposicao: 'rgba(7, 47, 59, 0.7)',
 }
 
 export const fontes = {

@@ -1,0 +1,44 @@
+import { useState } from 'react'
+import type { StyleProp, ImageStyle } from 'react-native'
+import { Image, type ImageContentFit } from 'expo-image'
+import { Icone } from '@/components/Icone/Icone'
+import { cores } from '@/styles/tema'
+
+type ImagemComReservaProps = {
+  uri: string | null
+  rotulo: string
+  tamanhoIcone: number
+  style?: StyleProp<ImageStyle>
+  contentFit?: ImageContentFit
+  aoFalhar?: () => void
+}
+
+export function ImagemComReserva({
+  uri,
+  rotulo,
+  tamanhoIcone,
+  style,
+  contentFit = 'cover',
+  aoFalhar,
+}: ImagemComReservaProps) {
+  const [uriComFalha, setUriComFalha] = useState<string | null>(null)
+
+  if (!uri || uriComFalha === uri) {
+    return <Icone nome="loja" tamanho={tamanhoIcone} cor={cores.coral} />
+  }
+
+  return (
+    <Image
+      source={{ uri }}
+      contentFit={contentFit}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={rotulo}
+      onError={() => {
+        setUriComFalha(uri)
+        aoFalhar?.()
+      }}
+      style={style}
+    />
+  )
+}
