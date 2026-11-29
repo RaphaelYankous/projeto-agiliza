@@ -1,3 +1,3 @@
-import { Perfil } from '@/screens/Perfil/Perfil'
+import { PerfilGestor } from '@/screens/PerfilGestor/PerfilGestor'
 
-export default Perfil
+export default PerfilGestor
