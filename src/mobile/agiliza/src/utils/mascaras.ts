@@ -35,3 +35,26 @@ export function mascararMoeda(valor: string): string {
 export function mascararInteiro(valor: string, tamanhoMaximo = 6): string {
   return somenteDigitos(valor).slice(0, tamanhoMaximo)
 }
+
+export function somenteAlfanumericos(valor: string): string {
+  return valor.toUpperCase().replace(/[^A-Z0-9]/g, '')
+}
+
+export function mascararCnpj(valor: string): string {
+  const caracteres = somenteAlfanumericos(valor).slice(0, 14)
+  return caracteres
+    .replace(/^([A-Z0-9]{2})([A-Z0-9])/, '$1.$2')
+    .replace(/^([A-Z0-9]{2})\.([A-Z0-9]{3})([A-Z0-9])/, '$1.$2.$3')
+    .replace(/\.([A-Z0-9]{3})([A-Z0-9])/, '.$1/$2')
+    .replace(/([A-Z0-9]{4})([A-Z0-9]{1,2})$/, '$1-$2')
+}
+
+// Aceita o sinal negativo, dígitos e o separador decimal em ponto ou vírgula
+// (o teclado numérico de alguns aparelhos traz a vírgula no lugar do ponto).
+export function mascararCoordenada(valor: string): string {
+  const negativo = valor.trimStart().startsWith('-')
+  const corpo = valor.replace(/[^\d.,]/g, '').replace(/,/g, '.')
+  const [inteiro = '', ...partes] = corpo.split('.')
+  const sinal = negativo ? '-' : ''
+  return partes.length > 0 ? `${sinal}${inteiro}.${partes.join('')}` : `${sinal}${inteiro}`
+}

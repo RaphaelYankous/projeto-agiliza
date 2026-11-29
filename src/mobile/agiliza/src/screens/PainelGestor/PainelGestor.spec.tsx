@@ -1,4 +1,5 @@
-import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-router/testing-library'
+import { act, fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library'
+import { useLocalSearchParams } from 'expo-router'
 import { Text } from 'react-native'
 import LayoutAbasGestor from '@/app/(logado)/gestor/(tabs)/_layout'
 import { LayoutStacks } from '@/navigation/LayoutStacks'
@@ -66,6 +67,11 @@ function Aba() {
   return <Text>Outra aba</Text>
 }
 
+function TelaDados() {
+  const { modo } = useLocalSearchParams<{ modo?: string }>()
+  return <Text>Dados: {modo ?? 'edicao'}</Text>
+}
+
 async function abrir() {
   const rotas = await renderRouter(
     {
@@ -77,6 +83,7 @@ async function abrir() {
       'gestor/(tabs)/fidelidade': Aba,
       'gestor/(tabs)/perfil': Aba,
       'gestor/fotos': () => <Text>Galeria do estabelecimento</Text>,
+      'gestor/dados': TelaDados,
       'gestor/profissionais/index': () => <Text>Lista de profissionais</Text>,
     },
     { initialUrl: '/gestor/painel' },
@@ -185,7 +192,7 @@ describe('PainelGestor', () => {
       const atalhos = screen
         .getAllByRole('button', { name: /^(Dados do estabelecimento|Fotos do estabelecimento|Profissionais)/ })
         .map((botao) => botao.props.accessibilityLabel)
-      expect(atalhos).toEqual(['Dados do estabelecimento, Em breve', 'Fotos do estabelecimento', 'Profissionais'])
+      expect(atalhos).toEqual(['Dados do estabelecimento', 'Fotos do estabelecimento', 'Profissionais'])
     })
 
     it('abre as fotos do estabelecimento pelo atalho', async () => {
@@ -206,22 +213,21 @@ describe('PainelGestor', () => {
       expect(rotas.getPathname()).toBe('/gestor/profissionais')
     })
 
-    it('deixa o atalho de Dados do estabelecimento desabilitado, com "Em breve" e sem efeito ao toque', async () => {
+    it('abre os dados do estabelecimento pelo atalho', async () => {
       const rotas = await abrir()
       await screen.findByRole('header', { name: 'Gestão' })
 
-      const atalho = botaoGestao(/^Dados do estabelecimento/)
-      expect(within(atalho).getByText('Em breve')).toBeOnTheScreen()
-      await fireEvent.press(atalho)
+      await fireEvent.press(botaoGestao(/^Dados do estabelecimento/))
 
-      expect(rotas.getPathname()).toBe('/gestor/painel')
+      expect(await screen.findByText('Dados: edicao')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/dados')
     })
 
     it('anuncia os atalhos conforme a disponibilidade', async () => {
       await abrir()
       await screen.findByRole('header', { name: 'Gestão' })
 
-      expect(botaoGestao(/^Dados do estabelecimento/)).toBeDisabled()
+      expect(botaoGestao(/^Dados do estabelecimento/)).toBeEnabled()
       expect(screen.getByRole('button', { name: 'Fotos do estabelecimento' })).toBeEnabled()
       expect(screen.getByRole('button', { name: 'Profissionais' })).toBeEnabled()
     })
@@ -266,14 +272,18 @@ describe('PainelGestor', () => {
       expect(screen.getByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
     })
 
-    it('mostra o botão de cadastrar estabelecimento desabilitado, com "Em breve"', async () => {
+    it('abre o cadastro pelo botão do estado vazio, no modo cadastro', async () => {
       responder({ estabelecimento: null })
 
-      await abrir()
+      const rotas = await abrir()
 
-      const botao = await screen.findByRole('button', { name: 'Cadastrar estabelecimento, Em breve' })
-      expect(botao).toBeDisabled()
-      expect(within(botao).getByText('Em breve')).toBeOnTheScreen()
+      const botao = await screen.findByRole('button', { name: 'Cadastrar estabelecimento' })
+      expect(botao).toBeEnabled()
+
+      await fireEvent.press(botao)
+
+      expect(await screen.findByText('Dados: cadastro')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/dados')
     })
 
     it('esconde a seção Gestão do gestor sem estabelecimento', async () => {
