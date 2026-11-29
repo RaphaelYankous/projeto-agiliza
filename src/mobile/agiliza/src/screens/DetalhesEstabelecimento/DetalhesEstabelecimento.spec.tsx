@@ -15,6 +15,8 @@ import { listarFotosGaleria } from '@/services/galeriaService'
 import { listarProfissionaisPublicos } from '@/services/profissionaisService'
 import { DetalhesEstabelecimento } from './DetalhesEstabelecimento'
 
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
+
 jest.mock('@/services/estabelecimentoService', () => ({
   ...jest.requireActual('@/services/estabelecimentoService'),
   buscarEstabelecimento: jest.fn(),
@@ -646,7 +648,10 @@ describe('DetalhesEstabelecimento', () => {
     }
 
     function urlsDosSlides() {
-      return screen.getAllByRole('image', { name: /de Salão Cabelo & Cia$/ }).map((imagem) => imagem.props.source[0].uri)
+      return screen
+        .getAllByRole('image', { name: /de Salão Cabelo & Cia$/, includeHiddenElements: true })
+        .filter((imagem) => imagem.props.source)
+        .map((imagem) => imagem.props.source[0].uri)
     }
 
     function posicaoNaTela(elemento: object) {
@@ -754,6 +759,22 @@ describe('DetalhesEstabelecimento', () => {
 
       await waitFor(() => expect(urlsDosSlides()).toEqual([urlDaGaleria('foto-a'), urlDaGaleria('foto-b')]))
       expect(listarFotosGaleriaMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('abre a foto em tela cheia ao tocar no slide e fecha pelo botão', async () => {
+      comFotoPrincipal()
+      listarFotosGaleriaMock.mockResolvedValue(galeria)
+      await abrir()
+      await waitFor(() => expect(urlsDosSlides()).toHaveLength(3))
+
+      await fireEvent.press(screen.getByRole('image', { name: 'Foto 1 de 3 de Salão Cabelo & Cia' }))
+
+      expect(screen.getByTestId('visualizador')).toBeOnTheScreen()
+      expect(screen.getAllByRole('image', { name: 'Foto 1 de 3 de Salão Cabelo & Cia' })).toHaveLength(2)
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }))
+
+      expect(screen.queryByTestId('visualizador')).not.toBeOnTheScreen()
     })
 
     it('mantém as fotos, sem aviso, quando a recarga da galeria falha', async () => {

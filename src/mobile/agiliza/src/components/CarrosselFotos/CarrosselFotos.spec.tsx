@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
+import { FlatList } from 'react-native'
 import { CarrosselFotos, type FotoCarrossel } from './CarrosselFotos'
+
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
 
 const LARGURA = 300
 
@@ -28,6 +31,10 @@ async function deslizarAte(pagina: number, total = 3) {
   })
 }
 
+function imagemDoSlide(nome: string) {
+  return screen.getAllByRole('image', { name: nome, includeHiddenElements: true }).at(-1)!
+}
+
 function indicador() {
   return screen.queryByText(/^\d+ de \d+$/, { includeHiddenElements: true })
 }
@@ -42,9 +49,7 @@ describe('CarrosselFotos', () => {
       'Foto 2 de 3 de Salão Bela',
       'Foto 3 de 3 de Salão Bela',
     ])
-    expect(screen.getByRole('image', { name: 'Foto 2 de 3 de Salão Bela' })).toHaveProp('source', [
-      { uri: 'https://exemplo/foto-2.jpg' },
-    ])
+    expect(imagemDoSlide('Foto 2 de 3 de Salão Bela')).toHaveProp('source', [{ uri: 'https://exemplo/foto-2.jpg' }])
   })
 
   it('passa uma foto por vez na horizontal', async () => {
@@ -106,16 +111,12 @@ describe('CarrosselFotos', () => {
   it('troca só o slide que falhou pelo ícone de loja', async () => {
     await render(<CarrosselFotos fotos={fotos(3)} nome="Salão Bela" />)
 
-    await fireEvent(screen.getByRole('image', { name: 'Foto 2 de 3 de Salão Bela' }), 'error', {
-      nativeEvent: { error: 'falhou' },
-    })
+    await fireEvent(imagemDoSlide('Foto 2 de 3 de Salão Bela'), 'error', { nativeEvent: { error: 'falhou' } })
 
     expect(screen.queryByRole('image', { name: 'Foto 2 de 3 de Salão Bela' })).not.toBeOnTheScreen()
     expect(screen.getByTestId('icone-loja', { includeHiddenElements: true })).toBeOnTheScreen()
     expect(screen.getByRole('image', { name: 'Foto 1 de 3 de Salão Bela' })).toBeOnTheScreen()
-    expect(screen.getByRole('image', { name: 'Foto 3 de 3 de Salão Bela' })).toHaveProp('source', [
-      { uri: 'https://exemplo/foto-3.jpg' },
-    ])
+    expect(imagemDoSlide('Foto 3 de 3 de Salão Bela')).toHaveProp('source', [{ uri: 'https://exemplo/foto-3.jpg' }])
   })
 
   it('limita o indicador quando a lista diminui', async () => {
@@ -132,5 +133,71 @@ describe('CarrosselFotos', () => {
     await render(<CarrosselFotos fotos={fotos(quantidade)} nome="Salão Bela" />)
 
     expect(screen.getByTestId('carrossel-fotos')).toHaveStyle({ aspectRatio: 16 / 9 })
+  })
+
+  describe('tela cheia', () => {
+    it('abre a tela cheia na foto tocada', async () => {
+      await render(<CarrosselFotos fotos={fotos(3)} nome="Salão Bela" />)
+
+      await fireEvent.press(screen.getByRole('image', { name: 'Foto 2 de 3 de Salão Bela' }))
+
+      expect(screen.getByTestId('visualizador')).toHaveProp('initialIndex', 1)
+      expect(screen.getByRole('button', { name: 'Fechar' })).toBeOnTheScreen()
+    })
+
+    it('anuncia que o slide abre a foto em tela cheia', async () => {
+      await render(<CarrosselFotos fotos={fotos(2)} nome="Salão Bela" />)
+
+      expect(screen.getByRole('image', { name: 'Foto 1 de 2 de Salão Bela' })).toHaveProp(
+        'accessibilityHint',
+        'Abre a foto em tela cheia',
+      )
+    })
+
+    it('não abre a tela cheia pelo ícone de loja quando não há fotos', async () => {
+      await render(<CarrosselFotos fotos={[]} nome="Salão Bela" />)
+
+      expect(screen.queryByRole('image')).not.toBeOnTheScreen()
+      expect(screen.queryByTestId('visualizador')).not.toBeOnTheScreen()
+    })
+
+    it('não abre a tela cheia pelo slide que falhou', async () => {
+      await render(<CarrosselFotos fotos={fotos(3)} nome="Salão Bela" />)
+      await fireEvent(imagemDoSlide('Foto 2 de 3 de Salão Bela'), 'error', { nativeEvent: { error: 'falhou' } })
+
+      const [, slideComFalha] = screen.getAllByTestId('carrossel-slide')
+      await fireEvent.press(slideComFalha)
+
+      expect(screen.queryByTestId('visualizador')).not.toBeOnTheScreen()
+    })
+
+    it('mostra o ícone no carrossel quando a foto falha na tela cheia', async () => {
+      await render(<CarrosselFotos fotos={fotos(3)} nome="Salão Bela" />)
+      await fireEvent.press(screen.getByRole('image', { name: 'Foto 1 de 3 de Salão Bela' }))
+
+      await fireEvent(
+        screen.getAllByRole('image', { name: 'Foto 1 de 3 de Salão Bela' }).at(-1)!,
+        'error',
+        { nativeEvent: { error: 'falhou' } },
+      )
+      await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }))
+
+      expect(screen.queryByRole('image', { name: 'Foto 1 de 3 de Salão Bela' })).not.toBeOnTheScreen()
+      expect(screen.getByRole('image', { name: 'Foto 2 de 3 de Salão Bela' })).toBeOnTheScreen()
+    })
+
+    it('volta para a última foto vista ao fechar', async () => {
+      const rolar = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation(() => undefined)
+      await render(<CarrosselFotos fotos={fotos(5)} nome="Salão Bela" />)
+      await fireEvent.press(screen.getByRole('image', { name: 'Foto 1 de 5 de Salão Bela' }))
+      await fireEvent(screen.getByTestId('visualizador'), 'irPara', 3)
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }))
+
+      expect(screen.queryByTestId('visualizador')).not.toBeOnTheScreen()
+      expect(indicador()).toHaveTextContent('4 de 5')
+      expect(rolar).toHaveBeenCalledWith({ index: 3, animated: false })
+      rolar.mockRestore()
+    })
   })
 })

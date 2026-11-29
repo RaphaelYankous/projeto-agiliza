@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react'
-import { FlatList, StyleSheet, Text, useWindowDimensions, View, type FlatListProps } from 'react-native'
+import { useCallback, useRef, useState } from 'react'
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, type FlatListProps } from 'react-native'
+import { GaleriaAmpliada } from '@/components/GaleriaAmpliada/GaleriaAmpliada'
 import { ImagemComReserva } from '@/components/ImagemComReserva/ImagemComReserva'
 import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 
@@ -20,6 +21,9 @@ export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
   const janela = useWindowDimensions()
   const [larguraMedida, setLarguraMedida] = useState<number>()
   const [indice, setIndice] = useState(0)
+  const [aberta, setAberta] = useState<number | null>(null)
+  const [falhas, setFalhas] = useState<ReadonlySet<string>>(new Set())
+  const lista = useRef<FlatList<FotoCarrossel>>(null)
   const largura = larguraMedida ?? janela.width - espacos.md * 2
   const total = fotos.length
   const posicao = Math.min(indice, Math.max(total - 1, 0))
@@ -32,6 +36,16 @@ export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
     [],
   )
 
+  function registrarFalha(uri: string) {
+    setFalhas((atuais) => (atuais.has(uri) ? atuais : new Set(atuais).add(uri)))
+  }
+
+  function fechar(ultima: number) {
+    setAberta(null)
+    setIndice(ultima)
+    lista.current?.scrollToIndex({ index: ultima, animated: false })
+  }
+
   return (
     <View
       testID="carrossel-fotos"
@@ -42,6 +56,7 @@ export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
         <ImagemComReserva uri={null} rotulo={`Foto de ${nome}`} tamanhoIcone={TAMANHO_ICONE} />
       ) : (
         <FlatList
+          ref={lista}
           testID="carrossel-lista"
           data={fotos}
           horizontal
@@ -52,18 +67,42 @@ export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
           viewabilityConfig={VISIBILIDADE}
           onViewableItemsChanged={aoMudarVisiveis}
           style={styles.lista}
-          renderItem={({ item, index }) => (
-            <View testID="carrossel-slide" style={[styles.slide, { width: largura }]}>
-              <ImagemComReserva
-                uri={item.uri}
-                rotulo={`Foto ${index + 1} de ${total} de ${nome}`}
-                tamanhoIcone={TAMANHO_ICONE}
-                style={styles.imagem}
-              />
-            </View>
-          )}
+          renderItem={({ item, index }) =>
+            falhas.has(item.uri) ? (
+              <View testID="carrossel-slide" style={[styles.slide, { width: largura }]}>
+                <ImagemComReserva uri={null} rotulo="" tamanhoIcone={TAMANHO_ICONE} />
+              </View>
+            ) : (
+              <Pressable
+                testID="carrossel-slide"
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel={`Foto ${index + 1} de ${total} de ${nome}`}
+                accessibilityHint="Abre a foto em tela cheia"
+                onPress={() => setAberta(index)}
+                style={[styles.slide, { width: largura }]}
+              >
+                <View style={styles.imagem} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                  <ImagemComReserva
+                    uri={item.uri}
+                    rotulo={`Foto ${index + 1} de ${total} de ${nome}`}
+                    tamanhoIcone={TAMANHO_ICONE}
+                    aoFalhar={() => registrarFalha(item.uri)}
+                    style={styles.imagem}
+                  />
+                </View>
+              </Pressable>
+            )
+          }
         />
       )}
+      <GaleriaAmpliada
+        fotos={fotos}
+        nome={nome}
+        indiceInicial={aberta}
+        aoFechar={fechar}
+        aoFalhar={registrarFalha}
+      />
       {total >= 2 ? (
         <View style={styles.indicador} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={styles.indicadorTexto}>{`${posicao + 1} de ${total}`}</Text>

@@ -37,4 +37,23 @@ describe('ImagemComReserva', () => {
       { uri: 'https://exemplo/nova.jpg' },
     ])
   })
+
+  it('usa o enquadramento informado', async () => {
+    await render(
+      <ImagemComReserva uri="https://exemplo/foto.jpg" rotulo="Foto do salão" tamanhoIcone={24} contentFit="contain" />,
+    )
+
+    expect(screen.getByRole('image', { name: 'Foto do salão' })).toHaveProp('contentFit', 'contain')
+  })
+
+  it('avisa quando a imagem falha ao carregar', async () => {
+    const aoFalhar = jest.fn()
+    await render(
+      <ImagemComReserva uri="https://exemplo/foto.jpg" rotulo="Foto do salão" tamanhoIcone={24} aoFalhar={aoFalhar} />,
+    )
+
+    await fireEvent(screen.getByRole('image'), 'error', { nativeEvent: { error: 'falhou' } })
+
+    expect(aoFalhar).toHaveBeenCalledTimes(1)
+  })
 })
