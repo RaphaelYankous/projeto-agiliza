@@ -143,16 +143,6 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 
 *Screenshots funcionais da tela Dados do estabelecimento, capturados no aparelho (Expo Go):*
 
-| Arquivo | Tela | O que a imagem mostra |
-| :--- | :--- | :--- |
-| `img/dados-estabelecimento-1.png` | Formulário (topo) | Foto principal com o botão de editar, Nome fantasia, Razão social, CNPJ e E-mail já preenchidos com os dados do estabelecimento |
-| `img/dados-estabelecimento-2.png` | Formulário (base) | Dias de funcionamento com segunda a sexta marcados, interruptor do Programa de fidelidade desligado, a dica sobre pontos, o campo Descrição (opcional) e o rodapé **Cancelar** / **Salvar alterações** |
-| `img/dados-estabelecimento-2b.png` | Formulário (meio) | E-mail, Endereço, Latitude e Longitude lado a lado, Telefone e os dois campos de horário de abertura e de fechamento |
-| `img/dados-estabelecimento-3.png` | Validação do CNPJ | Campo CNPJ em vermelho com a mensagem "Informe um CNPJ válido." logo abaixo, com o restante do formulário preenchido |
-| `img/dados-estabelecimento-4.png` | Formulário (base, nova captura) | Mesma região da base: lista de dias de segunda a sexta, Programa de fidelidade desligado e Descrição (opcional) antes do rodapé de ações |
-| `img/dados-estabelecimento-5.png` | Sucesso | Painel do gestor com o alerta verde "Dados do estabelecimento atualizados com sucesso." acima do cartão do estabelecimento |
-| `img/dados-estabelecimento-6.png` | CNPJ já cadastrado | CNPJ digitado em vermelho com a recusa da API "Este CNPJ já está cadastrado." (`409`) embaixo do campo |
-
 <details>
 <summary><b>7 prints da tela Dados do estabelecimento — capturados no aparelho (Expo Go)</b></summary>
 
