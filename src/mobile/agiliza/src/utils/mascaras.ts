@@ -48,3 +48,13 @@ export function mascararCnpj(valor: string): string {
     .replace(/\.([A-Z0-9]{3})([A-Z0-9])/, '.$1/$2')
     .replace(/([A-Z0-9]{4})([A-Z0-9]{1,2})$/, '$1-$2')
 }
+
+// Aceita o sinal negativo, dígitos e o separador decimal em ponto ou vírgula
+// (o teclado numérico de alguns aparelhos traz a vírgula no lugar do ponto).
+export function mascararCoordenada(valor: string): string {
+  const negativo = valor.trimStart().startsWith('-')
+  const corpo = valor.replace(/[^\d.,]/g, '').replace(/,/g, '.')
+  const [inteiro = '', ...partes] = corpo.split('.')
+  const sinal = negativo ? '-' : ''
+  return partes.length > 0 ? `${sinal}${inteiro}.${partes.join('')}` : `${sinal}${inteiro}`
+}

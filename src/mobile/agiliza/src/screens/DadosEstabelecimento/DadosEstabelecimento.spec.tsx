@@ -161,6 +161,27 @@ describe('DadosEstabelecimento', () => {
     expect(valorDoCampo('Telefone')).toBe('(31) 98888-1001')
   })
 
+  it('aceita a vírgula e o sinal negativo nas coordenadas e envia como número', async () => {
+    atualizarMock.mockResolvedValue(undefined)
+
+    await abrirCom()
+    await act(async () => {})
+
+    await fireEvent.changeText(screen.getByLabelText('Latitude'), '-19,920382')
+    await fireEvent.changeText(screen.getByLabelText('Longitude'), '-43,938004')
+
+    expect(valorDoCampo('Latitude')).toBe('-19.920382')
+    expect(valorDoCampo('Longitude')).toBe('-43.938004')
+
+    await salvar()
+
+    expect(atualizarMock).toHaveBeenCalledWith(
+      'est-1',
+      expect.objectContaining({ latitude: -19.920382, longitude: -43.938004 }),
+    )
+    expect(await screen.findByText(SUCESSO)).toBeOnTheScreen()
+  })
+
   it('não envia quando os campos obrigatórios estão vazios', async () => {
     await abrirCom({ ...DADOS, nome: '', razaoSocial: '', cnpj: '', email: '', endereco: '', telefone: '' })
     await salvar()

@@ -22,7 +22,7 @@ import {
 } from '@/services/estabelecimentoService'
 import type { FotoEscolhida } from '@/services/fotoAparelho'
 import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
-import { mascararCnpj, mascararTelefone, somenteAlfanumericos, somenteDigitos } from '@/utils/mascaras'
+import { mascararCnpj, mascararCoordenada, mascararTelefone, somenteAlfanumericos, somenteDigitos } from '@/utils/mascaras'
 import { validarCnpj, validarEmail, validarObrigatorio, validarTelefone } from '@/utils/validacao'
 
 const ERRO_CARGA = 'Não foi possível carregar os dados do estabelecimento. Tente novamente em instantes.'
@@ -237,6 +237,7 @@ export function DadosEstabelecimento() {
     let valor = texto
     if (campo === 'cnpj') valor = mascararCnpj(valor)
     if (campo === 'telefone') valor = mascararTelefone(valor)
+    if (campo === 'latitude' || campo === 'longitude') valor = mascararCoordenada(valor)
 
     setCampos((atuais) => (atuais ? { ...atuais, [campo]: valor } : atuais))
     if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
@@ -434,7 +435,7 @@ export function DadosEstabelecimento() {
               ref={latitudeRef}
               rotulo="Latitude"
               placeholder="-19.920382"
-              keyboardType="decimal-pad"
+              keyboardType="numbers-and-punctuation"
               {...TECLA_PROXIMO}
               onSubmitEditing={() => longitudeRef.current?.focus()}
               value={campos.latitude}
@@ -447,7 +448,7 @@ export function DadosEstabelecimento() {
               ref={longitudeRef}
               rotulo="Longitude"
               placeholder="-43.938004"
-              keyboardType="decimal-pad"
+              keyboardType="numbers-and-punctuation"
               {...TECLA_PROXIMO}
               onSubmitEditing={() => telefoneRef.current?.focus()}
               value={campos.longitude}

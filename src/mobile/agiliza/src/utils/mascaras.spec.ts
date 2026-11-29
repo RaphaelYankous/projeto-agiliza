@@ -1,5 +1,6 @@
 import {
   mascararCnpj,
+  mascararCoordenada,
   mascararCpf,
   mascararInteiro,
   mascararMoeda,
@@ -92,5 +93,27 @@ describe('mascararCnpj', () => {
   it('ignora caracteres além do 14º e aceita valor já mascarado', () => {
     expect(mascararCnpj('1234567800019555')).toBe('12.345.678/0001-95')
     expect(mascararCnpj('12.345.678/0001-95')).toBe('12.345.678/0001-95')
+  })
+})
+
+describe('mascararCoordenada', () => {
+  it('mantém o sinal negativo, os dígitos e o separador decimal', () => {
+    expect(mascararCoordenada('')).toBe('')
+    expect(mascararCoordenada('-')).toBe('-')
+    expect(mascararCoordenada('19')).toBe('19')
+    expect(mascararCoordenada('-19.920382')).toBe('-19.920382')
+  })
+
+  it('converte a vírgula do teclado em ponto', () => {
+    expect(mascararCoordenada('19,92')).toBe('19.92')
+    expect(mascararCoordenada('-19,920382')).toBe('-19.920382')
+    expect(mascararCoordenada('-43,93')).toBe('-43.93')
+  })
+
+  it('descarta letras e pontos extras', () => {
+    expect(mascararCoordenada('abc')).toBe('')
+    expect(mascararCoordenada('-abc')).toBe('-')
+    expect(mascararCoordenada('19.9.2')).toBe('19.92')
+    expect(mascararCoordenada('--19,92')).toBe('-19.92')
   })
 })
