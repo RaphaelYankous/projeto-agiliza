@@ -49,6 +49,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H38b** | `T4.3` | `ATV4.1` | Tela de fotos do estabelecimento (galeria do gestor) no app | João Pedro Lopes | `JoaoLopes994` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
 | **H38b** | `T4.3` | `ATV4.1` | Agenda da equipe do gestor no app | puckelvensilva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
 | **H38b** | `T4.3` | `ATV4.1` | Perfil do gestor no app | puckelvensilva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
+| **H38b** | `T4.3` | `ATV4.1` | Perfil do cliente e "Meus dados" no app (#249) | Raphael Yankous | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
 
 ---
 
