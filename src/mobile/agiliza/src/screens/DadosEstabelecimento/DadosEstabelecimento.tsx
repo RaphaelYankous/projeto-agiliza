@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { ActivityIndicator, StyleSheet, Text, View, type TextInputInstance } from 'react-native'
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoFoto } from '@/components/CampoFoto/CampoFoto'
@@ -15,6 +15,7 @@ import {
   EstabelecimentoError,
   atualizarEstabelecimento,
   buscarDadosDoEstabelecimento,
+  cadastrarEstabelecimento,
   enviarFotoEstabelecimento,
   urlFotoEstabelecimento,
   type DadosDoEstabelecimento,
@@ -152,7 +153,30 @@ function avisoDoSalvamento(fotoSalva: boolean): string {
   return fotoSalva ? `${sucesso}.` : `${sucesso}, mas a foto não foi salva.`
 }
 
+function avisoDoCadastro(fotoSalva: boolean): string {
+  const sucesso = 'Estabelecimento cadastrado com sucesso'
+  return fotoSalva ? `${sucesso}.` : `${sucesso}, mas a foto não foi salva.`
+}
+
+const CAMPOS_VAZIOS: Campos = {
+  nome: '',
+  razaoSocial: '',
+  cnpj: '',
+  email: '',
+  endereco: '',
+  latitude: '',
+  longitude: '',
+  telefone: '',
+  horarioAbertura: '',
+  horarioFechamento: '',
+  diasFuncionamento: [],
+  fidelidade: false,
+  descricao: '',
+}
+
 export function DadosEstabelecimento() {
+  const { modo } = useLocalSearchParams<{ modo?: string }>()
+  const cadastro = modo === 'cadastro'
   const rolagemRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
   const razaoSocialRef = useRef<TextInputInstance>(null)
   const cnpjRef = useRef<TextInputInstance>(null)
@@ -164,18 +188,19 @@ export function DadosEstabelecimento() {
   const descricaoRef = useRef<TextInputInstance>(null)
   const { bottom } = useSafeAreaInsets()
   const { registrar, rolarAte } = useRolagemAteErro<CampoComErro>(rolagemRef)
-  const [carregando, setCarregando] = useState(true)
+  const [carregando, setCarregando] = useState(!cadastro)
   const [erroCarga, setErroCarga] = useState(false)
   const [tentativas, setTentativas] = useState(0)
   const [semEstabelecimento, setSemEstabelecimento] = useState(false)
   const [dados, setDados] = useState<DadosDoEstabelecimento | null>(null)
-  const [campos, setCampos] = useState<Campos | null>(null)
+  const [campos, setCampos] = useState<Campos | null>(cadastro ? CAMPOS_VAZIOS : null)
   const [foto, setFoto] = useState<FotoEscolhida>()
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
   const [enviando, setEnviando] = useState(false)
 
   useEffect(() => {
+    if (cadastro) return
     let ativo = true
 
     buscarDadosDoEstabelecimento()
@@ -200,7 +225,7 @@ export function DadosEstabelecimento() {
     return () => {
       ativo = false
     }
-  }, [tentativas])
+  }, [tentativas, cadastro])
 
   function tentarNovamente() {
     setErroCarga(false)
@@ -233,7 +258,7 @@ export function DadosEstabelecimento() {
   }
 
   async function salvar() {
-    if (enviando || !dados || !campos) return
+    if (enviando || !campos || (!cadastro && !dados)) return
     setErroServidor(undefined)
 
     const novosErros = validar(campos)
@@ -245,14 +270,22 @@ export function DadosEstabelecimento() {
 
     setEnviando(true)
     try {
-      await atualizarEstabelecimento(dados.id, paraEnvio(campos))
-      const fotoSalva = foto
-        ? await enviarFotoEstabelecimento(dados.id, foto).then(
+      let id = dados?.id
+      if (cadastro) {
+        id = (await cadastrarEstabelecimento(paraEnvio(campos))).id
+      } else if (dados) {
+        await atualizarEstabelecimento(dados.id, paraEnvio(campos))
+      }
+
+      const fotoSalva = foto && id
+        ? await enviarFotoEstabelecimento(id, foto).then(
             () => true,
             () => false,
           )
         : true
-      router.dismissTo({ pathname: '/gestor/painel', params: { aviso: avisoDoSalvamento(fotoSalva) } })
+
+      const aviso = cadastro ? avisoDoCadastro(fotoSalva) : avisoDoSalvamento(fotoSalva)
+      router.dismissTo({ pathname: '/gestor/painel', params: { aviso } })
     } catch (erro) {
       if (erro instanceof EstabelecimentoError && erro.campo) {
         const erroDoCampo = { [erro.campo]: erro.message }
@@ -287,7 +320,7 @@ export function DadosEstabelecimento() {
     )
   }
 
-  if (erroCarga || !dados || !campos) {
+  if (erroCarga || !campos) {
     return (
       <View style={styles.centro}>
         <Alerta variante="erro">{ERRO_CARGA}</Alerta>
@@ -310,10 +343,10 @@ export function DadosEstabelecimento() {
 
         <View onLayout={registrar('foto')}>
           <CampoFoto
-            rotulo={foto || dados.fotoAtualizadaEm ? 'Trocar foto principal' : 'Escolher foto principal'}
+            rotulo={foto || dados?.fotoAtualizadaEm ? 'Trocar foto principal' : 'Escolher foto principal'}
             legenda="Foto principal (opcional)"
             foto={foto}
-            fotoAtual={urlFotoEstabelecimento(dados.id, dados.fotoAtualizadaEm)}
+            fotoAtual={dados ? urlFotoEstabelecimento(dados.id, dados.fotoAtualizadaEm) : null}
             erro={erros.foto}
             aoEscolher={aoEscolherFoto}
             aoRemover={aoRemoverFoto}
@@ -501,8 +534,13 @@ export function DadosEstabelecimento() {
         <Botao variante="contorno" larguraTotal desabilitado={enviando} onPress={() => router.back()}>
           Cancelar
         </Botao>
-        <Botao larguraTotal carregando={enviando} textoCarregando="Salvando…" onPress={() => void salvar()}>
-          Salvar alterações
+        <Botao
+          larguraTotal
+          carregando={enviando}
+          textoCarregando={cadastro ? 'Cadastrando…' : 'Salvando…'}
+          onPress={() => void salvar()}
+        >
+          {cadastro ? 'Cadastrar estabelecimento' : 'Salvar alterações'}
         </Botao>
       </KeyboardStickyView>
     </View>

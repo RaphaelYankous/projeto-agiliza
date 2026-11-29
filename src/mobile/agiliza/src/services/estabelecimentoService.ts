@@ -171,6 +171,17 @@ export async function atualizarEstabelecimento(
   }
 }
 
+export async function cadastrarEstabelecimento(
+  dados: DadosParaSalvarEstabelecimento,
+): Promise<{ id: string }> {
+  try {
+    const { data } = await api.post<{ id: string }>('/estabelecimentos', dados)
+    return data
+  } catch (erro) {
+    throw erroDeEstabelecimento(erro, 'cadastrar')
+  }
+}
+
 export async function enviarFotoEstabelecimento(id: string, foto: FotoEscolhida): Promise<void> {
   const formulario = new FormData()
   formulario.append('foto', await fotoParaEnvio(foto))
@@ -190,7 +201,10 @@ function mensagemDeServidor(erro: unknown): string {
   return typeof mensagem === 'string' ? mensagem : ''
 }
 
-export function erroDeEstabelecimento(erro: unknown, acao: 'carregar' | 'salvar'): EstabelecimentoError {
+export function erroDeEstabelecimento(
+  erro: unknown,
+  acao: 'carregar' | 'salvar' | 'cadastrar',
+): EstabelecimentoError {
   if (!isAxiosError(erro) || !erro.response) {
     return new EstabelecimentoError(
       `Não foi possível ${acao} o estabelecimento. Verifique sua conexão e tente novamente.`,

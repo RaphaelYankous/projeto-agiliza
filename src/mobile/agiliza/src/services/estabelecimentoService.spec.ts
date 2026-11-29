@@ -4,6 +4,7 @@ import {
   atualizarEstabelecimento,
   buscarDadosDoEstabelecimento,
   buscarMeuEstabelecimento,
+  cadastrarEstabelecimento,
   enviarFotoEstabelecimento,
   listarServicos,
   listarServicosPublicos,
@@ -216,6 +217,58 @@ describe('estabelecimentoService', () => {
 
       await expect(atualizarEstabelecimento('est-1', DADOS)).rejects.toThrow(
         'Não foi possível salvar o estabelecimento agora. Tente novamente em instantes.',
+      )
+    })
+  })
+
+  describe('cadastrarEstabelecimento', () => {
+    const NOVO = {
+      nome: 'Barbearia Nova',
+      razaoSocial: 'Barbearia Nova LTDA',
+      cnpj: '11222333000181',
+      email: 'nova@barbearia.com',
+      endereco: 'Rua B, 20',
+      latitude: -19.9,
+      longitude: -43.9,
+      telefone: '31988880000',
+      horarioAbertura: '08:00:00',
+      horarioFechamento: '20:00:00',
+      diasFuncionamento: ['segunda'],
+      fidelidade: false,
+      descricao: 'Nova barbearia',
+    }
+
+    it('envia os dados por POST para a rota de estabelecimentos', async () => {
+      const adapter = usarAdapter(respondendo(201, { id: 'est-9' }))
+
+      await expect(cadastrarEstabelecimento(NOVO)).resolves.toEqual({ id: 'est-9' })
+      expect(adapter.mock.calls[0][0].url).toBe('/estabelecimentos')
+      expect(adapter.mock.calls[0][0].method).toBe('post')
+      expect(JSON.parse(adapter.mock.calls[0][0].data as string)).toEqual(NOVO)
+    })
+
+    it('marca o CNPJ como campo quando o 409 fala de CNPJ', async () => {
+      usarAdapter(respondendo(409, { message: 'CNPJ já cadastrado.' }))
+
+      await expect(cadastrarEstabelecimento(NOVO)).rejects.toMatchObject({
+        message: 'CNPJ já cadastrado.',
+        campo: 'cnpj',
+      })
+    })
+
+    it('repassa a mensagem da API nos dados recusados', async () => {
+      usarAdapter(respondendo(400, { message: 'O fechamento deve ser depois da abertura.' }))
+
+      await expect(cadastrarEstabelecimento(NOVO)).rejects.toThrow(
+        'O fechamento deve ser depois da abertura.',
+      )
+    })
+
+    it('avisa de conexão quando a API não responde', async () => {
+      usarAdapter(respondendo(500))
+
+      await expect(cadastrarEstabelecimento(NOVO)).rejects.toThrow(
+        'Não foi possível cadastrar o estabelecimento agora. Tente novamente em instantes.',
       )
     })
   })

@@ -18,7 +18,6 @@ import { horaCurta, statusFuncionamento, type StatusFuncionamento } from '@/util
 import { mascararTelefone } from '@/utils/mascaras'
 
 const ERRO_CARGA = 'Não foi possível carregar o painel.'
-const EM_BREVE = 'Em breve'
 
 type DadosPainel = {
   servicos: number | null
@@ -174,7 +173,10 @@ export function PainelGestor() {
           titulo="Nenhum estabelecimento vinculado"
           descricao="Você ainda não cadastrou um estabelecimento. Cadastre o seu para começar a receber agendamentos."
         />
-        <Botao larguraTotal desabilitado etiqueta={EM_BREVE}>
+        <Botao
+          larguraTotal
+          onPress={() => router.push({ pathname: '/gestor/dados', params: { modo: 'cadastro' } })}
+        >
           Cadastrar estabelecimento
         </Botao>
       </View>

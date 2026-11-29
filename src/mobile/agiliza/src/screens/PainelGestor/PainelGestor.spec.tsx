@@ -1,4 +1,5 @@
-import { act, fireEvent, renderRouter, screen, testRouter, within } from 'expo-router/testing-library'
+import { act, fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library'
+import { useLocalSearchParams } from 'expo-router'
 import { Text } from 'react-native'
 import LayoutAbasGestor from '@/app/(logado)/gestor/(tabs)/_layout'
 import { LayoutStacks } from '@/navigation/LayoutStacks'
@@ -66,6 +67,11 @@ function Aba() {
   return <Text>Outra aba</Text>
 }
 
+function TelaDados() {
+  const { modo } = useLocalSearchParams<{ modo?: string }>()
+  return <Text>Dados: {modo ?? 'edicao'}</Text>
+}
+
 async function abrir() {
   const rotas = await renderRouter(
     {
@@ -77,7 +83,7 @@ async function abrir() {
       'gestor/(tabs)/fidelidade': Aba,
       'gestor/(tabs)/perfil': Aba,
       'gestor/fotos': () => <Text>Galeria do estabelecimento</Text>,
-      'gestor/dados': () => <Text>Formulário de dados do estabelecimento</Text>,
+      'gestor/dados': TelaDados,
       'gestor/profissionais/index': () => <Text>Lista de profissionais</Text>,
     },
     { initialUrl: '/gestor/painel' },
@@ -213,7 +219,7 @@ describe('PainelGestor', () => {
 
       await fireEvent.press(botaoGestao(/^Dados do estabelecimento/))
 
-      expect(await screen.findByText('Formulário de dados do estabelecimento')).toBeOnTheScreen()
+      expect(await screen.findByText('Dados: edicao')).toBeOnTheScreen()
       expect(rotas.getPathname()).toBe('/gestor/dados')
     })
 
@@ -266,14 +272,18 @@ describe('PainelGestor', () => {
       expect(screen.getByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
     })
 
-    it('mostra o botão de cadastrar estabelecimento desabilitado, com "Em breve"', async () => {
+    it('abre o cadastro pelo botão do estado vazio, no modo cadastro', async () => {
       responder({ estabelecimento: null })
 
-      await abrir()
+      const rotas = await abrir()
 
-      const botao = await screen.findByRole('button', { name: 'Cadastrar estabelecimento, Em breve' })
-      expect(botao).toBeDisabled()
-      expect(within(botao).getByText('Em breve')).toBeOnTheScreen()
+      const botao = await screen.findByRole('button', { name: 'Cadastrar estabelecimento' })
+      expect(botao).toBeEnabled()
+
+      await fireEvent.press(botao)
+
+      expect(await screen.findByText('Dados: cadastro')).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/dados')
     })
 
     it('esconde a seção Gestão do gestor sem estabelecimento', async () => {

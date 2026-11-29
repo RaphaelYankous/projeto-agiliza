@@ -6,6 +6,7 @@ import {
   EstabelecimentoError,
   atualizarEstabelecimento,
   buscarDadosDoEstabelecimento,
+  cadastrarEstabelecimento,
   enviarFotoEstabelecimento,
   type DadosDoEstabelecimento,
 } from '@/services/estabelecimentoService'
@@ -14,6 +15,7 @@ import { DadosEstabelecimento } from './DadosEstabelecimento'
 
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
 jest.mock('@/components/PainelInferior/PainelInferior', () => jest.requireActual('@/testes/PainelInferiorFalso'))
+jest.mock('@/components/CampoHora/CampoHora', () => jest.requireActual('@/testes/CampoHoraFalso'))
 jest.mock('@/services/fotoAparelho', () => ({ escolherFoto: jest.fn() }))
 
 jest.mock('@/services/estabelecimentoService', () => {
@@ -22,12 +24,14 @@ jest.mock('@/services/estabelecimentoService', () => {
     ...real,
     buscarDadosDoEstabelecimento: jest.fn(),
     atualizarEstabelecimento: jest.fn(),
+    cadastrarEstabelecimento: jest.fn(),
     enviarFotoEstabelecimento: jest.fn(),
   }
 })
 
 const buscarMock = jest.mocked(buscarDadosDoEstabelecimento)
 const atualizarMock = jest.mocked(atualizarEstabelecimento)
+const cadastrarMock = jest.mocked(cadastrarEstabelecimento)
 const enviarFotoMock = jest.mocked(enviarFotoEstabelecimento)
 const escolherFotoMock = jest.mocked(escolherFoto)
 
@@ -35,6 +39,7 @@ const ERRO_CARGA = 'Não foi possível carregar os dados do estabelecimento. Ten
 const SEM_ESTABELECIMENTO = 'Você ainda não possui um estabelecimento cadastrado.'
 const SUCESSO = 'Dados do estabelecimento atualizados com sucesso.'
 const SUCESSO_SEM_FOTO = 'Dados do estabelecimento atualizados com sucesso, mas a foto não foi salva.'
+const SUCESSO_CADASTRO = 'Estabelecimento cadastrado com sucesso.'
 
 const DADOS: DadosDoEstabelecimento = {
   id: 'est-1',
@@ -61,7 +66,7 @@ function Painel() {
   return <Text>{aviso ?? 'Painel do gestor'}</Text>
 }
 
-async function abrir() {
+async function abrir(initialUrl = '/gestor/dados') {
   return renderRouter(
     {
       'gestor/_layout': LayoutStacks,
@@ -69,8 +74,14 @@ async function abrir() {
       'gestor/painel': Painel,
       'gestor/dados': DadosEstabelecimento,
     },
-    { initialUrl: '/gestor/dados' },
+    { initialUrl },
   )
+}
+
+async function abrirCadastro() {
+  const rotas = await abrir('/gestor/dados?modo=cadastro')
+  await act(async () => {})
+  return rotas
 }
 
 async function abrirCom(dados: DadosDoEstabelecimento | null = DADOS) {
@@ -240,5 +251,82 @@ describe('DadosEstabelecimento', () => {
 
     expect(enviarFotoMock).toHaveBeenCalledWith('est-1', { uri: 'file:///nova.jpg' })
     expect(await screen.findByText(SUCESSO_SEM_FOTO)).toBeOnTheScreen()
+  })
+
+  describe('modo cadastro', () => {
+    const NOVOS_CAMPOS: Record<string, string> = {
+      'Nome fantasia': 'Barbearia Nova',
+      'Razão social': 'Barbearia Nova LTDA',
+      CNPJ: '11222333000181',
+      'E-mail': 'nova@barbearia.com',
+      Endereço: 'Rua B, 20',
+      Latitude: '-19.9',
+      Longitude: '-43.9',
+      Telefone: '31988880000',
+      'Horário de abertura': '09:00',
+      'Horário de fechamento': '18:00',
+    }
+
+    async function preencherTudo() {
+      for (const [rotulo, valor] of Object.entries(NOVOS_CAMPOS)) {
+        await fireEvent.changeText(screen.getByLabelText(rotulo), valor)
+      }
+    }
+
+    it('abre o formulário vazio sem buscar o estabelecimento', async () => {
+      await abrirCadastro()
+
+      expect(buscarMock).not.toHaveBeenCalled()
+      expect(valorDoCampo('Nome fantasia')).toBe('')
+      expect(valorDoCampo('Razão social')).toBe('')
+      expect(screen.getByRole('button', { name: 'Cadastrar estabelecimento' })).toBeOnTheScreen()
+      expect(screen.queryByText(SEM_ESTABELECIMENTO)).toBeNull()
+    })
+
+    it('não envia com o formulário vazio', async () => {
+      await abrirCadastro()
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Cadastrar estabelecimento' }))
+
+      expect(cadastrarMock).not.toHaveBeenCalled()
+      expect(await screen.findAllByText('Campo obrigatório.')).not.toHaveLength(0)
+    })
+
+    it('envia os dados convertidos e volta para o painel com o aviso de cadastro', async () => {
+      cadastrarMock.mockResolvedValue({ id: 'est-9' })
+
+      const rotas = await abrirCadastro()
+      await preencherTudo()
+      await fireEvent.press(screen.getByRole('button', { name: 'Cadastrar estabelecimento' }))
+
+      expect(cadastrarMock).toHaveBeenCalledWith({
+        nome: 'Barbearia Nova',
+        razaoSocial: 'Barbearia Nova LTDA',
+        cnpj: '11222333000181',
+        email: 'nova@barbearia.com',
+        endereco: 'Rua B, 20',
+        latitude: -19.9,
+        longitude: -43.9,
+        telefone: '31988880000',
+        horarioAbertura: '09:00',
+        horarioFechamento: '18:00',
+        diasFuncionamento: [],
+        fidelidade: false,
+        descricao: '',
+      })
+      expect(await screen.findByText(SUCESSO_CADASTRO)).toBeOnTheScreen()
+      expect(rotas.getPathname()).toBe('/gestor/painel')
+    })
+
+    it('marca o CNPJ como campo quando a API recusa', async () => {
+      cadastrarMock.mockRejectedValue(new EstabelecimentoError('CNPJ já cadastrado.', 'cnpj'))
+
+      await abrirCadastro()
+      await preencherTudo()
+      await fireEvent.press(screen.getByRole('button', { name: 'Cadastrar estabelecimento' }))
+
+      expect(await screen.findByText('CNPJ já cadastrado.')).toBeOnTheScreen()
+      expect(screen.queryByText(SUCESSO_CADASTRO)).toBeNull()
+    })
   })
 })
