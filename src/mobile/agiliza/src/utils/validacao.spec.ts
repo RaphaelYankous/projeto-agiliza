@@ -54,10 +54,22 @@ describe('cnpjValido e validarCnpj', () => {
     expect(cnpjValido('12.345.678/0001-95')).toBe(true)
   })
 
+  it('aceita CNPJ alfanumérico, como o back-end e o web aceitam', () => {
+    expect(cnpjValido('12ABC34501DE35')).toBe(true)
+    expect(cnpjValido('12abc34501de35')).toBe(true)
+    expect(cnpjValido('12.abc34501de-35')).toBe(true)
+  })
+
   it('recusa dígito verificador errado, tamanho errado e dígitos repetidos', () => {
     expect(cnpjValido('11.222.333/0001-82')).toBe(false)
     expect(cnpjValido('112223330001')).toBe(false)
     expect(cnpjValido('111.111.111/111-11')).toBe(false)
+  })
+
+  it('recusa CNPJ alfanumérico com verificador errado ou incompleto', () => {
+    expect(cnpjValido('12ABC34501DE36')).toBe(false)
+    expect(cnpjValido('12ABC34501DE3')).toBe(false)
+    expect(cnpjValido('12ABC34501DE355')).toBe(false)
   })
 
   it('mostra a mensagem certa para vazio e inválido', () => {
@@ -65,6 +77,7 @@ describe('cnpjValido e validarCnpj', () => {
     expect(validarCnpj('123')).toBe('Informe um CNPJ válido.')
     expect(validarCnpj('11.222.333/0001-82')).toBe('Informe um CNPJ válido.')
     expect(validarCnpj('11.222.333/0001-81')).toBeUndefined()
+    expect(validarCnpj('12ABC34501DE35')).toBeUndefined()
   })
 })
 
