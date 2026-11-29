@@ -56,6 +56,7 @@ const renderizar = () =>
         }
       />
       <Route path="/login" element={<PaginaAtual nome="Login" />} />
+      <Route path="/fale-conosco" element={<PaginaAtual nome="Fale Conosco" />} />
     </>,
     { rota: '/perfil', token: criarToken({ perfil: 'profissional', email: 'carla@email.com' }) },
   )
@@ -185,6 +186,16 @@ describe('Perfil do profissional', () => {
     renderizar()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Sua conta ainda não está vinculada a um profissional e estabelecimento.')
+  })
+
+  it('abre o Fale Conosco pela opção Ajuda', async () => {
+    responder()
+    renderizar()
+    await screen.findByRole('heading', { name: 'Carla Mendes' })
+
+    await userEvent.click(screen.getByRole('link', { name: /Ajuda/ }))
+
+    expect(screen.getByText('Fale Conosco em /fale-conosco como profissional')).toBeInTheDocument()
   })
 
   it('sai da conta e vai para o login', async () => {

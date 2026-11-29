@@ -101,13 +101,20 @@ export function PerfilGestor() {
 
       <View style={styles.menu}>
         <Text style={styles.menuTitulo}>Configurações da conta</Text>
-        <ItemAtalho icone="pessoa" rotulo="Meus dados" onPress={() => router.push('/gestor/meus-dados')} />
-        <ItemAtalho icone="informacao" rotulo="Ajuda" />
+        <ItemAtalho
+          icone="pessoa"
+          rotulo="Meus dados"
+          descricao="Nome, e-mail, CPF e telefone"
+          onPress={() => router.push('/gestor/meus-dados')}
+        />
+        <ItemAtalho
+          icone="ajuda"
+          rotulo="Ajuda"
+          descricao="Fale com o suporte por e-mail ou WhatsApp"
+          onPress={() => router.push('/gestor/fale-conosco')}
+        />
+        <ItemAtalho icone="sair" rotulo="Sair" descricao="Encerrar sessão" onPress={sair} />
       </View>
-
-      <Botao variante="secundario" larguraTotal onPress={sair}>
-        Sair
-      </Botao>
     </ScrollView>
   )
 }

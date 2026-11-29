@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarX,
+  CircleHelp,
   Check,
   Clock,
   Eye,
@@ -14,7 +15,9 @@ import {
   Info,
   LayoutDashboard,
   LogOut,
+  Mail,
   MapPin,
+  MessageCircle,
   Pencil,
   Phone,
   Plus,
@@ -60,6 +63,9 @@ const ICONES = {
   imagem: Image,
   telefone: Phone,
   camera: Camera,
+  ajuda: CircleHelp,
+  email: Mail,
+  whatsapp: MessageCircle,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES

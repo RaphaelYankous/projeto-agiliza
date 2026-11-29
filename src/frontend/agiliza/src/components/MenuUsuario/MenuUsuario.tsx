@@ -3,16 +3,11 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
-import type { Perfil } from '../../services/sessao'
+import { CAMINHO_PERFIL } from '../../routes/caminhoPerfil'
 import { Icone } from '../Icone'
 import styles from './MenuUsuario.module.css'
 
 // Perfis sem tela de perfil ficam com o item "Perfil" desabilitado.
-const CAMINHO_PERFIL: Partial<Record<Perfil, string>> = {
-  profissional: '/perfil',
-  cliente: '/cliente/perfil',
-  gestor: '/gestor/perfil',
-}
 
 export function MenuUsuario() {
   const { usuario, sair } = useAuth()

@@ -300,9 +300,9 @@ export function HomeCliente() {
         </section>
       </div>
 
-      <button type="button" className={styles.ajuda} aria-label="Ajuda" aria-disabled="true">
+      <Link to="/fale-conosco" className={styles.ajuda} aria-label="Ajuda">
         ?
-      </button>
+      </Link>
     </section>
   )
 }
