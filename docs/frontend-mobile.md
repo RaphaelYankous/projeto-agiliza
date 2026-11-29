@@ -140,20 +140,6 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 
 *Screenshots funcionais da aba Serviços do gestor, capturados no aparelho (Expo Go):*
 
-| Arquivo | Tela | O que a imagem mostra |
-| :--- | :--- | :--- |
-| `img/servicos-gestor-1.png` | Lista | Aba Serviços ativa na barra, botão **Cadastrar novo serviço** e dois cards (Combo Natal, R$ 55,00 • 45 minutos, e Degrade + Barba, R$ 25,00 • 30 minutos) com **Editar** e **Excluir** |
-| `img/servicos-gestor-2.png` | Lista vazia | `EstadoVazio` com o ícone de tesoura, "Nenhum serviço cadastrado" e "Cadastre o primeiro serviço do seu estabelecimento." |
-| `img/servicos-gestor-3.png` | Novo serviço | Painel inferior com Nome, Preço (R$), Duração, Descrição e Pontos de fidelidade preenchidos e os botões **Cancelar** / **Cadastrar serviço** |
-| `img/servicos-gestor-4.png` | Validação | Formulário vazio submetido: bordas vermelhas e "Campo obrigatório." embaixo de Nome, Preço, Duração e Descrição |
-| `img/servicos-gestor-5.png` | Editar serviço | Mesmo painel com os dados do Combo Natal preenchidos e o botão **Salvar alterações** |
-| `img/servicos-gestor-6.png` | Confirmação de exclusão | `PainelConfirmacao` "Excluir serviço" com o nome em negrito e os botões **Cancelar** / **Excluir** em linha |
-| `img/servicos-gestor-7.png` | Exclusão com prêmio | Mesmo painel com o aviso "Este serviço possui **1 prêmio de fidelidade vinculado**, que também será excluído junto com o serviço." |
-| `img/servicos-gestor-8.png` | Sucesso ao editar | Alerta verde na lista: "Serviço Combo Natal atualizado com sucesso." |
-| `img/servicos-gestor-8-cadastro.png` | Sucesso ao cadastrar | Alerta verde na lista: "Serviço Régua cadastrado com sucesso." |
-| `img/servicos-gestor-8-exclusao.png` | Sucesso ao excluir | Alerta verde na lista: "Serviço Combo Natal excluído com sucesso." |
-| `img/servicos-gestor-9.png` | Exclusão recusada | Alerta vermelho na lista com a mensagem da API (`409`): "Não é possível excluir o serviço porque existem agendamentos vinculados a ele." |
-
 <details>
 <summary><b>11 prints da aba Serviços — capturados no aparelho (Expo Go)</b></summary>
 
