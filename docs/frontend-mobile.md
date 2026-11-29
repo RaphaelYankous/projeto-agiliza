@@ -163,12 +163,15 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 
 </details>
 
-*Print do estado vazio do Painel do gestor, com o botão de cadastro ativo:*
+*Prints da criação de estabelecimento, na visão do gestor:*
 
 <details>
-<summary><b>Estado vazio do Painel com "Cadastrar estabelecimento" ativo</b></summary>
+<summary><b>Criar estabelecimento — Painel com o botão ativo e as etapas do formulário (4 prints)</b></summary>
 
 <img width="220" height="489" alt="Painel do gestor - Nenhum estabelecimento vinculado com o botão Cadastrar estabelecimento ativo, sem a etiqueta Em breve" src="img/painel-cadastrar-estabelecimento.png">
+<img width="220" height="489" alt="Criar estabelecimento - topo do formulário com foto principal, Nome fantasia, Razão social, CNPJ e E-mail" src="img/criar-estabelecimento-1.png">
+<img width="220" height="489" alt="Criar estabelecimento - meio do formulário com E-mail, Endereço, Latitude e Longitude, Telefone e horários de abertura e fechamento" src="img/criar-estabelecimento-2.png">
+<img width="220" height="489" alt="Criar estabelecimento - base do formulário com dias de funcionamento, programa de fidelidade e descrição opcional" src="img/criar-estabelecimento-3.png">
 
 </details>
 
