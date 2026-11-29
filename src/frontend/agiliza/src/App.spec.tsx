@@ -111,6 +111,19 @@ describe('Aplicação: rotas e layout', () => {
     await screen.findByText('Nenhum estabelecimento cadastrado ainda.')
   })
 
+  it.each(['cliente', 'gestor', 'profissional'])('abre o Fale Conosco para o %s', (perfil) => {
+    abrir('/fale-conosco', perfil)
+
+    expect(window.location.pathname).toBe('/fale-conosco')
+    expect(screen.getByRole('heading', { level: 1, name: 'Fale Conosco' })).toBeInTheDocument()
+  })
+
+  it('manda quem não está logado para o login ao abrir o Fale Conosco', () => {
+    abrir('/fale-conosco')
+
+    expect(window.location.pathname).toBe('/login')
+  })
+
   it('impede quem não é profissional de abrir a agenda do profissional', async () => {
     abrir('/agenda', 'gestor')
 

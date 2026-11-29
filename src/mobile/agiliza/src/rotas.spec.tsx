@@ -17,6 +17,7 @@ import {
   consultarFoto,
   consultarPerfil as consultarPerfilCliente,
 } from '@/services/perfilClienteService'
+import { consultarFotoPerfil, consultarPerfilGestor } from '@/services/perfilGestorService'
 import { buscarMeuFuncionamento, consultarAvaliacoes, consultarPerfil } from '@/services/perfilProfissionalService'
 import { listarPremios } from '@/services/premiosService'
 import { buscarProfissional, listarProfissionais } from '@/services/profissionaisService'
@@ -90,6 +91,11 @@ jest.mock('@/services/perfilClienteService', () => {
   return { ...real, consultarPerfil: jest.fn(), consultarFoto: jest.fn(), buscarMeusDados: jest.fn() }
 })
 
+jest.mock('@/services/perfilGestorService', () => ({
+  consultarPerfilGestor: jest.fn(),
+  consultarFotoPerfil: jest.fn(),
+}))
+
 jest.mock('@/services/perfilProfissionalService', () => ({
   buscarMeuFuncionamento: jest.fn(),
   consultarPerfil: jest.fn(),
@@ -119,6 +125,14 @@ const ABA_INICIAL: Record<string, string> = {
 }
 const PERFIL_CLIENTE = { id: 'cli-1', nome: 'Ana', sobrenome: 'Souza', email: 'ana@exemplo.com' }
 const DADOS_CLIENTE = { ...PERFIL_CLIENTE, cpf: '52998224725', telefone: '31988881001' }
+const PERFIL_GESTOR = {
+  id: 'ges-1',
+  nome: 'Bruno',
+  sobrenome: 'Lima',
+  email: 'bruno@exemplo.com',
+  cpf: '52998224725',
+  telefone: '31988881002',
+}
 const AVISO_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
 const AVISO_CONTA_CRIADA = 'Conta criada com sucesso! Entre com seu e-mail e senha.'
 
@@ -199,6 +213,8 @@ describe('rotas', () => {
     jest.mocked(consultarPerfilCliente).mockClear().mockResolvedValue(PERFIL_CLIENTE)
     jest.mocked(consultarFoto).mockClear().mockResolvedValue(null)
     jest.mocked(buscarMeusDados).mockClear().mockResolvedValue(DADOS_CLIENTE)
+    jest.mocked(consultarPerfilGestor).mockResolvedValue(PERFIL_GESTOR)
+    jest.mocked(consultarFotoPerfil).mockResolvedValue(null)
     jest.mocked(listarMeusAgendamentos).mockClear().mockResolvedValue([])
     jest.mocked(consultarMinhaAgenda).mockReset().mockResolvedValue({
       data: '2026-11-24',
@@ -321,6 +337,47 @@ describe('rotas', () => {
     expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
     expect(screen.queryByLabelText('CPF')).not.toBeOnTheScreen()
     expect(buscarMeusDados).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['cliente', 'Ana Souza'],
+    ['profissional', 'Carla Mendes'],
+    ['gestor', 'Bruno Lima'],
+  ])('abre o Fale Conosco em pilha pelo Perfil do %s e volta ao Perfil', async (perfil, textoDoPerfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+    const rotas = await renderRouter('./src/app', { initialUrl: `/${perfil}/perfil` })
+    await screen.findByText(textoDoPerfil)
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ajuda' }))
+
+    expect(await screen.findByText('agiliza.puc@gmail.com')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe(`/${perfil}/fale-conosco`)
+    expect(screen.queryByLabelText(/^Perfil, tab, /)).not.toBeOnTheScreen()
+
+    await act(async () => testRouter.back())
+
+    expect(rotas.getPathname()).toBe(`/${perfil}/perfil`)
+    expect(await screen.findByText(textoDoPerfil)).toBeOnTheScreen()
+  })
+
+  it('não abre o Fale Conosco sem login', async () => {
+    const rotas = await abrirApp('/cliente/fale-conosco')
+
+    expect(rotas.getPathname()).toBe('/')
+    expect(screen.queryByText('agiliza.puc@gmail.com')).not.toBeOnTheScreen()
+  })
+
+  it.each([
+    ['gestor', 'cliente'],
+    ['profissional', 'gestor'],
+    ['cliente', 'profissional'],
+  ])('não abre o Fale Conosco do %s para o %s, nem por link direto', async (dono, perfil) => {
+    tokenGuardado = tokenDoPerfil(perfil)
+
+    const rotas = await abrirApp(`/${dono}/fale-conosco`)
+
+    expect(rotas.getPathname()).toBe(ABA_INICIAL[perfil])
+    expect(screen.queryByText('agiliza.puc@gmail.com')).not.toBeOnTheScreen()
   })
 
   it('sai sem confirmação e não deixa a tela inicial no histórico', async () => {

@@ -19,7 +19,7 @@ Para manter a organização e a qualidade do projeto, garanta que:
 src/
 ├── assets/          # Arquivos estáticos
 ├── components/      # Componentes globais e reutilizáveis
-├── pages/           # Páginas da aplicação
+├── pages/           # Páginas da aplicação (inclui FaleConosco/)
 ├── styles/          # Estilos globais global.css e colors.js
 ├── App.tsx          # Componente raiz
 └── main.tsx         # Ponto de entrada da aplicação

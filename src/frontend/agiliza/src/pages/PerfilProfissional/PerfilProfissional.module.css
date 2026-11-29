@@ -23,8 +23,9 @@
 .conta h2 { font-size: 16px; margin-bottom: 12px; }
 .opcoes { display: flex; flex-direction: column; gap: 9px; }
 .opcao { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); text-align: left; font: inherit; }
-button.opcao { cursor: pointer; }
-button.opcao:hover { border-color: var(--color-coral); }
+button.opcao, a.opcao { cursor: pointer; }
+a.opcao { text-decoration: none; }
+button.opcao:hover, a.opcao:hover { border-color: var(--color-coral); }
 .opcao span:first-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .opcao strong { font-size: 14px; }
 .opcao small { font-size: 12px; color: var(--color-text-muted); }
@@ -46,5 +47,5 @@ button.opcao:hover { border-color: var(--color-coral); }
 .acoes button { padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); cursor: pointer; }
 .acoes .salvar { background: var(--color-coral); border-color: var(--color-coral); color: var(--color-surface); }
 .acoes .remover { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-surface); }
-.perfil button:focus-visible { outline: 2px solid var(--color-coral); outline-offset: 2px; }
+.perfil button:focus-visible, .perfil a:focus-visible { outline: 2px solid var(--color-coral); outline-offset: 2px; }
 @media (max-width: 600px) { .resumo { padding: 16px; gap: 12px; } .fotoContainer { flex-basis: 94px; } .avatar, .foto { flex-basis: 54px; width: 54px; height: 54px; } .conta { padding: 22px 0; } }

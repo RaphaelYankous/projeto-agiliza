@@ -1,8 +1,14 @@
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen } from '@testing-library/react-native'
+import { router } from 'expo-router'
 import { AuthContext } from '@/contexts/AuthContext'
 import { buscarMeuEstabelecimento } from '@/services/estabelecimentoService'
 import { consultarFotoPerfil, consultarPerfilGestor } from '@/services/perfilGestorService'
 import { PerfilGestor } from './PerfilGestor'
+
+jest.mock('expo-router', () => {
+  const real = jest.requireActual('expo-router')
+  return { ...real, router: { ...real.router, push: jest.fn() } }
+})
 
 jest.mock('@/services/estabelecimentoService', () => ({
   buscarMeuEstabelecimento: jest.fn(),
@@ -13,6 +19,8 @@ jest.mock('@/services/perfilGestorService', () => ({
   consultarPerfilGestor: jest.fn(),
 }))
 
+const sairMock = jest.fn()
+
 describe('PerfilGestor', () => {
   function renderizar() {
     return render(
@@ -22,7 +30,7 @@ describe('PerfilGestor', () => {
           carregando: false,
           sessaoExpirada: false,
           entrar: jest.fn(),
-          sair: jest.fn(),
+          sair: sairMock,
         }}
       >
         <PerfilGestor />
@@ -55,6 +63,30 @@ describe('PerfilGestor', () => {
     expect(screen.getByText('Salão Bela')).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Meus dados' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Ajuda' })).toBeOnTheScreen()
+  })
+
+  it('abre os dados do gestor ao tocar em "Meus dados"', async () => {
+    await renderizar()
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Meus dados' }))
+
+    expect(router.push).toHaveBeenCalledWith('/gestor/meus-dados')
+  })
+
+  it('abre o Fale Conosco do gestor ao tocar em "Ajuda"', async () => {
+    await renderizar()
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ajuda' }))
+
+    expect(router.push).toHaveBeenCalledWith('/gestor/fale-conosco')
+  })
+
+  it('encerra a sessão ao tocar em "Sair"', async () => {
+    await renderizar()
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sair' }))
+
+    expect(sairMock).toHaveBeenCalledTimes(1)
   })
 
   it('mostra a foto do gestor quando disponível', async () => {

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import {
@@ -177,6 +177,9 @@ export function PerfilProfissional() {
                   <span><strong className={styles.notaAvaliacao}><Icone nome="estrela" tamanho={14} preenchido />{avaliacao.nota}/5</strong><small>{avaliacao.comentario || 'Sem comentário'}</small></span>
                 </li>)}</ul>}
           </div>}
+          <Link to="/fale-conosco" className={styles.opcao}>
+            <span><strong>Ajuda</strong><small>Fale com o suporte por e-mail ou WhatsApp</small></span><span aria-hidden="true"><Icone nome="seta-direita" /></span>
+          </Link>
           <button type="button" className={styles.opcao} onClick={sairDaConta}>
             <span><strong>Sair</strong><small>Encerrar sessão</small></span><span aria-hidden="true"><Icone nome="seta-direita" /></span>
           </button>

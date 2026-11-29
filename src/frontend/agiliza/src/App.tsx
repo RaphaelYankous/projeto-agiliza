@@ -3,6 +3,7 @@ import { AppLayout } from './components/AppLayout'
 import { AuthProvider } from './contexts/AuthProvider'
 import { FotoPerfilProvider } from './contexts/FotoPerfilProvider'
 import { Buscar } from './pages/Busca'
+import { FaleConosco } from './pages/FaleConosco'
 import { Cadastro } from './pages/Cadastro'
 import { CriarEstabelecimento } from './pages/Gestor/CriarEstabelecimento'
 import { EditarEstabelecimento } from './pages/Gestor/EditarEstabelecimento'
@@ -51,6 +52,7 @@ function App() {
             <Route element={<FotoPerfilProvider><AppLayout /></FotoPerfilProvider>}>
               <Route path="/" element={<Home />} />
               <Route path="/buscar" element={<Buscar />} />
+              <Route path="/fale-conosco" element={<FaleConosco />} />
 
               <Route element={<RotaPorPerfil perfis={['gestor']} />}>
                 <Route path="/gestor" element={<PainelGestor />} />

@@ -57,6 +57,7 @@ const renderizar = () =>
     <>
       <Route path="/" element={<HomeCliente />} />
       <Route path="/estabelecimentos/:id" element={<PaginaAtual nome="Detalhe" />} />
+      <Route path="/fale-conosco" element={<PaginaAtual nome="Fale Conosco" />} />
     </>,
   )
 const nomesDosCartoes = () => screen.getAllByRole('heading', { level: 3 }).map((titulo) => titulo.textContent)
@@ -95,6 +96,15 @@ describe('Home do cliente', () => {
     await userEvent.click(link)
 
     expect(screen.getByText('Detalhe em /estabelecimentos/perto')).toBeInTheDocument()
+  })
+
+  it('abre o Fale Conosco pelo botão de ajuda', async () => {
+    responder()
+    renderizar()
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Ajuda' }))
+
+    expect(screen.getByText('Fale Conosco em /fale-conosco')).toBeInTheDocument()
   })
 
   it('com a localização, centraliza o mapa no usuário e ordena pelos mais próximos', async () => {

@@ -5,7 +5,7 @@ import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import { consultarPerfilGestor, type PerfilGestor as PerfilGestorDados } from '../../services/gestorService'
 import styles from './PerfilGestor.module.css'
 
-const OPCOES_SEM_LINK = ['Notificações', 'Convidar amigos', 'Ajuda']
+const OPCOES_SEM_LINK = ['Notificações', 'Convidar amigos']
 
 export function PerfilGestor() {
   const { foto } = useFotoPerfil()
@@ -98,6 +98,16 @@ export function PerfilGestor() {
               <Icone nome="seta-direita" tamanho={18} />
             </li>
           ))}
+          <li>
+            <Link
+              to="/fale-conosco"
+              className={styles.opcao}
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
+              <span>Ajuda</span>
+              <Icone nome="seta-direita" tamanho={18} />
+            </Link>
+          </li>
         </ul>
       </section>
     </section>

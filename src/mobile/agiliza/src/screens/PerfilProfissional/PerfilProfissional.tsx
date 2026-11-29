@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router'
+import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
@@ -195,6 +195,12 @@ export function PerfilProfissional() {
           )}
         </>
       )}
+      <ItemAtalho
+        icone="ajuda"
+        rotulo="Ajuda"
+        descricao="Fale com o suporte por e-mail ou WhatsApp"
+        onPress={() => router.push('/profissional/fale-conosco')}
+      />
       <ItemAtalho icone="sair" rotulo="Sair" descricao="Encerrar sessão" onPress={sair} />
       {perfil && editandoNome && (
         <EditorNome nome={perfil.nome} sobrenome={perfil.sobrenome} aoSalvar={salvarNome} aoFechar={() => setEditandoNome(false)} />

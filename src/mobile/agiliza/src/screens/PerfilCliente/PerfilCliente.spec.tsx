@@ -52,6 +52,7 @@ async function abrir() {
       'cliente/(tabs)/fidelidade': () => <Text>Tela da fidelidade</Text>,
       'cliente/(tabs)/perfil': PerfilRota,
       'cliente/meus-dados': () => <Text>Tela de meus dados</Text>,
+      'cliente/fale-conosco': () => <Text>Tela do fale conosco</Text>,
     },
     { initialUrl: '/cliente/perfil' },
   )
@@ -76,12 +77,13 @@ describe('PerfilCliente', () => {
     fotoMock.mockReset().mockResolvedValue(null)
   })
 
-  it('mostra só o indicador enquanto o perfil carrega, mas permite sair', async () => {
+  it('mostra só o indicador enquanto o perfil carrega, mas permite pedir ajuda e sair', async () => {
     perfilMock.mockReturnValue(new Promise(() => {}))
     await abrir()
 
     expect(screen.getByLabelText('Carregando perfil')).toBeOnTheScreen()
     expect(screen.queryByRole('button', { name: 'Meus dados' })).not.toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Ajuda' })).toBeOnTheScreen()
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }))
     expect(sair).toHaveBeenCalledTimes(1)
   })
@@ -93,11 +95,12 @@ describe('PerfilCliente', () => {
     expect(screen.getByText('camila@email.com')).toBeOnTheScreen()
     expect(screen.getByRole('header', { name: 'Configurações da conta' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Meus dados' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Ajuda' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Sair' })).toBeOnTheScreen()
     expect(screen.queryByLabelText('Carregando perfil')).not.toBeOnTheScreen()
   })
 
-  it.each([['Pontos de fidelidade'], ['Formas de pagamento'], ['Notificações'], ['Convidar amigos'], ['Ajuda']])(
+  it.each([['Pontos de fidelidade'], ['Formas de pagamento'], ['Notificações'], ['Convidar amigos']])(
     'não mostra "%s"',
     async (texto) => {
       await abrirCarregado()
@@ -176,6 +179,16 @@ describe('PerfilCliente', () => {
 
     expect(await screen.findByText('Tela de meus dados')).toBeOnTheScreen()
     expect(rotas.getPathname()).toBe('/cliente/meus-dados')
+    expect(testRouter.canGoBack()).toBe(true)
+  })
+
+  it('abre o Fale Conosco em pilha pela opção "Ajuda"', async () => {
+    const rotas = await abrirCarregado()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ajuda' }))
+
+    expect(await screen.findByText('Tela do fale conosco')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/cliente/fale-conosco')
     expect(testRouter.canGoBack()).toBe(true)
   })
 })

@@ -215,7 +215,12 @@
   font: inherit;
   font-size: 18px;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.ajuda:hover {
+  background-color: var(--color-navy-dark);
 }
 
 .ajuda:focus-visible {

@@ -12,7 +12,6 @@ const OPCOES_SEM_LINK = [
   'Formas de pagamento',
   'Notificações',
   'Convidar amigos',
-  'Ajuda',
 ]
 
 export function PerfilCliente() {
@@ -96,6 +95,16 @@ export function PerfilCliente() {
               <Icone nome="seta-direita" tamanho={18} />
             </li>
           ))}
+          <li>
+            <Link
+              to="/fale-conosco"
+              className={styles.opcao}
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
+              <span>Ajuda</span>
+              <Icone nome="seta-direita" tamanho={18} />
+            </Link>
+          </li>
         </ul>
       </section>
     </section>

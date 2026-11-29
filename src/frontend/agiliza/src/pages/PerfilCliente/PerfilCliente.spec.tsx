@@ -39,6 +39,14 @@ describe('Perfil do cliente', () => {
     expect(await screen.findByRole('img', { name: 'Sua foto de perfil' })).toHaveAttribute('src', 'data:image/png;base64,AAA')
   })
 
+  it('leva para o Fale Conosco pela opção Ajuda', async () => {
+    responder()
+    renderizar()
+
+    await screen.findByRole('heading', { name: 'João Silva' })
+    expect(screen.getByRole('link', { name: 'Ajuda' })).toHaveAttribute('href', '/fale-conosco')
+  })
+
   it('avisa quando o perfil não carrega', async () => {
     responder()
     servidor.use(

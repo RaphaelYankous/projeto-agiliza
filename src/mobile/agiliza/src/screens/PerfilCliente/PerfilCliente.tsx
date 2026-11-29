@@ -108,6 +108,12 @@ export function PerfilCliente() {
         </>
       )}
 
+      <ItemAtalho
+        icone="ajuda"
+        rotulo="Ajuda"
+        descricao="Fale com o suporte por e-mail ou WhatsApp"
+        onPress={() => router.push('/cliente/fale-conosco')}
+      />
       <ItemAtalho icone="sair" rotulo="Sair" descricao="Encerrar sessão" onPress={sair} />
     </ScrollView>
   )

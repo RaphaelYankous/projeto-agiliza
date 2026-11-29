@@ -1,6 +1,9 @@
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library'
+import { act, fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library'
+import { Text } from 'react-native'
 import PerfilRota from '@/app/(logado)/profissional/(tabs)/perfil'
 import { AuthContext } from '@/contexts/AuthContext'
+import { LayoutStacks } from '@/navigation/LayoutStacks'
+import { LayoutTabs } from '@/navigation/LayoutTabs'
 import { escolherFoto } from '@/services/fotoAparelho'
 import {
   atualizarFoto, atualizarNome, consultarAvaliacoes, consultarPerfil, removerFoto,
@@ -45,6 +48,26 @@ async function abrirCarregado() {
   await screen.findByText('Carla Mendes')
 }
 
+// Com a pilha e as abas do profissional, para conferir telas abertas a partir do perfil.
+async function abrirComPilha() {
+  const rotas = await renderRouter({
+    _layout: () => {
+      const { Slot } = jest.requireActual('expo-router')
+      return (
+        <AuthContext.Provider value={{ usuario: { email: 'carla@exemplo.com', perfil: 'profissional' }, carregando: false, sessaoExpirada: false, entrar: jest.fn(), sair }}>
+          <Slot />
+        </AuthContext.Provider>
+      )
+    },
+    'profissional/_layout': LayoutStacks,
+    'profissional/(tabs)/_layout': () => <LayoutTabs abas={[{ rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa', habilitada: true }]} />,
+    'profissional/(tabs)/perfil': PerfilRota,
+    'profissional/fale-conosco': () => <Text>Tela do fale conosco</Text>,
+  }, { initialUrl: '/profissional/perfil' })
+  await screen.findByText('Carla Mendes')
+  return rotas
+}
+
 async function puxar() {
   await act(async () => {
     screen.getByTestId('perfil-profissional').props.refreshControl.props.onRefresh()
@@ -61,12 +84,23 @@ describe('PerfilProfissional', () => {
     removerMock.mockReset()
   })
 
-  it('mostra indicador enquanto o perfil carrega, mas permite sair', async () => {
+  it('mostra indicador enquanto o perfil carrega, mas permite pedir ajuda e sair', async () => {
     perfilMock.mockReturnValue(new Promise(() => {}))
     await abrir()
     expect(screen.getByLabelText('Carregando perfil')).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Ajuda' })).toBeOnTheScreen()
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }))
     expect(sair).toHaveBeenCalledTimes(1)
+  })
+
+  it('abre o Fale Conosco em pilha pela opção "Ajuda"', async () => {
+    const rotas = await abrirComPilha()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ajuda' }))
+
+    expect(await screen.findByText('Tela do fale conosco')).toBeOnTheScreen()
+    expect(rotas.getPathname()).toBe('/profissional/fale-conosco')
+    expect(testRouter.canGoBack()).toBe(true)
   })
 
   it('exibe os mesmos dados do web, iniciais, nota e opções da conta', async () => {

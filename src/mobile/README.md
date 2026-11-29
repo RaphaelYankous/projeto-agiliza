@@ -18,7 +18,7 @@ Para manter a organização e a qualidade do projeto, garanta que:
 ```text
 src/
 ├── app/        # Rotas do Expo Router (telas e layouts de navegação)
-├── screens/    # Telas da aplicação (login, cadastro, horários, bloqueios de horário, fidelidade, perfil e "Meus dados" do cliente e gestão), com os testes ao lado
+├── screens/    # Telas da aplicação (login, cadastro, horários, bloqueios de horário, fidelidade, perfil e "Meus dados" do cliente, Fale Conosco e gestão), com os testes ao lado
 └── services/   # Comunicação com a API
 ```
 
