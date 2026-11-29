@@ -52,7 +52,6 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H38b** | `T4.3` | `ATV4.1` | Agenda da equipe do gestor no app | puckelvensilva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
 | **H38b** | `T4.3` | `ATV4.1` | Tela de dados do estabelecimento do gestor no app (foto principal, dados cadastrais, horários, dias de funcionamento e fidelidade) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
 | **H35b** | `T4.5` | `ATV4.1` | Integração da tela de dados do estabelecimento com a API no mobile (`atualizarEstabelecimento` e `enviarFotoEstabelecimento`) | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
-| **H38c** | `T4.6` | `ATV4.2` | Testes da tela de dados do estabelecimento e das máscaras e validações de CNPJ | Julio de Oliveira Nascimento | `xSC4Rx` | `✔️ Entregue` | [Seção 4.1](#41-suite-de-testes-mobile) | [x] |
 
 ---
 
