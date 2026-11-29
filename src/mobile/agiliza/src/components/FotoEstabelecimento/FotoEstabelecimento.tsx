@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { Image } from 'expo-image'
-import { Icone } from '@/components/Icone/Icone'
+import { ImagemComReserva } from '@/components/ImagemComReserva/ImagemComReserva'
 import { urlFotoEstabelecimento } from '@/services/estabelecimentoService'
 import { cores, raios } from '@/styles/tema'
 
@@ -22,10 +20,6 @@ export function FotoEstabelecimento({
   rotulo = `Foto de ${nome}`,
   decorativa = false,
 }: FotoEstabelecimentoProps) {
-  const url = urlFotoEstabelecimento(id, fotoAtualizadaEm)
-  const [urlComFalha, setUrlComFalha] = useState<string | null>(null)
-  const semFoto = !url || urlComFalha === url
-
   return (
     <View
       style={[styles.moldura, { width: tamanho, height: tamanho }]}
@@ -33,19 +27,12 @@ export function FotoEstabelecimento({
       importantForAccessibility={decorativa ? 'no-hide-descendants' : 'auto'}
       testID="foto-estabelecimento"
     >
-      {semFoto ? (
-        <Icone nome="loja" tamanho={Math.round(tamanho * 0.45)} cor={cores.coral} />
-      ) : (
-        <Image
-          source={{ uri: url }}
-          contentFit="cover"
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={rotulo}
-          onError={() => setUrlComFalha(url)}
-          style={styles.imagem}
-        />
-      )}
+      <ImagemComReserva
+        uri={urlFotoEstabelecimento(id, fotoAtualizadaEm)}
+        rotulo={rotulo}
+        tamanhoIcone={Math.round(tamanho * 0.45)}
+        style={styles.imagem}
+      />
     </View>
   )
 }

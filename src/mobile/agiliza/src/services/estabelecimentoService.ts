@@ -70,6 +70,7 @@ export type EstabelecimentoDetalhe = {
   horarioAbertura?: string | null
   horarioFechamento?: string | null
   fidelidade?: boolean
+  fotoAtualizadaEm?: string | null
 }
 
 export type Servico = {
