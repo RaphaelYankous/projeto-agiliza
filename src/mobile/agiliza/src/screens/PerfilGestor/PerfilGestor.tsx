@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { router } from 'expo-router'
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Botao } from '@/components/Botao/Botao'
@@ -100,7 +101,7 @@ export function PerfilGestor() {
 
       <View style={styles.menu}>
         <Text style={styles.menuTitulo}>Configurações da conta</Text>
-        <ItemAtalho icone="pessoa" rotulo="Meus dados" />
+        <ItemAtalho icone="pessoa" rotulo="Meus dados" onPress={() => router.push('/gestor/meus-dados')} />
         <ItemAtalho icone="informacao" rotulo="Ajuda" />
       </View>
 

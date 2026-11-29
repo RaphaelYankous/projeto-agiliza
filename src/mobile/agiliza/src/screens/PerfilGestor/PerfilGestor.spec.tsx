@@ -32,9 +32,12 @@ describe('PerfilGestor', () => {
 
   beforeEach(() => {
     jest.mocked(consultarPerfilGestor).mockResolvedValue({
+      id: 'gestor-1',
       nome: 'Ana',
       sobrenome: 'Silva',
       email: 'ana@exemplo.com',
+      cpf: '123.456.789-00',
+      telefone: '(31) 99999-9999',
     })
     jest.mocked(buscarMeuEstabelecimento).mockResolvedValue({
       id: 'est-1',
