@@ -1,6 +1,6 @@
-import { Image } from 'expo-image'
 import { useState } from 'react'
 import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Avatar } from '@/components/Avatar/Avatar'
 import { Icone } from '@/components/Icone/Icone'
 import { MenuInferior, type OpcaoMenu } from '@/components/MenuInferior/MenuInferior'
 import { escolherFoto, type FotoEscolhida, type OrigemFoto } from '@/services/fotoAparelho'
@@ -63,21 +63,7 @@ export function CampoFoto({
   return (
     <View style={styles.campo}>
       <Pressable accessible={false} disabled={desabilitado} onPress={abrirMenu} testID="campo-foto-circulo">
-        {imagem ? (
-          <Image
-            source={{ uri: imagem }}
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={foto ? 'Prévia da sua foto' : 'Foto atual'}
-            contentFit="cover"
-            style={styles.circulo}
-          />
-        ) : (
-          <View style={[styles.circulo, styles.semFoto]} testID="campo-foto-vazio">
-            {iniciais ? <Text style={styles.iniciais}>{iniciais.toUpperCase()}</Text> :
-              <Icone nome="pessoa" tamanho={36} cor={cores.textoSuave} />}
-          </View>
-        )}
+        <Avatar foto={imagem} iniciais={iniciais} rotuloFoto={foto ? 'Prévia da sua foto' : 'Foto atual'} />
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -106,16 +92,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  circulo: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-  },
-  semFoto: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: cores.neutro,
-  },
   botao: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -133,11 +109,6 @@ const styles = StyleSheet.create({
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.pequeno,
     color: cores.textoSuave,
-  },
-  iniciais: {
-    fontFamily: fontes.negrito,
-    fontSize: tamanhosFonte.titulo,
-    color: cores.navy,
   },
   erro: {
     fontFamily: fontes.regular,
