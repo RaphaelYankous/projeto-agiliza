@@ -55,6 +55,8 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H38b** | `T4.3` | `ATV4.1` | Perfil do gestor no app | puckelvensilva | `puckelvensilva` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
 | **H38b** | `T4.3` | `ATV4.1` | Perfil do cliente e "Meus dados" no app (#249) | Raphael Yankous | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
 | **H38b** | `T4.3` | `ATV4.1` | Tela Fale Conosco no app, aberta pelo "Ajuda" do Perfil de cliente, profissional e gestor, com e-mail e WhatsApp do suporte (#333) | Raphael Yankous | `RaphaelYankous` | `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
+| **H38b** | `T4.3` | `ATV4.1` | Tela de escolha de horários no app: calendário, horários disponíveis e confirmação de agendamento (#245) | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Tela de escolha de horários](../src/mobile/agiliza/src/screens/EscolhaHorarios/EscolhaHorarios.tsx) e [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [x] |
+| **H35b** | `T4.5` | `ATV4.1` | API de fidelidade do cliente para o app: consulta de pontos por estabelecimento, resgate de prêmios e comprovantes (#263; backend) | Leticia Beatriz da Silva | `leticiabeatrizs` | `✔️ Entregue` | [Serviço de fidelidade](../src/backend/agiliza-api/src/fidelidade/fidelidade-cliente.service.ts) e [Documentação da API](backend-apis.md) | [x] |
 
 ---
 
