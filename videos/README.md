@@ -39,5 +39,5 @@ Faça um vídeo para cada etapa para demonstrar a participação de cada membro 
 - [Kelven Rodrigues da Silva](https://youtu.be/v4aB1_MLvco)
 - [Leticia Beatriz da Silva](https://youtu.be/)
 - [Pedro Ivo Dias Ferreira da Silva](https://www.youtube.com/watch?v=SNEMzaAk3mM)
-- [Vinícius Claret Nunes](https://youtu.be/)
+- [Vinícius Claret Nunes](https://www.youtube.com/watch?v=HXjIVZ98sIo)
 - [Julio de Oliveira Nascimento](https://youtu.be/mASdyouagzk)
