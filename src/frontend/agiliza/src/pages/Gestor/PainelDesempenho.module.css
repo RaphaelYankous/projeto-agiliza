@@ -1,0 +1,233 @@
+.desempenho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-bottom: var(--space-7);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.cabecalho h2 {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cabecalho p {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.linhaMeio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.linha > div,
+.linhaMeio > div,
+.kpis > div {
+  display: flex;
+  min-width: 0;
+}
+
+.linha > div > *,
+.linhaMeio > div > *,
+.kpis > div > * {
+  flex: 1;
+}
+
+.semDados {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Clientes ---------- */
+
+.clientes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.barraClientes {
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-coral-light);
+}
+
+.barraClientes span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-chart-2), var(--color-coral));
+  transition: width 600ms var(--ease);
+}
+
+.clientesNumeros {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.clientesNumeros div {
+  display: flex;
+  flex-direction: column;
+}
+
+.clientesNumeros strong {
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.clientesNumeros span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dicaCliente {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-navy-soft);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dicaCliente svg {
+  color: var(--color-coral);
+}
+
+/* ---------- Ranking ---------- */
+
+.ranking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.ranking li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.posicao {
+  width: 22px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+  text-align: center;
+}
+
+.medalha1 {
+  color: var(--color-gold);
+}
+
+.medalha2 {
+  color: #9aa6ab;
+}
+
+.medalha3 {
+  color: #c08457;
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-white);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.rankingCorpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rankingTopo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+}
+
+.rankingTopo span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankingBarra {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-200);
+}
+
+.rankingBarra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-coral);
+}
+
+.rankingCorpo small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.rankingCorpo small svg {
+  color: var(--color-gold);
+}
+
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .linha,
+  .linhaMeio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -8,6 +8,7 @@ import { Chip } from '../../components/Chip'
 import { FotoEstabelecimento } from '../../components/FotoEstabelecimento'
 import { listarEstabelecimentos, listarNomesDosServicos } from '../../services/estabelecimentoService'
 import type { Estabelecimento } from '../../services/estabelecimentoService'
+import { DestaquesCliente } from './DestaquesCliente'
 import styles from './HomeCliente.module.css'
 
 type Coordenada = [number, number]
@@ -180,6 +181,8 @@ export function HomeCliente() {
           onChange={(evento) => setBusca(evento.target.value)}
         />
       </div>
+
+      <DestaquesCliente />
 
       <div className={styles.categorias} role="group" aria-label="Categorias">
         {CATEGORIAS.map((nome) => (

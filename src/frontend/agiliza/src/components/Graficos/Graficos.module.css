@@ -1,0 +1,344 @@
+/* ---------- KPI ---------- */
+
+.kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-5);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.kpiDestaque {
+  border-color: transparent;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(241, 94, 76, 0.35), transparent 55%),
+    linear-gradient(150deg, var(--color-brand) 0%, var(--color-brand-dark) 100%);
+  color: var(--color-white);
+}
+
+.kpiTopo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.kpiIcone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-coral-light);
+  color: var(--color-coral);
+}
+
+.kpiDestaque .kpiIcone {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.kpiRotulo {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.kpiDestaque .kpiRotulo,
+.kpiDestaque .variacaoTexto,
+.kpiDestaque .kpiDetalhe {
+  color: var(--color-on-navy);
+}
+
+.kpiValor {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpiRodape {
+  min-height: 20px;
+  font-size: var(--font-size-xs);
+}
+
+.kpiDetalhe {
+  color: var(--color-text-muted);
+}
+
+.variacao {
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.positivo {
+  color: var(--color-success);
+}
+
+.negativo {
+  color: var(--color-danger);
+}
+
+.kpiDestaque .positivo {
+  color: #8de59a;
+}
+
+.kpiDestaque .negativo {
+  color: #ffb3a8;
+}
+
+.variacaoTexto {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.sparkline {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  width: 22%;
+  height: 26px;
+  opacity: 0.9;
+}
+
+/* ---------- Caixa ---------- */
+
+.caixa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.caixaCabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.caixaCabecalho h3 {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+}
+
+.caixaCabecalho p {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dica {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.dica span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dica i,
+.legenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.areaGrafico {
+  width: 100%;
+  height: 280px;
+}
+
+.rankingGrafico {
+  width: 100%;
+}
+
+/* ---------- Rosca ---------- */
+
+.rosca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.roscaGrafico {
+  position: relative;
+  flex-shrink: 0;
+  width: 140px;
+  height: 140px;
+}
+
+.roscaCentro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.roscaCentro strong {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+}
+
+.roscaCentro span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.legenda {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.legenda li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legenda small {
+  min-width: 30px;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.legenda span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Mapa de calor ---------- */
+
+.mapa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-x: auto;
+}
+
+.mapaGrade {
+  display: grid;
+  gap: 4px;
+  min-width: 420px;
+}
+
+.mapaLinha {
+  display: contents;
+}
+
+.mapaHora,
+.mapaDia {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.mapaDia {
+  text-align: left;
+  align-self: center;
+}
+
+.mapaCelula {
+  height: 24px;
+  border-radius: 5px;
+  background: var(--color-neutral-100);
+  transition: transform 120ms var(--ease);
+}
+
+.mapaCelula:hover {
+  transform: scale(1.15);
+}
+
+.mapaPico {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.mapaPico svg {
+  color: var(--color-coral);
+}
+
+/* ---------- Período ---------- */
+
+.periodo {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.periodo button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.periodo button:hover {
+  color: var(--color-text);
+}
+
+.periodo .periodoAtivo {
+  background: var(--color-brand);
+  color: var(--color-white);
+}
+
+@media (max-width: 560px) {
+  .rosca {
+    flex-direction: column;
+  }
+
+  .legenda {
+    width: 100%;
+  }
+}

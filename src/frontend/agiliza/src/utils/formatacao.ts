@@ -49,3 +49,28 @@ export function formatarDataHoraCompleta(dataIso: string): string {
   const dia = formatarData(dataIso)
   return `${dia} às ${doisDigitos(data.getHours())}:${doisDigitos(data.getMinutes())}`
 }
+
+// "agora", "há 5 min", "há 2 h", "ontem", "há 3 dias" ou a data curta para mais de uma semana.
+export function formatarTempoRelativo(dataIso: string, agora: Date = new Date()): string {
+  const data = new Date(dataIso)
+  if (Number.isNaN(data.getTime())) return ''
+  const minutos = Math.floor((agora.getTime() - data.getTime()) / 60_000)
+  if (minutos < 1) return 'agora'
+  if (minutos < 60) return `há ${minutos} min`
+  const horas = Math.floor(minutos / 60)
+  if (horas < 24) return `há ${horas} h`
+  const dias = Math.floor(horas / 24)
+  if (dias === 1) return 'ontem'
+  if (dias < 7) return `há ${dias} dias`
+  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+}
+
+// 3248500 centavos -> "R$ 32,5 mil" (para eixos e cartões compactos).
+export function formatarPrecoCompacto(valorEmCentavos: number): string {
+  return (valorEmCentavos / 100).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  })
+}

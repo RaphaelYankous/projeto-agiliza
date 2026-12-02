@@ -305,3 +305,10 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.secao {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}

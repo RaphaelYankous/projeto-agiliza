@@ -88,7 +88,7 @@ describe('Aplicação: rotas e layout', () => {
     localStorage.clear()
 
     abrir('/gestor', 'gestor')
-    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Painel', 'Agenda da equipe', 'Profissionais', 'Serviços', 'Fidelidade'])
+    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Painel', 'Agenda da equipe', 'Profissionais', 'Serviços', 'Fidelidade', 'Avaliações'])
     expect(await screen.findByRole('heading', { name: 'Nenhum estabelecimento vinculado' })).toBeInTheDocument()
   })
 
@@ -265,8 +265,27 @@ describe('Aplicação: rotas e layout', () => {
       await userEvent.click(screen.getByRole('button', { name: /Novo agendamento/ }))
 
       await vi.waitFor(() => expect(marcadas).toEqual(['n1']))
-      expect(sino.querySelector('.pontoNotificacao')).not.toBeInTheDocument()
+      await vi.waitFor(() => expect(sino.querySelector('.pontoNotificacao')).not.toBeInTheDocument())
       expect(screen.getByRole('button', { name: /Novo agendamento/ }).closest('li')).toHaveClass('notificacaoLida')
+    })
+
+    it('mostra quantas não lidas há e marca todas de uma vez', async () => {
+      let marcouTodas = false
+      servidor.use(
+        http.patch(`${API}/notificacoes/lidas`, () => {
+          marcouTodas = true
+          return new HttpResponse(null, { status: 204 })
+        }),
+      )
+      abrir('/buscar', 'cliente', { notificacoes: [NOVA, { ...NOVA, id: 'n3' }, LIDA] })
+      const sino = screen.getByRole('button', { name: 'Notificações' })
+      await vi.waitFor(() => expect(sino.querySelector('.pontoNotificacao')).toHaveTextContent('2'))
+
+      await userEvent.click(sino)
+      await userEvent.click(screen.getByRole('button', { name: 'Marcar todas como lidas' }))
+
+      await vi.waitFor(() => expect(marcouTodas).toBe(true))
+      await vi.waitFor(() => expect(sino.querySelector('.pontoNotificacao')).not.toBeInTheDocument())
     })
 
     it('avisa quando não há notificações', async () => {

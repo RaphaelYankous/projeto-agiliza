@@ -10,6 +10,7 @@ import {
 } from '../../services/gestorService'
 import { formatarPreco } from '../../utils/formatacao'
 import { mascararCnpj, mascararTelefone } from '../../utils/mascaras'
+import { PainelDesempenho } from './PainelDesempenho'
 import styles from './Painel.module.css'
 
 type StatusFuncionamento = 'aberto' | 'fechado' | 'indefinido'
@@ -261,7 +262,11 @@ export function PainelGestor() {
       )}
 
       {!carregando && !erro && resumo && (
-        <CartaoEstabelecimento resumo={resumo} resumoMensal={resumoMensal} />
+        <>
+          <PainelDesempenho />
+          <h2 className={styles.secao}>Seu estabelecimento</h2>
+          <CartaoEstabelecimento resumo={resumo} resumoMensal={resumoMensal} />
+        </>
       )}
     </section>
   )

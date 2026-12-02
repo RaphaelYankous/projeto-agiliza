@@ -65,5 +65,11 @@ export const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
       caminho: '/gestor/fidelidade',
       descricao: 'Prêmios que os clientes resgatam com os pontos.',
     },
+    {
+      rotulo: 'Avaliações',
+      icone: 'estrela',
+      caminho: '/gestor/avaliacoes',
+      descricao: 'Notas dos clientes e respostas públicas.',
+    },
   ],
 }

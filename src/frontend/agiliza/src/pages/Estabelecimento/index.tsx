@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Alert } from '../../components/Alert'
+import { Avaliacoes } from '../../components/Avaliacoes'
+import { BotaoFavorito } from '../../components/BotaoFavorito'
 import { FotoEstabelecimento } from '../../components/FotoEstabelecimento'
 import { GaleriaAmpliada } from '../../components/GaleriaAmpliada'
 import { GaleriaFotos } from '../../components/GaleriaFotos'
@@ -133,6 +135,9 @@ export function Estabelecimento() {
           {estabelecimento.fidelidade && (
             <span className={styles.selo}>Programa de fidelidade</span>
           )}
+          <span className={styles.favorito}>
+            <BotaoFavorito estabelecimentoId={estabelecimento.id} nome={estabelecimento.nome} />
+          </span>
         </div>
         {estabelecimento.descricao && (
           <p className={styles.descricao}>{estabelecimento.descricao}</p>
@@ -241,6 +246,11 @@ export function Estabelecimento() {
             <EstadoVazio icone="equipe" titulo="Nenhum profissional disponível para este serviço." compacto>Escolha outro serviço ou volte mais tarde.</EstadoVazio>
           )}
         </>}
+      </section>
+
+      <section className={styles.secaoAvaliacoes} aria-labelledby="titulo-avaliacoes">
+        <h2 id="titulo-avaliacoes">Avaliações</h2>
+        <Avaliacoes estabelecimentoId={estabelecimento.id} />
       </section>
 
       <section className={styles.agendamento}>

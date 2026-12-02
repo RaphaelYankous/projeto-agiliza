@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
@@ -19,6 +19,27 @@ const rotas = (
 
 const renderizar = () => renderizarComRotas(rotas, { rota: '/gestor' })
 
+const estatisticas = {
+  periodo: { de: '2026-10-11', ate: '2026-11-09', dias: 30 },
+  totais: {
+    agendamentos: 12, concluidos: 10, faturamento: 90000, faturamentoPrevisto: 9000, ticketMedio: 9000,
+    cancelamentos: 2, naoComparecimentos: 0, taxaCancelamento: 0.143, notaMedia: 4.8, totalAvaliacoes: 6,
+    clientesNovos: 3, clientesRecorrentes: 7,
+  },
+  anterior: {
+    agendamentos: 8, concluidos: 8, faturamento: 60000, faturamentoPrevisto: 0, ticketMedio: 7500,
+    cancelamentos: 1, naoComparecimentos: 0, taxaCancelamento: 0.1, notaMedia: 4.5, totalAvaliacoes: 2,
+  },
+  serie: [
+    { data: '2026-11-08', agendamentos: 5, concluidos: 4, faturamento: 36000 },
+    { data: '2026-11-09', agendamentos: 7, concluidos: 6, faturamento: 54000 },
+  ],
+  topServicos: [{ id: 's1', nome: 'Corte', quantidade: 9, faturamento: 81000 }],
+  profissionais: [{ id: 'p1', nome: 'Carla Souza', atendimentos: 10, faturamento: 90000, notaMedia: 4.8, totalAvaliacoes: 6 }],
+  status: { pendentes: 2, concluidos: 10, cancelados: 2, naoCompareceu: 0 },
+  mapaCalor: [{ diaSemana: 1, hora: 10, quantidade: 4 }],
+}
+
 function responderPainel({
   estabelecimento = estabelecimentoGestor(),
   servicos = 3,
@@ -36,6 +57,7 @@ function responderPainel({
       servicos === 'erro' ? HttpResponse.json({}, { status: 500 }) : HttpResponse.json(Array(servicos).fill({})),
     ),
     http.get(`${API}/estabelecimentos/:id/profissionais`, () => HttpResponse.json(Array(profissionais).fill({}))),
+    http.get(`${API}/estabelecimentos/meu/estatisticas`, () => HttpResponse.json(estatisticas)),
     http.get(`${API}/agendamentos/resumo/:id`, () =>
       resumo === 'erro' ? HttpResponse.json({}, { status: 500 }) : HttpResponse.json(resumo),
     ),
@@ -122,5 +144,32 @@ describe('Painel do gestor', () => {
     await screen.findByRole('article')
     await userEvent.click(screen.getByRole('button', { name: 'Fotos do estabelecimento' }))
     expect(screen.getByText('Galeria em /gestor/galeria')).toBeInTheDocument()
+  })
+
+  it('mostra o desempenho do período com variação, ranking e pico de horário', async () => {
+    responderPainel()
+    renderizar()
+
+    const desempenho = await screen.findByRole('region', { name: 'Desempenho' })
+    expect(await within(desempenho).findByText('Carla Souza')).toBeInTheDocument()
+    expect(within(desempenho).getByText(/▲ 50%/)).toBeInTheDocument()
+    expect(within(desempenho).getByText(/Seg às 10h/)).toBeInTheDocument()
+    expect(within(desempenho).getByText('70% dos clientes do período já tinham vindo antes.')).toBeInTheDocument()
+  })
+
+  it('troca o período e busca as métricas de novo', async () => {
+    const periodos: string[] = []
+    responderPainel()
+    servidor.use(http.get(`${API}/estabelecimentos/meu/estatisticas`, ({ request }) => {
+      const url = new URL(request.url)
+      periodos.push(`${url.searchParams.get('de')}..${url.searchParams.get('ate')}`)
+      return HttpResponse.json(estatisticas)
+    }))
+    renderizar()
+    await screen.findByText('Carla Souza')
+
+    await userEvent.click(screen.getByRole('radio', { name: '7 dias' }))
+
+    await waitFor(() => expect(periodos).toEqual(['2026-10-11..2026-11-09', '2026-11-03..2026-11-09']))
   })
 })

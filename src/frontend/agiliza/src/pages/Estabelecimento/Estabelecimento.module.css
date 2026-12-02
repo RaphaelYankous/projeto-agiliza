@@ -164,3 +164,22 @@
 
   .agendamento { align-items: stretch; flex-direction: column; padding: 18px; }
 }
+
+.favorito {
+  margin-left: auto;
+}
+
+.secaoAvaliacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.secaoAvaliacoes h2 {
+  font-size: var(--font-size-lg);
+}

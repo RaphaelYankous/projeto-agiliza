@@ -10,6 +10,7 @@ import {
 import { Icone } from '../../components/Icone'
 import { Modal } from '../../components/Modal'
 import { validarArquivoFoto } from '../../utils/validacao'
+import { DesempenhoProfissional } from './DesempenhoProfissional'
 import styles from './PerfilProfissional.module.css'
 import { Carregando } from '../../components/Carregando'
 import { EstadoVazio } from '../../components/EstadoVazio'
@@ -155,6 +156,8 @@ export function PerfilProfissional() {
         </div>
       </div>
       {erroFoto && <p role="alert" className={styles.erroFoto}>{erroFoto}</p>}
+
+      <DesempenhoProfissional />
 
       <div className={styles.conta}>
         <h2>Conta profissional</h2>

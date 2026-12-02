@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { AuthProvider } from './contexts/AuthProvider'
 import { FotoPerfilProvider } from './contexts/FotoPerfilProvider'
+import { FavoritosProvider } from './contexts/FavoritosProvider'
+import { AvaliacoesGestor } from './pages/Gestor/AvaliacoesGestor'
 import { Buscar } from './pages/Busca'
 import { FaleConosco } from './pages/FaleConosco'
 import { Cadastro } from './pages/Cadastro'
@@ -48,7 +50,7 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route element={<RotaProtegida paginaVisitante={<Landing />} />}>
-            <Route element={<FotoPerfilProvider><AppLayout /></FotoPerfilProvider>}>
+            <Route element={<FotoPerfilProvider><FavoritosProvider><AppLayout /></FavoritosProvider></FotoPerfilProvider>}>
               <Route path="/" element={<Home />} />
               <Route path="/buscar" element={<Buscar />} />
               <Route path="/fale-conosco" element={<FaleConosco />} />
@@ -69,6 +71,7 @@ function App() {
                 <Route path="/gestor/servicos/novo" element={<NovoServico />} />
                 <Route path="/gestor/servicos/:id/editar" element={<EditarServico />} />
                 <Route path="/gestor/fidelidade" element={<Fidelidade />} />
+                <Route path="/gestor/avaliacoes" element={<AvaliacoesGestor />} />
               </Route>
 
               <Route element={<RotaPorPerfil perfis={['cliente']} />}>

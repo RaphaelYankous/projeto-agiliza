@@ -1,13 +1,19 @@
+import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
+import { BotaoFavorito } from '../../components/BotaoFavorito'
+import { Carregando } from '../../components/Carregando'
+import { EstadoVazio } from '../../components/EstadoVazio'
 import { Icone } from '../../components/Icone'
 import { Chip } from '../../components/Chip'
 import { FotoEstabelecimento } from '../../components/FotoEstabelecimento'
 import {
   buscarEstabelecimentos,
   BuscaError,
+  listarCategorias,
+  type Categoria,
   type EstabelecimentoBusca,
   type OrdenacaoBusca,
 } from '../../services/estabelecimentoService'
@@ -36,6 +42,21 @@ export function Buscar() {
   const [localizando, setLocalizando] = useState(false)
   const [erroLocalizacao, setErroLocalizacao] = useState<string>()
   const [buscaForcada, setBuscaForcada] = useState(0)
+  const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [categoria, setCategoria] = useState('')
+  const [bemAvaliados, setBemAvaliados] = useState(false)
+  const [abertoAgora, setAbertoAgora] = useState(false)
+
+  useEffect(() => {
+    let ativo = true
+    listarCategorias().then((lista) => { if (ativo) setCategorias(lista) })
+    return () => { ativo = false }
+  }, [])
+
+  const alternarFiltro = (aplicar: () => void) => {
+    iniciarBusca()
+    aplicar()
+  }
 
   const iniciarBusca = () => {
     setCarregando(true)
@@ -71,6 +92,9 @@ export function Buscar() {
         ordenarPor: ordenacao,
         lat: localizacao?.latitude,
         lng: localizacao?.longitude,
+        categoria: categoria || undefined,
+        notaMinima: bemAvaliados ? 4 : undefined,
+        abertoAgora: abertoAgora || undefined,
       })
         .then((dados) => {
           if (ativo) setResultados(dados)
@@ -92,7 +116,7 @@ export function Buscar() {
       ativo = false
       clearTimeout(temporizador)
     }
-  }, [nome, ordenacao, localizacao, buscaForcada])
+  }, [nome, ordenacao, localizacao, buscaForcada, categoria, bemAvaliados, abertoAgora])
 
   const obterLocalizacao = (aoConcluir?: () => void) => {
     if (!('geolocation' in navigator)) {
@@ -133,7 +157,7 @@ export function Buscar() {
       <header className={styles.cabecalho}>
         <h1 className={styles.titulo}>Buscar</h1>
         <p className={styles.descricao}>
-          Encontre a barbearia ideal pelo nome ou ordene por avaliação, distância e preço.
+          Encontre o estabelecimento ideal: filtre por categoria, nota e quem está aberto agora.
         </p>
       </header>
 
@@ -150,7 +174,7 @@ export function Buscar() {
             <input
               type="search"
               className={styles.input}
-              placeholder="Digite o nome da barbearia"
+              placeholder="Nome do estabelecimento"
               aria-label="Nome da barbearia"
               value={nome}
               onChange={(evento) => alterarNome(evento.target.value)}
@@ -171,6 +195,29 @@ export function Buscar() {
             Buscar
           </ActionButton>
         </form>
+
+        <div className={styles.filtros} role="group" aria-label="Filtrar resultados">
+          <Chip ativo={!categoria} aria-pressed={!categoria} onClick={() => alternarFiltro(() => setCategoria(''))}>
+            Todas
+          </Chip>
+          {categorias.map((item) => (
+            <Chip
+              key={item.valor}
+              ativo={categoria === item.valor}
+              aria-pressed={categoria === item.valor}
+              onClick={() => alternarFiltro(() => setCategoria(categoria === item.valor ? '' : item.valor))}
+            >
+              {item.rotulo}
+            </Chip>
+          ))}
+          <span className={styles.separador} aria-hidden="true" />
+          <Chip ativo={bemAvaliados} aria-pressed={bemAvaliados} onClick={() => alternarFiltro(() => setBemAvaliados((v) => !v))}>
+            <Icone nome="estrela" tamanho={14} /> Nota 4+
+          </Chip>
+          <Chip ativo={abertoAgora} aria-pressed={abertoAgora} onClick={() => alternarFiltro(() => setAbertoAgora((v) => !v))}>
+            <Icone nome="relogio" tamanho={14} /> Aberto agora
+          </Chip>
+        </div>
 
         <div className={styles.ordenacao} role="group" aria-label="Ordenar resultados da busca">
           <span className={styles.rotulo}>Ordenar por</span>
@@ -221,16 +268,23 @@ export function Buscar() {
       </p>
 
       {!carregando && !erro && resultados.length === 0 && (
-        <div className={styles.vazio}>
-          <Icone nome="buscar" tamanho={32} />
-          <h2>Nenhum estabelecimento encontrado</h2>
-          <p>Tente outro nome ou remova parte da busca.</p>
-        </div>
+        <EstadoVazio icone="buscar" titulo="Nenhum estabelecimento encontrado">
+          Tente outro nome ou remova algum filtro.
+        </EstadoVazio>
       )}
 
-      <ul className={styles.lista}>
-        {resultados.map((estabelecimento) => (
-          <li key={estabelecimento.id} className={styles.cartao}>
+      {carregando && resultados.length === 0 && <Carregando texto="" variante="lista" quantidade={4} />}
+
+      <ul className={[styles.lista, carregando ? styles.atualizando : ''].join(' ')}>
+        {resultados.map((estabelecimento, indice) => (
+          <motion.li
+            key={estabelecimento.id}
+            className={styles.cartao}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: Math.min(indice, 8) * 0.04 }}
+          >
+            <div className={styles.foto}>
             <FotoEstabelecimento
               className={styles.avatar}
               id={estabelecimento.id}
@@ -239,11 +293,20 @@ export function Buscar() {
               alt=""
               carregamento="lazy"
             />
+            </div>
 
             <div className={styles.conteudo}>
               <div className={styles.linhaTitulo}>
                 <h2 className={styles.nome}>{estabelecimento.nome}</h2>
                 {estabelecimento.fidelidade && <span className={styles.selo}>Fidelidade</span>}
+                {estabelecimento.abertoAgora !== undefined && (
+                  <span className={estabelecimento.abertoAgora ? styles.aberto : styles.fechado}>
+                    {estabelecimento.abertoAgora ? 'Aberto agora' : 'Fechado'}
+                  </span>
+                )}
+                <span className={styles.favorito}>
+                  <BotaoFavorito estabelecimentoId={estabelecimento.id} nome={estabelecimento.nome} />
+                </span>
               </div>
 
               <p className={styles.endereco}>{estabelecimento.endereco}</p>
@@ -278,7 +341,7 @@ export function Buscar() {
                 Ver detalhes
               </Link>
             </div>
-          </li>
+          </motion.li>
         ))}
       </ul>
     </section>
