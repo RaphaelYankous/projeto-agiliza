@@ -24,7 +24,7 @@
 .voltar:focus-visible {
   outline: 2px solid var(--color-navy);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .cabecalho {
@@ -58,9 +58,9 @@
   justify-content: space-between;
   gap: 16px;
   padding: 24px 28px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-gold);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .bannerSaldoPausado {
@@ -169,7 +169,7 @@
   gap: 8px;
   padding: 48px 24px;
   border: 1px dashed var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-surface);
   color: var(--color-text-muted);
   text-align: center;
@@ -189,9 +189,10 @@
   flex-direction: column;
   gap: 20px;
   padding: 24px 28px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border: 1px solid var(--color-navy-line);
+  border-radius: var(--radius-lg);
   background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .cabecalhoComprovante {
@@ -220,7 +221,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-success-bg);
   font-size: 13px;
   font-weight: 600;
@@ -258,7 +259,7 @@
   gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: var(--color-neutral-100);
 }
 
@@ -302,7 +303,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: var(--color-info-bg);
   font-size: 13px;
   line-height: 1.45;

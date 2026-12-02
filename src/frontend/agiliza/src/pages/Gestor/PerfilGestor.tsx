@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Icone } from '../../components/Icone'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import { consultarPerfilGestor, type PerfilGestor as PerfilGestorDados } from '../../services/gestorService'
-import styles from './PerfilGestor.module.css'
+import styles from '../../styles/perfil.module.css'
 
 const OPCOES_SEM_LINK = ['Notificações', 'Convidar amigos']
 
@@ -76,7 +76,6 @@ export function PerfilGestor() {
             <Link
               to="/gestor/meus-dados"
               className={styles.opcao}
-              style={{ textDecoration: 'none', color: 'inherit' }}
             >
               <span>Meus dados</span>
               <Icone nome="seta-direita" tamanho={18} />
@@ -86,23 +85,21 @@ export function PerfilGestor() {
             <Link
               to="/gestor"
               className={styles.opcao}
-              style={{ textDecoration: 'none', color: 'inherit' }}
             >
               <span>Meu estabelecimento</span>
               <Icone nome="seta-direita" tamanho={18} />
             </Link>
           </li>
           {OPCOES_SEM_LINK.map((opcao) => (
-            <li key={opcao} className={styles.opcao}>
+            <li key={opcao} className={`${styles.opcao} ${styles.emBreve}`}>
               <span>{opcao}</span>
-              <Icone nome="seta-direita" tamanho={18} />
+              <span className={styles.seloEmBreve}>Em breve</span>
             </li>
           ))}
           <li>
             <Link
               to="/fale-conosco"
               className={styles.opcao}
-              style={{ textDecoration: 'none', color: 'inherit' }}
             >
               <span>Ajuda</span>
               <Icone nome="seta-direita" tamanho={18} />

@@ -17,7 +17,7 @@
   height: 44px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-gold);
   cursor: pointer;

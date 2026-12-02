@@ -15,8 +15,9 @@
 }
 
 .titulo {
-  font-size: 32px;
-  font-weight: 700;
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--color-navy);
 }
 
@@ -28,10 +29,11 @@
 
 .aviso {
   padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border: 1px solid var(--color-navy-line);
+  border-radius: var(--radius-lg);
   background-color: var(--color-surface);
   color: var(--color-text-muted);
+  box-shadow: var(--shadow-sm);
 }
 
 .erro {
@@ -41,7 +43,7 @@
   gap: 24px;
   padding: 20px;
   border: 1px solid var(--color-danger);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-danger-bg);
   color: var(--color-danger);
 }
@@ -64,7 +66,7 @@
   text-align: center;
   background-color: var(--color-surface);
   border: 1px dashed var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 
 .vazioIcone {
@@ -73,7 +75,7 @@
   justify-content: center;
   width: 64px;
   height: 64px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-coral-light);
   color: var(--color-coral);
 }
@@ -96,8 +98,9 @@
   gap: 20px;
   padding: 24px;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border: 1px solid var(--color-navy-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .cartaoTopo {
@@ -123,7 +126,7 @@
   display: inline-flex;
   align-items: center;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -157,7 +160,7 @@
   gap: 16px;
   padding: 20px;
   background-color: var(--color-bg);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .info {
@@ -191,7 +194,7 @@
   gap: 4px;
   padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .resumo {
@@ -221,9 +224,9 @@
   padding: 18px;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: linear-gradient(145deg, var(--color-surface), var(--color-bg));
-  box-shadow: 0 6px 16px rgb(15 35 70 / 6%);
+  box-shadow: var(--shadow-sm);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
@@ -241,7 +244,7 @@
 
 .resumoCard:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgb(15 35 70 / 10%);
+  box-shadow: var(--shadow-md);
 }
 
 .resumoIcone {
@@ -252,7 +255,7 @@
   width: 36px;
   height: 36px;
   margin-bottom: 6px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background-color: var(--color-coral-light);
   color: var(--color-coral);
 }

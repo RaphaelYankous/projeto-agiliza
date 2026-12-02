@@ -41,7 +41,6 @@ import { RotaPorPerfil } from './routes/RotaPorPerfil'
 import { RotaProtegida } from './routes/RotaProtegida'
 import { RotaProfissional } from './routes/RotaProfissional'
 import { RotaPublica } from './routes/RotaPublica'
-import './styles/global.css'
 
 function App() {
   return (

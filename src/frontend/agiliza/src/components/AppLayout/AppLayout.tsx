@@ -30,6 +30,7 @@ export function AppLayout() {
   const [notificacoesAbertas, setNotificacoesAbertas] = useState(false)
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([])
   const painelRef = useRef<HTMLElement>(null)
+  const notificacoesRef = useRef<HTMLDivElement>(null)
   const painelId = useId()
 
   const [avisoVisivel, setAvisoVisivel] = useState<AvisoNavegacao | null>(null)
@@ -89,6 +90,8 @@ export function AppLayout() {
 
   const fecharPainel = useCallback(() => setPainelAberto(false), [])
   useFecharAoInteragirFora(painelRef, celular && painelAberto, fecharPainel)
+  const fecharNotificacoes = useCallback(() => setNotificacoesAbertas(false), [])
+  useFecharAoInteragirFora(notificacoesRef, notificacoesAbertas, fecharNotificacoes)
 
   const itens = usuario ? MENU_POR_PERFIL[usuario.perfil] : []
   const classesContainer = [styles.container, painelAberto ? '' : styles.painelFechado].join(' ')
@@ -139,7 +142,7 @@ export function AppLayout() {
             <Icone nome="menu" tamanho={24} />
           </button>
           <div className={styles.acoes}>
-            <div className={styles.notificacoes}>
+            <div className={styles.notificacoes} ref={notificacoesRef}>
               <button
               type="button"
               className={styles.botaoIcone}
@@ -151,7 +154,7 @@ export function AppLayout() {
               {notificacoes.some((item) => !item.lida) && <span className={styles.pontoNotificacao} aria-hidden="true" />}
               </button>
               {notificacoesAbertas && (
-                <div className={styles.painelNotificacoes} role="status">
+                <div className={styles.painelNotificacoes} role="region" aria-label="Notificações">
                   <strong>Notificações</strong>
                   {notificacoes.length === 0 ? <p>Você não tem notificações novas.</p> : <ul>
                     {notificacoes.map((item) => <li key={item.id} className={item.lida ? styles.notificacaoLida : ''}>

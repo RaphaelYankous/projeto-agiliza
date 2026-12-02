@@ -8,10 +8,10 @@
 }
 
 .titulo {
-  font-size: clamp(22px, 3vw, 28px);
-  font-weight: 700;
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--color-navy);
-  text-align: center;
 }
 
 .carregando {
@@ -27,7 +27,7 @@
   gap: 8px;
   padding: 48px 24px;
   border: 1px dashed var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   color: var(--color-text-muted);
   text-align: center;
 }
@@ -54,15 +54,16 @@
   gap: 16px;
   padding: 16px 20px;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border: 1px solid var(--color-navy-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .imagem {
   flex: 0 0 70px;
   width: 70px;
   height: 64px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .info {
@@ -110,7 +111,7 @@
   min-height: 36px;
   padding: 0 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   font-family: inherit;
   font-size: 13px;
@@ -143,7 +144,7 @@
 .status {
   flex-shrink: 0;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 13px;
   font-weight: 500;
 }

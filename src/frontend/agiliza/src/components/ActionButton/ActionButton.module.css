@@ -2,25 +2,36 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 48px;
   padding: 12px 24px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
   font-family: inherit;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--font-size-base);
+  /* Rótulo em negrito: garante leitura do texto branco sobre o coral. */
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
   cursor: pointer;
-  transition: filter 0.2s ease, transform 0.1s ease, background-color 0.2s ease;
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    transform 120ms var(--ease);
 }
 
 .button:focus-visible {
-  outline: 3px solid var(--color-navy);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 5px var(--color-navy);
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
 }
 
 .button:active:not(:disabled) {
-  transform: scale(0.99);
+  transform: translateY(0) scale(0.99);
 }
 
 .button:disabled {
@@ -30,20 +41,23 @@
 
 .primary {
   background-color: var(--color-coral);
-  color: #ffffff;
+  color: var(--color-white);
+  box-shadow: var(--shadow-coral);
 }
 
 .primary:hover:not(:disabled) {
-  filter: brightness(0.93);
+  background-color: var(--color-coral-dark);
 }
 
 .secondary {
   background-color: var(--color-surface);
   color: var(--color-navy);
   border-color: var(--color-border);
+  box-shadow: var(--shadow-xs);
 }
 
 .secondary:hover:not(:disabled) {
+  border-color: var(--color-navy-line);
   background-color: var(--color-bg);
 }
 
@@ -59,11 +73,11 @@
 
 .danger {
   background-color: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .danger:hover:not(:disabled) {
-  filter: brightness(0.93);
+  background-color: #b82525;
 }
 
 .dangerOutline {

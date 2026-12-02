@@ -26,7 +26,7 @@
   left: 50%;
   width: 84px;
   height: 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-navy-dark);
   transform: translateX(-50%);
   z-index: 1;
@@ -98,7 +98,7 @@
 .chips span {
   padding: 5px 10px;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -107,7 +107,7 @@
 .chips .chipAtivo {
   border-color: var(--color-navy);
   background: var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .profissionais {
@@ -146,7 +146,7 @@
 .ocupado,
 .selecionado {
   padding: 7px 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -167,16 +167,16 @@
 .selecionado {
   border: 1px solid var(--color-coral);
   background: var(--color-coral);
-  color: #ffffff;
+  color: var(--color-white);
   box-shadow: 0 6px 14px rgba(241, 94, 76, 0.35);
 }
 
 .botaoMock {
   margin: 6px 16px 0;
   padding: 11px 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--color-coral);
-  color: #ffffff;
+  color: var(--color-white);
   font-size: 13px;
   font-weight: 700;
   text-align: center;
@@ -186,7 +186,7 @@
 .janela {
   width: min(100%, 520px);
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
   text-align: left;
@@ -240,12 +240,12 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .lateral .lateralAtivo {
   background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .conteudoPainel {
@@ -273,7 +273,7 @@
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-success-bg);
   color: var(--color-success);
   font-size: 10px;
@@ -293,7 +293,7 @@
   gap: 4px;
   padding: 10px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .indicadores span {
@@ -336,7 +336,7 @@
 .bloqueado {
   height: 28px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 10px;
   font-weight: 600;
   line-height: 28px;
@@ -374,7 +374,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
   text-align: left;
