@@ -55,3 +55,11 @@ npm run test:coverage
 O frontend utiliza Vitest e React Testing Library, com a API simulada pelo MSW, então não precisa do backend rodando.
 Veja a estratégia e a tabela de cobertura na
 [seção 4 da documentação do frontend](../docs/frontend-web.md#4-estratégia-e-relatório-de-testes-web).
+
+### Atualizar o banco depois de puxar o código
+
+Novas colunas e tabelas (lembretes, categoria do estabelecimento e favoritos) chegam por migração. Execute em `src/backend/agiliza-api`:
+
+```bash
+npm run migration:run
+```

@@ -78,6 +78,13 @@ A interface usa React com Vite, CSS Modules e componentes próprios, sem framewo
 
 Além das cores, `src/styles/global.css` define tokens de espaçamento (`--space-*`), raio (`--radius-*`), sombra tingida de navy (`--shadow-*`), tipografia (`--font-size-*`, Inter de 400 a 800) e movimento (`--ease`, `--duration`, com `prefers-reduced-motion` respeitado). O menu lateral é navy em degradê com o item ativo marcado por uma barra coral; a barra superior é clara e translúcida. Cartões usam borda suave e sombra leve, e os cabeçalhos das páginas de listagem ficam alinhados à esquerda com a ação principal à direita. Os botões primários têm rótulo em negrito para manter a leitura do texto branco sobre o coral. As telas de login e cadastro dividem a página entre um painel da marca e o formulário (no celular, uma faixa navy no topo). O `Modal` fecha com Esc, prende o foco enquanto aberto e devolve o foco ao fechar.
 
+### Modo escuro e acabamento
+
+*   **Modo escuro:** `global.css` define os tokens claros em `:root` e os escuros em `:root[data-theme='dark']` (superfícies navy, texto claro, coral mais claro para manter o contraste). Os `.module.css` usam só tokens semânticos (`--color-surface`, `--color-strong`, `--color-brand` etc.), então nenhuma tela tem cor fixa. O `TemaProvider` (`src/contexts/TemaProvider.tsx`) segue o `prefers-color-scheme` do sistema até o usuário escolher no `BotaoTema` (barra superior e landing); a escolha fica em `localStorage` (`agiliza.tema`). Um script no `index.html` aplica o tema antes do React carregar, para a página não piscar clara. Os tiles do mapa (Leaflet) recebem um filtro CSS no modo escuro, e os gráficos leem as cores dos tokens `--color-chart-*`.
+*   **Carregamento e feedback:** o componente `Carregando` mostra esqueletos no formato da tela (lista, cartões, indicadores, detalhe, agenda, formulário) com brilho animado, no lugar dos textos "Carregando…". Avisos de sucesso e erro aparecem como toasts (`sonner`), pelo helper `services/aviso.ts`. Confirmações usam o `ConfirmarDialogo` (sem `window.confirm`), e listas vazias usam o `EstadoVazio` com ícone e ação.
+*   **Movimento:** com a biblioteca `motion`, as páginas entram com um fade curto, o item ativo do menu lateral desliza entre as opções e as listas aparecem em sequência. Tudo respeita `prefers-reduced-motion` (`MotionConfig reducedMotion="user"`).
+*   **Paleta de comandos:** `Ctrl+K` abre a `PaletaComandos`, com as telas do perfil e as ações mais comuns, navegável pelo teclado.
+
 ## 1.2. Wireframes da Landing Page
 
 Wireframes da página de apresentação que o visitante vê em `/` sem estar logado (issue [#266](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/266), wireframe na issue [#267](https://github.com/ICEI-PUC-Minas-PMV-ADS/PMV-ADS-2026-2-E4-PROJ-INFRA-T3-G1/issues/267)). Há uma versão para cada opção do seletor, **Sou cliente** e **Tenho um estabelecimento**, no computador (1440px) e no celular (375px). Os wireframes seguem a identidade visual da seção 1.1: azul-marinho nas faixas de destaque, coral nos botões e rótulos, superfícies claras e cartões com bordas neutras. O logo, os ícones e as prévias do app aparecem como blocos tracejados.
@@ -628,6 +635,15 @@ flowchart TD
 *   **Ícones da landing:** `email` (`Mail`), `presente` (`Gift`), `equipe` (`Users`), `grafico` (`ChartColumn`), `confirmar` (`Check`), `raio` (`Zap`), `coracao` (`Heart`), `escudo` (`ShieldCheck`), `seta-avancar` (`ArrowRight`) e `erro` (`CircleX`).
 *   **Ícone do Fale Conosco:** `whatsapp` (`MessageCircle`), já que o Lucide não tem a marca do WhatsApp. O cartão de e-mail usa o `email` (`Mail`), que já existia.
 *   **Como acrescentar um ícone:** escolha o desenho em [lucide.dev/icons](https://lucide.dev/icons), importe o componente em `Icone.tsx` e dê a ele um nome em português no objeto `ICONES`.
+
+### Novidades: painel com gráficos, avaliações públicas, favoritos e notificações
+
+*   **Painel do gestor com desempenho** (`pages/Gestor/PainelDesempenho.tsx`): seletor de período (7, 30 e 90 dias), KPIs de faturamento, atendimentos, ticket médio e nota com a variação em relação ao período anterior, gráfico de evolução diária, ranking de serviços, ranking da equipe, rosca de status e mapa de calor de dia × hora. Os gráficos ficam em `components/Graficos/` (sobre o `recharts`) e usam as cores do tema. Os dados vêm de `GET /api/estabelecimentos/meu/estatisticas`.
+*   **Desempenho do profissional** (`pages/PerfilProfissional/DesempenhoProfissional.tsx`): atendimentos, faturamento, nota e ocupação do profissional, de `GET /api/minha-agenda/estatisticas`. A Home do gestor e do profissional mostra o resumo do dia (`HojeProfissional`).
+*   **Avaliações públicas:** o detalhe do estabelecimento ganhou a seção de avaliações (`components/Avaliacoes`) com média, barras por nota e lista paginada com "Ver mais". O gestor lê e responde em `/gestor/avaliacoes` (`AvaliacoesGestor`), e a resposta aparece para todos.
+*   **Favoritos e "Agende de novo":** o `BotaoFavorito` (coração animado) aparece nos cards e no detalhe; o estado fica no `FavoritosProvider`, com atualização otimista. A Home do cliente mostra `DestaquesCliente`, com os favoritos e os últimos serviços para agendar de novo em um toque.
+*   **Busca com filtros:** chips de categoria (vindas da API), "Nota 4+" e "Aberto agora", somados à busca por nome e à ordenação. O formulário do estabelecimento ganhou o campo de categoria.
+*   **Central de notificações:** o sino da barra superior mostra o número de não lidas (atualizado a cada minuto), agrupa as notificações em "Hoje" e "Anteriores", com ícone por tipo e hora relativa ("há 5 min"), e tem "Marcar todas como lidas".
 
 ## 2.2. Rotas e Estado de Autenticação
 
