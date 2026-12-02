@@ -29,7 +29,7 @@ async function bootstrap() {
   const origensPermitidas = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
     .split(',')
     .map((origem) => origem.trim());
-  app.enableCors({ origin: origensPermitidas });
+  app.enableCors({ origin: origensPermitidas, exposedHeaders: ['X-Total-Count'] });
 
   if (!emProducao) {
     const swaggerConfig = new DocumentBuilder()

@@ -9,6 +9,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
+import { type CategoriaEstabelecimento } from '../categorias.js';
 import { ClienteEstabelecimento } from '../../fidelidade/entities/cliente-estabelecimento.entity.js';
 
 // Transformer para garantir que latitude e longitude voltem como number
@@ -70,6 +71,10 @@ export class Estabelecimento {
 
   @Column({ type: 'boolean', default: false })
   fidelidade: boolean;
+
+  @Index('IDX_estabelecimentos_categoria')
+  @Column({ type: 'varchar', length: 20, nullable: true, default: null })
+  categoria?: CategoriaEstabelecimento | null;
 
   @Column({ type: 'json', nullable: true, name: 'rede_social' })
   redeSocial?: string[];

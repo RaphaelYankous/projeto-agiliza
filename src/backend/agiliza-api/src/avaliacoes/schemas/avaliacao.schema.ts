@@ -21,6 +21,13 @@ export class Avaliacao {
 
   @Prop()
   comentario?: string;
+
+  // Resposta pública do estabelecimento (feita pelo gestor).
+  @Prop()
+  resposta?: string;
+
+  @Prop()
+  respondidaEm?: Date;
 }
 
 export const AvaliacaoSchema = SchemaFactory.createForClass(Avaliacao);

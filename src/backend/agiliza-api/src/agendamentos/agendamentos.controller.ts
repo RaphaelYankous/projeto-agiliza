@@ -46,6 +46,13 @@ export class AgendamentosController {
     return this.agendamentosService.listarDoCliente(user.sub);
   }
 
+  @Get('meus/recentes')
+  @Roles(Role.CLIENTE)
+  @ApiOperation({ summary: 'Serviços e profissionais já atendidos, para agendar de novo' })
+  listarRecentes(@CurrentUser() user: JwtPayload) {
+    return this.agendamentosService.listarRecentesDoCliente(user.sub);
+  }
+
   @Get('resumo/:estabelecimentoId')
   @Roles(Role.GESTOR)
   @ApiOperation({ summary: 'Consulta o resumo mensal de um estabelecimento do gestor' })

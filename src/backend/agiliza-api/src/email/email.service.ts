@@ -5,6 +5,7 @@ import {
   montarEmailAgendamentoCanceladoPeloEstabelecimento,
   montarEmailAgendamentoConcluido,
   montarEmailAgendamentoCriado,
+  montarEmailLembreteAgendamento,
   montarEmailComprovanteResgate,
   montarEmailComprovanteResgateGestor,
   montarEmailRecuperacaoSenha,
@@ -28,6 +29,10 @@ export class EmailService {
 
   enviarAgendamentoCriado(dados: DadosEmailAgendamento): Promise<boolean> {
     return this.enviar(dados.destinatarioEmail, dados.destinatarioNome, montarEmailAgendamentoCriado(dados));
+  }
+
+  enviarLembreteAgendamento(dados: DadosEmailAgendamento): Promise<boolean> {
+    return this.enviar(dados.destinatarioEmail, dados.destinatarioNome, montarEmailLembreteAgendamento(dados));
   }
 
   enviarAgendamentoCancelado(dados: DadosEmailAgendamento): Promise<boolean> {

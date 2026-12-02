@@ -1,7 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsBooleanString,
   IsIn,
+  IsInt,
+  Max,
+  Min,
   IsLatitude,
   IsLongitude,
   IsOptional,
@@ -9,6 +13,7 @@ import {
   IsString,
 } from 'class-validator';
 import type { OrdemBusca, OrdenacaoBusca } from '../estabelecimentos.service.js';
+import { CATEGORIAS_ESTABELECIMENTO } from '../categorias.js';
 
 const ORDENACOES: OrdenacaoBusca[] = ['distancia', 'preco', 'avaliacao', 'nome'];
 const ORDENS: OrdemBusca[] = ['asc', 'desc'];
@@ -63,4 +68,41 @@ export class BuscarEstabelecimentosDto {
   @IsPositive()
   @IsOptional()
   raio?: string;
+
+  @ApiPropertyOptional({ enum: CATEGORIAS_ESTABELECIMENTO, description: 'Somente estabelecimentos desta categoria' })
+  @IsIn(CATEGORIAS_ESTABELECIMENTO)
+  @IsOptional()
+  categoria?: string;
+
+  @ApiPropertyOptional({ example: 'corte', description: 'Trecho do nome de um serviço oferecido' })
+  @IsString()
+  @IsOptional()
+  servico?: string;
+
+  @ApiPropertyOptional({ example: 4, minimum: 1, maximum: 5, description: 'Nota média mínima' })
+  @Type(() => Number)
+  @Min(1)
+  @Max(5)
+  @IsOptional()
+  notaMinima?: number;
+
+  @ApiPropertyOptional({ example: 'true', description: 'Somente estabelecimentos abertos agora' })
+  @IsBooleanString()
+  @IsOptional()
+  abertoAgora?: string;
+
+  @ApiPropertyOptional({ example: 1, minimum: 1, description: 'Página (começa em 1); use com limite' })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  pagina?: number;
+
+  @ApiPropertyOptional({ example: 20, minimum: 1, maximum: 100, description: 'Itens por página. O total vem no cabeçalho X-Total-Count' })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  @IsOptional()
+  limite?: number;
 }

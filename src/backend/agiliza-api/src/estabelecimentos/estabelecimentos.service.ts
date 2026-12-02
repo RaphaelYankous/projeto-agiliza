@@ -15,6 +15,7 @@ import { escaparLike } from '../common/utils/escapar-like.js';
 import { tipoFoto, validarFoto, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
+import { estaAberto } from '../agenda/regras-horario.js';
 import { CreateEstabelecimentoDto } from './dto/create-estabelecimento.dto.js';
 import { UpdateEstabelecimentoDto } from './dto/update-estabelecimento.dto.js';
 import { Estabelecimento } from './entities/estabelecimento.entity.js';
@@ -29,6 +30,19 @@ export type FiltrosBusca = {
   lat?: string;
   lng?: string;
   raio?: string;
+  categoria?: string;
+  servico?: string;
+  notaMinima?: string | number;
+  abertoAgora?: string | boolean;
+  pagina?: string | number;
+  limite?: string | number;
+};
+
+export type ResultadoBusca = {
+  itens: EstabelecimentoBusca[];
+  total: number;
+  pagina: number;
+  limite: number | null;
 };
 
 export type EstabelecimentoBusca = {
@@ -48,6 +62,9 @@ export type EstabelecimentoBusca = {
   totalAvaliacoes: number;
   precoMinimo: number | null;
   fotoAtualizadaEm: Date | null;
+  categoria: string | null;
+  abertoAgora: boolean;
+  servicos: string[];
 };
 
 type NotasEstabelecimento = {
@@ -69,6 +86,15 @@ function numero(valor?: string): number | null {
   if (valor === undefined || valor === null || valor === '') return null;
   const convertido = Number(valor);
   return Number.isFinite(convertido) ? convertido : null;
+}
+
+// Compara textos sem diferenciar maiúsculas nem acentos ("Estética" ~ "estetica").
+function normalizarTexto(texto: string): string {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function verdadeiro(valor?: string | boolean): boolean {
+  return valor === true || valor === 'true' || valor === '1';
 }
 
 function distanciaEmKm(
@@ -121,13 +147,66 @@ export class EstabelecimentosService {
   }
 
   async buscar(filtros: FiltrosBusca = {}): Promise<EstabelecimentoBusca[]> {
+    return (await this.buscarPaginado(filtros)).itens;
+  }
+
+  /**
+   * Busca com filtros (nome, categoria, serviço, nota mínima, aberto agora, raio)
+   * e paginação opcional. `total` conta os resultados antes de paginar.
+   */
+  async buscarPaginado(filtros: FiltrosBusca = {}): Promise<ResultadoBusca> {
     const nome = filtros.nome?.trim();
-    const estabelecimentos = await this.estabelecimentoRepository.find({
-      where: nome ? { nome: Like(`%${escaparLike(nome)}%`) } : {},
+    const where: Record<string, unknown> = {};
+    if (nome) where.nome = Like(`%${escaparLike(nome)}%`);
+    if (filtros.categoria) where.categoria = filtros.categoria;
+
+    const estabelecimentos = await this.estabelecimentoRepository.find({ where });
+    const pagina = Math.max(1, Math.floor(numero(String(filtros.pagina ?? '')) ?? 1));
+    const limite = numero(String(filtros.limite ?? ''));
+
+    if (estabelecimentos.length === 0) return { itens: [], total: 0, pagina, limite };
+
+    const latitude = numero(filtros.lat);
+    const longitude = numero(filtros.lng);
+    const origem = latitude !== null && longitude !== null ? { latitude, longitude } : null;
+    const raio = numero(filtros.raio);
+    const notaMinima = numero(String(filtros.notaMinima ?? ''));
+    const termoServico = filtros.servico?.trim() ? normalizarTexto(filtros.servico.trim()) : null;
+
+    const resultados = await this.montarResultados(estabelecimentos, origem);
+
+    const visiveis = resultados.filter((estabelecimento) => {
+      if (origem && raio !== null && (estabelecimento.distanciaKm === null || estabelecimento.distanciaKm > raio)) {
+        return false;
+      }
+      if (notaMinima !== null && (estabelecimento.avaliacaoMedia ?? 0) < notaMinima) return false;
+      if (verdadeiro(filtros.abertoAgora) && !estabelecimento.abertoAgora) return false;
+      if (termoServico && !estabelecimento.servicos.some((servico) => normalizarTexto(servico).includes(termoServico))) {
+        return false;
+      }
+      return true;
     });
 
-    if (estabelecimentos.length === 0) return [];
+    const ordenados = this.ordenar(visiveis, filtros.ordenarPor ?? 'avaliacao', filtros.ordem);
+    const itens = limite && limite > 0
+      ? ordenados.slice((pagina - 1) * limite, pagina * limite)
+      : ordenados;
+    return { itens, total: ordenados.length, pagina, limite: limite && limite > 0 ? limite : null };
+  }
 
+  /** Resumo (nota, preço mínimo, aberto agora) de estabelecimentos específicos, na ordem dos ids. */
+  async resumirPorIds(ids: string[]): Promise<EstabelecimentoBusca[]> {
+    if (ids.length === 0) return [];
+    const estabelecimentos = await this.estabelecimentoRepository.find({ where: { id: In(ids) } });
+    const resultados = await this.montarResultados(estabelecimentos, null);
+    const porId = new Map(resultados.map((item) => [item.id, item]));
+    return ids.map((id) => porId.get(id)).filter((item): item is EstabelecimentoBusca => !!item);
+  }
+
+  private async montarResultados(
+    estabelecimentos: Estabelecimento[],
+    origem: { latitude: number; longitude: number } | null,
+  ): Promise<EstabelecimentoBusca[]> {
     const ids = estabelecimentos.map((estabelecimento) => estabelecimento.id);
     const servicos = await this.servicoRepository.find({
       where: { estabelecimentoId: In(ids) },
@@ -140,14 +219,15 @@ export class EstabelecimentosService {
 
     const precos = this.agruparPrecos(servicos);
     const notas = this.agruparNotas(avaliacoes, profissionais);
+    const nomesServicos = new Map<string, string[]>();
+    for (const servico of servicos) {
+      const lista = nomesServicos.get(servico.estabelecimentoId) ?? [];
+      lista.push(servico.nome);
+      nomesServicos.set(servico.estabelecimentoId, lista);
+    }
+    const agora = new Date();
 
-    const latitude = numero(filtros.lat);
-    const longitude = numero(filtros.lng);
-    const origem =
-      latitude !== null && longitude !== null ? { latitude, longitude } : null;
-    const raio = numero(filtros.raio);
-
-    const resultados = estabelecimentos.map<EstabelecimentoBusca>((estabelecimento) => {
+    return estabelecimentos.map<EstabelecimentoBusca>((estabelecimento) => {
       const nota = notas.get(estabelecimento.id);
 
       return {
@@ -163,6 +243,9 @@ export class EstabelecimentosService {
         fidelidade: estabelecimento.fidelidade,
         redeSocial: estabelecimento.redeSocial,
         fotoAtualizadaEm: estabelecimento.fotoAtualizadaEm ?? null,
+        categoria: estabelecimento.categoria ?? null,
+        abertoAgora: estaAberto(estabelecimento, agora),
+        servicos: nomesServicos.get(estabelecimento.id) ?? [],
         distanciaKm: origem
           ? this.arredondar(
               distanciaEmKm(
@@ -179,17 +262,6 @@ export class EstabelecimentosService {
         precoMinimo: precos.get(estabelecimento.id) ?? null,
       };
     });
-
-    const visiveis =
-      origem && raio !== null
-        ? resultados.filter(
-            (estabelecimento) =>
-              estabelecimento.distanciaKm !== null &&
-              estabelecimento.distanciaKm <= raio,
-          )
-        : resultados;
-
-    return this.ordenar(visiveis, filtros.ordenarPor ?? 'avaliacao', filtros.ordem);
   }
 
   async findOne(id: string): Promise<Estabelecimento> {

@@ -110,6 +110,14 @@ export function montarEmailAgendamentoCriado(dados: DadosEmailAgendamento): Cont
   );
 }
 
+export function montarEmailLembreteAgendamento(dados: DadosEmailAgendamento): ConteudoEmail {
+  return montarEmail(
+    dados,
+    'Lembrete: seu horário é amanhã - Agiliza',
+    'Passando para lembrar do seu horário. Se não puder ir, cancele pelo app para liberar a vaga.',
+  );
+}
+
 export function montarEmailAgendamentoCancelado(dados: DadosEmailAgendamento): ConteudoEmail {
   return montarEmail(
     dados,

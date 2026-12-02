@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
-import { DataSource, type EntityManager, In, IsNull, LessThan, MoreThan, Not } from 'typeorm';
+import { Between, DataSource, type EntityManager, In, IsNull, LessThan, MoreThan, Not } from 'typeorm';
 import { BloqueioAgenda } from '../agenda/entities/bloqueio-agenda.entity.js';
 import { DisponibilidadeProfissional } from '../agenda/entities/disponibilidade-profissional.entity.js';
 import { AvaliacoesClienteService } from '../avaliacoes/avaliacoes-cliente.service.js';
@@ -39,6 +39,18 @@ export type AgendamentoDoClienteResposta = {
   profissional: { id: string; nome: string; sobrenome: string };
   estabelecimento: { id: string; nome: string; fotoAtualizadaEm: Date | null };
 };
+
+export type AgendamentoRecente = {
+  estabelecimento: { id: string; nome: string; fotoAtualizadaEm: Date | null };
+  servico: { id: string; nome: string; preco: number; duracao: number };
+  profissional: { id: string; nome: string };
+  ultimaVez: Date;
+};
+
+// Lembrete: agendamentos que começam nas próximas 24h e foram marcados com antecedência
+// mínima (quem agenda para daqui a 1h não precisa de lembrete).
+const JANELA_LEMBRETE_MS = 24 * 60 * MS_POR_MINUTO;
+const ANTECEDENCIA_MINIMA_LEMBRETE_MS = 3 * 60 * MS_POR_MINUTO;
 
 export type ResumoMensalEstabelecimento = {
   servicosRealizados: number;
@@ -173,6 +185,66 @@ export class AgendamentosService {
   // Resumo do mês para o painel do gestor: serviços concluídos, agendamentos
   // ativos (sem cancelados), faturamento estimado (soma dos preços dos serviços
   // dos agendamentos ativos) e agendamentos de hoje.
+  // Combinações serviço + profissional já concluídas pelo cliente, para "agendar de novo".
+  async listarRecentesDoCliente(usuarioId: string, limite = 6): Promise<AgendamentoRecente[]> {
+    const manager = this.dataSource.manager;
+    const cliente = await manager.findOne(Cliente, { where: { usuarioId }, loadEagerRelations: false });
+    if (!cliente) throw new NotFoundException('Cliente não encontrado.');
+
+    const concluidos = await manager.find(Agendamento, {
+      where: { clienteId: cliente.id, status: StatusAgendamento.CONCLUIDO },
+      relations: { servico: true, profissional: { usuario: true } },
+      select: {
+        id: true,
+        dataHoraInicio: true,
+        servico: { id: true, nome: true, preco: true, duracao: true },
+        profissional: { id: true, estabelecimentoId: true, usuario: { id: true, nome: true, sobrenome: true } },
+      },
+      loadEagerRelations: false,
+      order: { dataHoraInicio: 'DESC' },
+      take: 50,
+    });
+
+    const vistos = new Set<string>();
+    const unicos = concluidos.filter((agendamento) => {
+      // Profissional removido (soft delete) não aparece: não dá para agendar com ele.
+      if (!agendamento.profissional || !agendamento.servico) return false;
+      const chave = `${agendamento.servico.id}:${agendamento.profissional.id}`;
+      if (vistos.has(chave)) return false;
+      vistos.add(chave);
+      return true;
+    }).slice(0, limite);
+    if (unicos.length === 0) return [];
+
+    const estabelecimentos = await manager.find(Estabelecimento, {
+      where: { id: In([...new Set(unicos.map((item) => item.profissional.estabelecimentoId))]) },
+      select: { id: true, nome: true, fotoAtualizadaEm: true },
+      loadEagerRelations: false,
+    });
+    const porId = new Map(estabelecimentos.map((item) => [item.id, item]));
+
+    return unicos.flatMap((agendamento) => {
+      const estabelecimento = porId.get(agendamento.profissional.estabelecimentoId);
+      if (!estabelecimento) return [];
+      const { usuario } = agendamento.profissional;
+      return [{
+        estabelecimento: {
+          id: estabelecimento.id,
+          nome: estabelecimento.nome,
+          fotoAtualizadaEm: estabelecimento.fotoAtualizadaEm ?? null,
+        },
+        servico: {
+          id: agendamento.servico.id,
+          nome: agendamento.servico.nome,
+          preco: agendamento.servico.preco,
+          duracao: agendamento.servico.duracao,
+        },
+        profissional: { id: agendamento.profissional.id, nome: `${usuario.nome} ${usuario.sobrenome}`.trim() },
+        ultimaVez: agendamento.dataHoraInicio,
+      }];
+    });
+  }
+
   async resumoMensalDoEstabelecimento(
     gestorId: string,
     estabelecimentoId: string,
@@ -425,7 +497,7 @@ export class AgendamentosService {
 
   // Erro no e-mail só vai para o log, não afeta o agendamento.
   private async notificar(
-    tipo: 'criado' | 'cancelado' | 'cancelado_estabelecimento',
+    tipo: 'criado' | 'cancelado' | 'cancelado_estabelecimento' | 'lembrete',
     agendamento: Agendamento,
   ): Promise<void> {
     try {
@@ -451,7 +523,21 @@ export class AgendamentosService {
         estabelecimentoNome: estabelecimento.nome,
         dataHoraInicio: agendamento.dataHoraInicio,
       };
-      if (tipo === 'criado') {
+      if (tipo === 'lembrete') {
+        const quando = new Intl.DateTimeFormat('pt-BR', {
+          weekday: 'long',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'America/Sao_Paulo',
+        }).format(agendamento.dataHoraInicio);
+        await this.notificacoesService.criar(
+          [usuario.id ?? clienteComUsuario.usuarioId],
+          'lembrete',
+          'Lembrete do seu horário',
+          `${servico.nome} com ${profissional.usuario.nome} em ${estabelecimento.nome}, ${quando}.`,
+        );
+        await this.emailService.enviarLembreteAgendamento(dados);
+      } else if (tipo === 'criado') {
         await this.emailService.enviarAgendamentoCriado(dados);
       } else if (tipo === 'cancelado_estabelecimento') {
         await this.emailService.enviarAgendamentoCanceladoPeloEstabelecimento({
@@ -614,6 +700,35 @@ export class AgendamentosService {
   // Conclui automaticamente os agendamentos pendentes cujo horário de término já passou,
   // rodando de 30 em 30 minutos entre 08h e 01h (horário de Brasília).
   // Não credita pontos nem envia e-mail (isso ocorre na rotina do fim do dia).
+  // Envia lembrete (e-mail + notificação) dos agendamentos das próximas 24h.
+  @Cron('*/15 * * * *', { timeZone: 'America/Sao_Paulo' })
+  async enviarLembretes(agora = new Date()): Promise<number> {
+    const manager = this.dataSource.manager;
+    const candidatos = await manager.find(Agendamento, {
+      where: {
+        status: StatusAgendamento.PENDENTE,
+        lembreteEnviadoEm: IsNull(),
+        dataHoraInicio: Between(agora, new Date(agora.getTime() + JANELA_LEMBRETE_MS)),
+      },
+      loadEagerRelations: false,
+    });
+
+    let enviados = 0;
+    for (const agendamento of candidatos) {
+      const antecedencia = agendamento.dataHoraInicio.getTime() - agendamento.createdAt.getTime();
+      // Marca primeiro: se outra instância rodar junto, só uma "ganha" o update.
+      const marcado = await manager.update(
+        Agendamento,
+        { id: agendamento.id, lembreteEnviadoEm: IsNull() },
+        { lembreteEnviadoEm: agora },
+      );
+      if (!marcado.affected || antecedencia < ANTECEDENCIA_MINIMA_LEMBRETE_MS) continue;
+      await this.notificar('lembrete', agendamento);
+      enviados += 1;
+    }
+    return enviados;
+  }
+
   @Cron('*/30 0-1,8-23 * * *', { timeZone: 'America/Sao_Paulo' })
   async concluirAgendamentosVencidos(): Promise<void> {
     await this.dataSource.manager.update(

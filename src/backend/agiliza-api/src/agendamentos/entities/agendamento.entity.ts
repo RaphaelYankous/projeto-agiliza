@@ -63,6 +63,9 @@ export class Agendamento {
   @Column({ name: 'pontos_processados_em', type: 'datetime', nullable: true, default: null })
   pontosProcessadosEm: Date | null;
 
+  @Column({ name: 'lembrete_enviado_em', type: 'datetime', nullable: true, default: null })
+  lembreteEnviadoEm: Date | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
