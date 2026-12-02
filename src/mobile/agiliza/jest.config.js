@@ -8,10 +8,11 @@ module.exports = {
   maxWorkers: 4,
   setupFiles: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
-    // Sem runtime nativo no Jest: Reanimated 4 e worklets usam os mocks oficiais
+    // Sem runtime nativo no Jest: worklets usa o mock oficial e o Reanimated 4, um mock próprio
     // (vale também para módulos carregados fora do jest.mock do setup).
+    '^react-native-reanimated$': '<rootDir>/src/testes/reanimadoEntrada.ts',
+    '^react-native-reanimated/mock$': '<rootDir>/src/testes/reanimadoFalso.ts',
     '^react-native-worklets$': '<rootDir>/node_modules/react-native-worklets/lib/module/mock.js',
-    '^react-native-reanimated$': '<rootDir>/node_modules/react-native-reanimated/mock.js',
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^lucide-react-native$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
     // A condição "react-native" das exports da lib aponta para o build ESM,

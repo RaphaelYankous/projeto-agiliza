@@ -269,6 +269,7 @@ export function MeusAgendamentos() {
             icone="calendario"
             titulo={VAZIO[aba].titulo}
             descricao={VAZIO[aba].descricao}
+            acao={{ rotulo: 'Encontrar um horário', aoPressionar: () => router.push('/cliente/busca') }}
           />
         ) : (
           <View style={styles.lista} testID="lista-agendamentos">

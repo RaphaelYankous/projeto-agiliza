@@ -14,7 +14,7 @@ describe('tabs', () => {
   })
 
   it.each([
-    ['cliente', ['busca', 'agenda', 'fidelidade', 'perfil']],
+    ['cliente', ['inicio', 'busca', 'agenda', 'fidelidade', 'perfil']],
     ['profissional', ['agenda', 'horarios', 'bloqueios', 'perfil']],
     ['gestor', ['painel', 'agenda', 'servicos', 'fidelidade', 'perfil']],
   ] as const)('habilita só as abas com tela do %s', (perfil, rotas) => {
@@ -30,7 +30,7 @@ describe('tabs', () => {
   })
 
   it.each([
-    ['cliente', 'busca'],
+    ['cliente', 'inicio'],
     ['profissional', 'agenda'],
     ['gestor', 'painel'],
   ] as const)('abre o %s na aba %s', (perfil, rota) => {

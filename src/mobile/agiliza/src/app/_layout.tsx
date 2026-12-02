@@ -17,6 +17,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { AuthProvider } from '@/contexts/AuthProvider'
 import { useTema } from '@/contexts/TemaContext'
 import { TemaProvider } from '@/contexts/TemaProvider'
+import { ToastProvider } from '@/contexts/ToastProvider'
+import { FavoritosProvider } from '@/contexts/FavoritosContext'
 
 void SplashScreen.preventAutoHideAsync()
 
@@ -68,8 +70,12 @@ export default function RootLayout() {
           <KeyboardProvider>
             <BottomSheetModalProvider>
               <AuthProvider>
-                <StatusBar style="light" />
-                <Rotas />
+                <ToastProvider>
+                  <FavoritosProvider>
+                    <StatusBar style="light" />
+                    <Rotas />
+                  </FavoritosProvider>
+                </ToastProvider>
               </AuthProvider>
             </BottomSheetModalProvider>
           </KeyboardProvider>

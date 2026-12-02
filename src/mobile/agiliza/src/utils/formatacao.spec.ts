@@ -1,4 +1,4 @@
-import { formatarDataHora, formatarDataHoraCompleta, formatarPreco } from './formatacao'
+import { formatarDataHora, formatarDataHoraCompleta, formatarPreco, formatarPrecoCompacto } from './formatacao'
 
 describe('formatarPreco', () => {
   it('formata centavos em reais', () => {
@@ -34,5 +34,15 @@ describe('formatarDataHoraCompleta', () => {
 
   it('devolve texto vazio quando a data é inválida', () => {
     expect(formatarDataHoraCompleta('data-invalida')).toBe('')
+  })
+})
+
+describe('formatarPrecoCompacto', () => {
+  it.each([
+    [899000, formatarPreco(899000)],
+    [3248550, 'R$ 32,5 mil'],
+    [125000000, 'R$ 1,3 mi'],
+  ])('formata %i centavos como %s', (centavos, esperado) => {
+    expect(formatarPrecoCompacto(centavos)).toBe(esperado)
   })
 })

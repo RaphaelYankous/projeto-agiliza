@@ -3,6 +3,7 @@ import { PlatformPressable } from 'expo-router/react-navigation'
 import { Icone } from '@/components/Icone/Icone'
 import { fontes } from '@/styles/tema'
 import { opcoesCabecalho } from './cabecalho'
+import { SinoCabecalho } from './SinoCabecalho'
 import type { Aba } from './tabs'
 import { criarEstilos } from '@/styles/criarEstilos'
 import { useCores } from '@/contexts/TemaContext'
@@ -24,6 +25,7 @@ export function LayoutTabs({ abas }: LayoutTabsProps) {
       backBehavior="initialRoute"
       screenOptions={{
         ...opcoesCabecalho(cores),
+        headerRight: () => <SinoCabecalho />,
         tabBarActiveTintColor: cores.texto,
         tabBarInactiveTintColor: cores.textoSuave,
         tabBarStyle: styles.barra,

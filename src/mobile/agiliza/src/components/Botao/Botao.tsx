@@ -4,6 +4,7 @@ import { espacos, fontes, raios, tamanhosFonte, type Cores } from '@/styles/tema
 import { Etiqueta } from '../Etiqueta/Etiqueta'
 import { Icone, type NomeIcone } from '../Icone/Icone'
 import { criarEstilos } from '@/styles/criarEstilos'
+import { haptics } from '@/utils/haptics'
 import { useCores } from '@/contexts/TemaContext'
 
 type Variante = 'primario' | 'secundario' | 'contorno' | 'perigo' | 'perigoContorno'
@@ -56,7 +57,7 @@ export function Botao({
       accessibilityLabel={rotulo}
       accessibilityState={{ disabled: inativo, busy: carregando }}
       disabled={inativo}
-      onPress={onPress}
+      onPress={onPress ? () => { haptics.toque(); onPress() } : undefined}
       style={({ pressed }) => [
         styles.botao,
         styles[variante],

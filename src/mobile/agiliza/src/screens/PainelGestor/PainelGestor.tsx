@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CartaoIndicador } from '@/components/CartaoIndicador/CartaoIndicador'
@@ -9,6 +9,8 @@ import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
 import { LinhaInfo } from '@/components/LinhaInfo/LinhaInfo'
 import { useCargaDaTela } from '@/hooks/useCargaDaTela'
+import { Esqueleto } from '@/components/Esqueleto/Esqueleto'
+import { DesempenhoGestor } from './DesempenhoGestor'
 import { buscarResumoMensal, type ResumoMensal } from '@/services/agendamentosService'
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { listarProfissionais } from '@/services/profissionaisService'
@@ -131,6 +133,7 @@ function Gestao() {
             <ItemAtalho icone="loja" rotulo="Dados do estabelecimento" onPress={() => router.push('/gestor/dados')} />
       <ItemAtalho icone="imagem" rotulo="Fotos do estabelecimento" onPress={() => router.push('/gestor/fotos')} />
       <ItemAtalho icone="pessoas" rotulo="Profissionais" onPress={() => router.push('/gestor/profissionais')} />
+      <ItemAtalho icone="estrela" rotulo="Avaliações dos clientes" descricao="Leia e responda" onPress={() => router.push('/gestor/avaliacoes')} />
     </View>
   )
 }
@@ -169,9 +172,7 @@ export function PainelGestor() {
   let conteudo
   if (carregando) {
     conteudo = (
-      <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando painel" />
-      </View>
+      <Esqueleto variante="indicadores" quantidade={4} rotulo="Carregando painel" />
     )
   } else if (semEstabelecimento) {
     conteudo = (
@@ -203,6 +204,7 @@ export function PainelGestor() {
       <>
         {mensagem && <Alerta variante={mensagem.variante}>{mensagem.texto}</Alerta>}
         <CartaoEstabelecimento estabelecimento={estabelecimento} dados={dados} />
+        <DesempenhoGestor />
         <ResumoDoMes resumo={dados.resumo} />
         <Gestao />
       </>

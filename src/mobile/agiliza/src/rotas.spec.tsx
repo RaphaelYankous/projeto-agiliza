@@ -119,7 +119,7 @@ const hideAsyncMock = jest.mocked(SplashScreen.hideAsync)
 const cadastrarMock = jest.mocked(cadastrarUsuario)
 const buscarEstabelecimentoMock = jest.mocked(buscarMeuEstabelecimento)
 const ABA_INICIAL: Record<string, string> = {
-  cliente: '/cliente/busca',
+  cliente: '/cliente/inicio',
   profissional: '/profissional/agenda',
   gestor: '/gestor/painel',
 }
@@ -142,7 +142,7 @@ async function fazerLogin() {
   await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
   await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo1')
   await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
-  await screen.findByRole('heading', { name: /^(Buscar|Painel|Disponibilidade|Minha agenda)$/ })
+  await screen.findByRole('heading', { name: /^(Início|Buscar|Painel|Disponibilidade|Minha agenda)$/ })
 }
 
 async function sairPeloPerfil() {
@@ -179,7 +179,7 @@ async function criarConta() {
 
 async function abrirApp(initialUrl = '/') {
   const rotas = await renderRouter('./src/app', { initialUrl })
-  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Buscar|Perfil|Painel|Fidelidade|Disponibilidade|Minha agenda|Criar conta/ })
+  await screen.findByRole(/^(header|heading)$/, { name: /Entrar|Início|Buscar|Perfil|Painel|Fidelidade|Disponibilidade|Minha agenda|Criar conta/ })
   return rotas
 }
 
@@ -257,7 +257,7 @@ describe('rotas', () => {
   })
 
   it.each([
-    ['cliente', 'busca', 'Encontre seu próximo cuidado'],
+    ['cliente', 'inicio', 'Buscar salão, barbearia ou serviço'],
     ['profissional', 'agenda', 'Sem horários de atendimento neste dia.'],
     ['gestor', 'painel', 'Profissionais'],
   ])('entra como %s e abre a aba %s sem a tela de login no histórico', async (perfil, aba, texto) => {
@@ -470,7 +470,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp('/')
 
-    expect(rotas.getPathname()).toBe('/cliente/busca')
+    expect(rotas.getPathname()).toBe('/cliente/inicio')
     expect(testRouter.canGoBack()).toBe(false)
   })
 
@@ -758,7 +758,7 @@ describe('rotas', () => {
 
     const rotas = await abrirApp('/cadastro')
 
-    expect(rotas.getPathname()).toBe('/cliente/busca')
+    expect(rotas.getPathname()).toBe('/cliente/inicio')
     expect(screen.queryByRole('header', { name: 'Criar conta' })).not.toBeOnTheScreen()
   })
 
