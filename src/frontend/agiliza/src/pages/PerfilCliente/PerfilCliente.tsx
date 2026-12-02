@@ -6,7 +6,7 @@ import {
   consultarPerfil,
   type PerfilCliente as DadosPerfil,
 } from '../../services/perfilClienteService'
-import styles from './PerfilCliente.module.css'
+import styles from '../../styles/perfil.module.css'
 
 const OPCOES_SEM_LINK = [
   'Formas de pagamento',
@@ -83,23 +83,21 @@ export function PerfilCliente() {
             <Link
               to="/cliente/meus-dados"
               className={styles.opcao}
-              style={{ textDecoration: 'none', color: 'inherit' }}
             >
               <span>Meus dados</span>
               <Icone nome="seta-direita" tamanho={18} />
             </Link>
           </li>
           {OPCOES_SEM_LINK.map((opcao) => (
-            <li key={opcao} className={styles.opcao}>
+            <li key={opcao} className={`${styles.opcao} ${styles.emBreve}`}>
               <span>{opcao}</span>
-              <Icone nome="seta-direita" tamanho={18} />
+              <span className={styles.seloEmBreve}>Em breve</span>
             </li>
           ))}
           <li>
             <Link
               to="/fale-conosco"
               className={styles.opcao}
-              style={{ textDecoration: 'none', color: 'inherit' }}
             >
               <span>Ajuda</span>
               <Icone nome="seta-direita" tamanho={18} />

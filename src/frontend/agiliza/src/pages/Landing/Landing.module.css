@@ -59,14 +59,14 @@
 }
 
 .navegacao a:hover {
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .navegacao a:focus-visible,
 .rodape a:focus-visible {
   outline: 3px solid var(--color-coral);
   outline-offset: 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .acoesCabecalho {
@@ -83,7 +83,7 @@
   min-height: 44px;
   padding: 10px 20px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
@@ -98,7 +98,7 @@
 
 .botaoPrimario {
   background-color: var(--color-coral);
-  color: #ffffff;
+  color: var(--color-white);
   box-shadow: 0 8px 24px rgba(241, 94, 76, 0.3);
 }
 
@@ -109,7 +109,7 @@
 
 .botaoFantasma {
   border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .botaoFantasma:hover {
@@ -131,7 +131,7 @@
     radial-gradient(circle at 85% 20%, rgba(241, 94, 76, 0.22), transparent 45%),
     radial-gradient(circle at 10% 90%, rgba(214, 156, 72, 0.12), transparent 40%),
     var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .heroGrade {
@@ -152,7 +152,7 @@
   width: min(100%, 440px);
   padding: 4px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: rgba(255, 255, 255, 0.06);
 }
 
@@ -167,7 +167,7 @@
 }
 
 .seletor [role='radio'][aria-checked='true'] {
-  background-color: #ffffff;
+  background-color: var(--color-white);
   color: var(--color-navy);
 }
 
@@ -266,7 +266,7 @@
 .colunaAntes,
 .colunaDepois {
   padding: 32px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
 }
 
 .colunaAntes {
@@ -276,7 +276,7 @@
 
 .colunaDepois {
   background-color: var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
   box-shadow: 0 24px 48px rgba(7, 47, 59, 0.25);
 }
 
@@ -338,7 +338,7 @@
   padding: 28px;
   background-color: var(--color-bg);
   border: 1px solid var(--color-neutral-300);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -379,7 +379,7 @@
   margin-top: auto;
   padding: 20px;
   border: 1px solid var(--color-neutral-300);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-surface);
 }
 
@@ -389,7 +389,7 @@
   width: 44px;
   height: 44px;
   margin-bottom: 6px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-coral-light);
   color: var(--color-coral);
 }
@@ -426,9 +426,9 @@
   width: 56px;
   height: 56px;
   margin-bottom: 12px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
   font-size: 18px;
   font-weight: 800;
   box-shadow: 0 0 0 8px var(--color-bg);
@@ -467,16 +467,16 @@
   flex-direction: column;
   gap: 12px;
   padding: 36px;
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   background-color: var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
   box-shadow: 0 32px 64px rgba(7, 47, 59, 0.3);
 }
 
 .seloPlano {
   align-self: flex-start;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-coral);
   font-size: 12px;
   font-weight: 700;
@@ -555,7 +555,7 @@
   flex-direction: column;
   gap: 16px;
   padding: 36px;
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   background-color: var(--color-surface);
   box-shadow: 0 24px 48px rgba(7, 47, 59, 0.08);
 }
@@ -599,17 +599,17 @@
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .numeros {
   margin-top: 64px;
   padding: 40px;
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   background-color: var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .rotuloNumeros {
@@ -673,7 +673,7 @@
   gap: 16px;
   padding: 24px;
   border: 1px solid var(--color-neutral-300);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-surface);
 }
 
@@ -696,7 +696,7 @@
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-info-bg);
   color: var(--color-navy);
 }
@@ -717,7 +717,7 @@
 .link:focus-visible {
   outline: 3px solid var(--color-coral);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .perguntas {
@@ -750,7 +750,7 @@
 .pergunta summary:focus-visible {
   outline: 3px solid var(--color-coral);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .pergunta summary svg {
@@ -776,7 +776,7 @@
   background:
     radial-gradient(circle at 50% 120%, rgba(241, 94, 76, 0.35), transparent 55%),
     var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
   text-align: center;
 }
 
@@ -838,7 +838,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .rodape ul {
@@ -854,7 +854,7 @@
 }
 
 .rodape a:hover {
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .direitos {

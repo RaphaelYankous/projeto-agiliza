@@ -49,7 +49,7 @@ export function AgendaEquipe() {
   const [selecionado, setSelecionado] = useState<string>()
   const [agenda, setAgenda] = useState<AgendaDoDia | null>(null)
   const [agendas, setAgendas] = useState<Record<string, AgendaDoDia>>({})
-  const [carregando, setCarregando] = useState(false)
+  const [chaveCarregada, setChaveCarregada] = useState('')
   const [erro, setErro] = useState('')
   const [atualizacao, setAtualizacao] = useState(0)
   const [acaoPendente, setAcaoPendente] = useState<{
@@ -66,24 +66,29 @@ export function AgendaEquipe() {
     return () => { ativo = false }
   }, [profissionais.estado, dia, atualizacao])
 
-  useEffect(() => {
-    if (profissionais.estado.status !== 'pronto') return
-    if (!selecionado && profissionais.estado.profissionais[0]) setSelecionado(profissionais.estado.profissionais[0].id)
-  }, [profissionais.estado, selecionado])
+  // Sem escolha do gestor, a agenda mostrada é a do primeiro profissional.
+  const idSelecionado = selecionado ?? (profissionais.estado.status === 'pronto'
+    ? profissionais.estado.profissionais[0]?.id
+    : undefined)
+
+  // A agenda está carregando enquanto a última resposta não corresponde ao
+  // profissional, dia e atualização pedidos agora.
+  const chaveAgenda = idSelecionado ? `${idSelecionado}|${dia}|${atualizacao}` : ''
+  const carregando = chaveAgenda !== '' && chaveCarregada !== chaveAgenda
 
   useEffect(() => {
-    if (!selecionado) return
+    if (!idSelecionado) return
     let ativo = true
-    setCarregando(true)
-    consultarAgendaDoProfissional(selecionado, dia).then((dados) => {
+    const chave = `${idSelecionado}|${dia}|${atualizacao}`
+    consultarAgendaDoProfissional(idSelecionado, dia).then((dados) => {
       if (ativo) { setAgenda(dados); setErro('') }
     }).catch(() => { if (ativo) { setAgenda(null); setErro('Não foi possível carregar esta agenda.') } })
-      .finally(() => { if (ativo) setCarregando(false) })
+      .finally(() => { if (ativo) setChaveCarregada(chave) })
     return () => { ativo = false }
-  }, [selecionado, dia, atualizacao])
+  }, [idSelecionado, dia, atualizacao])
 
   const profissional = useMemo(() => profissionais.estado.status === 'pronto'
-    ? profissionais.estado.profissionais.find((item) => item.id === selecionado) : undefined, [profissionais.estado, selecionado])
+    ? profissionais.estado.profissionais.find((item) => item.id === idSelecionado) : undefined, [profissionais.estado, idSelecionado])
 
   const hoje = dataLocal(new Date())
   return <section className={styles.pagina}>
@@ -99,7 +104,7 @@ export function AgendaEquipe() {
     {profissionais.estado.status === 'pronto' && profissionais.estado.profissionais.length === 0 && <div className={styles.vazio}><h2>Nenhum profissional cadastrado</h2><p>Cadastre profissionais para acompanhar suas agendas aqui.</p></div>}
     {profissionais.estado.status === 'pronto' && profissionais.estado.profissionais.length > 0 && <>
       <div className={styles.cartoes} aria-label="Profissionais da equipe">
-        {profissionais.estado.profissionais.map((item) => <button key={item.id} type="button" className={[styles.cartao, item.id === selecionado ? styles.ativo : ''].join(' ')} onClick={() => setSelecionado(item.id)}>
+        {profissionais.estado.profissionais.map((item) => <button key={item.id} type="button" className={[styles.cartao, item.id === idSelecionado ? styles.ativo : ''].join(' ')} onClick={() => setSelecionado(item.id)}>
           <span className={styles.cartaoCabecalho}><span className={styles.avatar}>{item.nome.charAt(0)}{item.sobrenome.charAt(0)}</span><span className={styles.dados}><strong>{item.nome} {item.sobrenome}</strong><small>{item.servicos.length} {item.servicos.length === 1 ? 'serviço' : 'serviços'} oferecidos</small></span><span className={styles.chevron}>›</span></span>
           {agendas[item.id] ? <span className={styles.miniAgenda} aria-label={`Miniagenda de ${item.nome}`}><span className={styles.miniLegenda}><i className={styles.livre} /> Livre <i className={styles.agendado} /> Agendado <i className={styles.bloqueado} /> Bloqueado</span><span className={styles.blocos}>{miniHorarios(agendas[item.id]).map((bloco) => <span key={bloco.hora} className={[styles.bloco, styles[bloco.status]].join(' ')} title={`${bloco.hora} · ${bloco.status}`} />)}</span></span> : <span className={styles.carregandoMini}>Carregando horários...</span>}
         </button>)}
@@ -145,7 +150,6 @@ export function AgendaEquipe() {
         aoFechar={() => setAcaoPendente(null)}
         aoConcluir={() => {
           setAcaoPendente(null)
-          setCarregando(true)
           setAtualizacao((valor) => valor + 1)
         }}
       />

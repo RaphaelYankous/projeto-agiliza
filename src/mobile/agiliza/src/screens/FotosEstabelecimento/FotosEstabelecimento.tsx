@@ -182,7 +182,7 @@ export function FotosEstabelecimento() {
         testID="fotos-estabelecimento"
         style={styles.pagina}
         contentContainerStyle={styles.conteudo}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizarTela} colors={[cores.coral]} />}
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizarTela} colors={[cores.coral]} tintColor={cores.coral} />}
       >
         <Alerta variante="erro">{ERRO_CARGA}</Alerta>
         <Botao
@@ -204,7 +204,7 @@ export function FotosEstabelecimento() {
         testID="fotos-estabelecimento"
         style={styles.pagina}
         contentContainerStyle={styles.conteudo}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizarTela} colors={[cores.coral]} />}
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizarTela} colors={[cores.coral]} tintColor={cores.coral} />}
       >
         <Text style={styles.subtitulo}>
           As fotos da galeria aparecem na página do estabelecimento. Limite de {LIMITE_GALERIA} fotos.

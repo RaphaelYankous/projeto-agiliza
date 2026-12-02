@@ -5,7 +5,7 @@ import { Botao } from '@/components/Botao/Botao'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
 import { Icone } from '@/components/Icone/Icone'
 import type { ProfissionalDaLista } from '@/services/profissionaisService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { servicosVisiveis } from './formatoProfissional'
 
 type CartaoProfissionalProps = {
@@ -100,8 +100,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   identificacao: {
     flexDirection: 'row',

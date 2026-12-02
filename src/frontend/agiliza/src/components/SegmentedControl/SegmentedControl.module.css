@@ -1,35 +1,42 @@
 .group {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
   width: 100%;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-navy-soft);
 }
 
 .option {
   flex: 1;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background-color: var(--color-surface);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
-  color: var(--color-navy);
+  color: var(--color-text-muted);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color var(--duration) var(--ease),
+    color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
 }
 
 .option:hover:not(.selected) {
-  background-color: var(--color-bg);
+  color: var(--color-navy);
 }
 
 .option:focus-visible {
-  outline: 3px solid var(--color-coral);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring-coral);
 }
 
 .selected {
-  background-color: var(--color-navy);
-  border-color: var(--color-navy);
-  color: #ffffff;
+  background-color: var(--color-surface);
+  border-color: var(--color-navy-line);
+  color: var(--color-navy);
+  box-shadow: var(--shadow-sm);
 }

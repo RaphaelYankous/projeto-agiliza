@@ -65,7 +65,7 @@ src/
 ├── hooks/      # Hooks compartilhados entre telas, como a carga com recarga ao ganhar foco e ao puxar a lista e a rolagem até o primeiro erro de um formulário
 ├── screens/    # Telas, importadas pelos arquivos de rota, com os testes ao lado (horários, bloqueios de horário, fidelidade, perfil e "Meus dados" do cliente, Fale Conosco, painel e gestão)
 ├── services/   # Comunicação com a API (axios), leitura do token e armazenamento do token no aparelho
-├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos e raios, iguais aos do web
+├── styles/     # Tema: cores, fontes, tamanhos, espaçamentos, raios e sombras, iguais aos do web
 ├── testes/     # Funções de apoio aos testes, como a criação de tokens
 └── utils/      # Funções de apoio, como as validações dos formulários, a formatação de preços e datas e os contatos do suporte
 ```

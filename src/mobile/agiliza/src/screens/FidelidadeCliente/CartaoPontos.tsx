@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
 import { Icone } from '@/components/Icone/Icone'
 import type { PontosNoEstabelecimento } from '@/services/fidelidadeService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { pontos } from '@/utils/formatoPremio'
 
 type CartaoPontosProps = {
@@ -54,8 +54,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   pressionado: {
     backgroundColor: cores.neutro,

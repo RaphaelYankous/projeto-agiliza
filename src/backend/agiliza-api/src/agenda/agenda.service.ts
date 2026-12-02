@@ -8,6 +8,7 @@ import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendam
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
+import { profissionalOferece } from '../profissionais/servicos-oferecidos.js';
 import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
 import { UpdateDisponibilidadeDto } from './dto/update-disponibilidade.dto.js';
 import { CreateBloqueioDto } from './dto/create-bloqueio.dto.js';
@@ -158,6 +159,19 @@ export class AgendasService {
     if (!estabelecimento) {
         throw new NotFoundException('Estabelecimento não encontrado');
     }
+
+    const profissional = await this.profissionalRepository.findOne({
+        where: { id: profissionalId },
+        relations: { servicos: true },
+        loadEagerRelations: false,
+    });
+    if (!profissional || profissional.estabelecimentoId !== servico.estabelecimentoId) {
+        throw new NotFoundException('Profissional não encontrado neste estabelecimento');
+    }
+    if (!profissionalOferece(profissional.servicos, servicoId)) {
+        return [];
+    }
+
     const duracaoMinutos = servico.duracao;
 
     const [ano, mes, dia] = data.split('-').map(Number);

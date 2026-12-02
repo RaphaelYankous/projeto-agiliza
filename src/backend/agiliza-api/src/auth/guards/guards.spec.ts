@@ -8,6 +8,7 @@ import { UnauthorizedException } from '../../common/exceptions/unauthorized.exce
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator.js';
 import { ROLES_KEY } from '../../common/decorators/roles.decorator.js';
 import { Role } from '../../usuarios/entities/usuario.entity.js';
+import type { UsuariosService } from '../../usuarios/usuarios.service.js';
 
 function montar(authorization?: string) {
   const handler = () => undefined;
@@ -20,13 +21,26 @@ function montar(authorization?: string) {
     getClass: () => Controller,
     switchToHttp: () => ({ getRequest: () => request }),
   } as unknown as ExecutionContext;
-  const jwt = { verifyAsync: vi.fn(async () => ({ sub: 'usuario-1', role: Role.CLIENTE })) };
+  const jwt = {
+    verifyAsync: vi.fn(
+      async (): Promise<{ sub: string; role: Role; ver?: number }> => ({
+        sub: 'usuario-1',
+        role: Role.CLIENTE,
+      }),
+    ),
+  };
+  const usuarios = { versaoToken: vi.fn(async (): Promise<number | null> => 0) };
   return {
     handler,
     request,
     context,
     jwt,
-    auth: new AuthGuard(jwt as unknown as JwtService, new Reflector()),
+    usuarios,
+    auth: new AuthGuard(
+      jwt as unknown as JwtService,
+      new Reflector(),
+      usuarios as unknown as UsuariosService,
+    ),
     roles: new RoleGuard(new Reflector()),
   };
 }
@@ -59,6 +73,30 @@ describe('AuthGuard', () => {
     const { auth, context, jwt } = montar('Bearer adulterado');
     jwt.verifyAsync.mockRejectedValueOnce(new Error('Assinatura inválida'));
     await expect(auth.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('aceita o token cuja versão é a atual no banco', async () => {
+    const { auth, context, jwt, usuarios } = montar('Bearer token');
+    jwt.verifyAsync.mockResolvedValueOnce({ sub: 'usuario-1', role: Role.CLIENTE, ver: 3 });
+    usuarios.versaoToken.mockResolvedValueOnce(3);
+    await expect(auth.canActivate(context)).resolves.toBe(true);
+    expect(usuarios.versaoToken).toHaveBeenCalledWith('usuario-1');
+  });
+
+  it.each([
+    ['revogado por troca de senha', 1, 2],
+    ['sem versão, emitido antes de uma troca de senha', undefined, 1],
+    ['de usuário que não existe mais', 0, null],
+  ])('rejeita token %s', async (_caso, versaoDoToken, versaoNoBanco) => {
+    const { auth, context, jwt, usuarios, request } = montar('Bearer token');
+    jwt.verifyAsync.mockResolvedValueOnce({
+      sub: 'usuario-1',
+      role: Role.CLIENTE,
+      ver: versaoDoToken,
+    });
+    usuarios.versaoToken.mockResolvedValueOnce(versaoNoBanco);
+    await expect(auth.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(request.user).toBeUndefined();
   });
 });
 

@@ -525,14 +525,21 @@ describe('ProfissionaisService', () => {
       await service.remove(ESTABELECIMENTO_ID, GESTOR_ID, ID);
       expect(manager.delete).toHaveBeenCalledWith(DisponibilidadeProfissional, { profissionalId: ID });
       expect(manager.delete).toHaveBeenCalledWith(BloqueioAgenda, { profissionalId: ID });
-      const [entidade, criterio, dados] = manager.update.mock.calls[0] as [unknown, unknown, Record<string, string>];
+      const [entidade, criterio, dados] = manager.update.mock.calls[0] as unknown as [
+        unknown,
+        unknown,
+        { senha: string; tokenVersao: () => string },
+      ];
       expect(entidade).toBe(Usuario);
       expect(criterio).toEqual({ id: ID });
       expect(dados).toEqual({
         email: `excluido+${ID}@agiliza.invalid`,
         cpf: `excluido:${ID}`,
         senha: expect.any(String),
+        tokenVersao: expect.any(Function),
       });
+      // A sessão do profissional excluído deixa de valer na hora.
+      expect(dados.tokenVersao()).toBe('token_versao + 1');
       expect(dados).not.toHaveProperty('nome');
       expect(await bcrypt.compare(dadosPessoa.senha, dados.senha)).toBe(false);
       expect(manager.softDelete).toHaveBeenCalledWith(Profissional, { id: ID });

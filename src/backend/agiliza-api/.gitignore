@@ -64,4 +64,4 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 *.env.*
 config/*.env
 config/**/*.env
-!config/*.env.example
+!*.env.example

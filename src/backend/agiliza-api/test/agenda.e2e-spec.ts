@@ -348,6 +348,46 @@ describe('Agenda — HTTP', () => {
       .expect(404);
   });
 
+  it.each([
+    ['sem data', { servicoId: ID }],
+    ['sem serviço', { data: '2030-10-21' }],
+    ['com data fora do formato', { data: '21/10/2030', servicoId: ID }],
+  ])('GET horários responde 400 %s, sem consultar o banco', async (_caso, query) => {
+    await request(contexto.app.getHttpServer())
+      .get(rotaHorarios)
+      .query(query)
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(400);
+    expect(servicos.findOneBy).not.toHaveBeenCalled();
+  });
+
+  it('GET horários responde 404 para profissional de outro estabelecimento', async () => {
+    profissionais.findOne.mockResolvedValueOnce(
+      Object.assign(new Profissional(), { id: ID, estabelecimentoId: OUTRO_GESTOR }),
+    );
+    await request(contexto.app.getHttpServer())
+      .get(rotaHorarios)
+      .query({ data: '2030-10-21', servicoId: ID })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(404);
+  });
+
+  it('GET horários não oferece nada quando o profissional não realiza o serviço', async () => {
+    profissionais.findOne.mockResolvedValueOnce(
+      Object.assign(new Profissional(), {
+        id: ID,
+        estabelecimentoId: ID,
+        servicos: [{ id: OUTRO_GESTOR }],
+      }),
+    );
+    const resposta = await request(contexto.app.getHttpServer())
+      .get(rotaHorarios)
+      .query({ data: '2030-10-21', servicoId: ID })
+      .auth(contexto.token(), { type: 'bearer' })
+      .expect(200);
+    expect(resposta.body).toEqual([]);
+  });
+
   const rotasDoGestor = [
     { metodo: 'post', caminho: rotaDisponibilidades, corpo: disponibilidadeDto },
     { metodo: 'patch', caminho: `/api/disponibilidades/${ID}`, corpo: { ativo: false } },
@@ -399,7 +439,8 @@ describe('Agenda — HTTP', () => {
         .query({ data: '2030-10-21', servicoId: ID })
         .auth(contexto.token(role), { type: 'bearer' })
         .expect(200);
-      expect(profissionais.findOne).not.toHaveBeenCalled();
+      // Só a leitura do profissional para os horários; nenhuma checagem de dono.
+      expect(profissionais.findOne).toHaveBeenCalledTimes(1);
     },
   );
 });

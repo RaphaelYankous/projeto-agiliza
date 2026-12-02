@@ -2,7 +2,7 @@ import { Tabs, type BottomTabBarButtonProps } from 'expo-router/js-tabs'
 import { PlatformPressable } from 'expo-router/react-navigation'
 import { StyleSheet } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
-import { cores, fontes } from '@/styles/tema'
+import { cores, fontes, sombras } from '@/styles/tema'
 import { OPCOES_CABECALHO } from './cabecalho'
 import type { Aba } from './tabs'
 
@@ -46,10 +46,11 @@ export function LayoutTabs({ abas }: LayoutTabsProps) {
 const styles = StyleSheet.create({
   barra: {
     backgroundColor: cores.superficie,
-    borderTopColor: cores.borda,
+    borderTopWidth: 0,
+    ...sombras.barraInferior,
   },
   rotulo: {
-    fontFamily: fontes.media,
+    fontFamily: fontes.seminegrito,
   },
   desabilitada: {
     opacity: 0.4,

@@ -30,29 +30,35 @@ export function AppLayout() {
   const [notificacoesAbertas, setNotificacoesAbertas] = useState(false)
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([])
   const painelRef = useRef<HTMLElement>(null)
+  const notificacoesRef = useRef<HTMLDivElement>(null)
   const painelId = useId()
 
   const [avisoVisivel, setAvisoVisivel] = useState<AvisoNavegacao | null>(null)
+  const [avisoAnterior, setAvisoAnterior] = useState<AvisoNavegacao | null>(null)
   const timerAvisoRef = useRef<number | null>(null)
+  const avisoRecebido = (location.state as { aviso?: AvisoNavegacao } | null)?.aviso ?? null
+
+  // Cada aviso novo que chega pela navegação aparece já neste render.
+  if (avisoRecebido && avisoRecebido !== avisoAnterior) {
+    setAvisoAnterior(avisoRecebido)
+    setAvisoVisivel(avisoRecebido)
+  }
 
   useEffect(() => {
-    const estado = location.state as { aviso?: AvisoNavegacao } | null
-    if (estado?.aviso) {
-      setAvisoVisivel(estado.aviso)
+    if (!avisoRecebido) return
 
-      if (timerAvisoRef.current) {
-        window.clearTimeout(timerAvisoRef.current)
-      }
-
-      // Limpa o state na URL imediatamente sem rearmar o timeout
-      navigate(location.pathname, { replace: true, state: null })
-
-      timerAvisoRef.current = window.setTimeout(() => {
-        setAvisoVisivel(null)
-        timerAvisoRef.current = null
-      }, 3000)
+    if (timerAvisoRef.current) {
+      window.clearTimeout(timerAvisoRef.current)
     }
-  }, [location.state]) // Depende apenas de novas chegadas de state
+
+    // Limpa o state na URL para o aviso não voltar ao recarregar a página
+    navigate(location.pathname, { replace: true, state: null })
+
+    timerAvisoRef.current = window.setTimeout(() => {
+      setAvisoVisivel(null)
+      timerAvisoRef.current = null
+    }, 3000)
+  }, [avisoRecebido, location.pathname, navigate])
 
   useEffect(() => {
     return () => {
@@ -84,6 +90,8 @@ export function AppLayout() {
 
   const fecharPainel = useCallback(() => setPainelAberto(false), [])
   useFecharAoInteragirFora(painelRef, celular && painelAberto, fecharPainel)
+  const fecharNotificacoes = useCallback(() => setNotificacoesAbertas(false), [])
+  useFecharAoInteragirFora(notificacoesRef, notificacoesAbertas, fecharNotificacoes)
 
   const itens = usuario ? MENU_POR_PERFIL[usuario.perfil] : []
   const classesContainer = [styles.container, painelAberto ? '' : styles.painelFechado].join(' ')
@@ -134,7 +142,7 @@ export function AppLayout() {
             <Icone nome="menu" tamanho={24} />
           </button>
           <div className={styles.acoes}>
-            <div className={styles.notificacoes}>
+            <div className={styles.notificacoes} ref={notificacoesRef}>
               <button
               type="button"
               className={styles.botaoIcone}
@@ -146,7 +154,7 @@ export function AppLayout() {
               {notificacoes.some((item) => !item.lida) && <span className={styles.pontoNotificacao} aria-hidden="true" />}
               </button>
               {notificacoesAbertas && (
-                <div className={styles.painelNotificacoes} role="status">
+                <div className={styles.painelNotificacoes} role="region" aria-label="Notificações">
                   <strong>Notificações</strong>
                   {notificacoes.length === 0 ? <p>Você não tem notificações novas.</p> : <ul>
                     {notificacoes.map((item) => <li key={item.id} className={item.lida ? styles.notificacaoLida : ''}>

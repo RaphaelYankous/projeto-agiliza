@@ -22,7 +22,6 @@ describe.each([
     entidade: Cliente,
     // Só o próprio cliente acessa os seus dados, e não há listagem de clientes (#210).
     papel: Role.CLIENTE,
-    temListagem: false,
   },
   {
     nome: 'Gestores',
@@ -31,10 +30,10 @@ describe.each([
     controller: GestoresController,
     service: GestoresService,
     entidade: Gestor,
+    // A listagem de gestores (com CPF, e-mail e telefone de todos) foi removida.
     papel: Role.GESTOR,
-    temListagem: true,
   },
-])('$nome — HTTP', ({ tipo, rota, controller, service, entidade, papel, temListagem }) => {
+])('$nome — HTTP', ({ tipo, rota, controller, service, entidade, papel }) => {
   let contexto: AppTeste;
   let mocks: ReturnType<typeof perfisMock>;
   const repository = {};
@@ -62,7 +61,6 @@ describe.each([
   testarRotasProtegidas(
     () => contexto,
     [
-      ...(temListagem ? [{ metodo: 'get' as const, caminho: rota }] : []),
       { metodo: 'get', caminho: `${rota}/${ID}` },
       { metodo: 'patch', caminho: `${rota}/${ID}` },
       { metodo: 'delete', caminho: `${rota}/${ID}` },
@@ -135,25 +133,41 @@ describe.each([
     expect(mocks.manager.save).not.toHaveBeenCalled();
   });
 
-  if (temListagem) {
-    it('GET lista perfis sem senha', async () => {
-      const resposta = await request(contexto.app.getHttpServer())
-        .get(rota)
-        .auth(contexto.token(papel), { type: 'bearer' })
-        .expect(200);
-      expect(resposta.body).toHaveLength(1);
-      expect(resposta.body[0].usuario).not.toHaveProperty('senha');
-    });
+  it('GET sem :id responde 404: não há listagem de perfis com dados pessoais', async () => {
+    await request(contexto.app.getHttpServer())
+      .get(rota)
+      .auth(contexto.token(papel), { type: 'bearer' })
+      .expect(404);
+    expect(mocks.repository.find).not.toHaveBeenCalled();
+  });
 
-    it('GET aceita lista vazia', async () => {
-      mocks.repository.find.mockResolvedValueOnce([]);
-      const resposta = await request(contexto.app.getHttpServer())
-        .get(rota)
-        .auth(contexto.token(papel), { type: 'bearer' })
-        .expect(200);
-      expect(resposta.body).toEqual([]);
-    });
-  }
+  it('POST recusa CPF com dígito verificador inválido', async () => {
+    await request(contexto.app.getHttpServer())
+      .post(rota)
+      .send({ ...dadosPessoa, cpf: '52998224726' })
+      .expect(400);
+    expect(mocks.manager.save).not.toHaveBeenCalled();
+  });
+
+  it('POST grava o CPF sem máscara', async () => {
+    await request(contexto.app.getHttpServer())
+      .post(rota)
+      .send({ ...dadosPessoa, cpf: '529.982.247-25' })
+      .expect(201);
+    expect(mocks.manager.create).toHaveBeenCalledWith(
+      Usuario,
+      expect.objectContaining({ cpf: '52998224725' }),
+    );
+  });
+
+  it('PATCH com senha nova exige a senha atual', async () => {
+    await request(contexto.app.getHttpServer())
+      .patch(`${rota}/${ID}`)
+      .auth(contexto.token(papel), { type: 'bearer' })
+      .send({ senha: 'NovaSenha123' })
+      .expect(400);
+    expect(mocks.manager.save).not.toHaveBeenCalled();
+  });
 
   it('GET /:id carrega o usuário vinculado sem senha', async () => {
     const resposta = await request(contexto.app.getHttpServer())
@@ -217,10 +231,6 @@ describe.each([
             .send({})
             .expect(403);
         }
-        await request(contexto.app.getHttpServer())
-          .get(rota)
-          .auth(contexto.token(role), { type: 'bearer' })
-          .expect(403);
         expect(mocks.repository.findOne).not.toHaveBeenCalled();
         expect(mocks.manager.save).not.toHaveBeenCalled();
       },
@@ -239,14 +249,16 @@ describe.each([
         .send({ email: 'outro@example.com' })
         .expect(409);
     });
-  } else {
-    it('GET sem :id responde 404, pois não há listagem de clientes', async () => {
-      await request(contexto.app.getHttpServer())
-        .get(rota)
-        .auth(contexto.token(papel), { type: 'bearer' })
-        .expect(404);
-    });
 
+    it('DELETE responde 409 enquanto o gestor tiver estabelecimento', async () => {
+      mocks.estabelecimentos.existsBy.mockResolvedValueOnce(true);
+      await request(contexto.app.getHttpServer())
+        .delete(`${rota}/${ID}`)
+        .auth(contexto.token(papel), { type: 'bearer' })
+        .expect(409);
+      expect(mocks.usuarioRepository.delete).not.toHaveBeenCalled();
+    });
+  } else {
     it('nega a outro cliente o acesso aos dados de quem não é ele', async () => {
       for (const metodo of ['get', 'patch', 'delete'] as const) {
         const resposta = await request(contexto.app.getHttpServer())
@@ -284,11 +296,29 @@ describe.each([
       expect(mocks.runner.startTransaction).not.toHaveBeenCalled();
     });
 
-    it('POST desfaz a transação e retorna 400 em falha de gravação', async () => {
-      mocks.manager.save.mockRejectedValueOnce(new Error('Falha ao gravar'));
-      await request(contexto.app.getHttpServer()).post(rota).send(dadosPessoa).expect(400);
+    it('POST desfaz a transação em falha de gravação e não expõe o erro do banco', async () => {
+      mocks.manager.save.mockRejectedValueOnce(new Error("Duplicate entry 'x' for key 'IDX_x'"));
+      const resposta = await request(contexto.app.getHttpServer())
+        .post(rota)
+        .send(dadosPessoa)
+        .expect(500);
+      expect(JSON.stringify(resposta.body)).not.toMatch(/Duplicate entry/);
       expect(mocks.runner.rollbackTransaction).toHaveBeenCalledTimes(1);
       expect(mocks.runner.release).toHaveBeenCalledTimes(1);
+    });
+
+    it('POST converte duplicidade detectada só pelo banco em 409', async () => {
+      mocks.manager.save.mockRejectedValueOnce({ code: 'ER_DUP_ENTRY' });
+      await request(contexto.app.getHttpServer()).post(rota).send(dadosPessoa).expect(409);
+      expect(mocks.runner.rollbackTransaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('DELETE responde 409 quando o banco protege o histórico do cliente', async () => {
+      mocks.usuarioRepository.delete.mockRejectedValueOnce({ code: 'ER_ROW_IS_REFERENCED_2' });
+      await request(contexto.app.getHttpServer())
+        .delete(`${rota}/${ID}`)
+        .auth(contexto.token(papel), { type: 'bearer' })
+        .expect(409);
     });
 
     it('PATCH retorna 409 quando email pertence a outro usuário', async () => {

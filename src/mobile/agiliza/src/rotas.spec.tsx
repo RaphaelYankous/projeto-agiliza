@@ -140,7 +140,7 @@ let tokenGuardado: string | null = null
 
 async function fazerLogin() {
   await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
-  await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
+  await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo1')
   await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
   await screen.findByRole('heading', { name: /^(Buscar|Painel|Disponibilidade|Minha agenda)$/ })
 }
@@ -167,8 +167,8 @@ async function criarConta() {
     'E-mail': 'ana@exemplo.com',
     CPF: '52998224725',
     Telefone: '31988881001',
-    Senha: 'segredo',
-    'Confirmar senha': 'segredo',
+    Senha: 'segredo1',
+    'Confirmar senha': 'segredo1',
   }
   for (const [rotulo, valor] of Object.entries(valores)) {
     await fireEvent.changeText(screen.getByLabelText(rotulo), valor)

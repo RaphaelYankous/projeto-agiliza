@@ -146,7 +146,7 @@ export function ServicosGestor() {
           <ServiceCard servico={item} aoEditar={editar} aoExcluir={pedirExclusao} />
         )}
         ItemSeparatorComponent={Separador}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
         ListHeaderComponent={
           <View style={styles.cabecalho}>
             <Text style={styles.titulo}>Serviços</Text>

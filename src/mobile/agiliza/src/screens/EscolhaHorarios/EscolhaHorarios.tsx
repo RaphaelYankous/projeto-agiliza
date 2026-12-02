@@ -310,7 +310,7 @@ export function EscolhaHorarios() {
           {!erroVisivel && !!erroConfirmacao && <Alerta variante="erro">{erroConfirmacao}</Alerta>}
           {idsValidos && (carregandoEstabelecimento || carregandoHorarios) && (
             <View style={styles.carregando}>
-              <ActivityIndicator color={cores.coral} accessibilityLabel="Carregando horários" />
+              <ActivityIndicator color={cores.navy} accessibilityLabel="Carregando horários" />
               <Text style={styles.textoSuave}>Carregando horários…</Text>
             </View>
           )}

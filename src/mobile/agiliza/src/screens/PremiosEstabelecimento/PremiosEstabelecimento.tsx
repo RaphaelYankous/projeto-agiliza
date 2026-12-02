@@ -145,7 +145,7 @@ export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps
   const titulo = nome ?? (estado.status === 'pronto' ? estado.nome : undefined) ?? 'Prêmios'
   const cabecalho = <Stack.Screen options={{ title: titulo }} />
   const puxarParaAtualizar = (
-    <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />
+    <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />
   )
 
   if (estado.status === 'carregando') {

@@ -11,17 +11,19 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #ffffff;
+  color: var(--color-navy);
   cursor: pointer;
+  transition: background-color var(--duration) var(--ease);
 }
 
-.gatilho:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+.gatilho:hover,
+.gatilho[aria-expanded='true'] {
+  background-color: var(--color-navy-soft);
 }
 
 .gatilho:focus-visible {
-  outline: 3px solid var(--color-coral);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .foto {
@@ -42,9 +44,10 @@
   max-width: calc(100vw - 24px);
   padding: 8px;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(7, 47, 59, 0.15);
+  border: 1px solid var(--color-navy-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: surgir var(--duration) var(--ease);
 }
 
 .item {
@@ -54,7 +57,7 @@
   width: 100%;
   padding: 10px 12px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   font-family: inherit;
   font-size: 14px;
@@ -65,7 +68,7 @@
 }
 
 .item:hover:not([aria-disabled='true']) {
-  background-color: var(--color-bg);
+  background-color: var(--color-navy-soft);
 }
 
 .item:focus-visible {

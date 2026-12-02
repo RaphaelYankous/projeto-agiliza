@@ -7,7 +7,7 @@
   padding: 20px 24px;
   background-color: var(--color-coral-light);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .mensagem {

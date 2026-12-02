@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { FotoEstabelecimento } from '@/components/FotoEstabelecimento/FotoEstabelecimento'
 import { SeloFidelidade } from '@/components/SeloFidelidade/SeloFidelidade'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
 
 function decimal(valor: number): string {
@@ -81,7 +81,7 @@ export function CartaoEstabelecimento({ estabelecimento }: CartaoEstabelecimento
 }
 
 const styles = StyleSheet.create({
-  cartao: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.cartao, backgroundColor: cores.superficie },
+  cartao: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderWidth: 1, borderColor: cores.linhaSuave, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
   pressionado: { opacity: 0.7 },
   dados: { flex: 1, gap: 4 },
   seloFidelidade: { position: 'absolute', top: -8, right: -8 },

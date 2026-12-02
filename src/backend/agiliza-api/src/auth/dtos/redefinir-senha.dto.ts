@@ -1,4 +1,5 @@
 import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { SENHA_TAMANHO_MINIMO } from '../../common/utils/senha.js';
 
 export class RedefinirSenhaDto {
   @IsString({ message: 'Token inválido.' })
@@ -6,6 +7,8 @@ export class RedefinirSenhaDto {
   token: string;
 
   @IsString({ message: 'A senha deve ser um texto.' })
-  @MinLength(6, { message: 'A senha deve conter no mínimo 6 caracteres.' })
+  @MinLength(SENHA_TAMANHO_MINIMO, {
+    message: `A senha deve conter no mínimo ${SENHA_TAMANHO_MINIMO} caracteres.`,
+  })
   novaSenha: string;
 }

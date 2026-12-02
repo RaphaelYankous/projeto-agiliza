@@ -9,6 +9,7 @@ import { AgendasService } from './agenda.service.js';
 import { CreateDisponibilidadeDto } from './dto/create-disponibilidade.dto.js';
 import { UpdateDisponibilidadeDto } from './dto/update-disponibilidade.dto.js';
 import { CreateBloqueioDto } from './dto/create-bloqueio.dto.js';
+import { ConsultaHorariosDisponiveisDto } from './dto/consulta-horarios-disponiveis.dto.js';
 
 @ApiTags('Agendas')
 @ApiBearerAuth()
@@ -118,8 +119,7 @@ export class AgendasController {
   @ApiOperation({ summary: 'Calcula os horários livres de um profissional em uma data' })
   getHorariosDisponiveis(
     @Param('profissionalId') profissionalId: string,
-    @Query('data') data: string,
-    @Query('servicoId') servicoId: string,
+    @Query() { data, servicoId }: ConsultaHorariosDisponiveisDto,
   ) {
     return this.agendasService.getHorariosDisponiveis(profissionalId, data, servicoId);
   }

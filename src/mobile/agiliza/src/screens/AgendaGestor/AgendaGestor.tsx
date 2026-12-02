@@ -23,7 +23,7 @@ import {
   ROTULOS_STATUS_AGENDAMENTO,
   VARIANTES_STATUS_AGENDAMENTO,
 } from '@/services/agendamentosService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { dataDeHoje, formatarData, formatarParaISO } from '@/utils/datas'
 
 const ERRO_EQUIPE = 'Não foi possível carregar os profissionais da equipe.'
@@ -157,7 +157,7 @@ export function AgendaGestor() {
     <View style={styles.pagina}>
       <ScrollView
         testID="tela-agenda-equipe"
-        refreshControl={<RefreshControl refreshing={equipe.atualizando} onRefresh={equipe.atualizar} colors={[cores.coral]} />}
+        refreshControl={<RefreshControl refreshing={equipe.atualizando} onRefresh={equipe.atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
         contentContainerStyle={styles.conteudo}
       >
         {equipe.mensagem && <Alerta variante="erro">{equipe.mensagem.texto}</Alerta>}
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   subtitulo: { marginTop: 4, fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   tituloSecao: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
   listaProfissionais: { gap: espacos.sm, paddingRight: espacos.md },
-  cartaoProfissional: { width: 190, alignItems: 'flex-start', gap: espacos.sm, padding: espacos.md, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.cartao, backgroundColor: cores.superficie },
+  cartaoProfissional: { width: 190, alignItems: 'flex-start', gap: espacos.sm, padding: espacos.md, borderWidth: 1, borderColor: cores.linhaSuave, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
   cartaoSelecionado: { borderColor: cores.coral, backgroundColor: cores.coralClaro },
   avatar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: cores.navy },
   avatarTexto: { fontFamily: fontes.seminegrito, color: cores.branco },

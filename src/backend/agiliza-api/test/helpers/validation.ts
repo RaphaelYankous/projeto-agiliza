@@ -9,7 +9,10 @@ export function testarDto(opcoes: {
   dados: object;
   obrigatorios: string[];
   invalidos: [string, unknown][];
+  /** Campos que precisam acompanhar outro no PATCH (ex.: senha exige senhaAtual). */
+  acompanhantesNoPatch?: Record<string, Record<string, unknown>>;
 }) {
+  const acompanhantes = (campo: string) => opcoes.acompanhantesNoPatch?.[campo] ?? {};
   describe(opcoes.nome, () => {
     it('aceita os dados válidos', async () => {
       await expect(validate(Object.assign(new opcoes.criar(), opcoes.dados))).resolves.toEqual([]);
@@ -39,7 +42,7 @@ export function testarDto(opcoes: {
         'aceita atualização isolada de %s',
         async (campo, valor) => {
           await expect(
-            validate(Object.assign(new Atualizar(), { [campo]: valor })),
+            validate(Object.assign(new Atualizar(), acompanhantes(campo), { [campo]: valor })),
           ).resolves.toEqual([]);
         },
       );
@@ -47,7 +50,9 @@ export function testarDto(opcoes: {
       it.each(opcoes.invalidos.filter(([, valor]) => valor !== null))(
         'mantém a validação de %s igual a %j no PATCH',
         async (campo, valor) => {
-          const erros = await validate(Object.assign(new Atualizar(), { [campo]: valor }));
+          const erros = await validate(
+            Object.assign(new Atualizar(), acompanhantes(campo), { [campo]: valor }),
+          );
           expect(erros.map((erro) => erro.property)).toEqual([campo]);
         },
       );

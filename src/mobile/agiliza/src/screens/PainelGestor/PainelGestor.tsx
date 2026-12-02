@@ -12,7 +12,7 @@ import { useCargaDaTela } from '@/hooks/useCargaDaTela'
 import { buscarResumoMensal, type ResumoMensal } from '@/services/agendamentosService'
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { listarProfissionais } from '@/services/profissionaisService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
 import { horaCurta, statusFuncionamento, type StatusFuncionamento } from '@/utils/horarios'
 import { mascararTelefone } from '@/utils/mascaras'
@@ -208,7 +208,7 @@ export function PainelGestor() {
         testID="painel-gestor"
         style={styles.pagina}
         contentContainerStyle={styles.conteudo}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
       >
         {conteudo}
       </ScrollView>
@@ -238,8 +238,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   topoCartao: {
     flexDirection: 'row',

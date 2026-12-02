@@ -44,6 +44,12 @@ export class Usuario {
   @Exclude()
   senha: string;
 
+  // Incrementada ao trocar ou redefinir a senha: os JWTs emitidos com a versão
+  // anterior deixam de ser aceitos pelo AuthGuard.
+  @Column({ type: 'int', name: 'token_versao', default: 0 })
+  @Exclude()
+  tokenVersao: number;
+
   @Column({ type: 'longblob', nullable: true, name: 'foto_perfil', select: false })
   @Exclude()
   fotoPerfil?: Buffer | null;
@@ -57,9 +63,6 @@ export class Usuario {
   @OneToOne(() => Gestor, (gestor) => gestor.usuario)
   gestor?: Relation<Gestor>;
 
-  // @OneToOne(() => Profissional, (profissional) => profissional.usuario )
-  // profissional?: Relation<Profissional>;
-
-  @OneToOne(() => Cliente, (cliente) => cliente.usuario )
+  @OneToOne(() => Cliente, (cliente) => cliente.usuario)
   cliente?: Relation<Cliente>;
 }

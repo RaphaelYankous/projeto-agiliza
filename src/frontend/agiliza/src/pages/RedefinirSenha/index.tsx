@@ -5,7 +5,7 @@ import { Alert } from '../../components/Alert'
 import { AuthLayout } from '../../components/AuthLayout'
 import { TextField } from '../../components/TextField'
 import { RedefinirSenhaError, redefinirSenha } from '../../services/authService'
-import { validarObrigatorio } from '../../utils/validacao'
+import { SENHA_TAMANHO_MINIMO, validarSenha } from '../../utils/validacao'
 import styles from './RedefinirSenha.module.css'
 
 type Campos = {
@@ -34,11 +34,9 @@ export function RedefinirSenha() {
   const validar = (): Erros => {
     const novosErros: Erros = {}
 
-    const erroObrigatorio = validarObrigatorio(campos.novaSenha)
-    if (erroObrigatorio) {
-      novosErros.novaSenha = erroObrigatorio
-    } else if (campos.novaSenha.length < 6) {
-      novosErros.novaSenha = 'A senha deve ter pelo menos 6 caracteres.'
+    const erroSenha = validarSenha(campos.novaSenha)
+    if (erroSenha) {
+      novosErros.novaSenha = erroSenha
     }
 
     if (!campos.confirmarSenha) {
@@ -98,7 +96,7 @@ export function RedefinirSenha() {
     <AuthLayout title="Redefinir senha">
       <form className={styles.form} onSubmit={aoEnviar} noValidate>
         <p className={styles.instrucao}>
-          Digite sua nova senha abaixo. Ela deve conter no mínimo 6 caracteres.
+          Digite sua nova senha abaixo. Ela deve conter no mínimo {SENHA_TAMANHO_MINIMO} caracteres.
         </p>
 
         {erroServidor && <Alert variant="error">{erroServidor}</Alert>}

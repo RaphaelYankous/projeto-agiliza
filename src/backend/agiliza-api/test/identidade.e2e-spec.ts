@@ -2,7 +2,6 @@ import bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
-import type { EntityManager } from 'typeorm';
 import { AuthController } from '../src/auth/auth.controller.js';
 import { AuthService } from '../src/auth/auth.service.js';
 import { TokenRedefinicaoSenha } from '../src/auth/entities/token-redefinicao-senha.entity.js';
@@ -10,7 +9,6 @@ import { EmailService } from '../src/email/email.service.js';
 import { UsuariosController } from '../src/usuarios/usuarios.controller.js';
 import { UsuariosService } from '../src/usuarios/usuarios.service.js';
 import { Usuario, Role } from '../src/usuarios/entities/usuario.entity.js';
-import { IsUnique } from '../src/common/validators/isUnique.validator.js';
 import { usuario, dadosPessoa, ID } from './helpers/fixtures.js';
 import { repositoryMock } from './helpers/mocks.js';
 import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
@@ -19,11 +17,6 @@ describe('Autenticação e usuários — HTTP', () => {
   let contexto: AppTeste;
   let senhaHash: string;
   const repository = repositoryMock(usuario());
-  const query = {
-    from: vi.fn().mockReturnThis(),
-    where: vi.fn().mockReturnThis(),
-    getExists: vi.fn(async () => false),
-  };
 
   beforeAll(async () => {
     senhaHash = await bcrypt.hash(dadosPessoa.senha, 4);
@@ -45,21 +38,19 @@ describe('Autenticação e usuários — HTTP', () => {
   });
   beforeEach(() => {
     Object.assign(repository, repositoryMock(Object.assign(usuario(), { senha: senhaHash })));
-    query.getExists.mockReset().mockResolvedValue(false);
-    IsUnique.init({ createQueryBuilder: () => query } as unknown as EntityManager);
   });
   afterAll(async () => contexto?.app.close());
 
-  testarRotasProtegidas(() => contexto, [
-    { metodo: 'get', caminho: '/api/usuarios' },
-    { metodo: 'get', caminho: '/api/usuarios/me/foto' },
-  ]);
+  testarRotasProtegidas(() => contexto, [{ metodo: 'get', caminho: '/api/usuarios/me/foto' }]);
 
   it.each([Role.CLIENTE, Role.GESTOR, Role.PROFISSIONAL])(
     'GET /usuarios/me/foto devolve a foto do usuário do token para o perfil %s',
     async (perfil) => {
       const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
-      repository.findOne.mockResolvedValueOnce(Object.assign(usuario(perfil), { fotoPerfil: png }));
+      // A primeira leitura é do AuthGuard (versão do token); a segunda, a da foto.
+      repository.findOne
+        .mockResolvedValueOnce(usuario(perfil))
+        .mockResolvedValueOnce(Object.assign(usuario(perfil), { fotoPerfil: png }));
       const resposta = await request(contexto.app.getHttpServer())
         .get('/api/usuarios/me/foto')
         .auth(contexto.token(perfil, 'usuario-2'), { type: 'bearer' })
@@ -73,7 +64,9 @@ describe('Autenticação e usuários — HTTP', () => {
   );
 
   it('GET /usuarios/me/foto devolve foto nula para usuário sem foto', async () => {
-    repository.findOne.mockResolvedValueOnce(Object.assign(usuario(), { fotoPerfil: null }));
+    repository.findOne
+      .mockResolvedValueOnce(usuario())
+      .mockResolvedValueOnce(Object.assign(usuario(), { fotoPerfil: null }));
     const resposta = await request(contexto.app.getHttpServer())
       .get('/api/usuarios/me/foto')
       .auth(contexto.token(), { type: 'bearer' })
@@ -118,63 +111,53 @@ describe('Autenticação e usuários — HTTP', () => {
     expect(repository.findOneBy).not.toHaveBeenCalled();
   });
 
-  it('POST /usuarios público persiste hash e não o expõe na resposta', async () => {
+  it.each([
+    ['get', '/api/usuarios'],
+    ['post', '/api/usuarios'],
+  ] as const)(
+    '%s %s não existe mais: dados pessoais não são listados nem há cadastro genérico',
+    async (metodo, caminho) => {
+      await request(contexto.app.getHttpServer())
+        [metodo](caminho)
+        .auth(contexto.token(), { type: 'bearer' })
+        .send({ ...dadosPessoa, perfil: Role.GESTOR })
+        .expect(404);
+      expect(repository.find).not.toHaveBeenCalled();
+      expect(repository.save).not.toHaveBeenCalled();
+    },
+  );
+
+  it('login inclui no token a versão atual do usuário', async () => {
+    repository.findOneBy.mockResolvedValueOnce(
+      Object.assign(usuario(), { senha: senhaHash, tokenVersao: 4 }),
+    );
     const resposta = await request(contexto.app.getHttpServer())
-      .post('/api/usuarios')
-      .send({ ...dadosPessoa, perfil: Role.CLIENTE })
-      .expect(201);
-    expect(resposta.body).toMatchObject({ id: ID, email: dadosPessoa.email, perfil: Role.CLIENTE });
-    expect(resposta.body).not.toHaveProperty('senha');
-    const [persistido] = repository.save.mock.calls[0];
-    expect(persistido.senha).not.toBe(dadosPessoa.senha);
-    await expect(bcrypt.compare(dadosPessoa.senha, persistido.senha)).resolves.toBe(true);
-  });
-
-  it('POST /usuarios rejeita email já existente no validador antes de salvar', async () => {
-    query.getExists.mockResolvedValueOnce(true);
-    const resposta = await request(contexto.app.getHttpServer())
-      .post('/api/usuarios')
-      .send({ ...dadosPessoa, perfil: Role.CLIENTE })
-      .expect(400);
-    expect(resposta.body.message).toContain('email já está em uso');
-    expect(repository.save).not.toHaveBeenCalled();
-  });
-
-  it('POST /usuarios retorna 409 se a duplicidade surgir ao salvar', async () => {
-    repository.save.mockRejectedValueOnce({ code: 'ER_DUP_ENTRY' });
-    await request(contexto.app.getHttpServer())
-      .post('/api/usuarios')
-      .send({ ...dadosPessoa, perfil: Role.CLIENTE })
-      .expect(409);
-  });
-
-  it('POST /usuarios rejeita perfil fora do enum', async () => {
-    await request(contexto.app.getHttpServer())
-      .post('/api/usuarios')
-      .send({ ...dadosPessoa, perfil: 'dono' })
-      .expect(400);
-    expect(repository.save).not.toHaveBeenCalled();
-  });
-
-  it('GET /usuarios retorna lista sem senhas', async () => {
-    repository.find.mockResolvedValueOnce([
-      Object.assign(usuario(), { fotoPerfil: Buffer.from([137, 80, 78, 71]) }),
-    ]);
-    const resposta = await request(contexto.app.getHttpServer())
-      .get('/api/usuarios')
-      .auth(contexto.token(Role.CLIENTE), { type: 'bearer' })
+      .post('/api/auth/login')
+      .send({ email: dadosPessoa.email, senha: dadosPessoa.senha })
       .expect(200);
-    expect(resposta.body).toHaveLength(1);
-    expect(resposta.body[0]).not.toHaveProperty('senha');
-    expect(resposta.body[0]).not.toHaveProperty('fotoPerfil');
+    const payload = await contexto.jwt.verifyAsync(resposta.body.access_token);
+    expect(payload.ver).toBe(4);
   });
 
-  it('GET /usuarios retorna lista vazia', async () => {
-    repository.find.mockResolvedValueOnce([]);
-    const resposta = await request(contexto.app.getHttpServer())
-      .get('/api/usuarios')
+  it('recusa token emitido antes de uma troca de senha', async () => {
+    repository.findOne.mockResolvedValueOnce(Object.assign(usuario(), { tokenVersao: 2 }));
+    const tokenAntigo = contexto.jwt.sign({
+      sub: ID,
+      email: dadosPessoa.email,
+      role: Role.CLIENTE,
+      ver: 1,
+    });
+    await request(contexto.app.getHttpServer())
+      .get('/api/usuarios/me/foto')
+      .auth(tokenAntigo, { type: 'bearer' })
+      .expect(401);
+  });
+
+  it('recusa token de usuário que não existe mais', async () => {
+    repository.findOne.mockResolvedValueOnce(null);
+    await request(contexto.app.getHttpServer())
+      .get('/api/usuarios/me/foto')
       .auth(contexto.token(), { type: 'bearer' })
-      .expect(200);
-    expect(resposta.body).toEqual([]);
+      .expect(401);
   });
 });

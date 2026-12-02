@@ -2,13 +2,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   height: 100%;
-  padding: 24px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid var(--color-navy-line);
+  border-radius: var(--radius-lg);
   background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   text-align: center;
+  transition:
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
 }
 
 .selecionavel {
@@ -18,15 +23,22 @@
   cursor: pointer;
 }
 
-.selecionavel:hover,
-.selecionado {
+.selecionavel:hover {
+  border-color: var(--color-coral);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.selecionado,
+.selecionado:hover {
   border-color: var(--color-coral);
   background-color: var(--color-coral-light);
+  box-shadow: 0 0 0 1px var(--color-coral), var(--shadow-sm);
 }
 
 .selecionavel:focus-visible {
-  outline: 2px solid var(--color-coral);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring-coral), var(--shadow-sm);
 }
 
 .nome {
@@ -36,7 +48,7 @@
   line-clamp: 2;
   overflow: hidden;
   max-width: 100%;
-  font-size: 18px;
+  font-size: var(--font-size-lg);
   font-weight: 700;
   color: var(--color-navy);
   overflow-wrap: anywhere;
@@ -44,8 +56,8 @@
 
 .rodape {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: var(--space-3);
 }

@@ -117,6 +117,16 @@ describe('EstabelecimentosService.buscar', () => {
     expect(repository.find).toHaveBeenCalledWith({ where: { nome: Like('%Alpha%') } });
   });
 
+  it('trata % e _ digitados no nome como texto, não como curinga', async () => {
+    const { service, repository } = montar([], [], []);
+    repository.find.mockResolvedValueOnce([]);
+
+    await service.buscar({ nome: '100%_off' });
+    expect(repository.find).toHaveBeenCalledWith({
+      where: { nome: Like('%100\\%\\_off%') },
+    });
+  });
+
   it('ordena por preço crescente e mantém sem preço no final', async () => {
     const alpha = criarEstabelecimento('a', 'Alpha', -19.9, -43.9);
     const beta = criarEstabelecimento('b', 'Beta', -19.95, -43.9);

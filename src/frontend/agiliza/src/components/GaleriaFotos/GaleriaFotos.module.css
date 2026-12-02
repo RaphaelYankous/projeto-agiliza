@@ -9,7 +9,7 @@
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: var(--color-neutral-200);
 }
 

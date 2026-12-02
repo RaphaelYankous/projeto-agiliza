@@ -24,7 +24,7 @@ const VALIDOS: Record<string, string> = {
   'E-mail': 'carla.mendes@email.com',
   CPF: '52998224725',
   Telefone: '31988881001',
-  'Senha de acesso': 'segredo',
+  'Senha de acesso': 'segredo1',
 }
 const CAMPOS = Object.keys(VALIDOS)
 const ERRO_CARGA = 'Não foi possível carregar os serviços agora. Tente novamente em instantes.'
@@ -180,7 +180,7 @@ describe('FormularioProfissional', () => {
     ['E-mail', 'carla@', 'Informe um e-mail válido.'],
     ['CPF', '12345678900', 'Informe um CPF válido.'],
     ['Telefone', '3198888', 'Informe um telefone completo com DDD.'],
-    ['Senha de acesso', '12345', 'A senha deve ter pelo menos 6 caracteres.'],
+    ['Senha de acesso', '1234567', 'A senha deve ter pelo menos 8 caracteres.'],
   ])('recusa o campo %s com "%s" e não envia', async (rotulo, valor, mensagem) => {
     await abrir()
     await preencherTudo()
@@ -239,7 +239,7 @@ describe('FormularioProfissional', () => {
       email: 'carla.mendes@email.com',
       cpf: '529.982.247-25',
       telefone: '(31) 98888-1001',
-      senha: 'segredo',
+      senha: 'segredo1',
       servicoIds: ['srv-1', 'srv-2'],
       foto: { uri: 'file:///carla.jpg' },
     })

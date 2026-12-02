@@ -17,6 +17,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { LIMITE_UPLOAD_FOTO, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { Public } from '../common/decorators/public.decorator.js';
+import { LimiteRotaSensivel } from '../common/limites-requisicao.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
@@ -35,6 +36,7 @@ export class GestoresController {
 
   @Post()
   @Public()
+  @LimiteRotaSensivel()
   @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: LIMITE_UPLOAD_FOTO, files: 1 } }))
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiOperation({ summary: 'Cadastra um gestor e, opcionalmente, a foto (JPG, PNG ou WebP; até 2 MB)' })
@@ -49,12 +51,6 @@ export class GestoresController {
   @ApiOperation({ summary: 'Obtém os dados do perfil do gestor logado' })
   consultarPerfil(@CurrentUser() user: JwtPayload): Promise<PerfilGestorResposta> {
     return this.gestoresService.consultarPerfil(user.sub);
-  }
-
-  @Get()
-  @ApiOperation({ summary: 'Lista os gestores' })
-  findAll(): Promise<Gestor[]> {
-    return this.gestoresService.findAll();
   }
 
   @Get(':id')

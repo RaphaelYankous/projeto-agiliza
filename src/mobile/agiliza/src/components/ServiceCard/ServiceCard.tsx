@@ -3,7 +3,7 @@ import { Icone } from '@/components/Icone/Icone'
 import { Botao } from '@/components/Botao/Botao'
 import type { ServicoDaLista } from '@/services/servicosService'
 import { formatarPreco } from '@/utils/formatacao'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 
 type ServiceCardProps = {
   servico: ServicoDaLista
@@ -54,11 +54,12 @@ const styles = StyleSheet.create({
   cartao: {
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
     padding: espacos.md,
     alignItems: 'center',
     marginBottom: espacos.sm,
+    ...sombras.leve,
   },
   icone: {
     width: 56,

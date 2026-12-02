@@ -31,8 +31,8 @@ const VALIDOS: Record<string, string> = {
   'E-mail': 'ana@exemplo.com',
   CPF: '52998224725',
   Telefone: '31988881001',
-  Senha: 'segredo',
-  'Confirmar senha': 'segredo',
+  Senha: 'segredo1',
+  'Confirmar senha': 'segredo1',
 }
 
 async function preencher(valores: Record<string, string>) {
@@ -90,7 +90,7 @@ describe('Cadastro', () => {
     expect(screen.getByRole('radio', { name: 'Cliente' })).not.toBeChecked()
     expect(screen.getByLabelText('Nome')).toHaveProp('value', 'Ana')
     expect(screen.getByLabelText('CPF')).toHaveProp('value', '529.982.247-25')
-    expect(screen.getByLabelText('Senha')).toHaveProp('value', 'segredo')
+    expect(screen.getByLabelText('Senha')).toHaveProp('value', 'segredo1')
   })
 
   it('abre o teclado de e-mail e o numérico no CPF e no telefone', async () => {
@@ -162,7 +162,7 @@ describe('Cadastro', () => {
     ['CPF', '52998224724', 'Informe um CPF válido.'],
     ['CPF', '11111111111', 'Informe um CPF válido.'],
     ['Telefone', '319888810', 'Informe um telefone completo com DDD.'],
-    ['Senha', '12345', 'A senha deve ter pelo menos 6 caracteres.'],
+    ['Senha', '1234567', 'A senha deve ter pelo menos 8 caracteres.'],
     ['Confirmar senha', 'outra-senha', 'As senhas não coincidem.'],
   ])('com %s "%s" mostra só "%s"', async (rotulo, valor, mensagem) => {
     await render(<Cadastro />)
@@ -222,8 +222,8 @@ describe('Cadastro', () => {
       email: 'ana@exemplo.com',
       cpf: '529.982.247-25',
       telefone: '(31) 98888-1001',
-      senha: 'segredo',
-      confirmacaoSenha: 'segredo',
+      senha: 'segredo1',
+      confirmacaoSenha: 'segredo1',
     })
   })
 

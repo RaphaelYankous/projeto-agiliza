@@ -32,11 +32,21 @@ export function perfisMock(tipo: 'cliente' | 'gestor') {
     rollbackTransaction: vi.fn(),
     release: vi.fn(),
   };
+  const estabelecimentos = { existsBy: vi.fn(async () => false) };
   const dataSource = {
+    getRepository: vi.fn(() => estabelecimentos),
     createQueryRunner: vi.fn(() => runner),
     transaction: vi.fn(async (callback: (manager: typeof runner.manager) => Promise<unknown>) =>
       callback(manager),
     ),
   };
-  return { registro, repository, usuarioRepository, manager, runner, dataSource };
+  return {
+    registro,
+    repository,
+    usuarioRepository,
+    manager,
+    runner,
+    dataSource,
+    estabelecimentos,
+  };
 }

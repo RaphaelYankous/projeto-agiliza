@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsEnum, IsNotEmpty, IsString, Length } from 'class-validator';
-import { Role } from '../entities/usuario.entity.js';
+import { IsEmail, IsNotEmpty, IsString, Length, MinLength } from 'class-validator';
+import { IsCpf } from '../../common/validators/is-cpf.validator.js';
+import { SENHA_TAMANHO_MINIMO } from '../../common/utils/senha.js';
 
 export class UsuarioDto {
   @ApiProperty({ example: 'joao.silva@exemplo.com' })
@@ -8,14 +9,13 @@ export class UsuarioDto {
   @IsEmail({}, { message: 'validation.IS_EMAIL' })
   email: string;
 
-  @ApiProperty({ example: 'SenhaForte123@' })
+  @ApiProperty({ example: 'SenhaForte123@', minLength: SENHA_TAMANHO_MINIMO })
   @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY' })
   @IsString({ message: 'validation.IS_STRING' })
+  @MinLength(SENHA_TAMANHO_MINIMO, {
+    message: `A senha deve ter pelo menos ${SENHA_TAMANHO_MINIMO} caracteres.`,
+  })
   senha: string;
-
-  @ApiProperty({ example: 'cliente' })
-  @IsEnum(Role)
-  perfil: Role;
 
   @ApiProperty({ example: 'João' })
   @IsString({ message: 'validation.IS_STRING' })
@@ -27,10 +27,9 @@ export class UsuarioDto {
   @IsString({ message: 'validation.IS_STRING' })
   sobrenome: string;
 
-  @ApiProperty({ example: '123.456.789-00' })
+  @ApiProperty({ example: '52998224725', description: 'CPF com ou sem máscara' })
   @IsNotEmpty({ message: 'validation.IS_NOT_EMPTY' })
-  @IsString({ message: 'validation.IS_STRING' })
-  @Length(11, 14)
+  @IsCpf()
   cpf: string;
 
   @ApiProperty({ example: '(31) 99999-0000' })

@@ -67,7 +67,7 @@ export function MeusHorarios() {
     mudarHorarios((horarios) => horarios.filter((horario) => horario.id !== id))
   }
 
-  const puxarParaAtualizar = <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />
+  const puxarParaAtualizar = <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />
 
   if (estado.status === 'carregando') {
     return (

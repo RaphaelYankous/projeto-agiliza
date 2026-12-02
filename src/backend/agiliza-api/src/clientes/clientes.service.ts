@@ -6,12 +6,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import * as bcrypt from 'bcrypt';
 import { CreateClienteDto } from './dto/create-cliente.dto.js';
 import { UpdateClienteDto } from './dto/update-cliente.dto.js';
 import { Cliente } from './entities/cliente.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 import { validarFotoOpcional, type ArquivoFoto } from '../common/utils/foto-perfil.js';
+import { conferirSenha, hashSenha } from '../common/utils/senha.js';
+import { normalizarCpf } from '../common/validators/is-cpf.validator.js';
+import { ehChaveDuplicada, ehReferenciaEmUso } from '../common/utils/erros-banco.js';
 
 @Injectable()
 export class ClientesService {
@@ -24,7 +26,8 @@ export class ClientesService {
   ) {}
 
   async create(createClienteDto: CreateClienteDto, arquivo?: ArquivoFoto): Promise<Cliente> {
-    const { email, senha, nome, sobrenome, cpf, telefone } = createClienteDto;
+    const { email, senha, nome, sobrenome, telefone } = createClienteDto;
+    const cpf = normalizarCpf(createClienteDto.cpf);
     const fotoPerfil = validarFotoOpcional(arquivo);
 
     const emailExistente = await this.usuarioRepository.findOne({ where: { email } });
@@ -42,8 +45,7 @@ export class ClientesService {
     await queryRunner.startTransaction();
 
     try {
-      const salt = await bcrypt.genSalt(10);
-      const senhaHash = await bcrypt.hash(senha, salt);
+      const senhaHash = await hashSenha(senha);
 
       const novoUsuario = queryRunner.manager.create(Usuario, {
         nome,
@@ -66,10 +68,14 @@ export class ClientesService {
 
       clienteSalvo.usuario = usuarioSalvo;
       return clienteSalvo;
-    } catch (error: any) {
+    } catch (error: unknown) {
       await queryRunner.rollbackTransaction();
-      const mensagem = error instanceof Error ? error.message : String(error);
-      throw new BadRequestException('Erro ao cadastrar cliente: ' + mensagem);
+      // Duas requisições simultâneas podem passar pelas checagens acima;
+      // o índice único do banco é quem decide.
+      if (ehChaveDuplicada(error)) {
+        throw new ConflictException('Email ou CPF já cadastrado.');
+      }
+      throw error;
     } finally {
       await queryRunner.release();
     }
@@ -106,7 +112,8 @@ export class ClientesService {
     const fotoPerfil = validarFotoOpcional(arquivo);
     const cliente = await this.findOne(id);
 
-    const { nome, sobrenome, email, senha, cpf, telefone } = updateClienteDto;
+    const { nome, sobrenome, email, senha, senhaAtual, telefone } = updateClienteDto;
+    const cpf = normalizarCpf(updateClienteDto.cpf);
 
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -143,8 +150,12 @@ export class ClientesService {
         }
 
         if (senha) {
-          const salt = await bcrypt.genSalt(10);
-          usuario.senha = await bcrypt.hash(senha, salt);
+          if (!(await conferirSenha(senhaAtual ?? '', usuario.senha))) {
+            throw new BadRequestException('Senha atual incorreta.');
+          }
+          usuario.senha = await hashSenha(senha);
+          // Encerra as outras sessões: tokens emitidos antes da troca deixam de valer.
+          usuario.tokenVersao = (usuario.tokenVersao ?? 0) + 1;
         }
 
         await queryRunner.manager.save(usuario);
@@ -167,6 +178,17 @@ export class ClientesService {
 
   async remove(id: string): Promise<void> {
     const cliente = await this.findOne(id);
-    await this.usuarioRepository.delete(cliente.usuarioId);
+    try {
+      await this.usuarioRepository.delete(cliente.usuarioId);
+    } catch (error: unknown) {
+      // Agendamentos e saldos de fidelidade referenciam o cliente (FK RESTRICT):
+      // o histórico dos estabelecimentos não pode sumir junto com a conta.
+      if (ehReferenciaEmUso(error)) {
+        throw new ConflictException(
+          'Não é possível excluir uma conta com histórico de agendamentos ou pontos de fidelidade.',
+        );
+      }
+      throw error;
+    }
   }
 }

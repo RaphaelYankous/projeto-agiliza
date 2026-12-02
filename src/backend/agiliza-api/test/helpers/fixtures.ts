@@ -12,7 +12,7 @@ export const dadosPessoa = {
   sobrenome: 'Silva',
   email: 'ana@example.com',
   senha: 'Senha123!',
-  cpf: '12345678901',
+  cpf: '52998224725',
   telefone: '31999990000',
 };
 export const dadosEstabelecimento = {

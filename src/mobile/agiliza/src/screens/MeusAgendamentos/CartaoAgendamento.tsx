@@ -6,7 +6,7 @@ import {
   type AgendamentoDoCliente,
   type StatusAgendamento,
 } from '@/services/agendamentosService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { formatarDataHora } from '@/utils/formatacao'
 
 const CORES_STATUS: Record<StatusAgendamento, { fundo: string; texto: string }> = {
@@ -107,8 +107,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   cabecalho: {
     flexDirection: 'row',

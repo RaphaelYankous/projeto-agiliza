@@ -9,7 +9,7 @@ import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
 import { useAuth } from '@/contexts/AuthContext'
 import { buscarMeuEstabelecimento, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { consultarFotoPerfil, consultarPerfilGestor, type PerfilGestor as DadosPerfilGestor } from '@/services/perfilGestorService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 
 export function PerfilGestor() {
   const { sair } = useAuth()
@@ -148,8 +148,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   foto: {
     width: 80,

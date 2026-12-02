@@ -7,7 +7,7 @@ import { Botao } from '@/components/Botao/Botao'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
 import { useAuth } from '@/contexts/AuthContext'
 import { consultarFoto, consultarPerfil, type PerfilCliente as DadosPerfil } from '@/services/perfilClienteService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 
 const ERRO_CARGA = 'Não foi possível carregar seu perfil. Verifique sua conexão e tente novamente.'
 
@@ -75,7 +75,7 @@ export function PerfilCliente() {
       testID="perfil-cliente"
       style={styles.pagina}
       contentContainerStyle={styles.conteudo}
-      refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
+      refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
     >
       {sucesso ? <Alerta variante="sucesso">{sucesso}</Alerta> : null}
       {carregando && <ActivityIndicator color={cores.navy} accessibilityLabel="Carregando perfil" />}
@@ -135,8 +135,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   nome: { fontFamily: fontes.negrito, fontSize: 20, color: cores.texto, textAlign: 'center' },
   email: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave, textAlign: 'center' },

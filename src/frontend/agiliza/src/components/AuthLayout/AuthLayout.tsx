@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import logoAgiliza from '../../assets/logo-agiliza.png'
+import logoEscuro from '../../assets/logo-agiliza-escuro.png'
+import { Icone } from '../Icone'
 import styles from './AuthLayout.module.css'
 
 type AuthLayoutProps = {
@@ -7,14 +9,32 @@ type AuthLayoutProps = {
   children: ReactNode
 }
 
+const DESTAQUES = [
+  { icone: 'agenda', texto: 'Agenda sempre atualizada, sem troca de mensagens' },
+  { icone: 'relogio', texto: 'Horários livres na hora, para clientes e equipe' },
+  { icone: 'presente', texto: 'Programa de fidelidade que traz o cliente de volta' },
+] as const
+
 export function AuthLayout({ title, children }: AuthLayoutProps) {
   return (
     <div className={styles.page}>
-      <header className={styles.topBar} />
+      <aside className={styles.marca}>
+        <img src={logoEscuro} alt="" className={styles.logoMarca} />
+        <p className={styles.chamada}>Seu salão no ritmo certo.</p>
+        <ul className={styles.destaques}>
+          {DESTAQUES.map(({ icone, texto }) => (
+            <li key={texto}>
+              <span className={styles.iconeDestaque}><Icone nome={icone} tamanho={18} /></span>
+              {texto}
+            </li>
+          ))}
+        </ul>
+      </aside>
 
       <main className={styles.content}>
         <div className={styles.brand}>
           <img src={logoAgiliza} alt="Agiliza" className={styles.logo} />
+          <img src={logoEscuro} alt="" className={styles.logoCelular} />
           <p className={styles.tagline}>Agende seu horário em segundos</p>
         </div>
 

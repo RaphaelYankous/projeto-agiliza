@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { Etiqueta } from '../Etiqueta/Etiqueta'
 import { Icone, type NomeIcone } from '../Icone/Icone'
 
@@ -91,10 +91,12 @@ const styles = StyleSheet.create({
   },
   primario: {
     backgroundColor: cores.coral,
+    ...sombras.coral,
   },
   secundario: {
     backgroundColor: cores.superficie,
     borderColor: cores.borda,
+    ...sombras.leve,
   },
   contorno: {
     backgroundColor: cores.superficie,
@@ -114,14 +116,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: espacos.sm,
   },
   inativo: {
-    opacity: 0.7,
+    opacity: 0.6,
+    boxShadow: 'none',
   },
   pressionado: {
     transform: [{ scale: 0.98 }],
   },
+  // Rótulo em negrito para o branco continuar legível sobre o coral.
   texto: {
-    fontFamily: fontes.seminegrito,
+    fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.normal,
+    letterSpacing: 0.2,
   },
 })
 

@@ -1,13 +1,17 @@
 .chip {
-  padding: 8px 24px;
+  padding: var(--space-2) var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-surface);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-md);
   font-weight: 600;
   color: var(--color-navy);
   cursor: pointer;
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
 }
 
 .chip:hover {
@@ -15,22 +19,25 @@
 }
 
 .chip:focus-visible {
-  outline: 3px solid var(--color-coral);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring-coral);
 }
 
-.chipAtivo {
+.chipAtivo,
+.chipAtivo:hover {
   background-color: var(--color-navy);
   border-color: var(--color-navy);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .chipEstatico {
   display: inline-block;
-  padding: 4px 12px;
+  padding: 3px var(--space-3);
   border-color: var(--color-coral-light);
   background-color: var(--color-coral-light);
-  font-size: 13px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-coral-dark);
   cursor: default;
 }
 

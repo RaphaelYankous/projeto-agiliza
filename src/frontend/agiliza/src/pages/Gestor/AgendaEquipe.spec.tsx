@@ -77,7 +77,7 @@ describe('Agenda da equipe', () => {
     responderAgenda()
     renderizar()
 
-    await screen.findByText('Carla Mendes')
+    await screen.findByRole('button', { name: /Carla Mendes/ })
     await userEvent.click(screen.getByRole('button', { name: /Lucas Lima/ }))
 
     const agendaSelecionada = await screen.findByLabelText('Horários da agenda selecionada')

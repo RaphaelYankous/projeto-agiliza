@@ -190,6 +190,11 @@ describe('EstabelecimentosService', () => {
     expect(repository.remove).toHaveBeenCalledWith(registro);
   });
 
+  it('responde 409 quando o banco recusa a remoção por haver profissionais ou histórico', async () => {
+    const { service, repository } = montar();
+    repository.remove.mockRejectedValueOnce({ code: 'ER_ROW_IS_REFERENCED_2' });
+    await expect(service.remove(ESTABELECIMENTO_ID, ID)).rejects.toMatchObject({ status: 409 });
+  });
   it('recusa atualização de estabelecimento de outro gestor', async () => {
     const { service, repository } = montar();
     await expect(

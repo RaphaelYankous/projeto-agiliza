@@ -11,7 +11,7 @@ import {
   type DadosAtualizacaoGestor,
   type PerfilGestor,
 } from '@/services/perfilGestorService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { mascararCpf, mascararTelefone } from '@/utils/mascaras'
 import { validarCpf, validarEmail, validarObrigatorio, validarTelefone } from '@/utils/validacao'
 
@@ -189,7 +189,8 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
 })

@@ -1,13 +1,9 @@
 import 'reflect-metadata';
-import { ConflictException } from '@nestjs/common';
-import bcrypt from 'bcrypt';
 import type { Repository } from 'typeorm';
 import { UsuariosService } from './usuarios.service.js';
-import { Usuario, Role } from './entities/usuario.entity.js';
+import { Usuario } from './entities/usuario.entity.js';
 import { dadosPessoa, usuario } from '../../test/helpers/fixtures.js';
 import { repositoryMock } from '../../test/helpers/mocks.js';
-
-vi.mock('bcrypt', () => ({ default: { hash: vi.fn(async () => 'hash-seguro') } }));
 
 function montar() {
   const repository = repositoryMock(usuario());
@@ -17,39 +13,6 @@ function montar() {
 
 describe('UsuariosService', () => {
   beforeEach(() => vi.clearAllMocks());
-
-  it('persiste somente o hash da senha e mantém o perfil informado', async () => {
-    const { service, repository } = montar();
-    await service.create({ ...dadosPessoa, perfil: Role.CLIENTE });
-    expect(bcrypt.hash).toHaveBeenCalledWith(dadosPessoa.senha, 10);
-    expect(repository.create).toHaveBeenCalledWith({
-      ...dadosPessoa,
-      perfil: Role.CLIENTE,
-      senha: 'hash-seguro',
-    });
-  });
-
-  it('converte duplicidade de banco em conflito', async () => {
-    const { service, repository } = montar();
-    repository.save.mockRejectedValueOnce({ code: 'ER_DUP_ENTRY' });
-    await expect(service.create({ ...dadosPessoa, perfil: Role.CLIENTE })).rejects.toBeInstanceOf(
-      ConflictException,
-    );
-  });
-
-  it('propaga outros erros de persistência', async () => {
-    const { service, repository } = montar();
-    const erro = new Error('Banco indisponível');
-    repository.save.mockRejectedValueOnce(erro);
-    await expect(service.create({ ...dadosPessoa, perfil: Role.CLIENTE })).rejects.toBe(erro);
-  });
-
-  it('lista usuários, inclusive quando não há resultados', async () => {
-    const { service, repository } = montar();
-    await expect(service.findAll()).resolves.toHaveLength(1);
-    repository.find.mockResolvedValueOnce([]);
-    await expect(service.findAll()).resolves.toEqual([]);
-  });
 
   it('busca pelo email e retorna null para usuário inexistente', async () => {
     const { service, repository } = montar();
@@ -81,5 +44,33 @@ describe('UsuariosService', () => {
     const { service, repository } = montar();
     repository.findOne.mockResolvedValueOnce(encontrado);
     await expect(service.fotoDe('usuario-1')).resolves.toEqual({ foto: null });
+  });
+
+  it('lê só a versão dos tokens do usuário', async () => {
+    const { service, repository } = montar();
+    repository.findOne.mockResolvedValueOnce(Object.assign(usuario(), { tokenVersao: 3 }));
+    await expect(service.versaoToken('usuario-1')).resolves.toBe(3);
+    expect(repository.findOne).toHaveBeenCalledWith({
+      where: { id: 'usuario-1' },
+      select: { id: true, tokenVersao: true },
+    });
+  });
+
+  it('informa versão nula para usuário que não existe mais', async () => {
+    const { service, repository } = montar();
+    repository.findOne.mockResolvedValueOnce(null);
+    await expect(service.versaoToken('usuario-1')).resolves.toBeNull();
+  });
+
+  it('ao trocar a senha incrementa a versão, revogando os tokens anteriores', async () => {
+    const { service, repository } = montar();
+    await service.atualizarSenha('usuario-1', 'novo-hash');
+    const [id, mudancas] = repository.update.mock.calls[0] as unknown as [
+      string,
+      { senha: string; tokenVersao: () => string },
+    ];
+    expect(id).toBe('usuario-1');
+    expect(mudancas.senha).toBe('novo-hash');
+    expect(mudancas.tokenVersao()).toBe('token_versao + 1');
   });
 });

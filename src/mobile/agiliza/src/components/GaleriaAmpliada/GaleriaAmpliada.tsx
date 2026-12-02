@@ -63,7 +63,7 @@ export function GaleriaAmpliada({ fotos, nome, indiceInicial, aoFechar, aoFalhar
 const styles = StyleSheet.create({
   fundo: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: cores.preto,
   },
   imagem: {
     width: '100%',

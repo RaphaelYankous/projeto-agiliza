@@ -146,7 +146,7 @@ export function FidelidadeGestor() {
           />
         )}
         ItemSeparatorComponent={Separador}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
         ListHeaderComponent={
           <View style={styles.cabecalho}>
             {mensagem && <Alerta variante={mensagem.variante}>{mensagem.texto}</Alerta>}

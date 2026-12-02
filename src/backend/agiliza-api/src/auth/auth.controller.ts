@@ -4,7 +4,9 @@ import { UsuarioLoginDto } from '../usuarios/dtos/usuario-login.dto.js';
 import { RecuperarSenhaDto } from './dtos/recuperar-senha.dto.js';
 import { RedefinirSenhaDto } from './dtos/redefinir-senha.dto.js';
 import { Public } from '../common/decorators/public.decorator.js';
+import { LimiteRotaSensivel } from '../common/limites-requisicao.js';
 
+@LimiteRotaSensivel()
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}

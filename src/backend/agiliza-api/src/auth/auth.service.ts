@@ -1,19 +1,21 @@
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import crypto from 'node:crypto';
-import bcrypt from 'bcrypt';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
 import { EmailService } from '../email/email.service.js';
 import { TokenRedefinicaoSenha } from './entities/token-redefinicao-senha.entity.js';
 import { JwtPayload } from './types/jwt-payload.js';
+import { conferirSenha, hashSenha } from '../common/utils/senha.js';
+import { urlFrontend } from '../common/utils/frontend-url.js';
+
+const VALIDADE_TOKEN_REDEFINICAO_MS = 30 * 60 * 1000;
+
+function hashDoToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
 
 @Injectable()
 export class AuthService {
@@ -31,11 +33,19 @@ export class AuthService {
   async login(email: string, senha: string): Promise<{ access_token: string }> {
     const usuario = await this.usuarioService.findByEmail(email);
 
-    if (!usuario || !(await bcrypt.compare(senha, usuario.senha))) {
+    // Sempre roda o bcrypt, mesmo sem usuário, para o tempo de resposta não
+    // revelar quais e-mails estão cadastrados.
+    const senhaConfere = await conferirSenha(senha, usuario?.senha);
+    if (!usuario || !senhaConfere) {
       throw new UnauthorizedException('Email ou senha inválidos.');
     }
 
-    const payload: JwtPayload = { sub: usuario.id, email: usuario.email, role: usuario.perfil };
+    const payload: JwtPayload = {
+      sub: usuario.id,
+      email: usuario.email,
+      role: usuario.perfil,
+      ver: usuario.tokenVersao ?? 0,
+    };
     return { access_token: await this.jwtService.signAsync(payload) };
   }
 
@@ -48,57 +58,61 @@ export class AuthService {
       return { message: mensagemPadrao };
     }
 
-    // Gera token aleatório de 64 caracteres hexadecimais
+    // Só o link mais recente vale: os pedidos anteriores ainda não usados são encerrados.
+    await this.tokenRepository.update(
+      { usuarioId: usuario.id, utilizadoEm: IsNull() },
+      { utilizadoEm: new Date() },
+    );
+
     const tokenClaro = crypto.randomBytes(32).toString('hex');
-    const tokenHash = crypto.createHash('sha256').update(tokenClaro).digest('hex');
+    await this.tokenRepository.save(
+      this.tokenRepository.create({
+        usuarioId: usuario.id,
+        tokenHash: hashDoToken(tokenClaro),
+        expiraEm: new Date(Date.now() + VALIDADE_TOKEN_REDEFINICAO_MS),
+        utilizadoEm: null,
+      }),
+    );
 
-    // Validade de 30 minutos
-    const expiraEm = new Date(Date.now() + 30 * 60 * 1000);
+    const linkRedefinicao = `${urlFrontend(this.configService)}/redefinir-senha?token=${tokenClaro}`;
 
-    const novoToken = this.tokenRepository.create({
-      usuarioId: usuario.id,
-      tokenHash,
-      expiraEm,
-      utilizadoEm: null,
-    });
-
-    await this.tokenRepository.save(novoToken);
-
-    const frontendUrl =
-      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
-    const linkRedefinicao = `${frontendUrl}/redefinir-senha?token=${tokenClaro}`;
-
-    this.logger.log(`Link de recuperação gerado para ${usuario.email}: ${linkRedefinicao}`);
-
-    await this.emailService.enviarRecuperacaoSenha({
-      destinatarioEmail: usuario.email,
-      destinatarioNome: usuario.nome || 'Cliente',
-      linkRedefinicao,
-    });
+    // O e-mail sai em segundo plano: esperar o provedor só para e-mails
+    // cadastrados deixaria a resposta mais lenta e denunciaria o cadastro.
+    void this.emailService
+      .enviarRecuperacaoSenha({
+        destinatarioEmail: usuario.email,
+        destinatarioNome: usuario.nome || 'Cliente',
+        linkRedefinicao,
+      })
+      .catch((erro: unknown) => {
+        this.logger.error(
+          `Falha ao enviar o e-mail de recuperação de senha: ${erro instanceof Error ? erro.message : String(erro)}`,
+        );
+      });
 
     return { message: mensagemPadrao };
   }
 
   async redefinirSenha(token: string, novaSenha: string): Promise<{ message: string }> {
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const invalido = new BadRequestException('Token de recuperação inválido ou expirado.');
+    const agora = new Date();
 
-  const registro = await this.tokenRepository.findOne({
-  where: { tokenHash },
-  });
-
-    if (!registro || registro.utilizadoEm || registro.expiraEm < new Date()) {
-      throw new BadRequestException('Token de recuperação inválido ou expirado.');
+    const registro = await this.tokenRepository.findOne({ where: { tokenHash: hashDoToken(token) } });
+    if (!registro || registro.utilizadoEm || registro.expiraEm < agora) {
+      throw invalido;
     }
 
-    // Hasheia a nova senha com salt 10 (padrão bcrypt)
-    const salt = await bcrypt.genSalt(10);
-    const senhaHash = await bcrypt.hash(novaSenha, salt);
+    // Marca o token como usado de forma condicional: entre duas requisições
+    // simultâneas com o mesmo token, só uma consegue a atualização.
+    const { affected } = await this.tokenRepository.update(
+      { id: registro.id, utilizadoEm: IsNull() },
+      { utilizadoEm: agora },
+    );
+    if (!affected) {
+      throw invalido;
+    }
 
-    // Atualiza a senha no usuário e invalida o token
-    await this.usuarioService.atualizarSenha(registro.usuarioId, senhaHash);
-
-    registro.utilizadoEm = new Date();
-    await this.tokenRepository.save(registro);
+    await this.usuarioService.atualizarSenha(registro.usuarioId, await hashSenha(novaSenha));
 
     return { message: 'Senha redefinida com sucesso.' };
   }

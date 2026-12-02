@@ -14,18 +14,18 @@
 .titulo {
   font-size: 1.75rem;
   font-weight: 700;
-  color: var(--cor-texto, #1a202c);
+  color: var(--color-text);
   margin: 0 0 8px 0;
 }
 
 .instrucao {
   font-size: 1rem;
-  color: var(--cor-texto-secundario, #718096);
+  color: var(--color-text-muted);
   margin: 0;
 }
 
 .carregando {
   text-align: center;
   font-size: 1rem;
-  color: var(--cor-texto-secundario, #718096);
+  color: var(--color-text-muted);
 }

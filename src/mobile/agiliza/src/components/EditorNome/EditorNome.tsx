@@ -55,7 +55,7 @@ export function EditorNome({ nome: inicial, sobrenome: sobrenomeInicial, aoSalva
 }
 
 const styles = StyleSheet.create({
-  fundo: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.45)' },
+  fundo: { flex: 1, backgroundColor: cores.sobreposicaoEscura },
   rolagem: { flexGrow: 1, justifyContent: 'center', padding: espacos.lg },
   cartao: { width: '100%', maxWidth: 500, alignSelf: 'center', padding: espacos.md, gap: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie },
   titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },

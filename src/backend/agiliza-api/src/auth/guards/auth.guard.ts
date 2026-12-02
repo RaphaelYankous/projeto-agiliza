@@ -6,12 +6,14 @@ import { UnauthorizedException } from '../../common/exceptions/unauthorized.exce
 import { JwtPayload } from '../types/jwt-payload.js';
 import type { AuthRequest } from '../types/jwt-payload.js';
 import { resolveAccessPolicy } from '../policies/access-policy.js';
+import { UsuariosService } from '../../usuarios/usuarios.service.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
-    private reflector: Reflector,
+    private readonly reflector: Reflector,
+    private readonly usuariosService: UsuariosService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -28,13 +30,21 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
 
+    let payload: JwtPayload;
     try {
-      const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
-      request.user = payload;
+      payload = await this.jwtService.verifyAsync<JwtPayload>(token);
     } catch {
       throw new UnauthorizedException();
     }
 
+    // Um token assinado continua válido até expirar; a versão no banco é o que
+    // permite revogá-lo antes disso (troca de senha, conta excluída).
+    const versaoAtual = await this.usuariosService.versaoToken(payload.sub);
+    if (versaoAtual === null || versaoAtual !== (payload.ver ?? 0)) {
+      throw new UnauthorizedException();
+    }
+
+    request.user = payload;
     return true;
   }
 
