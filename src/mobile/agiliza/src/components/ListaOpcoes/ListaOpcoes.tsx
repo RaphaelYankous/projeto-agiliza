@@ -1,8 +1,9 @@
 import { Image } from 'expo-image'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
-import { cores } from '@/styles/tema'
-import { estilosLista } from './estilosLista'
+import { useEstilosLista } from './estilosLista'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type Opcao = {
   valor: string
@@ -22,6 +23,9 @@ type ListaOpcoesProps = {
 }
 
 export function ListaOpcoes({ rotulo, opcoes, valor, aoAlterar, erro }: ListaOpcoesProps) {
+  const styles = useEstilos()
+  const estilosLista = useEstilosLista()
+  const cores = useCores()
   return (
     <View style={estilosLista.campo}>
       <Text style={estilosLista.rotulo}>{rotulo}</Text>
@@ -82,7 +86,7 @@ export function ListaOpcoes({ rotulo, opcoes, valor, aoAlterar, erro }: ListaOpc
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   circulo: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -101,4 +105,4 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: cores.coral,
   },
-})
+}))

@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet } from 'react-native'
-import { cores, raios } from '@/styles/tema'
+import { Pressable } from 'react-native'
+import { raios } from '@/styles/tema'
 import { Icone, type NomeIcone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type BotaoIconeProps = {
   icone: NomeIcone
@@ -11,6 +13,8 @@ type BotaoIconeProps = {
 }
 
 export function BotaoIcone({ icone, rotulo, onPress, variante = 'padrao', desabilitado = false }: BotaoIconeProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,7 +30,7 @@ export function BotaoIcone({ icone, rotulo, onPress, variante = 'padrao', desabi
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   botao: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -43,4 +47,4 @@ const styles = StyleSheet.create({
   pressionado: {
     backgroundColor: cores.neutro,
   },
-})
+}))

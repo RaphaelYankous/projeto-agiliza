@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { Text, View } from 'react-native'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { Icone, type NomeIcone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type CartaoIndicadorProps = {
   icone: NomeIcone
@@ -9,10 +11,12 @@ type CartaoIndicadorProps = {
 }
 
 export function CartaoIndicador({ icone, valor, rotulo }: CartaoIndicadorProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View accessible accessibilityLabel={`${rotulo}: ${valor}`} style={styles.cartao}>
       <View style={styles.circulo}>
-        <Icone nome={icone} cor={cores.navy} tamanho={18} />
+        <Icone nome={icone} cor={cores.texto} tamanho={18} />
       </View>
       <Text style={styles.valor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {valor}
@@ -22,7 +26,7 @@ export function CartaoIndicador({ icone, valor, rotulo }: CartaoIndicadorProps) 
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   cartao: {
     flexGrow: 1,
     flexBasis: '45%',
@@ -52,4 +56,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.pequeno,
     color: cores.textoSuave,
   },
-})
+}))

@@ -13,7 +13,7 @@
 .titulo {
   font-size: 32px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .instrucao {

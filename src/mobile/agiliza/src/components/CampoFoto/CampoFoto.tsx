@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native'
 import { Avatar } from '@/components/Avatar/Avatar'
 import { Icone } from '@/components/Icone/Icone'
 import { MenuInferior, type OpcaoMenu } from '@/components/MenuInferior/MenuInferior'
 import { escolherFoto, type FotoEscolhida, type OrigemFoto } from '@/services/fotoAparelho'
-import { cores, fontes, tamanhosFonte } from '@/styles/tema'
+import { fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type CampoFotoProps = {
   rotulo: string
@@ -33,6 +35,8 @@ export function CampoFoto({
   rotulo, foto, fotoAtual, erro, iniciais, legenda = 'Foto (opcional)',
   desabilitado = false, permitirRemoverFotoAtual = false, aoEscolher, aoRemover, aoFalhar,
 }: CampoFotoProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const [menuAberto, setMenuAberto] = useState(false)
 
   const usar = async (origem: OrigemFoto) => {
@@ -74,7 +78,7 @@ export function CampoFoto({
         onPress={abrirMenu}
         style={({ pressed }) => [styles.botao, pressed && styles.pressionado]}
       >
-        <Icone nome="lapis" tamanho={18} cor={cores.navy} />
+        <Icone nome="lapis" tamanho={18} cor={cores.texto} />
       </Pressable>
       {legenda ? <Text style={styles.legenda}>{legenda}</Text> : null}
       {erro && (
@@ -87,7 +91,7 @@ export function CampoFoto({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   campo: {
     alignItems: 'center',
     gap: 10,
@@ -98,7 +102,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderWidth: 1,
-    borderColor: cores.navy,
+    borderColor: cores.realce,
     borderRadius: 19,
     backgroundColor: cores.superficie,
   },
@@ -116,4 +120,4 @@ const styles = StyleSheet.create({
     color: cores.perigo,
     textAlign: 'center',
   },
-})
+}))

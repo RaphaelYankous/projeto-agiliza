@@ -11,7 +11,18 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <meta name="theme-color" content="#072f3b" />
     <title>Agiliza</title>
+    <script>
+      // Aplica o tema salvo antes do React montar, evitando o "piscar" claro→escuro.
+      (function () {
+        try {
+          var pref = localStorage.getItem('agiliza.tema') || 'sistema'
+          var escuro = pref === 'escuro' || (pref === 'sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = escuro ? 'dark' : 'light'
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import logoEscuro from '../../assets/logo-agiliza-escuro.png'
+import { BotaoTema } from '../../components/BotaoTema'
 import { Icone } from '../../components/Icone'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { lerPerfilCadastro, type PerfilCadastro } from '../../services/cadastroService'
@@ -36,6 +37,7 @@ export function Landing() {
             ))}
           </nav>
           <nav className={styles.acoesCabecalho} aria-label="Acesso">
+            <BotaoTema claro />
             <Link to="/login" className={`${styles.botao} ${styles.botaoFantasma}`}>
               Entrar
             </Link>

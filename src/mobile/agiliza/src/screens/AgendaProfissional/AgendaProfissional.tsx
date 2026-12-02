@@ -1,14 +1,6 @@
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
@@ -28,10 +20,12 @@ import {
   type StatusAgendamento,
 } from '@/services/agendamentosService'
 import { criarBloqueio, mensagemDeErroDeBloqueio, removerBloqueio } from '@/services/bloqueiosService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { dataDeHoje, formatarData, formatarParaISO } from '@/utils/datas'
 import { horaDoMinuto, montarGrade, type HorarioDaGrade } from '@/utils/gradeAgenda'
 import { minutosDoDia } from '@/utils/horarios'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoAgenda =
   | { status: 'carregando' }
@@ -150,6 +144,8 @@ function avisoNaoCompareceu(temFidelidade: boolean): string {
 }
 
 export function AgendaProfissional() {
+  const styles = useEstilos()
+  const cores = useCores()
   const [dia, setDia] = useState(() => dataDeHoje())
   const [estado, setEstado] = useState<EstadoAgenda>({ status: 'carregando' })
   const [atualizando, setAtualizando] = useState(false)
@@ -379,7 +375,7 @@ export function AgendaProfissional() {
             onPress={() => navegarSemana(-1)}
             style={styles.botaoSeta}
           >
-            <Icone nome="seta-esquerda" tamanho={22} cor={cores.navy} />
+            <Icone nome="seta-esquerda" tamanho={22} cor={cores.texto} />
           </Pressable>
           <Text style={styles.tituloMes}>{nomeMes(dias[0])}</Text>
           <Pressable
@@ -388,7 +384,7 @@ export function AgendaProfissional() {
             onPress={() => navegarSemana(1)}
             style={styles.botaoSeta}
           >
-            <Icone nome="seta-direita" tamanho={22} cor={cores.navy} />
+            <Icone nome="seta-direita" tamanho={22} cor={cores.texto} />
           </Pressable>
         </View>
 
@@ -416,7 +412,7 @@ export function AgendaProfissional() {
 
         {estado.status === 'carregando' && (
           <View style={styles.carregando}>
-            <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando agenda" />
+            <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando agenda" />
           </View>
         )}
 
@@ -646,7 +642,7 @@ export function AgendaProfissional() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   pagina: {
     flex: 1,
     backgroundColor: cores.fundo,
@@ -673,7 +669,7 @@ const styles = StyleSheet.create({
   tituloDia: {
     fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.titulo,
-    color: cores.navy,
+    color: cores.texto,
   },
   subtituloDia: {
     fontFamily: fontes.regular,
@@ -704,7 +700,7 @@ const styles = StyleSheet.create({
   tituloMes: {
     fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.normal,
-    color: cores.navy,
+    color: cores.texto,
   },
   botaoSeta: {
     width: 44,
@@ -742,7 +738,7 @@ const styles = StyleSheet.create({
   diaNumero: {
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.normal,
-    color: cores.navy,
+    color: cores.texto,
   },
   textoSelecionado: {
     color: cores.branco,
@@ -767,7 +763,7 @@ const styles = StyleSheet.create({
     paddingTop: espacos.sm,
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.pequeno,
-    color: cores.navy,
+    color: cores.texto,
   },
   bloco: {
     flex: 1,
@@ -800,7 +796,7 @@ const styles = StyleSheet.create({
     color: cores.textoSuave,
   },
   blocoTituloAgendado: {
-    color: cores.navy,
+    color: cores.texto,
   },
   blocoSubtitulo: {
     fontFamily: fontes.regular,
@@ -883,7 +879,7 @@ const styles = StyleSheet.create({
   clienteDetalhe: {
     fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.normal,
-    color: cores.navy,
+    color: cores.texto,
   },
   servicoDetalhe: {
     fontFamily: fontes.regular,
@@ -898,4 +894,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
   },
-})
+}))

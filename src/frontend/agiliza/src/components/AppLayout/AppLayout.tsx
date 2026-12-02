@@ -7,6 +7,7 @@ import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
 import { Alert } from '../Alert'
 import { Icone } from '../Icone'
 import { MenuUsuario } from '../MenuUsuario'
+import { BotaoTema } from '../BotaoTema'
 import { listarNotificacoes, marcarNotificacaoComoLida, type Notificacao } from '../../services/notificacoesService'
 import styles from './AppLayout.module.css'
 
@@ -172,6 +173,7 @@ export function AppLayout() {
                 </div>
               )}
             </div>
+            <BotaoTema />
             <MenuUsuario />
           </div>
         </header>

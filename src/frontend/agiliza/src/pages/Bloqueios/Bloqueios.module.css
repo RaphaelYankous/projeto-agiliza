@@ -7,7 +7,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .introducao {
   text-align: center;
@@ -63,7 +63,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-coral);
-  color: var(--color-surface);
+  color: var(--color-white);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

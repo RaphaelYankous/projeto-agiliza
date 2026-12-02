@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { ActivityIndicator, Pressable, Text } from 'react-native'
+import { espacos, fontes, raios, tamanhosFonte, type Cores } from '@/styles/tema'
 import { Etiqueta } from '../Etiqueta/Etiqueta'
 import { Icone, type NomeIcone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type Variante = 'primario' | 'secundario' | 'contorno' | 'perigo' | 'perigoContorno'
 
@@ -20,13 +22,13 @@ type BotaoProps = {
   etiqueta?: string
 }
 
-const COR_DO_TEXTO: Record<Variante, string> = {
+const corDoTexto = (cores: Cores): Record<Variante, string> => ({
   primario: cores.branco,
-  secundario: cores.navy,
-  contorno: cores.navy,
+  secundario: cores.texto,
+  contorno: cores.texto,
   perigo: cores.branco,
   perigoContorno: cores.perigo,
-}
+})
 
 export function Botao({
   children,
@@ -41,8 +43,11 @@ export function Botao({
   compacto = false,
   etiqueta,
 }: BotaoProps) {
+  const styles = useEstilos()
+  const pressionados = usePressionados()
+  const cores = useCores()
   const inativo = desabilitado || carregando
-  const corTexto = COR_DO_TEXTO[variante]
+  const corTexto = corDoTexto(cores)[variante]
   const rotulo = rotuloAcessivel ?? (etiqueta && typeof children === 'string' ? `${children}, ${etiqueta}` : undefined)
 
   return (
@@ -76,7 +81,7 @@ export function Botao({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   botao: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -100,7 +105,7 @@ const styles = StyleSheet.create({
   },
   contorno: {
     backgroundColor: cores.superficie,
-    borderColor: cores.navy,
+    borderColor: cores.realce,
   },
   perigo: {
     backgroundColor: cores.perigo,
@@ -128,9 +133,9 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.normal,
     letterSpacing: 0.2,
   },
-})
+}))
 
-const pressionados = StyleSheet.create({
+const usePressionados = criarEstilos((cores) => ({
   primario: {
     backgroundColor: cores.coralEscuro,
   },
@@ -146,4 +151,4 @@ const pressionados = StyleSheet.create({
   perigoContorno: {
     backgroundColor: cores.perigoFundo,
   },
-})
+}))

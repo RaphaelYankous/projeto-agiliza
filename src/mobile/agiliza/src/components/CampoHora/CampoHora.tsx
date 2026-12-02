@@ -1,10 +1,12 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { useCallback, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, Text, View } from 'react-native'
 import { Botao } from '@/components/Botao/Botao'
 import { PainelInferior } from '@/components/PainelInferior/PainelInferior'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { Icone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 export type CampoHoraProps = {
   rotulo: string
@@ -24,6 +26,8 @@ function paraHora(data: Date): string {
 }
 
 export function CampoHora({ rotulo, valor, aoAlterar }: CampoHoraProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const [painelAberto, setPainelAberto] = useState(false)
   const [escolhida, setEscolhida] = useState(() => paraData(valor))
 
@@ -85,7 +89,7 @@ export function CampoHora({ rotulo, valor, aoAlterar }: CampoHoraProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   campo: {
     flex: 1,
     gap: 6,
@@ -107,7 +111,7 @@ const styles = StyleSheet.create({
     borderRadius: raios.padrao,
   },
   caixaPressionada: {
-    borderColor: cores.navy,
+    borderColor: cores.realce,
   },
   valor: {
     fontFamily: fontes.regular,
@@ -122,4 +126,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.titulo,
     color: cores.texto,
   },
-})
+}))

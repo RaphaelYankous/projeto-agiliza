@@ -1,7 +1,9 @@
 import { Image } from 'expo-image'
-import { StyleSheet, Text, View } from 'react-native'
-import { cores, fontes } from '@/styles/tema'
+import { Text, View } from 'react-native'
+import { fontes } from '@/styles/tema'
 import { Icone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type AvatarProps = {
   foto?: string | null
@@ -15,6 +17,8 @@ export function iniciaisDe(nome = '', sobrenome = ''): string {
 }
 
 export function Avatar({ foto, iniciais, tamanho = 96, rotuloFoto = 'Sua foto de perfil' }: AvatarProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const circulo = { width: tamanho, height: tamanho, borderRadius: tamanho / 2 }
 
   if (foto) {
@@ -41,7 +45,7 @@ export function Avatar({ foto, iniciais, tamanho = 96, rotuloFoto = 'Sua foto de
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   semFoto: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -49,6 +53,6 @@ const styles = StyleSheet.create({
   },
   iniciais: {
     fontFamily: fontes.negrito,
-    color: cores.navy,
+    color: cores.texto,
   },
-})
+}))

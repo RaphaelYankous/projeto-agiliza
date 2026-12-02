@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { StyleProp, ImageStyle } from 'react-native'
 import { Image, type ImageContentFit } from 'expo-image'
 import { Icone } from '@/components/Icone/Icone'
-import { cores } from '@/styles/tema'
+import { useCores } from '@/contexts/TemaContext'
 
 type ImagemComReservaProps = {
   uri: string | null
@@ -21,6 +21,7 @@ export function ImagemComReserva({
   contentFit = 'cover',
   aoFalhar,
 }: ImagemComReservaProps) {
+  const cores = useCores()
   const [uriComFalha, setUriComFalha] = useState<string | null>(null)
 
   if (!uri || uriComFalha === uri) {

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { SeletorEstrelas } from '@/components/SeletorEstrelas/SeletorEstrelas'
@@ -15,10 +15,12 @@ import {
   type AvaliacaoDoCliente,
   type DadosAvaliacao,
 } from '@/services/avaliacoesService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarData, formatarParaISO } from '@/utils/datas'
 import { FormularioAvaliacao } from './FormularioAvaliacao'
 import { FotoAvaliacao } from './FotoAvaliacao'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoCarga =
   | { status: 'carregando' }
@@ -34,6 +36,8 @@ function formatarDataAtendimento(dataIso: string): string {
 }
 
 export function AvaliarAtendimento() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { id } = useLocalSearchParams<{ id: string }>()
   const [estado, setEstado] = useState<EstadoCarga>({ status: 'carregando' })
   // Fica true quando o servidor responde 409 (avaliado em outro aparelho, por exemplo).
@@ -84,7 +88,7 @@ export function AvaliarAtendimento() {
       <View style={styles.centro}>
         <ActivityIndicator
           size="large"
-          color={cores.navy}
+          color={cores.texto}
           accessibilityLabel="Carregando atendimento"
         />
       </View>
@@ -195,7 +199,7 @@ export function AvaliarAtendimento() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -230,7 +234,7 @@ const styles = StyleSheet.create({
   estabelecimento: {
     fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.normal,
-    color: cores.navy,
+    color: cores.texto,
   },
   detalhe: {
     fontFamily: fontes.regular,
@@ -250,7 +254,7 @@ const styles = StyleSheet.create({
   tituloAviso: {
     fontFamily: fontes.negrito,
     fontSize: 18,
-    color: cores.navy,
+    color: cores.texto,
     textAlign: 'center',
   },
   comentarioEnviado: {
@@ -282,4 +286,4 @@ const styles = StyleSheet.create({
     color: cores.textoSuave,
     textAlign: 'center',
   },
-})
+}))

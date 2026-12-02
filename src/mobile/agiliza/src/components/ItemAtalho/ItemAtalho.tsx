@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { Pressable, Text, View } from 'react-native'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { Etiqueta } from '../Etiqueta/Etiqueta'
 import { Icone, type NomeIcone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type ItemAtalhoProps = {
   icone: NomeIcone
@@ -22,6 +24,8 @@ function estadoAcessivel(expandido?: boolean, desabilitado?: boolean) {
 }
 
 export function ItemAtalho({ icone, rotulo, descricao, expandido, desabilitado, etiqueta, onPress }: ItemAtalhoProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <Pressable
       accessibilityRole="button"
@@ -33,7 +37,7 @@ export function ItemAtalho({ icone, rotulo, descricao, expandido, desabilitado, 
       style={({ pressed }) => [styles.item, desabilitado && styles.desabilitado, pressed && styles.pressionado]}
     >
       <View style={styles.circulo}>
-        <Icone nome={icone} cor={cores.navy} />
+        <Icone nome={icone} cor={cores.texto} />
       </View>
       <View style={styles.textos}>
         <Text style={styles.rotulo}>{rotulo}</Text>
@@ -44,7 +48,7 @@ export function ItemAtalho({ icone, rotulo, descricao, expandido, desabilitado, 
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -84,4 +88,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.pequeno,
     color: cores.textoSuave,
   },
-})
+}))

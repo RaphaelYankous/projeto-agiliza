@@ -9,12 +9,14 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
-import { StyleSheet } from 'react-native'
+import { useEffect, type ReactNode } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { useAuth } from '@/contexts/AuthContext'
 import { AuthProvider } from '@/contexts/AuthProvider'
+import { useTema } from '@/contexts/TemaContext'
+import { TemaProvider } from '@/contexts/TemaProvider'
 
 void SplashScreen.preventAutoHideAsync()
 
@@ -53,18 +55,27 @@ function Rotas() {
   )
 }
 
+function FundoDoTema({ children }: { children: ReactNode }) {
+  const { cores } = useTema()
+  return <View style={[styles.raiz, { backgroundColor: cores.fundo }]}>{children}</View>
+}
+
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={styles.raiz}>
-      <KeyboardProvider>
-        <BottomSheetModalProvider>
-          <AuthProvider>
-            <StatusBar style="light" />
-            <Rotas />
-          </AuthProvider>
-        </BottomSheetModalProvider>
-      </KeyboardProvider>
-    </GestureHandlerRootView>
+    <TemaProvider>
+      <FundoDoTema>
+        <GestureHandlerRootView style={styles.raiz}>
+          <KeyboardProvider>
+            <BottomSheetModalProvider>
+              <AuthProvider>
+                <StatusBar style="light" />
+                <Rotas />
+              </AuthProvider>
+            </BottomSheetModalProvider>
+          </KeyboardProvider>
+        </GestureHandlerRootView>
+      </FundoDoTema>
+    </TemaProvider>
   )
 }
 

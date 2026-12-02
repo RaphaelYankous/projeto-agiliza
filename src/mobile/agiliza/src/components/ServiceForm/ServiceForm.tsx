@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
 import { ServicoError, type DadosServico, type ServicoDaLista } from '@/services/servicosService'
 import { mascararInteiro, mascararMoeda, somenteDigitos } from '@/utils/mascaras'
 import { validarObrigatorio } from '@/utils/validacao'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type Campos = {
   nome: string
@@ -51,6 +52,7 @@ function validar(campos: Campos): Erros {
 }
 
 export function ServiceForm({ servico, aoFechar, aoSalvar }: ServiceFormProps) {
+  const styles = useEstilos()
   const [campos, setCampos] = useState<Campos>(() => camposIniciais(servico))
   const [erros, setErros] = useState<Erros>({})
   const [erroServidor, setErroServidor] = useState<string>()
@@ -117,7 +119,7 @@ export function ServiceForm({ servico, aoFechar, aoSalvar }: ServiceFormProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   container: {
     paddingHorizontal: espacos.md,
     paddingTop: espacos.md,
@@ -142,4 +144,4 @@ const styles = StyleSheet.create({
     gap: espacos.sm,
     marginTop: espacos.sm,
   },
-})
+}))

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { PainelInferior } from '@/components/PainelInferior/PainelInferior'
 import { TabelaDetalhes, type Detalhe } from '@/components/TabelaDetalhes/TabelaDetalhes'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 export type DetalheConfirmacao = Detalhe
 
@@ -41,6 +42,7 @@ export function PainelConfirmacao({
   aoConfirmar,
   aoFechar,
 }: PainelConfirmacaoProps) {
+  const styles = useEstilos()
   const botaoConfirmar = (
     <Botao
       variante={varianteConfirmar}
@@ -88,7 +90,7 @@ export function PainelConfirmacao({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   conteudo: {
     gap: espacos.md,
   },
@@ -114,4 +116,4 @@ const styles = StyleSheet.create({
   meioBotao: {
     flex: 1,
   },
-})
+}))

@@ -1,4 +1,4 @@
-export const cores = {
+export const coresClaras = {
   navy: '#072f3b',
   navyEscuro: '#04212a',
   coral: '#f15e4c',
@@ -30,7 +30,67 @@ export const cores = {
   navySuave: 'rgba(7, 47, 59, 0.06)',
   linhaSuave: 'rgba(7, 47, 59, 0.1)',
   sobreNavy: 'rgba(255, 255, 255, 0.72)',
+  // Tokens semânticos (mudam no tema escuro)
+  marca: '#072f3b', // fundos de marca: botões e selos navy
+  marcaEscura: '#04212a',
+  realce: '#072f3b', // bordas de seleção/realce
+  esqueleto: '#eceeee',
+  esqueletoBrilho: '#f7f8f8',
+  grafico1: '#f15e4c',
+  grafico2: '#072f3b',
+  grafico3: '#d69c48',
+  grafico4: '#2e7d32',
+  graficoGrade: 'rgba(7, 47, 59, 0.08)',
 }
+
+export type Cores = { [K in keyof typeof coresClaras]: string }
+
+// Tema escuro: superfícies navy profundas, mesma identidade coral.
+export const coresEscuras: Cores = {
+  navy: '#082029',
+  navyEscuro: '#04161c',
+  coral: '#f4705f',
+  coralEscuro: '#f15e4c',
+  coralClaro: 'rgba(244, 112, 95, 0.16)',
+  fundo: '#051a21',
+  superficie: '#0b2731',
+  borda: '#1f3f4a',
+  neutro: '#12333f',
+  texto: '#e6eef0',
+  textoSuave: '#93a7ae',
+  perigo: '#ef6b6b',
+  perigoEscuro: '#f28b8b',
+  perigoFundo: 'rgba(239, 107, 107, 0.14)',
+  sucesso: '#5cbf63',
+  sucessoFundo: 'rgba(92, 191, 99, 0.14)',
+  atencao: '#e9a640',
+  atencaoFundo: 'rgba(233, 166, 64, 0.14)',
+  informacao: '#6fb3c7',
+  informacaoFundo: 'rgba(120, 190, 210, 0.12)',
+  ouro: '#e2b064',
+  ouroEscuro: '#f2c77f',
+  ouroFundo: 'rgba(226, 176, 100, 0.14)',
+  branco: '#ffffff',
+  preto: '#000000',
+  sobreposicao: 'rgba(0, 0, 0, 0.6)',
+  sobreposicaoEscura: 'rgba(0, 0, 0, 0.6)',
+  navySuave: 'rgba(255, 255, 255, 0.04)',
+  linhaSuave: 'rgba(255, 255, 255, 0.08)',
+  sobreNavy: 'rgba(255, 255, 255, 0.72)',
+  marca: '#145266',
+  marcaEscura: '#0f4152',
+  realce: '#e6eef0',
+  esqueleto: '#11313c',
+  esqueletoBrilho: '#18404d',
+  grafico1: '#f4705f',
+  grafico2: '#6fb3c7',
+  grafico3: '#e2b064',
+  grafico4: '#5cbf63',
+  graficoGrade: 'rgba(255, 255, 255, 0.08)',
+}
+
+/** Tema claro estático: só para testes e valores fora de componentes. Em telas, use useCores()/criarEstilos. */
+export const cores: Cores = coresClaras
 
 export const fontes = {
   regular: 'Inter_400Regular',
@@ -68,10 +128,23 @@ export const raios = {
 }
 
 // Sombras tingidas de navy (prop boxShadow, disponível na nova arquitetura do RN).
-export const sombras = {
+export const sombrasClaras = {
   leve: { boxShadow: '0 1px 2px rgba(7, 47, 59, 0.05), 0 2px 8px rgba(7, 47, 59, 0.06)' },
   media: { boxShadow: '0 4px 12px rgba(7, 47, 59, 0.08), 0 12px 28px rgba(7, 47, 59, 0.08)' },
   forte: { boxShadow: '0 12px 32px rgba(7, 47, 59, 0.14), 0 2px 6px rgba(7, 47, 59, 0.06)' },
   coral: { boxShadow: '0 6px 16px rgba(241, 94, 76, 0.28)' },
   barraInferior: { boxShadow: '0 -4px 16px rgba(7, 47, 59, 0.06)' },
-} as const
+}
+
+export type Sombras = { [K in keyof typeof sombrasClaras]: { boxShadow: string } }
+
+export const sombrasEscuras: Sombras = {
+  leve: { boxShadow: '0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.25)' },
+  media: { boxShadow: '0 4px 12px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.3)' },
+  forte: { boxShadow: '0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3)' },
+  coral: { boxShadow: '0 6px 16px rgba(241, 94, 76, 0.32)' },
+  barraInferior: { boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.35)' },
+}
+
+/** Sombras do tema claro, estáticas. Em telas, use useSombras()/criarEstilos. */
+export const sombras: Sombras = sombrasClaras

@@ -29,7 +29,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .subtitulo {
@@ -62,7 +62,7 @@
 
 .vazio h2 {
   font-size: 18px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .vazio p {
@@ -147,7 +147,7 @@
   padding: 8px 10px;
   border-radius: var(--radius-md);
   background: var(--color-info-bg);
-  color: var(--color-navy);
+  color: var(--color-text);
   font-size: 13px;
   text-align: left;
 }

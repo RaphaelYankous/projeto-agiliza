@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Alerta } from '@/components/Alerta/Alerta'
@@ -14,7 +14,8 @@ import {
   type DadosAvaliacao,
 } from '@/services/avaliacoesService'
 import type { FotoEscolhida } from '@/services/fotoAparelho'
-import { cores, espacos, fontes } from '@/styles/tema'
+import { espacos, fontes } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type FormularioAvaliacaoProps = {
   agendamentoId: string
@@ -31,6 +32,7 @@ export function FormularioAvaliacao({
   aoEnviar,
   aoJaAvaliado,
 }: FormularioAvaliacaoProps) {
+  const styles = useEstilos()
   const rolagemRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
   const { bottom } = useSafeAreaInsets()
   const [nota, setNota] = useState(0)
@@ -159,7 +161,7 @@ export function FormularioAvaliacao({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   pagina: {
     flex: 1,
     backgroundColor: cores.fundo,
@@ -179,7 +181,7 @@ const styles = StyleSheet.create({
   pergunta: {
     fontFamily: fontes.negrito,
     fontSize: 18,
-    color: cores.navy,
+    color: cores.texto,
     textAlign: 'center',
   },
   grupoComentario: {
@@ -202,4 +204,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: cores.borda,
   },
-})
+}))

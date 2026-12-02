@@ -30,7 +30,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .instrucao {
@@ -60,7 +60,7 @@
 .valor {
   font-size: 16px;
   font-weight: 600;
-  color: var(--color-navy);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
@@ -90,7 +90,7 @@
 
 .voltar:focus-visible,
 .acao:focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 

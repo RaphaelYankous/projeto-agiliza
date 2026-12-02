@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
 import { router } from 'expo-router'
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
+import { SeletorAparencia } from '@/components/SeletorAparencia/SeletorAparencia'
 import { useAuth } from '@/contexts/AuthContext'
 import { buscarMeuEstabelecimento, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { consultarFotoPerfil, consultarPerfilGestor, type PerfilGestor as DadosPerfilGestor } from '@/services/perfilGestorService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 export function PerfilGestor() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { sair } = useAuth()
   const [perfil, setPerfil] = useState<DadosPerfilGestor | null>(null)
   const [estabelecimento, setEstabelecimento] = useState<MeuEstabelecimento | null>(null)
@@ -48,7 +53,7 @@ export function PerfilGestor() {
   if (carregando) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando perfil" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando perfil" />
         <Botao variante="secundario" onPress={sair}>
           Sair
         </Botao>
@@ -113,13 +118,14 @@ export function PerfilGestor() {
           descricao="Fale com o suporte por e-mail ou WhatsApp"
           onPress={() => router.push('/gestor/fale-conosco')}
         />
+        <SeletorAparencia />
         <ItemAtalho icone="sair" rotulo="Sair" descricao="Encerrar sessão" onPress={sair} />
       </View>
     </ScrollView>
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -193,4 +199,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.texto,
   },
-})
+}))

@@ -13,7 +13,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .aviso {
@@ -132,7 +132,7 @@
   padding: var(--space-4) var(--space-5);
   font-size: 15px;
   font-weight: 500;
-  color: var(--color-navy);
+  color: var(--color-text);
   text-decoration: none;
   transition: background-color var(--duration) var(--ease);
 }

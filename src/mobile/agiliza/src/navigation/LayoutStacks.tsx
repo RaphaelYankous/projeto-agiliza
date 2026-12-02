@@ -1,9 +1,11 @@
 import { Stack } from 'expo-router'
-import { OPCOES_CABECALHO } from './cabecalho'
+import { useCores } from '@/contexts/TemaContext'
+import { opcoesCabecalho } from './cabecalho'
 
 export function LayoutStacks() {
+  const cores = useCores()
   return (
-    <Stack screenOptions={{ ...OPCOES_CABECALHO, headerBackButtonDisplayMode: 'minimal' }}>
+    <Stack screenOptions={{ ...opcoesCabecalho(cores), headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
     </Stack>
   )

@@ -18,7 +18,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .subtitulo {
@@ -82,7 +82,7 @@
 
 .vazio h2 {
   font-size: 22px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .vazio p {
@@ -113,7 +113,7 @@
 
 .nome {
   font-size: 24px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .razao {
@@ -179,7 +179,7 @@
 .info dd {
   overflow-wrap: anywhere;
   font-size: 15px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .estatisticas {
@@ -206,7 +206,7 @@
 
 .resumoTitulo {
   font-size: 20px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .resumoCards {

@@ -1,16 +1,8 @@
 import type { ReactNode, Ref } from 'react'
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type ScrollViewInstance,
-} from 'react-native'
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type LayoutAutenticacaoProps = {
   titulo: string
@@ -19,6 +11,7 @@ type LayoutAutenticacaoProps = {
 }
 
 export function LayoutAutenticacao({ titulo, children, ref }: LayoutAutenticacaoProps) {
+  const styles = useEstilos()
   return (
     <SafeAreaView style={styles.pagina} edges={['bottom', 'left', 'right']}>
       <SafeAreaView style={styles.faixa} edges={['top']} />
@@ -60,13 +53,13 @@ export function LayoutAutenticacao({ titulo, children, ref }: LayoutAutenticacao
 
 const ALTURA_MARCA = 220
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   pagina: {
     flex: 1,
     backgroundColor: cores.fundo,
   },
   faixa: {
-    backgroundColor: cores.navy,
+    backgroundColor: cores.marca,
   },
   flex: {
     flex: 1,
@@ -86,7 +79,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -espacos.md,
     paddingTop: espacos.md,
     paddingBottom: espacos.xxl + espacos.lg,
-    backgroundColor: cores.navy,
+    backgroundColor: cores.marca,
     borderBottomLeftRadius: raios.grande,
     borderBottomRightRadius: raios.grande,
   },
@@ -117,7 +110,7 @@ const styles = StyleSheet.create({
     marginBottom: espacos.lg,
     fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.titulo,
-    color: cores.navy,
+    color: cores.texto,
     textAlign: 'center',
   },
-})
+}))

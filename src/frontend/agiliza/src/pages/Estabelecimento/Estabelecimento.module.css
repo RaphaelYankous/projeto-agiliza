@@ -45,7 +45,7 @@
 .titulo {
   font-size: 32px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .selo {
@@ -95,7 +95,7 @@
   flex-wrap: wrap;
   gap: 6px;
   font-size: 16px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .linkRede {
@@ -111,7 +111,7 @@
 .escolha { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; padding: 22px 24px; border: 1px solid var(--color-navy-line); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-sm); }
 .escolha h2 { margin-top: 8px; font-size: 18px; }.escolha h2:first-child { margin-top: 0; }.escolha p { color: var(--color-text-muted); font-size: 14px; }
 .opcoes { display: flex; flex-wrap: wrap; gap: 10px; }
-.opcoes button { display: flex; align-items: center; gap: 8px; min-width: 130px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-navy); font: inherit; text-align: left; cursor: pointer; }
+.opcoes button { display: flex; align-items: center; gap: 8px; min-width: 130px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
 .opcoes button:hover, .opcoes .opcaoAtiva { border-color: var(--color-coral); background: var(--color-coral-light); }
 .opcoes strong, .opcoes small { display: block; }.opcoes small { margin-top: 4px; color: var(--color-text-muted); font-size: 11px; }
 .profissionais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; list-style: none; }
@@ -127,13 +127,13 @@
   margin-top: 24px;
   padding: 22px 24px;
   border-radius: var(--radius-lg);
-  background: var(--color-navy);
-  color: var(--color-surface);
+  background: var(--color-brand);
+  color: var(--color-white);
 }
 
 .agendamento h2 { font-size: 19px; }
 .agendamento p { margin-top: 6px; color: rgba(255, 255, 255, .72); font-size: 14px; }
-.botaoAgendar { flex-shrink: 0; padding: 12px 18px; border: 0; border-radius: var(--radius-sm); background: var(--color-coral); color: var(--color-surface); font: inherit; font-weight: 700; cursor: pointer; }
+.botaoAgendar { flex-shrink: 0; padding: 12px 18px; border: 0; border-radius: var(--radius-sm); background: var(--color-coral); color: var(--color-white); font: inherit; font-weight: 700; cursor: pointer; }
 .botaoAgendar:disabled { background: var(--color-text-muted); cursor: not-allowed; }
 
 .galeria {
@@ -146,7 +146,7 @@
 .tituloGaleria {
   font-size: 22px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 @media (max-width: 480px) {

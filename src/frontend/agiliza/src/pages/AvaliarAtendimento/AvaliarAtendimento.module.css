@@ -25,7 +25,7 @@
 .titulo {
   font-size: clamp(22px, 3vw, 28px);
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
   text-align: center;
 }
 
@@ -51,7 +51,7 @@
 
 .estabelecimento {
   font-size: 16px;
-  color: var(--color-navy);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
@@ -77,7 +77,7 @@
 .rotulo {
   font-size: 15px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .rotulo {
@@ -103,7 +103,7 @@
 }
 
 .comentario:focus {
-  border-color: var(--color-navy);
+  border-color: var(--color-strong);
   box-shadow: 0 0 0 3px rgba(7, 47, 59, 0.12);
   outline: none;
 }
@@ -130,7 +130,7 @@
 
 .tituloAviso {
   font-size: 18px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .mensagem {

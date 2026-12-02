@@ -5,9 +5,10 @@ import {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet'
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
-import { BackHandler, StyleSheet } from 'react-native'
+import { BackHandler } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { cores, espacos, raios } from '@/styles/tema'
+import { espacos, raios } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type PainelInferiorProps = {
   visivel: boolean
@@ -17,6 +18,7 @@ type PainelInferiorProps = {
 }
 
 export function PainelInferior({ visivel, aoFechar, bloqueado = false, children }: PainelInferiorProps) {
+  const styles = useEstilos()
   const painelRef = useRef<BottomSheetModal>(null)
   const abertoRef = useRef(false)
   const { bottom } = useSafeAreaInsets()
@@ -72,7 +74,7 @@ export function PainelInferior({ visivel, aoFechar, bloqueado = false, children 
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   fundo: {
     backgroundColor: cores.superficie,
     borderTopLeftRadius: raios.cartao,
@@ -85,4 +87,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: espacos.md,
     paddingTop: espacos.sm,
   },
-})
+}))

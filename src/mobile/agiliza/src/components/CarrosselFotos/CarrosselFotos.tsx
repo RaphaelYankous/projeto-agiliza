@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, type FlatListProps } from 'react-native'
+import { FlatList, Pressable, Text, useWindowDimensions, View, type FlatListProps } from 'react-native'
 import { GaleriaAmpliada } from '@/components/GaleriaAmpliada/GaleriaAmpliada'
 import { ImagemComReserva } from '@/components/ImagemComReserva/ImagemComReserva'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 export type FotoCarrossel = {
   chave: string
@@ -18,6 +19,7 @@ const TAMANHO_ICONE = 56
 const VISIBILIDADE = { itemVisiblePercentThreshold: 50 }
 
 export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
+  const styles = useEstilos()
   const janela = useWindowDimensions()
   const [larguraMedida, setLarguraMedida] = useState<number>()
   const [indice, setIndice] = useState(0)
@@ -112,7 +114,7 @@ export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   moldura: {
     aspectRatio: 16 / 9,
     alignItems: 'center',
@@ -147,4 +149,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.pequeno,
     color: cores.branco,
   },
-})
+}))

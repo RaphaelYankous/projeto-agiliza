@@ -114,7 +114,7 @@ a.item:focus-visible {
   justify-content: space-between;
   height: 64px;
   padding: 0 var(--space-6);
-  background-color: rgba(255, 255, 255, 0.85);
+  background-color: var(--color-glass);
   border-bottom: 1px solid var(--color-navy-line);
   backdrop-filter: saturate(180%) blur(12px);
   -webkit-backdrop-filter: saturate(180%) blur(12px);
@@ -130,7 +130,7 @@ a.item:focus-visible {
   border: none;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-navy);
+  color: var(--color-text);
   cursor: pointer;
   transition: background-color var(--duration) var(--ease);
 }
@@ -185,7 +185,7 @@ a.item:focus-visible {
   border: 1px solid var(--color-navy-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  color: var(--color-navy);
+  color: var(--color-text);
   box-shadow: var(--shadow-lg);
   animation: surgir var(--duration) var(--ease);
 }
@@ -230,7 +230,7 @@ a.item:focus-visible {
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-navy);
+  color: var(--color-text);
   font-size: var(--font-size-md);
   text-align: left;
   cursor: pointer;

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { Icone } from '@/components/Icone/Icone'
@@ -11,7 +11,9 @@ import {
   type FuncionamentoEstabelecimento,
 } from '@/services/agendamentosService'
 import { mensagemDeErroDeHorario } from '@/services/disponibilidadesService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type ParametrosHorario = {
   estabelecimentoId?: string
@@ -74,6 +76,8 @@ function dataPorExtenso(data: Date): string {
 }
 
 export function EscolhaHorarios() {
+  const styles = useEstilos()
+  const cores = useCores()
   const {
     estabelecimentoId = '',
     profissionalId = '',
@@ -254,11 +258,11 @@ export function EscolhaHorarios() {
               onPress={() => mudarMes(-1)}
               style={[styles.botaoSeta, !podeVoltarMes && styles.botaoDesabilitado]}
             >
-              <Icone nome="seta-esquerda" tamanho={22} cor={cores.navy} />
+              <Icone nome="seta-esquerda" tamanho={22} cor={cores.texto} />
             </Pressable>
             <Text accessibilityRole="header" style={styles.tituloMes}>{nomeMes(mes)}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Próximo mês" onPress={() => mudarMes(1)} style={styles.botaoSeta}>
-              <Icone nome="seta-direita" tamanho={22} cor={cores.navy} />
+              <Icone nome="seta-direita" tamanho={22} cor={cores.texto} />
             </Pressable>
           </View>
 
@@ -271,7 +275,7 @@ export function EscolhaHorarios() {
               onPress={() => mudarSemana(-1)}
               style={[styles.botaoSeta, !podeVoltarSemana && styles.botaoDesabilitado]}
             >
-              <Icone nome="seta-esquerda" cor={cores.navy} />
+              <Icone nome="seta-esquerda" cor={cores.texto} />
             </Pressable>
             <View style={styles.dias}>
               {dias.map((data) => {
@@ -296,7 +300,7 @@ export function EscolhaHorarios() {
               })}
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Próxima semana" onPress={() => mudarSemana(1)} style={styles.botaoSeta}>
-              <Icone nome="seta-direita" cor={cores.navy} />
+              <Icone nome="seta-direita" cor={cores.texto} />
             </Pressable>
           </View>
 
@@ -310,7 +314,7 @@ export function EscolhaHorarios() {
           {!erroVisivel && !!erroConfirmacao && <Alerta variante="erro">{erroConfirmacao}</Alerta>}
           {idsValidos && (carregandoEstabelecimento || carregandoHorarios) && (
             <View style={styles.carregando}>
-              <ActivityIndicator color={cores.navy} accessibilityLabel="Carregando horários" />
+              <ActivityIndicator color={cores.texto} accessibilityLabel="Carregando horários" />
               <Text style={styles.textoSuave}>Carregando horários…</Text>
             </View>
           )}
@@ -359,14 +363,14 @@ export function EscolhaHorarios() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   pagina: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { gap: espacos.md, paddingHorizontal: espacos.md, paddingTop: espacos.md, paddingBottom: espacos.sm },
   resumo: { gap: espacos.xs, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.informacaoFundo },
-  servico: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.normal, color: cores.navy },
+  servico: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.normal, color: cores.texto },
   profissional: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   navegacaoMes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tituloMes: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.navy, textTransform: 'capitalize' },
+  tituloMes: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto, textTransform: 'capitalize' },
   botaoSeta: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   botaoDesabilitado: { opacity: 0.4 },
   navegacaoDias: { flexDirection: 'row', alignItems: 'center', gap: 2 },
@@ -375,21 +379,21 @@ const styles = StyleSheet.create({
   diaSelecionado: { backgroundColor: cores.coral },
   diaPassado: { opacity: 0.4 },
   diaNome: { fontFamily: fontes.media, fontSize: 11, color: cores.textoSuave, textTransform: 'capitalize' },
-  diaNumero: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.navy },
+  diaNumero: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.texto },
   textoSelecionado: { color: cores.branco },
   separador: { height: 1, backgroundColor: cores.borda },
   tituloHorarios: { gap: espacos.xs },
-  subtitulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.navy },
+  subtitulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
   data: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave, textTransform: 'capitalize' },
   grade: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: espacos.sm },
-  horario: { width: '31.5%', minHeight: 56, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cores.navy, borderRadius: raios.cartao, backgroundColor: cores.superficie },
+  horario: { width: '31.5%', minHeight: 56, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cores.realce, borderRadius: raios.cartao, backgroundColor: cores.superficie },
   horarioSelecionado: { borderColor: cores.coral, backgroundColor: cores.coral },
   horarioIndisponivel: { borderColor: 'transparent', backgroundColor: cores.neutro },
-  horarioTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.navy },
+  horarioTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
   textoIndisponivel: { fontFamily: fontes.regular, color: cores.textoSuave },
   carregando: { minHeight: 100, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espacos.sm },
   textoSuave: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   erro: { padding: espacos.md, borderRadius: raios.padrao, backgroundColor: cores.perigoFundo, fontFamily: fontes.media, color: cores.perigo },
   vazio: { paddingVertical: espacos.lg, fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave, textAlign: 'center' },
   rodape: { gap: espacos.sm, paddingHorizontal: espacos.md, paddingTop: espacos.sm, paddingBottom: espacos.md, borderTopWidth: 1, borderTopColor: cores.borda, backgroundColor: cores.fundo },
-})
+}))

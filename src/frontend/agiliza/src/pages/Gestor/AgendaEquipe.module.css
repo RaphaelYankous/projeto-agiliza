@@ -14,7 +14,7 @@
 .cabecalho h1 {
   margin: 4px 0 8px;
   font-size: clamp(25px, 4vw, 36px);
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .subtitulo {
   margin: 0;
@@ -32,7 +32,7 @@
   flex-direction: column;
   gap: 7px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .data input {
   padding: 11px 13px;
@@ -79,7 +79,7 @@
   flex: 0 0 42px;
   height: 42px;
   border-radius: 50%;
-  background: var(--color-navy);
+  background: var(--color-brand);
   color: white;
   font-weight: 800;
 }
@@ -166,7 +166,7 @@
 }
 .painel h2 {
   margin: 5px 0 4px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .dia {
   margin: 0;
@@ -188,7 +188,7 @@
 .atendimento time,
 .bloqueio time {
   font-weight: 800;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .atendimento time small {
   display: block;
@@ -236,7 +236,7 @@
   border-radius: var(--radius-lg);
 }
 .vazio h2 {
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .gradeDetalhada {
   display: grid;
@@ -255,7 +255,7 @@
 }
 .horarioCard time {
   font-weight: 800;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .horarioCard span {
   font-size: 12px;
@@ -274,7 +274,7 @@
 }
 .horarioCard.agendado time,
 .horarioCard.agendado span {
-  color: var(--color-surface);
+  color: var(--color-white);
 }
 .horarioCard.bloqueado {
   background: var(--color-neutral-200);

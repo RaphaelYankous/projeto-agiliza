@@ -1,10 +1,11 @@
 import { Image } from 'expo-image'
 import { useEffect, useState } from 'react'
-import { StyleSheet } from 'react-native'
 import { buscarFotoAvaliacao } from '@/services/avaliacoesService'
-import { cores, raios } from '@/styles/tema'
+import { raios } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 export function FotoAvaliacao({ agendamentoId }: { agendamentoId: string }) {
+  const styles = useEstilos()
   const [uri, setUri] = useState<string>()
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function FotoAvaliacao({ agendamentoId }: { agendamentoId: string }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   foto: {
     width: '100%',
     height: 220,
@@ -45,4 +46,4 @@ const styles = StyleSheet.create({
     borderColor: cores.borda,
     backgroundColor: cores.neutro,
   },
-})
+}))

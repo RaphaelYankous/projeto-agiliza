@@ -1,17 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ActivityIndicator,
-  Alert,
-  AppState,
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type NativeEventSubscription,
-} from 'react-native'
+import { ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, Text, TextInput, View, type NativeEventSubscription } from 'react-native'
 import { Stack } from 'expo-router'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
@@ -22,8 +10,10 @@ import {
   type EstabelecimentoBusca,
   BuscaEstabelecimentoError,
 } from '@/services/estabelecimentoService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { CartaoEstabelecimento } from './CartaoEstabelecimento'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const FILTROS = [
   { value: 'distancia', label: 'Usar distância' },
@@ -53,6 +43,8 @@ function ordenarResultados(resultados: EstabelecimentoBusca[], filtro: Filtro): 
 }
 
 export function Busca() {
+  const styles = useEstilos()
+  const cores = useCores()
   const [nome, setNome] = useState('')
   const localizacao = useLocalizacao()
   const [filtroEscolhido, setFiltroEscolhido] = useState<Filtro>()
@@ -186,7 +178,7 @@ export function Busca() {
 
         {buscando && (
           <View style={styles.carregando}>
-            <ActivityIndicator color={cores.navy} />
+            <ActivityIndicator color={cores.texto} />
             <Text style={styles.textoSuave}>Buscando estabelecimentos…</Text>
           </View>
         )}
@@ -211,7 +203,7 @@ export function Busca() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   conteudo: { padding: espacos.md, gap: espacos.sm, backgroundColor: cores.fundo },
   titulo: { marginTop: espacos.sm, fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
   descricao: { marginBottom: espacos.sm, fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
@@ -227,4 +219,4 @@ const styles = StyleSheet.create({
   erro: { padding: espacos.md, borderRadius: raios.padrao, backgroundColor: cores.perigoFundo, fontFamily: fontes.media, color: cores.perigo },
   lista: { gap: espacos.sm, marginTop: espacos.sm },
   subtitulo: { marginBottom: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.texto },
-})
+}))

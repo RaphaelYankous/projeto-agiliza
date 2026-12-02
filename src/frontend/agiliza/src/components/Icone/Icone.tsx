@@ -22,6 +22,9 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Monitor,
+  Moon,
+  Sun,
   Menu,
   Pencil,
   Scissors,
@@ -75,6 +78,9 @@ const ICONES = {
   escudo: ShieldCheck,
   'seta-avancar': ArrowRight,
   erro: CircleX,
+  sol: Sun,
+  lua: Moon,
+  monitor: Monitor,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES

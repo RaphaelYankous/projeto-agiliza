@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
@@ -18,7 +18,9 @@ import {
   type DadosServico,
   type ServicoDaLista,
 } from '@/services/servicosService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_CARGA = 'Não foi possível carregar os serviços agora. Tente novamente em instantes.'
 const ERRO_INESPERADO = 'Ocorreu um erro inesperado. Tente novamente.'
@@ -27,7 +29,7 @@ async function buscarServicos(estabelecimento: MeuEstabelecimento) {
   return listarServicos(estabelecimento.id)
 }
 
-function avisoDePremios(quantidade: number) {
+function avisoDePremios(quantidade: number, styles: ReturnType<typeof useEstilos>) {
   if (quantidade <= 0) return undefined
   const vinculo = quantidade === 1 ? 'prêmio de fidelidade vinculado' : 'prêmios de fidelidade vinculados'
   const verbo = quantidade === 1 ? 'será excluído' : 'serão excluídos'
@@ -43,6 +45,8 @@ function avisoDePremios(quantidade: number) {
 }
 
 export function ServicosGestor() {
+  const styles = useEstilos()
+  const cores = useCores()
   const {
     carregando,
     atualizando,
@@ -121,7 +125,7 @@ export function ServicosGestor() {
   if (carregando) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando serviços" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando serviços" />
       </View>
     )
   }
@@ -187,7 +191,7 @@ export function ServicosGestor() {
           )
         }
         detalhes={[]}
-        aviso={servicoExcluir ? avisoDePremios(servicoExcluir.quantidadePremios) : undefined}
+        aviso={servicoExcluir ? avisoDePremios(servicoExcluir.quantidadePremios, styles) : undefined}
         rotuloConfirmar="Excluir"
         varianteConfirmar="perigo"
         botoesEmLinha
@@ -201,10 +205,11 @@ export function ServicosGestor() {
 }
 
 function Separador() {
+  const styles = useEstilos()
   return <View style={styles.separador} />
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -249,4 +254,4 @@ const styles = StyleSheet.create({
   separador: {
     height: 12,
   },
-})
+}))

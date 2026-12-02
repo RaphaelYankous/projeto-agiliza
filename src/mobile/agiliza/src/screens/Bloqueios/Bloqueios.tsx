@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Alerta } from '@/components/Alerta/Alerta'
@@ -19,9 +19,11 @@ import {
   removerBloqueio,
   type Bloqueio,
 } from '@/services/bloqueiosService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { dataDeHoje, formatarData, formatarDataCurta } from '@/utils/datas'
 import { horaCurta, minutosDoDia } from '@/utils/horarios'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoBloqueios =
   | { status: 'carregando' }
@@ -57,6 +59,8 @@ function descrever(bloqueio: Bloqueio): string {
 }
 
 export function Bloqueios() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { bottom } = useSafeAreaInsets()
   const [estado, setEstado] = useState<EstadoBloqueios>({ status: 'carregando' })
   const [atualizando, setAtualizando] = useState(false)
@@ -164,7 +168,7 @@ export function Bloqueios() {
   if (estado.status === 'carregando') {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando bloqueios" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando bloqueios" />
       </View>
     )
   }
@@ -288,7 +292,7 @@ export function Bloqueios() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -355,4 +359,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: cores.borda,
   },
-})
+}))

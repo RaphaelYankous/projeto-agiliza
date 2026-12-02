@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { StyleSheet, Text, View, type TextInputInstance } from 'react-native'
+import { Text, View, type TextInputInstance } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
@@ -8,8 +8,9 @@ import { LayoutAutenticacao } from '@/components/LayoutAutenticacao/LayoutAutent
 import { RodapeLink } from '@/components/RodapeLink/RodapeLink'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoginError, entrar } from '@/services/authService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { validarEmail, validarObrigatorio } from '@/utils/validacao'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type Campos = { email: string; senha: string }
 type Erros = Partial<Record<keyof Campos, string>>
@@ -27,6 +28,7 @@ const MENSAGEM_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
 const MENSAGEM_CONTA_CRIADA = 'Conta criada com sucesso! Entre com seu e-mail e senha.'
 
 export function Entrar() {
+  const styles = useEstilos()
   const { entrar: iniciarSessao, sessaoExpirada } = useAuth()
   const { contaCriada } = useLocalSearchParams<{ contaCriada?: string }>()
   const senhaRef = useRef<TextInputInstance>(null)
@@ -137,7 +139,7 @@ export function Entrar() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   formulario: {
     gap: 20,
   },
@@ -154,4 +156,4 @@ const styles = StyleSheet.create({
     color: cores.textoSuave,
     textAlign: 'center',
   },
-})
+}))

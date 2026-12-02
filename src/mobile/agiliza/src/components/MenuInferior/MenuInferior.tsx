@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { PainelInferior } from '@/components/PainelInferior/PainelInferior'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 export type OpcaoMenu = {
   rotulo: string
@@ -15,6 +16,7 @@ type MenuInferiorProps = {
 }
 
 export function MenuInferior({ visivel, aoFechar, opcoes }: MenuInferiorProps) {
+  const styles = useEstilos()
   const escolher = (opcao: OpcaoMenu) => {
     aoFechar()
     opcao.aoEscolher()
@@ -45,7 +47,7 @@ export function MenuInferior({ visivel, aoFechar, opcoes }: MenuInferiorProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   opcoes: {
     borderWidth: 1,
     borderColor: cores.borda,
@@ -81,4 +83,4 @@ const styles = StyleSheet.create({
   textoCancelar: {
     fontFamily: fontes.seminegrito,
   },
-})
+}))

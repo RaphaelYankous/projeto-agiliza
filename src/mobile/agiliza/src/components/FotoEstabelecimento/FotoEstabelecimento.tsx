@@ -1,7 +1,8 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 import { ImagemComReserva } from '@/components/ImagemComReserva/ImagemComReserva'
 import { urlFotoEstabelecimento } from '@/services/estabelecimentoService'
-import { cores, raios } from '@/styles/tema'
+import { raios } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type FotoEstabelecimentoProps = {
   id: string
@@ -20,6 +21,7 @@ export function FotoEstabelecimento({
   rotulo = `Foto de ${nome}`,
   decorativa = false,
 }: FotoEstabelecimentoProps) {
+  const styles = useEstilos()
   return (
     <View
       style={[styles.moldura, { width: tamanho, height: tamanho }]}
@@ -37,7 +39,7 @@ export function FotoEstabelecimento({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   moldura: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -49,4 +51,4 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-})
+}))

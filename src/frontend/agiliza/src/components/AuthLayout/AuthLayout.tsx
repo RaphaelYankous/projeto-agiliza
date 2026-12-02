@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import logoAgiliza from '../../assets/logo-agiliza.png'
 import logoEscuro from '../../assets/logo-agiliza-escuro.png'
+import { useTema } from '../../contexts/TemaContext'
 import { Icone } from '../Icone'
 import styles from './AuthLayout.module.css'
 
@@ -16,6 +17,7 @@ const DESTAQUES = [
 ] as const
 
 export function AuthLayout({ title, children }: AuthLayoutProps) {
+  const { tema } = useTema()
   return (
     <div className={styles.page}>
       <aside className={styles.marca}>
@@ -33,7 +35,7 @@ export function AuthLayout({ title, children }: AuthLayoutProps) {
 
       <main className={styles.content}>
         <div className={styles.brand}>
-          <img src={logoAgiliza} alt="Agiliza" className={styles.logo} />
+          <img src={tema === 'escuro' ? logoEscuro : logoAgiliza} alt="Agiliza" className={styles.logo} />
           <img src={logoEscuro} alt="" className={styles.logoCelular} />
           <p className={styles.tagline}>Agende seu horário em segundos</p>
         </div>

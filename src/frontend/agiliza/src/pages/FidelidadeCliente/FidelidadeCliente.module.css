@@ -14,7 +14,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .subtitulo {
@@ -63,7 +63,7 @@
 .vazio h2 {
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .vazio p {
@@ -92,7 +92,7 @@
 }
 
 .botaoBuscar:focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -126,7 +126,7 @@
 }
 
 .cartaoLink:focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -152,7 +152,7 @@
 .nome {
   font-size: 17px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .ultimoAtendimento {

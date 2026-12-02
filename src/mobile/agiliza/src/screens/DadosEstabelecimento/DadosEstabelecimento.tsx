@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { ActivityIndicator, StyleSheet, Text, View, type TextInputInstance } from 'react-native'
+import { ActivityIndicator, Text, View, type TextInputInstance } from 'react-native'
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -21,9 +21,11 @@ import {
   type DadosDoEstabelecimento,
 } from '@/services/estabelecimentoService'
 import type { FotoEscolhida } from '@/services/fotoAparelho'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { mascararCnpj, mascararCoordenada, mascararTelefone, somenteAlfanumericos, somenteDigitos } from '@/utils/mascaras'
 import { validarCnpj, validarEmail, validarObrigatorio, validarTelefone } from '@/utils/validacao'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_CARGA = 'Não foi possível carregar os dados do estabelecimento. Tente novamente em instantes.'
 const MENSAGEM_INESPERADA = 'Ocorreu um erro inesperado. Tente novamente.'
@@ -175,6 +177,8 @@ const CAMPOS_VAZIOS: Campos = {
 }
 
 export function DadosEstabelecimento() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { modo } = useLocalSearchParams<{ modo?: string }>()
   const cadastro = modo === 'cadastro'
   const rolagemRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
@@ -306,7 +310,7 @@ export function DadosEstabelecimento() {
       <View style={styles.centro}>
         <ActivityIndicator
           size="large"
-          color={cores.navy}
+          color={cores.texto}
           accessibilityLabel="Carregando dados do estabelecimento"
         />
       </View>
@@ -548,7 +552,7 @@ export function DadosEstabelecimento() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -603,4 +607,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: cores.borda,
   },
-})
+}))

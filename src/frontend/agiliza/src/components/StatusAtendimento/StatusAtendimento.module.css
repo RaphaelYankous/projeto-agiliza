@@ -12,7 +12,7 @@
 
 .pendente {
   background-color: var(--color-coral-light);
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .concluido {

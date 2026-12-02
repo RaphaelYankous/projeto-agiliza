@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
@@ -15,9 +15,11 @@ import {
   type AgendamentoDoCliente,
 } from '@/services/agendamentosService'
 import { listarMinhasAvaliacoes, type AvaliacaoDoCliente } from '@/services/avaliacoesService'
-import { cores, espacos } from '@/styles/tema'
+import { espacos } from '@/styles/tema'
 import { formatarDataHora } from '@/utils/formatacao'
 import { CartaoAgendamento } from './CartaoAgendamento'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type Aba = 'proximos' | 'historico'
 
@@ -56,6 +58,8 @@ function inicioEmMs(agendamento: AgendamentoDoCliente): number {
 }
 
 export function MeusAgendamentos() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { agendado } = useLocalSearchParams<{ agendado?: string }>()
   const [agendadoAnterior, setAgendadoAnterior] = useState<string>()
   const [estado, setEstado] = useState<EstadoCarga>({ status: 'carregando' })
@@ -198,7 +202,7 @@ export function MeusAgendamentos() {
       <View style={styles.centro}>
         <ActivityIndicator
           size="large"
-          color={cores.navy}
+          color={cores.texto}
           accessibilityLabel="Carregando agendamentos"
         />
       </View>
@@ -314,7 +318,7 @@ export function MeusAgendamentos() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -349,4 +353,4 @@ const styles = StyleSheet.create({
   lista: {
     gap: espacos.sm,
   },
-})
+}))

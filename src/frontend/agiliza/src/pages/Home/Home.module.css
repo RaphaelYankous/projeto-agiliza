@@ -6,7 +6,7 @@
 .titulo {
   font-size: 32px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
   text-align: center;
 }
 
@@ -78,7 +78,7 @@
 .rotulo {
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .descricao {

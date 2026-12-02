@@ -1,0 +1,1 @@
+export { BotaoTema } from './BotaoTema'

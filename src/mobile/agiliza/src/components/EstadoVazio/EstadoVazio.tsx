@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { Text, View } from 'react-native'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { Icone, type NomeIcone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoVazioProps = {
   icone: NomeIcone
@@ -9,6 +11,8 @@ type EstadoVazioProps = {
 }
 
 export function EstadoVazio({ icone, titulo, descricao }: EstadoVazioProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View style={styles.estado}>
       <View style={styles.circulo}>
@@ -22,7 +26,7 @@ export function EstadoVazio({ icone, titulo, descricao }: EstadoVazioProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   estado: {
     alignItems: 'center',
     gap: espacos.md,
@@ -53,4 +57,4 @@ const styles = StyleSheet.create({
     color: cores.textoSuave,
     textAlign: 'center',
   },
-})
+}))

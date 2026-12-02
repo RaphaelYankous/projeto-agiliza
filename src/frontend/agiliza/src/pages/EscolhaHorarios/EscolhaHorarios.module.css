@@ -47,7 +47,7 @@
   border: 1px solid var(--color-border);
   border-radius: 50%;
   background: var(--color-surface);
-  color: var(--color-navy);
+  color: var(--color-text);
   font-size: 25px;
   line-height: 1;
   cursor: pointer;
@@ -73,7 +73,7 @@
   border: 1px solid var(--color-border);
   border-radius: 50%;
   background: var(--color-surface);
-  color: var(--color-navy);
+  color: var(--color-text);
   font-size: 25px;
   line-height: 1;
   cursor: pointer;
@@ -104,7 +104,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  color: var(--color-navy);
+  color: var(--color-text);
   font-size: 18px;
 }
 .diaAtivo {
@@ -148,7 +148,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  color: var(--color-navy);
+  color: var(--color-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;

@@ -31,7 +31,7 @@
 }
 
 .busca:focus-within {
-  border-color: var(--color-navy);
+  border-color: var(--color-strong);
   outline: 2px solid transparent;
 }
 
@@ -75,14 +75,14 @@
 .subtitulo {
   font-size: 20px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .aviso {
   padding: 10px 14px;
   border-radius: var(--radius-md);
   background-color: var(--color-coral-light);
-  color: var(--color-navy);
+  color: var(--color-text);
   font-size: 13px;
   line-height: 1.4;
 }
@@ -156,7 +156,7 @@
 .nomeEstabelecimento {
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
@@ -191,12 +191,12 @@
 }
 
 .marcador:focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 .marcadorUsuario {
-  background-color: var(--color-navy);
+  background-color: var(--color-brand);
 }
 
 .ajuda {
@@ -211,7 +211,7 @@
   height: 40px;
   border: none;
   border-radius: var(--radius-pill);
-  background-color: var(--color-navy);
+  background-color: var(--color-brand);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   color: var(--color-white);
   font: inherit;
@@ -222,7 +222,7 @@
 }
 
 .ajuda:hover {
-  background-color: var(--color-navy-dark);
+  background-color: var(--color-brand-dark);
 }
 
 .ajuda:focus-visible {

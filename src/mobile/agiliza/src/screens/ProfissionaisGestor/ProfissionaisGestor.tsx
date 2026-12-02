@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
@@ -13,8 +13,10 @@ import {
   listarProfissionais,
   type ProfissionalDaLista,
 } from '@/services/profissionaisService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { CartaoProfissional } from './CartaoProfissional'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_CARGA = 'Não foi possível carregar os profissionais agora. Tente novamente em instantes.'
 const ERRO_INESPERADO = 'Ocorreu um erro inesperado. Tente novamente.'
@@ -32,6 +34,8 @@ async function buscarProfissionaisEServicos(estabelecimento: MeuEstabelecimento)
 }
 
 export function ProfissionaisGestor() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { aviso } = useLocalSearchParams<{ aviso?: string }>()
   const {
     carregando,
@@ -111,7 +115,7 @@ export function ProfissionaisGestor() {
   if (carregando) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando profissionais" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando profissionais" />
       </View>
     )
   }
@@ -194,10 +198,11 @@ export function ProfissionaisGestor() {
 }
 
 function Separador() {
+  const styles = useEstilos()
   return <View style={styles.separador} />
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -230,4 +235,4 @@ const styles = StyleSheet.create({
   separador: {
     height: 12,
   },
-})
+}))

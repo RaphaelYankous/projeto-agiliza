@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Alerta } from '@/components/Alerta/Alerta'
@@ -9,10 +9,12 @@ import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
 import { ListaOpcoes } from '@/components/ListaOpcoes/ListaOpcoes'
 import { listarServicos, type Servico } from '@/services/estabelecimentoService'
 import { PremioRepetidoError, atualizarPremio, criarPremio } from '@/services/premiosService'
-import { cores, espacos } from '@/styles/tema'
+import { espacos } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
 import { somenteDigitos } from '@/utils/mascaras'
 import { validarPremio, type CamposPremio, type ErrosPremio } from './validacaoPremio'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 export type PremioEmEdicao = {
   id: string
@@ -31,6 +33,8 @@ const ERRO_SALVAR = 'Não foi possível salvar o prêmio agora. Tente novamente 
 const ALTURA_RODAPE = 80
 
 export function FormularioPremio({ estabelecimentoId, premio }: FormularioPremioProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const rolagemRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
   const { bottom } = useSafeAreaInsets()
   const [servicos, setServicos] = useState<Servico[] | null>(null)
@@ -89,7 +93,7 @@ export function FormularioPremio({ estabelecimentoId, premio }: FormularioPremio
   if (!servicos && !erroCarga) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando serviços" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando serviços" />
       </View>
     )
   }
@@ -160,7 +164,7 @@ export function FormularioPremio({ estabelecimentoId, premio }: FormularioPremio
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -186,4 +190,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: cores.borda,
   },
-})
+}))

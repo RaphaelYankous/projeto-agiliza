@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes } from '@/styles/tema'
+import { Pressable, Text, View } from 'react-native'
+import { espacos, fontes } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type Opcao<T extends string> = {
   valor: T
@@ -22,6 +23,7 @@ export function SeletorSegmentado<T extends string>({
   aoAlterar,
   formato = 'pilula',
 }: SeletorSegmentadoProps<T>) {
+  const styles = useEstilos()
   return (
     <View style={styles.grupo} accessibilityRole="radiogroup" accessibilityLabel={rotulo}>
       {opcoes.map((opcao) => {
@@ -48,7 +50,7 @@ export function SeletorSegmentado<T extends string>({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   grupo: {
     flexDirection: 'row',
     gap: espacos.xs,
@@ -70,8 +72,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   selecionada: {
-    backgroundColor: cores.navy,
-    borderColor: cores.navy,
+    backgroundColor: cores.marca,
+    borderColor: cores.realce,
   },
   pressionada: {
     backgroundColor: cores.fundo,
@@ -79,10 +81,10 @@ const styles = StyleSheet.create({
   texto: {
     fontFamily: fontes.seminegrito,
     fontSize: 15,
-    color: cores.navy,
+    color: cores.texto,
     textAlign: 'center',
   },
   textoSelecionado: {
     color: cores.branco,
   },
-})
+}))

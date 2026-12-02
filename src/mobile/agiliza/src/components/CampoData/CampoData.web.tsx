@@ -1,9 +1,13 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { Text, View } from 'react-native'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import type { CampoDataProps } from './CampoData'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 export function CampoData({ rotulo, valor, aoAlterar, desabilitado = false }: CampoDataProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const [focado, setFocado] = useState(false)
   const [sobre, setSobre] = useState(false)
   return (
@@ -29,8 +33,8 @@ export function CampoData({ rotulo, valor, aoAlterar, desabilitado = false }: Ca
           fontSize: tamanhosFonte.normal,
           color: cores.texto,
           backgroundColor: desabilitado ? cores.neutro : cores.superficie,
-          border: `1px solid ${!desabilitado && (focado || sobre) ? cores.navy : cores.borda}`,
-          outlineColor: cores.navy,
+          border: `1px solid ${!desabilitado && (focado || sobre) ? cores.realce : cores.borda}`,
+          outlineColor: cores.realce,
           opacity: desabilitado ? 0.6 : 1,
           borderRadius: raios.padrao,
         }}
@@ -39,7 +43,7 @@ export function CampoData({ rotulo, valor, aoAlterar, desabilitado = false }: Ca
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   campo: {
     gap: 6,
   },
@@ -48,4 +52,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.texto,
   },
-})
+}))

@@ -11,7 +11,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .carregando {
@@ -34,7 +34,7 @@
 
 .vazio h2 {
   font-size: 18px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .vazio p {
@@ -116,7 +116,7 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-navy);
+  color: var(--color-text);
   cursor: pointer;
 }
 
@@ -125,7 +125,7 @@
 }
 
 .avaliado:focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -137,7 +137,7 @@
   min-width: 0;
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-navy);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
@@ -151,7 +151,7 @@
 
 .statusPendente {
   background-color: var(--color-coral-light);
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .statusConcluido {

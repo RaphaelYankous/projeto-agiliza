@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Icone, type NomeIcone } from '@/components/Icone/Icone'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type LinhaInfoProps = {
   icone: NomeIcone
@@ -9,6 +11,8 @@ type LinhaInfoProps = {
 }
 
 export function LinhaInfo({ icone, rotulo, valor }: LinhaInfoProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View accessible accessibilityLabel={`${rotulo}: ${valor}`} style={styles.linha}>
       <Icone nome={icone} cor={cores.textoSuave} tamanho={18} />
@@ -17,7 +21,7 @@ export function LinhaInfo({ icone, rotulo, valor }: LinhaInfoProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   linha: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -29,4 +33,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.texto,
   },
-})
+}))

@@ -1,5 +1,6 @@
-import { StyleSheet, Text } from 'react-native'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { Text } from 'react-native'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type Variante = 'destaque' | 'sucesso' | 'perigo' | 'neutro'
 
@@ -10,6 +11,7 @@ type EtiquetaProps = {
 }
 
 export function Etiqueta({ children, rotulo, variante = 'destaque' }: EtiquetaProps) {
+  const styles = useEstilos()
   return (
     <Text style={[styles.etiqueta, styles[variante]]} accessibilityLabel={rotulo}>
       {children}
@@ -17,7 +19,7 @@ export function Etiqueta({ children, rotulo, variante = 'destaque' }: EtiquetaPr
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   etiqueta: {
     overflow: 'hidden',
     paddingVertical: espacos.xs,
@@ -42,4 +44,4 @@ const styles = StyleSheet.create({
     backgroundColor: cores.neutro,
     color: cores.textoSuave,
   },
-})
+}))

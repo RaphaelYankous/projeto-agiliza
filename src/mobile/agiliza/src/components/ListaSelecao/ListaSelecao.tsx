@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
-import { estilosLista } from '@/components/ListaOpcoes/estilosLista'
-import { cores } from '@/styles/tema'
+import { useEstilosLista } from '@/components/ListaOpcoes/estilosLista'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type Opcao = {
   valor: string
@@ -18,6 +19,9 @@ type ListaSelecaoProps = {
 }
 
 export function ListaSelecao({ rotulo, opcoes, valores, aoAlterar, erro }: ListaSelecaoProps) {
+  const styles = useEstilos()
+  const estilosLista = useEstilosLista()
+  const cores = useCores()
   const alternar = (valor: string) =>
     aoAlterar(valores.includes(valor) ? valores.filter((atual) => atual !== valor) : [...valores, valor])
 
@@ -55,7 +59,7 @@ export function ListaSelecao({ rotulo, opcoes, valores, aoAlterar, erro }: Lista
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   caixaSelecao: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -69,4 +73,4 @@ const styles = StyleSheet.create({
     borderColor: cores.coral,
     backgroundColor: cores.coral,
   },
-})
+}))

@@ -1,9 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
 import { Botao } from '@/components/Botao/Botao'
 import type { ServicoDaLista } from '@/services/servicosService'
 import { formatarPreco } from '@/utils/formatacao'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type ServiceCardProps = {
   servico: ServicoDaLista
@@ -12,6 +14,8 @@ type ServiceCardProps = {
 }
 
 export function ServiceCard({ servico, aoEditar, aoExcluir }: ServiceCardProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const unidade = servico.duracao === 1 ? 'minuto' : 'minutos'
   const detalhes = `${formatarPreco(servico.preco)} • ${servico.duracao} ${unidade}`
 
@@ -50,7 +54,7 @@ export function ServiceCard({ servico, aoEditar, aoExcluir }: ServiceCardProps) 
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   cartao: {
     backgroundColor: cores.superficie,
     borderWidth: 1,
@@ -92,4 +96,4 @@ const styles = StyleSheet.create({
   botaoWrapper: {
     flex: 1,
   },
-})
+}))

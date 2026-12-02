@@ -1,6 +1,7 @@
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
+import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
-import { cores } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type SeloFidelidadeProps = {
   tamanho?: number
@@ -8,6 +9,8 @@ type SeloFidelidadeProps = {
 }
 
 export function SeloFidelidade({ tamanho = 30, style }: SeloFidelidadeProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View
       style={[styles.selo, { width: tamanho, height: tamanho, borderRadius: tamanho / 2 }, style]}
@@ -20,7 +23,7 @@ export function SeloFidelidade({ tamanho = 30, style }: SeloFidelidadeProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   selo: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -28,4 +31,4 @@ const styles = StyleSheet.create({
     borderColor: cores.superficie,
     backgroundColor: cores.ouro,
   },
-})
+}))

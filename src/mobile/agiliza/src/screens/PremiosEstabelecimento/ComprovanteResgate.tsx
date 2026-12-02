@@ -1,11 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { BotaoIcone } from '@/components/BotaoIcone/BotaoIcone'
 import { Icone } from '@/components/Icone/Icone'
 import { TabelaDetalhes } from '@/components/TabelaDetalhes/TabelaDetalhes'
 import type { ComprovanteResgate as Comprovante } from '@/services/fidelidadeService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarDataHoraCompleta } from '@/utils/formatacao'
 import { pontos } from '@/utils/formatoPremio'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type ComprovanteResgateProps = {
   comprovante: Comprovante
@@ -13,6 +15,8 @@ type ComprovanteResgateProps = {
 }
 
 export function ComprovanteResgate({ comprovante, aoFechar }: ComprovanteResgateProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View style={styles.cartao} testID="comprovante-resgate">
       <View style={styles.cabecalho}>
@@ -41,7 +45,7 @@ export function ComprovanteResgate({ comprovante, aoFechar }: ComprovanteResgate
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   cartao: {
     gap: espacos.md,
     padding: espacos.md,
@@ -80,4 +84,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.textoSuave,
   },
-})
+}))

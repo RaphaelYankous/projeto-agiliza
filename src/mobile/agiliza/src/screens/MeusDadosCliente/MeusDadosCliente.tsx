@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { FormularioCliente } from '@/components/FormularioCliente/FormularioCliente'
 import {
@@ -11,7 +11,9 @@ import {
   type DadosCliente,
   type DadosEdicaoCliente,
 } from '@/services/perfilClienteService'
-import { cores, espacos } from '@/styles/tema'
+import { espacos } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoMeusDados =
   | { status: 'carregando' }
@@ -22,6 +24,8 @@ const ERRO_CARGA = 'Não foi possível carregar seus dados. Tente novamente mais
 export const AVISO_DADOS_SALVOS = 'Seus dados foram atualizados.'
 
 export function MeusDadosCliente() {
+  const styles = useEstilos()
+  const cores = useCores()
   const [estado, setEstado] = useState<EstadoMeusDados>({ status: 'carregando' })
 
   useEffect(() => {
@@ -43,7 +47,7 @@ export function MeusDadosCliente() {
   if (estado.status === 'carregando') {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando seus dados" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando seus dados" />
       </View>
     )
   }
@@ -66,7 +70,7 @@ export function MeusDadosCliente() {
   return <FormularioCliente valoresIniciais={dados} fotoAtual={foto} aoEnviar={salvar} />
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -78,4 +82,4 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.fundo,
   },
-})
+}))

@@ -1,12 +1,14 @@
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { listarMeusPontos, type PontosNoEstabelecimento } from '@/services/fidelidadeService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { CartaoPontos } from './CartaoPontos'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoCarga =
   | { status: 'carregando' }
@@ -16,10 +18,13 @@ type EstadoCarga =
 const ERRO_CARGA = 'Não foi possível carregar seus pontos. Verifique sua conexão e tente novamente.'
 
 function Separador() {
+  const styles = useEstilos()
   return <View style={styles.separador} />
 }
 
 export function FidelidadeCliente() {
+  const styles = useEstilos()
+  const cores = useCores()
   const [estado, setEstado] = useState<EstadoCarga>({ status: 'carregando' })
   const [atualizando, setAtualizando] = useState(false)
   const ultimaCarga = useRef(0)
@@ -73,7 +78,7 @@ export function FidelidadeCliente() {
   if (estado.status === 'carregando') {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando pontos" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando pontos" />
       </View>
     )
   }
@@ -137,7 +142,7 @@ export function FidelidadeCliente() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -173,4 +178,4 @@ const styles = StyleSheet.create({
   rodape: {
     marginTop: espacos.md,
   },
-})
+}))

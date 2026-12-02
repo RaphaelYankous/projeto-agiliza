@@ -1,4 +1,7 @@
 import {
+  Moon,
+  Smartphone,
+  Sun,
   CalendarDays,
   Camera,
   ChevronLeft,
@@ -32,7 +35,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react-native'
-import { cores } from '@/styles/tema'
+import { useCores } from '@/contexts/TemaContext'
 
 const ICONES = {
   olho: Eye,
@@ -64,6 +67,9 @@ const ICONES = {
   telefone: Phone,
   camera: Camera,
   ajuda: CircleHelp,
+  sol: Sun,
+  lua: Moon,
+  celular: Smartphone,
   email: Mail,
   whatsapp: MessageCircle,
 } satisfies Record<string, LucideIcon>
@@ -77,7 +83,9 @@ type IconeProps = {
   preenchido?: boolean
 }
 
-export function Icone({ nome, tamanho = 20, cor = cores.texto, preenchido = false }: IconeProps) {
+export function Icone({ nome, tamanho = 20, cor: corInformada, preenchido = false }: IconeProps) {
+  const cores = useCores()
+  const cor = corInformada ?? cores.texto
   const Componente = ICONES[nome]
   return <Componente testID={`icone-${nome}`} size={tamanho} color={cor} fill={preenchido ? cor : 'none'} strokeWidth={2} />
 }

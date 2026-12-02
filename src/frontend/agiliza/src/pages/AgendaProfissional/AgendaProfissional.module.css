@@ -15,7 +15,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .hoje {
   background: none;
@@ -77,10 +77,10 @@
 .diaAtivo {
   background: var(--color-coral);
   border-color: var(--color-coral);
-  color: var(--color-surface);
+  color: var(--color-white);
 }
 .diaAtivo span {
-  color: var(--color-surface);
+  color: var(--color-white);
 }
 .grade {
   display: flex;
@@ -118,12 +118,12 @@
 }
 .agendado {
   background: var(--color-info-bg);
-  color: var(--color-navy);
+  color: var(--color-text);
   font-weight: 600;
 }
 .bloqueado {
   background: var(--color-neutral-200);
-  color: var(--color-navy);
+  color: var(--color-text);
   font-weight: 600;
 }
 .erro {
@@ -195,7 +195,7 @@
 .acoes .confirmar {
   background: var(--color-coral);
   border-color: var(--color-coral);
-  color: var(--color-surface);
+  color: var(--color-white);
 }
 .agenda button:focus-visible {
   outline: 2px solid var(--color-coral);

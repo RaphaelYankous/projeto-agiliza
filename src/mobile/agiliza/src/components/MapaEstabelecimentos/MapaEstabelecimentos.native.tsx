@@ -1,11 +1,12 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { router } from 'expo-router'
 import MapView, { Marker } from 'react-native-maps'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 import type { Posicao } from '@/hooks/useLocalizacao'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
 import { espacos, raios } from '@/styles/tema'
 import { chaveDosPontos, pontosValidos, regiaoDosPontos } from '@/utils/regiaoMapa'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type Props = {
   estabelecimentos: EstabelecimentoBusca[]
@@ -15,6 +16,7 @@ type Props = {
 const DURACAO_ANIMACAO = 500
 
 export function MapaEstabelecimentos({ estabelecimentos, cliente }: Props) {
+  const styles = useEstilos()
   const pontos = pontosValidos(estabelecimentos)
   const chave = chaveDosPontos(pontos, cliente)
   const regiao = regiaoDosPontos(pontos, cliente)
@@ -64,7 +66,7 @@ export function MapaEstabelecimentos({ estabelecimentos, cliente }: Props) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos(() => ({
   container: {
     height: 190,
     marginTop: espacos.sm,
@@ -74,4 +76,4 @@ const styles = StyleSheet.create({
   mapa: {
     flex: 1,
   },
-})
+}))

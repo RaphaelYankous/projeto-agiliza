@@ -14,7 +14,7 @@
   font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .subtitulo {
@@ -39,7 +39,7 @@
 .contador {
   font-size: 15px;
   font-weight: 600;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .seletor {
@@ -66,7 +66,7 @@
 
 .vazio h2 {
   font-size: 18px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .confirmacao {

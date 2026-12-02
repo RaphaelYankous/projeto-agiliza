@@ -11,7 +11,7 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--color-navy);
+  color: var(--color-text);
   cursor: pointer;
   transition: background-color var(--duration) var(--ease);
 }
@@ -72,7 +72,7 @@
 }
 
 .item:focus-visible {
-  outline: 2px solid var(--color-navy);
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 

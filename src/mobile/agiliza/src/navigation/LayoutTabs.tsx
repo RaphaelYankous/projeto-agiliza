@@ -1,26 +1,30 @@
 import { Tabs, type BottomTabBarButtonProps } from 'expo-router/js-tabs'
 import { PlatformPressable } from 'expo-router/react-navigation'
-import { StyleSheet } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
-import { cores, fontes, sombras } from '@/styles/tema'
-import { OPCOES_CABECALHO } from './cabecalho'
+import { fontes } from '@/styles/tema'
+import { opcoesCabecalho } from './cabecalho'
 import type { Aba } from './tabs'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type LayoutTabsProps = {
   abas: Aba[]
 }
 
 function BotaoAbaDesabilitada({ href, onPress, onLongPress, style, ...props }: BottomTabBarButtonProps) {
+  const styles = useEstilos()
   return <PlatformPressable {...props} disabled aria-disabled style={[style, styles.desabilitada]} />
 }
 
 export function LayoutTabs({ abas }: LayoutTabsProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <Tabs
       backBehavior="initialRoute"
       screenOptions={{
-        ...OPCOES_CABECALHO,
-        tabBarActiveTintColor: cores.navy,
+        ...opcoesCabecalho(cores),
+        tabBarActiveTintColor: cores.texto,
         tabBarInactiveTintColor: cores.textoSuave,
         tabBarStyle: styles.barra,
         tabBarLabelStyle: styles.rotulo,
@@ -43,7 +47,7 @@ export function LayoutTabs({ abas }: LayoutTabsProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   barra: {
     backgroundColor: cores.superficie,
     borderTopWidth: 0,
@@ -55,4 +59,4 @@ const styles = StyleSheet.create({
   desabilitada: {
     opacity: 0.4,
   },
-})
+}))

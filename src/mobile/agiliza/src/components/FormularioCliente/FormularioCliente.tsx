@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react'
-import { StyleSheet, View, type TextInputInstance } from 'react-native'
+import { View, type TextInputInstance } from 'react-native'
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Alerta } from '@/components/Alerta/Alerta'
@@ -10,9 +10,10 @@ import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
 import { useRolagemAteErro } from '@/hooks/useRolagemAteErro'
 import type { FotoEscolhida } from '@/services/fotoAparelho'
 import { ClienteError, type DadosEdicaoCliente } from '@/services/perfilClienteService'
-import { cores, espacos } from '@/styles/tema'
+import { espacos } from '@/styles/tema'
 import { mascararCpf, mascararTelefone } from '@/utils/mascaras'
 import { validarEmail, validarObrigatorio, validarTelefone } from '@/utils/validacao'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 export type ValoresIniciaisCliente = Omit<DadosEdicaoCliente, 'foto'> & { cpf: string }
 
@@ -42,6 +43,7 @@ function validar(campos: Campos): Erros {
 }
 
 export function FormularioCliente({ valoresIniciais, fotoAtual, aoEnviar }: FormularioClienteProps) {
+  const styles = useEstilos()
   const rolagemRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
   const sobrenomeRef = useRef<TextInputInstance>(null)
   const emailRef = useRef<TextInputInstance>(null)
@@ -213,7 +215,7 @@ export function FormularioCliente({ valoresIniciais, fotoAtual, aoEnviar }: Form
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   pagina: {
     flex: 1,
     backgroundColor: cores.fundo,
@@ -240,4 +242,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: cores.borda,
   },
-})
+}))

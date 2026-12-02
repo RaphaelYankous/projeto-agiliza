@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { EditorHorarios } from '@/components/EditorHorarios/EditorHorarios'
 import {
@@ -10,8 +10,10 @@ import {
   type Disponibilidade,
 } from '@/services/disponibilidadesService'
 import { buscarMeuFuncionamento } from '@/services/perfilProfissionalService'
-import { cores, espacos } from '@/styles/tema'
+import { espacos } from '@/styles/tema'
 import type { Funcionamento, HorarioSemanal } from '@/utils/horarios'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoHorarios =
   | { status: 'carregando' }
@@ -22,6 +24,8 @@ const ERRO_CARGA = 'Não foi possível carregar os horários.'
 const TEXTO_VAZIO = 'Nenhum horário semanal cadastrado. Sem horário, você não aparece para os clientes.'
 
 export function MeusHorarios() {
+  const styles = useEstilos()
+  const cores = useCores()
   const [estado, setEstado] = useState<EstadoHorarios>({ status: 'carregando' })
   const [atualizando, setAtualizando] = useState(false)
   const ultimaCarga = useRef(0)
@@ -72,7 +76,7 @@ export function MeusHorarios() {
   if (estado.status === 'carregando') {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando horários" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando horários" />
       </View>
     )
   }
@@ -103,7 +107,7 @@ export function MeusHorarios() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -118,4 +122,4 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: espacos.md,
   },
-})
+}))

@@ -1,15 +1,9 @@
 import { useState, type Ref } from 'react'
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputInstance,
-  type TextInputProps,
-} from 'react-native'
+import { Pressable, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type CampoTextoProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   rotulo: string
@@ -31,6 +25,8 @@ export function CampoTexto({
   onBlur,
   ...rest
 }: CampoTextoProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const [focado, setFocado] = useState(false)
   const [senhaVisivel, setSenhaVisivel] = useState(false)
 
@@ -88,7 +84,7 @@ export function CampoTexto({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   campo: {
     gap: 6,
   },
@@ -112,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: cores.neutro,
   },
   caixaFocada: {
-    borderColor: cores.navy,
+    borderColor: cores.realce,
     boxShadow: '0 0 0 3px rgba(7, 47, 59, 0.12)',
   },
   caixaComErro: {
@@ -153,4 +149,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.pequeno,
     color: cores.perigo,
   },
-})
+}))

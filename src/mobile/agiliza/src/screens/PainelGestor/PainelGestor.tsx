@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CartaoIndicador } from '@/components/CartaoIndicador/CartaoIndicador'
@@ -12,10 +12,12 @@ import { useCargaDaTela } from '@/hooks/useCargaDaTela'
 import { buscarResumoMensal, type ResumoMensal } from '@/services/agendamentosService'
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { listarProfissionais } from '@/services/profissionaisService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
 import { horaCurta, statusFuncionamento, type StatusFuncionamento } from '@/utils/horarios'
 import { mascararTelefone } from '@/utils/mascaras'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_CARGA = 'Não foi possível carregar o painel.'
 
@@ -57,6 +59,7 @@ const SELOS: Record<StatusFuncionamento, { texto: string; variante: 'sucesso' | 
 }
 
 function Contador({ valor, rotulo }: { valor: number | null; rotulo: string }) {
+  const styles = useEstilos()
   const texto = valor === null ? '—' : String(valor)
   return (
     <View accessible accessibilityLabel={`${rotulo}: ${texto}`} style={styles.contador}>
@@ -67,6 +70,7 @@ function Contador({ valor, rotulo }: { valor: number | null; rotulo: string }) {
 }
 
 function CartaoEstabelecimento({ estabelecimento, dados }: { estabelecimento: MeuEstabelecimento; dados: DadosPainel }) {
+  const styles = useEstilos()
   const selo = SELOS[statusFuncionamento(estabelecimento.horarioAbertura, estabelecimento.horarioFechamento)]
   const horario =
     estabelecimento.horarioAbertura && estabelecimento.horarioFechamento
@@ -93,6 +97,7 @@ function CartaoEstabelecimento({ estabelecimento, dados }: { estabelecimento: Me
 }
 
 function ResumoDoMes({ resumo }: { resumo: ResumoMensal | null }) {
+  const styles = useEstilos()
   return (
     <View style={styles.secao}>
       <Text style={styles.tituloSecao} accessibilityRole="header">
@@ -117,6 +122,7 @@ function ResumoDoMes({ resumo }: { resumo: ResumoMensal | null }) {
 }
 
 function Gestao() {
+  const styles = useEstilos()
   return (
     <View style={styles.secao}>
       <Text style={styles.tituloSecao} accessibilityRole="header">
@@ -130,6 +136,8 @@ function Gestao() {
 }
 
 export function PainelGestor() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { aviso } = useLocalSearchParams<{ aviso?: string }>()
   const {
     carregando,
@@ -162,7 +170,7 @@ export function PainelGestor() {
   if (carregando) {
     conteudo = (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando painel" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando painel" />
       </View>
     )
   } else if (semEstabelecimento) {
@@ -216,7 +224,7 @@ export function PainelGestor() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   pagina: {
     backgroundColor: cores.fundo,
   },
@@ -296,4 +304,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.textoSuave,
   },
-})
+}))
