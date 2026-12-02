@@ -5,6 +5,8 @@ import { Modal } from '../Modal'
 import { mensagemDeErroDaAgenda } from '../../services/agendaProfissionalService'
 import { type Funcionamento, type HorarioSemanal, horaCurta, validarHorario } from '../../utils/horarios'
 import styles from './EditorHorarios.module.css'
+import { Carregando } from '../Carregando'
+import { EstadoVazio } from '../EstadoVazio'
 
 const DIAS_COM_ARTIGO = [
   'no domingo', 'na segunda-feira', 'na terça-feira', 'na quarta-feira',
@@ -115,7 +117,7 @@ export function EditorHorarios({
       {erro && <Alert variant="error">{erro}</Alert>}
       <section className={styles.painel}>
         <h2>{tituloLista}</h2>
-        {carregando ? <p>Carregando horários...</p> : horarios.length === 0 ? <p>Nenhum horário semanal cadastrado.</p> :
+        {carregando ? <Carregando texto="Carregando horários..." variante="lista" quantidade={3} /> : horarios.length === 0 ? <EstadoVazio icone="relogio" titulo="Nenhum horário semanal cadastrado." compacto>Adicione os dias e períodos em que você atende.</EstadoVazio> :
           <ul className={styles.lista}>
             {emOrdem(horarios).map((item) => <li key={item.id}>
               <div><strong>{DIAS[item.diaSemana]}</strong><span>{horaCurta(item.horaInicio)} às {horaCurta(item.horaFim)}</span></div>

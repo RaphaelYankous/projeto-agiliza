@@ -13,6 +13,7 @@ import {
   type DadosEdicaoCliente,
 } from '../../services/clientesService'
 import styles from './MeusDadosCliente.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type EstadoCarregamento =
   | { status: 'carregando' }
@@ -75,7 +76,7 @@ export function MeusDadosCliente() {
         <p className={styles.instrucao}>Atualize suas informações pessoais.</p>
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando dados…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando dados…" variante="formulario" quantidade={4} />}
       {estado.status === 'erro' && <Alert variant="error">{estado.mensagem}</Alert>}
       {estado.status === 'pronto' && (
         <FormularioCliente

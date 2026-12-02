@@ -15,6 +15,8 @@ import { listarProfissionaisPublicos, type ProfissionalPublico } from '../../ser
 import { listarFotosGaleria, type FotoGaleria } from '../../services/galeriaService'
 import { OpcaoProfissional } from './OpcaoProfissional'
 import styles from './Estabelecimento.module.css'
+import { Carregando } from '../../components/Carregando'
+import { EstadoVazio } from '../../components/EstadoVazio'
 
 type Estado =
   | { status: 'carregando' }
@@ -90,7 +92,7 @@ export function Estabelecimento() {
   }, [id])
 
   if (estado.status === 'carregando') {
-    return <p className={styles.aviso}>Carregando estabelecimento…</p>
+    return <Carregando texto="Carregando estabelecimento…" variante="detalhe" />
   }
 
   if (estado.status === 'erro') {
@@ -236,7 +238,7 @@ export function Estabelecimento() {
               ))}
             </ul>
           ) : (
-            <p>Nenhum profissional disponível para este serviço.</p>
+            <EstadoVazio icone="equipe" titulo="Nenhum profissional disponível para este serviço." compacto>Escolha outro serviço ou volte mais tarde.</EstadoVazio>
           )}
         </>}
       </section>

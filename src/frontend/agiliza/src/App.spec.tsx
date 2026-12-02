@@ -8,6 +8,9 @@ import { API, meuEstabelecimento, servidor } from './test/servidor'
 import { simularTela } from './test/tela'
 import { criarToken } from './test/token'
 
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+vi.mock('sonner', () => ({ toast, Toaster: () => null }))
+
 vi.mock('react-leaflet', () => ({ MapContainer: () => null, TileLayer: () => null, Marker: () => null, Popup: () => null }))
 
 function abrir(
@@ -21,6 +24,7 @@ function abrir(
     meuEstabelecimento(null),
     http.get(`${API}/estabelecimentos/busca`, () => HttpResponse.json([])),
     http.get(`${API}/notificacoes`, () => HttpResponse.json(notificacoes)),
+    http.get(`${API}/minha-agenda`, () => HttpResponse.json({ data: '', disponibilidades: [], bloqueios: [], agendamentos: [] })),
   )
   window.history.pushState({}, '', rota)
   return render(<App />)
@@ -93,7 +97,7 @@ describe('Aplicação: rotas e layout', () => {
     abrir('/gestor/servicos', 'cliente')
 
     expect(window.location.pathname).toBe('/')
-    expect(screen.getByRole('alert')).toHaveTextContent('Você não tem permissão para acessar essa página.')
+    expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para acessar essa página.', expect.anything())
     await screen.findByText('Nenhum estabelecimento cadastrado ainda.')
   })
 
@@ -147,7 +151,7 @@ describe('Aplicação: rotas e layout', () => {
 
     abrir('/cliente/fidelidade', 'profissional')
     expect(window.location.pathname).toBe('/')
-    expect(screen.getByRole('alert')).toHaveTextContent('Você não tem permissão para acessar essa página.')
+    expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para acessar essa página.', expect.anything())
   })
 
   it('manda quem já está logado do login para o início', () => {
@@ -158,8 +162,9 @@ describe('Aplicação: rotas e layout', () => {
   })
 
   it('volta para o login com aviso quando a API responde 401 durante o uso', async () => {
-    servidor.use(http.get(`${API}/minha-agenda`, () => HttpResponse.json({}, { status: 401 })))
     abrir('/', 'profissional')
+    await screen.findByRole('heading', { name: 'Nenhum atendimento hoje' })
+    servidor.use(http.get(`${API}/minha-agenda`, () => HttpResponse.json({}, { status: 401 })))
 
     await userEvent.click(menuPrincipal().getByRole('link', { name: 'Agenda' }))
 

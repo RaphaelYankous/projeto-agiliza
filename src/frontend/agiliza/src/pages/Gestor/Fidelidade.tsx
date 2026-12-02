@@ -11,6 +11,7 @@ import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGest
 import { useServicosDoEstabelecimento } from '../../hooks/useServicosDoEstabelecimento'
 import { excluirPremio, listarPremios, type Premio } from '../../services/premiosService'
 import styles from './Fidelidade.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type EstadoPremios =
   | { status: 'carregando' }
@@ -153,7 +154,7 @@ export function Fidelidade() {
         </p>
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando…" variante="lista" quantidade={3} />}
       {estado.status === 'erro' && (
         <Alert variant="error">
           Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.
@@ -196,7 +197,7 @@ export function Fidelidade() {
           )}
 
           {listaPremios.status === 'carregando' && (
-            <p className={styles.carregando}>Carregando prêmios…</p>
+            <Carregando texto="Carregando prêmios…" variante="lista" quantidade={3} />
           )}
           {listaPremios.status === 'erro' && (
             <Alert variant="error">

@@ -20,6 +20,7 @@ import {
   validarTelefone,
 } from '../../utils/validacao'
 import styles from './FormularioProfissional.module.css'
+import { Carregando } from '../Carregando'
 
 export type ValoresProfissional = DadosNovoProfissional & { foto?: File }
 
@@ -259,7 +260,7 @@ export function FormularioProfissional({
         />
       )}
 
-      {servicos.status === 'carregando' && <p className={styles.carregando}>Carregando serviços…</p>}
+      {servicos.status === 'carregando' && <Carregando texto="Carregando serviços…" variante="linha" />}
       {servicos.status === 'erro' && (
         <Alert variant="error">Não foi possível carregar os serviços do estabelecimento.</Alert>
       )}

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { motion } from 'motion/react'
+import { toast } from 'sonner'
 import logoEscuro from '../../assets/logo-agiliza-escuro.png'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
 import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
-import { Alert } from '../Alert'
 import { Icone } from '../Icone'
 import { MenuUsuario } from '../MenuUsuario'
 import { BotaoTema } from '../BotaoTema'
+import { PaletaComandos } from '../PaletaComandos'
 import { listarNotificacoes, marcarNotificacaoComoLida, type Notificacao } from '../../services/notificacoesService'
 import styles from './AppLayout.module.css'
 
@@ -34,40 +36,16 @@ export function AppLayout() {
   const notificacoesRef = useRef<HTMLDivElement>(null)
   const painelId = useId()
 
-  const [avisoVisivel, setAvisoVisivel] = useState<AvisoNavegacao | null>(null)
-  const [avisoAnterior, setAvisoAnterior] = useState<AvisoNavegacao | null>(null)
-  const timerAvisoRef = useRef<number | null>(null)
   const avisoRecebido = (location.state as { aviso?: AvisoNavegacao } | null)?.aviso ?? null
 
-  // Cada aviso novo que chega pela navegação aparece já neste render.
-  if (avisoRecebido && avisoRecebido !== avisoAnterior) {
-    setAvisoAnterior(avisoRecebido)
-    setAvisoVisivel(avisoRecebido)
-  }
-
+  // Avisos que chegam pela navegação (ex.: "Serviço salvo") viram um toast.
   useEffect(() => {
     if (!avisoRecebido) return
-
-    if (timerAvisoRef.current) {
-      window.clearTimeout(timerAvisoRef.current)
-    }
-
+    const exibir = avisoRecebido.tipo === 'error' ? toast.error : toast.success
+    exibir(avisoRecebido.mensagem, { id: avisoRecebido.mensagem })
     // Limpa o state na URL para o aviso não voltar ao recarregar a página
-    navigate(location.pathname, { replace: true, state: null })
-
-    timerAvisoRef.current = window.setTimeout(() => {
-      setAvisoVisivel(null)
-      timerAvisoRef.current = null
-    }, 3000)
-  }, [avisoRecebido, location.pathname, navigate])
-
-  useEffect(() => {
-    return () => {
-      if (timerAvisoRef.current) {
-        window.clearTimeout(timerAvisoRef.current)
-      }
-    }
-  }, [])
+    navigate(location.pathname + location.search, { replace: true, state: null })
+  }, [avisoRecebido, location.pathname, location.search, navigate])
 
   useEffect(() => {
     const consulta = window.matchMedia(CONSULTA_CELULAR)
@@ -115,8 +93,21 @@ export function AppLayout() {
                     className={({ isActive }) => [styles.item, isActive ? styles.ativo : ''].join(' ')}
                     onClick={() => celular && fecharPainel()}
                   >
-                    <Icone nome={item.icone} />
-                    {item.rotulo}
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <motion.span
+                            layoutId="indicador-menu"
+                            className={styles.indicador}
+                            transition={{ type: 'spring', stiffness: 520, damping: 40 }}
+                          />
+                        )}
+                        <span className={styles.itemConteudo}>
+                          <Icone nome={item.icone} />
+                          {item.rotulo}
+                        </span>
+                      </>
+                    )}
                   </NavLink>
                 ) : (
                   <span className={styles.item}>
@@ -132,6 +123,7 @@ export function AppLayout() {
 
       <div className={styles.principal}>
         <header className={styles.barraSuperior}>
+          <div className={styles.esquerda}>
           <button
             type="button"
             className={styles.botaoMenu}
@@ -142,6 +134,8 @@ export function AppLayout() {
           >
             <Icone nome="menu" tamanho={24} />
           </button>
+          <PaletaComandos />
+          </div>
           <div className={styles.acoes}>
             <div className={styles.notificacoes} ref={notificacoesRef}>
               <button
@@ -179,12 +173,15 @@ export function AppLayout() {
         </header>
 
         <main className={styles.conteudo}>
-          {avisoVisivel && (
-            <div className={styles.alerta}>
-              <Alert variant={avisoVisivel.tipo}>{avisoVisivel.mensagem}</Alert>
-            </div>
-          )}
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            className={styles.pagina}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { FormularioServico, type ValoresServico } from '../../components/Formula
 import { useEstabelecimentoDoGestor } from '../../hooks/useEstabelecimentoDoGestor'
 import { cadastrarServico } from '../../services/servicosService'
 import styles from './NovoServico.module.css'
+import { Carregando } from '../../components/Carregando'
 
 export function NovoServico() {
   const navigate = useNavigate()
@@ -29,7 +30,7 @@ export function NovoServico() {
         )}
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando…" variante="formulario" quantidade={4} />}
       {estado.status === 'erro' && (
         <Alert variant="error">
           Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.

@@ -12,6 +12,7 @@ import {
 import { consultarPerfil } from '../../services/perfilProfissionalService'
 import type { Funcionamento, HorarioSemanal } from '../../utils/horarios'
 import styles from './HorariosProfissional.module.css'
+import { Carregando } from '../../components/Carregando'
 
 export function HorariosProfissional() {
   const navigate = useNavigate()
@@ -63,7 +64,7 @@ export function HorariosProfissional() {
           aoRemover={remover}
           confirmarRemocao
         />
-      ) : <p>Carregando horários...</p>}
+      ) : <Carregando texto="Carregando horários..." variante="lista" quantidade={3} />}
     </section>
   )
 }

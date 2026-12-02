@@ -10,6 +10,7 @@ import { criarDisponibilidade } from '../../services/agendaProfissionalService'
 import { cadastrarProfissional, enviarFotoProfissional } from '../../services/profissionaisService'
 import type { HorarioSemanal } from '../../utils/horarios'
 import styles from './NovoProfissional.module.css'
+import { Carregando } from '../../components/Carregando'
 
 const ORIENTACAO_HORARIOS = 'Cadastre-os pelo botão Horários na lista de profissionais.'
 
@@ -73,7 +74,7 @@ export function NovoProfissional() {
         )}
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando…" variante="formulario" quantidade={4} />}
       {estado.status === 'erro' && (
         <Alert variant="error">
           Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.

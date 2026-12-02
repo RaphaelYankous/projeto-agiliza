@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router'
 import { Icone } from '../../components/Icone'
 import { useAuth } from '../../contexts/AuthContext'
 import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
+import { HojeProfissional } from './HojeProfissional'
 import { HomeCliente } from './HomeCliente'
 import styles from './Home.module.css'
 
@@ -15,6 +16,10 @@ function HomePadrao() {
     <section className={styles.home}>
       <h1 className={styles.titulo}>Início</h1>
       <p className={styles.saudacao}>Olá! Boas-vindas ao Agiliza.</p>
+
+      {usuario?.perfil === 'profissional' && <HojeProfissional />}
+
+      <h2 className={styles.secao}>Atalhos</h2>
 
       <ul className={styles.cartoes}>
         {funcionalidades.map((item) => {

@@ -223,7 +223,7 @@ export function Buscar() {
       {!carregando && !erro && resultados.length === 0 && (
         <div className={styles.vazio}>
           <Icone nome="buscar" tamanho={32} />
-          <h2>Nenhuma barbearia encontrada</h2>
+          <h2>Nenhum estabelecimento encontrado</h2>
           <p>Tente outro nome ou remova parte da busca.</p>
         </div>
       )}

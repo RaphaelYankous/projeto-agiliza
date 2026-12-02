@@ -12,6 +12,7 @@ import {
 import { listarMeusPontos, type PontosNoEstabelecimento } from '../../services/fidelidadeService'
 import { formatarData } from '../../utils/formatacao'
 import styles from './FidelidadeCliente.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type UltimoAtendimento = {
   servico: string
@@ -94,7 +95,7 @@ export function FidelidadeCliente() {
         <p className={styles.subtitulo}>Estabelecimentos onde você já foi.</p>
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando pontos…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando pontos…" variante="cartoes" quantidade={3} />}
 
       {estado.status === 'erro' && (
         <div className={styles.erro}>

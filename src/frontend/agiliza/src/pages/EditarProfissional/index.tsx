@@ -13,6 +13,7 @@ import {
   type ProfissionalDetalhe,
 } from '../../services/profissionaisService'
 import styles from './EditarProfissional.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type EstadoProfissional =
   | { status: 'carregando' }
@@ -77,7 +78,7 @@ function Edicao({ estabelecimentoId, id }: { estabelecimentoId: string; id: stri
     navigate('/gestor/profissionais', { state: { aviso } })
   }
 
-  if (estado.status === 'carregando') return <p className={styles.carregando}>Carregando profissional…</p>
+  if (estado.status === 'carregando') return <Carregando texto="Carregando profissional…" variante="formulario" quantidade={4} />
   if (estado.status === 'erro') return <Alert variant="error">{estado.mensagem}</Alert>
 
   return (
@@ -107,7 +108,7 @@ export function EditarProfissional() {
         )}
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando…" variante="formulario" quantidade={4} />}
       {estado.status === 'erro' && (
         <Alert variant="error">
           Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.

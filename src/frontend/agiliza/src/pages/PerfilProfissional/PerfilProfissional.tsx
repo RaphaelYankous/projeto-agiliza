@@ -11,6 +11,8 @@ import { Icone } from '../../components/Icone'
 import { Modal } from '../../components/Modal'
 import { validarArquivoFoto } from '../../utils/validacao'
 import styles from './PerfilProfissional.module.css'
+import { Carregando } from '../../components/Carregando'
+import { EstadoVazio } from '../../components/EstadoVazio'
 
 type Secao = 'servicos' | 'avaliacoes' | null
 
@@ -122,7 +124,7 @@ export function PerfilProfissional() {
 
   return <section className={styles.perfil}>
     <h1>Perfil profissional</h1>
-    {carregando && <p role="status" className={styles.aviso}>Carregando perfil...</p>}
+    {carregando && <Carregando texto="Carregando perfil..." variante="detalhe" />}
     {erro && <p role="alert" className={styles.erro}>{erro}</p>}
     {perfil && <>
       <div className={styles.resumo}>
@@ -162,7 +164,7 @@ export function PerfilProfissional() {
           </button>
           {secao === 'servicos' && <div className={styles.painel}>
             <p className={styles.explicacao}>Serviços oferecidos por {perfil.estabelecimento}. A edição é feita pelo gestor.</p>
-            {perfil.servicos.length === 0 ? <p>Nenhum serviço cadastrado neste estabelecimento.</p> :
+            {perfil.servicos.length === 0 ? <EstadoVazio icone="tesoura" titulo="Nenhum serviço cadastrado neste estabelecimento." compacto /> :
               <ul className={styles.lista}>{perfil.servicos.map((servico) => <li key={servico.id}>
                 <span><strong>{servico.nome}</strong><small>{precoReais(servico.preco)} · {servico.duracao} min</small></span>
               </li>)}</ul>}
@@ -171,8 +173,8 @@ export function PerfilProfissional() {
             <span><strong>Avaliações recebidas</strong><small>Veja os comentários dos clientes</small></span><span aria-hidden="true"><Icone nome="seta-direita" /></span>
           </button>
           {secao === 'avaliacoes' && <div className={styles.painel}>
-            {carregandoAvaliacoes ? <p role="status">Carregando avaliações...</p> : erroAvaliacoes ? <p role="alert">Não foi possível carregar as avaliações.</p> :
-              !avaliacoes?.quantidade ? <p>Nenhuma avaliação recebida ainda.</p> :
+            {carregandoAvaliacoes ? <Carregando texto="Carregando avaliações..." variante="lista" quantidade={2} /> : erroAvaliacoes ? <p role="alert">Não foi possível carregar as avaliações.</p> :
+              !avaliacoes?.quantidade ? <EstadoVazio icone="estrela" titulo="Nenhuma avaliação recebida ainda." compacto>As avaliações aparecem aqui depois dos atendimentos.</EstadoVazio> :
                 <ul className={styles.lista}>{avaliacoes.avaliacoes.map((avaliacao) => <li key={avaliacao.id}>
                   <span><strong className={styles.notaAvaliacao}><Icone nome="estrela" tamanho={14} preenchido />{avaliacao.nota}/5</strong><small>{avaliacao.comentario || 'Sem comentário'}</small></span>
                 </li>)}</ul>}

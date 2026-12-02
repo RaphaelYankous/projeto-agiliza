@@ -72,12 +72,19 @@ a.item:focus-visible {
 
 .ativo,
 .ativo:hover {
-  background-color: rgba(255, 255, 255, 0.1);
   color: var(--color-white);
   font-weight: 600;
 }
 
-.ativo::before {
+/* Fundo do item ativo: desliza entre os itens (motion layoutId). */
+.indicador {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.indicador::before {
   content: '';
   position: absolute;
   top: 10px;
@@ -86,6 +93,13 @@ a.item:focus-visible {
   width: 3px;
   border-radius: 0 3px 3px 0;
   background-color: var(--color-coral);
+}
+
+.itemConteudo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .ativo svg {
@@ -247,6 +261,12 @@ a.item:focus-visible {
   line-height: 1.4;
 }
 
+.esquerda {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 /* ---------- Conteúdo ---------- */
 
 .conteudo {
@@ -255,12 +275,10 @@ a.item:focus-visible {
   max-width: calc(var(--content-max) + 2 * var(--space-8));
   margin: 0 auto;
   padding: var(--space-7) var(--space-8) var(--space-8);
-  animation: surgir 240ms var(--ease);
 }
 
-.alerta {
-  max-width: var(--content-max);
-  margin: 0 auto var(--space-6);
+.pagina {
+  min-width: 0;
 }
 
 .fundo {

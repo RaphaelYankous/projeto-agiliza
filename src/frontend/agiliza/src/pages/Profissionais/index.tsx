@@ -13,6 +13,7 @@ import {
 } from '../../services/profissionaisService'
 import { CartaoProfissional } from './CartaoProfissional'
 import styles from './Profissionais.module.css'
+import { Carregando } from '../../components/Carregando'
 
 export function Profissionais() {
   const navigate = useNavigate()
@@ -56,7 +57,7 @@ export function Profissionais() {
         <p className={styles.subtitulo}>Gerencie a equipe do seu estabelecimento.</p>
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando…" variante="lista" quantidade={4} />}
       {estado.status === 'erro' && (
         <Alert variant="error">
           Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.
@@ -76,7 +77,7 @@ export function Profissionais() {
       </div>
 
       {estado.status === 'pronto' && lista.status === 'carregando' && (
-        <p className={styles.carregando}>Carregando profissionais…</p>
+        <Carregando texto="Carregando profissionais…" variante="lista" quantidade={4} />
       )}
       {estado.status === 'pronto' && lista.status === 'erro' && (
         <Alert variant="error">

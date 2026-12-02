@@ -1,0 +1,202 @@
+.hoje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-bottom: var(--space-7);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(70% 120% at 100% 0%, var(--color-coral-light), transparent 60%),
+    var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.data {
+  color: var(--color-coral);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.linkAcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-white);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.linkAcao:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.indicador strong {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.indicador span:last-child {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.indicadorIcone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-200);
+  color: var(--color-text);
+}
+
+.destaque {
+  border-color: transparent;
+  background: var(--color-brand);
+  color: var(--color-white);
+}
+
+.destaque .indicadorIcone {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-coral);
+}
+
+.destaque span:last-child {
+  color: var(--color-on-navy);
+}
+
+.linhaDoTempo {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.evento {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.evento + .evento::before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: calc(52px + var(--space-3) + 7px);
+  width: 2px;
+  height: 36px;
+  background: var(--color-border);
+}
+
+.hora {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.marcador {
+  position: relative;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.agora .marcador {
+  background: var(--color-coral);
+  box-shadow: 0 0 0 4px var(--color-coral-light);
+  animation: pulsar 1.8s ease-in-out infinite;
+}
+
+.passou {
+  opacity: 0.55;
+}
+
+.eventoCorpo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.eventoCorpo strong {
+  font-size: var(--font-size-md);
+}
+
+.eventoCorpo span {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes pulsar {
+  50% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@media (max-width: 640px) {
+  .hoje {
+    padding: var(--space-4);
+  }
+
+  .indicadores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .titulo {
+    font-size: var(--font-size-xl);
+  }
+}

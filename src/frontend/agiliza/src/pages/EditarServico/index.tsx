@@ -12,6 +12,7 @@ import {
   type ServicoCadastrado,
 } from '../../services/servicosService'
 import styles from './EditarServico.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type EstadoServico =
   | { status: 'carregando' }
@@ -64,7 +65,7 @@ function Edicao({ estabelecimentoId, id }: { estabelecimentoId: string; id: stri
     navigate('/gestor/servicos', { state: { aviso } })
   }
 
-  if (estado.status === 'carregando') return <p className={styles.carregando}>Carregando serviço…</p>
+  if (estado.status === 'carregando') return <Carregando texto="Carregando serviço…" variante="formulario" quantidade={4} />
   if (estado.status === 'erro') return <Alert variant="error">{estado.mensagem}</Alert>
 
   return (
@@ -91,7 +92,7 @@ export function EditarServico() {
         )}
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando…" variante="formulario" quantidade={4} />}
       {estado.status === 'erro' && (
         <Alert variant="error">
           Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.

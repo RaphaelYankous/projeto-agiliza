@@ -15,6 +15,7 @@ import {
   type FotoGaleria,
 } from '../../services/galeriaService'
 import styles from './Galeria.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type EstadoFotos =
   | { status: 'carregando' }
@@ -114,7 +115,7 @@ export function Galeria() {
         </p>
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando…" variante="cartoes" quantidade={3} />}
       {estado.status === 'erro' && (
         <Alert variant="error">Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.</Alert>
       )}
@@ -122,7 +123,7 @@ export function Galeria() {
 
       {estado.status === 'pronto' && (
         lista.status === 'carregando' ? (
-          <p className={styles.carregando}>Carregando fotos…</p>
+          <Carregando texto="Carregando fotos…" variante="cartoes" quantidade={6} />
         ) : lista.status === 'erro' ? (
           <Alert variant="error">Não foi possível carregar as fotos. Tente novamente mais tarde.</Alert>
         ) : (
