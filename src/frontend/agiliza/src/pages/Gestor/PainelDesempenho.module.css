@@ -117,7 +117,7 @@
 }
 
 .dicaCliente svg {
-  color: var(--color-coral);
+  color: var(--color-text-muted);
 }
 
 /* ---------- Ranking ---------- */

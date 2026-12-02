@@ -179,7 +179,7 @@
 
 .dataHora svg {
   flex-shrink: 0;
-  color: var(--color-coral);
+  color: var(--color-text-muted);
 }
 
 .servico {

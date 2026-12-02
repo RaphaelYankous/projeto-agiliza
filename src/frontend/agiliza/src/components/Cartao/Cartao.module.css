@@ -4,11 +4,10 @@
   align-items: center;
   gap: var(--space-2);
   height: 100%;
-  padding: var(--space-6) var(--space-5);
-  border: 1px solid var(--color-navy-line);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
-  box-shadow: var(--shadow-sm);
   text-align: center;
   transition:
     border-color var(--duration) var(--ease),
@@ -24,21 +23,19 @@
 }
 
 .selecionavel:hover {
-  border-color: var(--color-coral);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  border-color: var(--gray-400);
 }
 
 .selecionado,
 .selecionado:hover {
-  border-color: var(--color-coral);
-  background-color: var(--color-coral-light);
-  box-shadow: 0 0 0 1px var(--color-coral), var(--shadow-sm);
+  border-color: var(--color-strong);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-strong);
 }
 
 .selecionavel:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring-coral), var(--shadow-sm);
+  box-shadow: var(--focus-ring);
 }
 
 .nome {
@@ -48,8 +45,8 @@
   line-clamp: 2;
   overflow: hidden;
   max-width: 100%;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-size: var(--font-size-base);
+  font-weight: 600;
   color: var(--color-text);
   overflow-wrap: anywhere;
 }

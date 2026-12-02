@@ -1,0 +1,45 @@
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.fundo {
+  fill: var(--color-navy);
+}
+
+.traco {
+  stroke: #ffffff;
+}
+
+.visto {
+  stroke: var(--color-coral);
+}
+
+.nome {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.claro {
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .fundo {
+  fill: #1b4a58;
+}
+
+.claro .fundo {
+  fill: rgba(255, 255, 255, 0.12);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -14,7 +14,7 @@
 }
 
 .titulo svg {
-  color: var(--color-coral);
+  color: var(--color-text-muted);
 }
 
 .trilho {
@@ -90,7 +90,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: var(--color-coral);
+  color: var(--color-text);
   font-size: var(--font-size-sm);
 }
 

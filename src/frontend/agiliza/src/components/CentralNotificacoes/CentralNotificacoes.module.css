@@ -70,7 +70,7 @@
 .marcarTodas {
   border: none;
   background: transparent;
-  color: var(--color-coral);
+  color: var(--color-link);
   font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
@@ -125,7 +125,7 @@
   height: 34px;
   border-radius: var(--radius-pill);
   background: var(--color-coral-light);
-  color: var(--color-coral);
+  color: var(--color-text-muted);
 }
 
 .textos {

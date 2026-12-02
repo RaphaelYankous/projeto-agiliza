@@ -16,7 +16,7 @@
   margin-bottom: 20px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-coral);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -54,7 +54,7 @@
   background-color: var(--color-coral-light);
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-coral);
+  color: var(--color-text-muted);
 }
 
 .descricao {
@@ -99,7 +99,7 @@
 }
 
 .linkRede {
-  color: var(--color-coral);
+  color: var(--color-link);
   text-decoration: none;
   word-break: break-all;
 }

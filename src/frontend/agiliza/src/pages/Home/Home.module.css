@@ -70,7 +70,7 @@
   height: 48px;
   border-radius: var(--radius-lg);
   background-color: var(--color-coral-light);
-  color: var(--color-coral);
+  color: var(--color-text-muted);
 }
 
 .texto {
@@ -109,7 +109,7 @@
 .seloAtivo {
   background-color: var(--color-coral-light);
   border: 1px solid transparent;
-  color: var(--color-coral);
+  color: var(--color-text);
 }
 
 @media (max-width: 480px) {

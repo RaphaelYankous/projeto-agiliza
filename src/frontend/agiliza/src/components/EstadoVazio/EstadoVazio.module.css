@@ -4,11 +4,9 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-8) var(--space-6);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(60% 80% at 50% 0%, var(--color-coral-light), transparent 70%),
-    var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
   text-align: center;
   animation: surgir 320ms var(--ease);
 }
@@ -22,29 +20,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
+  width: 40px;
+  height: 40px;
   margin-bottom: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-coral);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  background: var(--gray-100);
+  color: var(--color-text-muted);
 }
 
 .compacto .icone {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
 }
 
 .anel {
-  position: absolute;
-  inset: -8px;
-  border: 1px solid var(--color-coral-light);
-  border-radius: inherit;
+  display: none;
 }
 
 .titulo {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-base);
   color: var(--color-text);
 }
 

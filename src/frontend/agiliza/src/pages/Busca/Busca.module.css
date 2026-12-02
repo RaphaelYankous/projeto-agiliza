@@ -207,7 +207,7 @@
   background-color: var(--color-coral-light);
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-coral);
+  color: var(--color-text);
 }
 
 .endereco {
@@ -236,7 +236,7 @@
   margin-top: 4px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-coral);
+  color: var(--color-text-muted);
   text-decoration: none;
 }
 

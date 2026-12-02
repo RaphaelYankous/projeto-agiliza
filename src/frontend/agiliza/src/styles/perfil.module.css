@@ -148,7 +148,7 @@ a.opcao svg {
 
 a.opcao:hover svg {
   transform: translateX(2px);
-  color: var(--color-coral);
+  color: var(--color-text);
 }
 
 a.opcao:focus-visible {

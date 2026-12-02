@@ -20,27 +20,32 @@
   top: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
+  gap: var(--space-5);
   height: 100vh;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-4) var(--space-3);
   overflow-y: auto;
-  background:
-    radial-gradient(120% 60% at 0% 0%, rgba(241, 94, 76, 0.12), transparent 60%),
-    linear-gradient(180deg, var(--color-navy) 0%, var(--color-navy-dark) 100%);
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
 }
 
 .logo {
-  display: block;
-  width: 128px;
-  height: auto;
-  margin: var(--space-2) auto 0;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.logo:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .itens {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
   list-style: none;
 }
 
@@ -48,31 +53,37 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: 11px var(--space-4);
+  gap: 10px;
+  height: 36px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
-  font-size: 15px;
+  font-size: var(--font-size-md);
   font-weight: 500;
-  color: var(--color-on-navy);
+  color: var(--color-text-muted);
   text-decoration: none;
   transition:
     background-color var(--duration) var(--ease),
     color var(--duration) var(--ease);
 }
 
+.item svg {
+  width: 18px;
+  height: 18px;
+}
+
 .item:hover {
-  background-color: rgba(255, 255, 255, 0.06);
-  color: var(--color-white);
+  background-color: var(--gray-100);
+  color: var(--color-text);
 }
 
 a.item:focus-visible {
-  outline: 2px solid var(--color-coral);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
 }
 
 .ativo,
 .ativo:hover {
-  color: var(--color-white);
+  color: var(--color-text);
   font-weight: 600;
 }
 
@@ -81,15 +92,15 @@ a.item:focus-visible {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: var(--gray-100);
 }
 
 .indicador::before {
   content: '';
   position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 0;
+  top: 9px;
+  bottom: 9px;
+  left: -12px;
   width: 3px;
   border-radius: 0 3px 3px 0;
   background-color: var(--color-coral);
@@ -99,11 +110,7 @@ a.item:focus-visible {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-}
-
-.ativo svg {
-  color: var(--color-coral);
+  gap: 10px;
 }
 
 .desabilitado {
@@ -126,10 +133,10 @@ a.item:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
+  height: 56px;
   padding: 0 var(--space-6);
   background-color: var(--color-glass);
-  border-bottom: 1px solid var(--color-navy-line);
+  border-bottom: 1px solid var(--color-border);
   backdrop-filter: saturate(180%) blur(12px);
   -webkit-backdrop-filter: saturate(180%) blur(12px);
 }
@@ -139,8 +146,8 @@ a.item:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border: none;
   border-radius: var(--radius-md);
   background: transparent;
@@ -188,6 +195,10 @@ a.item:focus-visible {
   padding: var(--space-7) var(--space-8) var(--space-8);
 }
 
+.painelFechado .indicador::before {
+  display: none;
+}
+
 .pagina {
   min-width: 0;
 }
@@ -219,7 +230,7 @@ a.item:focus-visible {
   }
 
   .barraSuperior {
-    height: 60px;
+    height: 56px;
     padding: 0 var(--space-3);
   }
 

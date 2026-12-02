@@ -2,11 +2,11 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { motion } from 'motion/react'
 import { toast } from 'sonner'
-import logoEscuro from '../../assets/logo-agiliza-escuro.png'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
 import { MENU_POR_PERFIL } from '../../routes/menuPorPerfil'
 import { Icone } from '../Icone'
+import { Marca } from '../Marca'
 import { MenuUsuario } from '../MenuUsuario'
 import { BotaoTema } from '../BotaoTema'
 import { PaletaComandos } from '../PaletaComandos'
@@ -65,7 +65,9 @@ export function AppLayout() {
       {celular && painelAberto && <div className={styles.fundo} aria-hidden="true" />}
 
       <aside id={painelId} ref={painelRef} className={styles.painel}>
-        <img src={logoEscuro} alt="Agiliza" className={styles.logo} />
+        <NavLink to="/" className={styles.logo} aria-label="Agiliza, página inicial">
+          <Marca tamanho={28} />
+        </NavLink>
 
         <nav aria-label="Menu principal">
           <ul className={styles.itens}>
@@ -117,7 +119,7 @@ export function AppLayout() {
             aria-controls={painelId}
             onClick={() => setPainelAberto((atual) => !atual)}
           >
-            <Icone nome="menu" tamanho={24} />
+            <Icone nome="menu" tamanho={20} />
           </button>
           <PaletaComandos />
           </div>

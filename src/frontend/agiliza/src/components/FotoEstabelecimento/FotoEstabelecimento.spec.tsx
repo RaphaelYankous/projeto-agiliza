@@ -13,11 +13,11 @@ describe('FotoEstabelecimento', () => {
     )
   })
 
-  it('sem foto, mostra o ícone padrão no lugar da imagem', () => {
+  it('sem foto, mostra uma capa com as iniciais no lugar da imagem', () => {
     const { container } = render(<FotoEstabelecimento id="est-1" nome="Barbearia" fotoAtualizadaEm={null} />)
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
-    expect(container.querySelector('svg')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="capa-gerada"]')).toBeInTheDocument()
   })
 
   it('volta para o ícone quando a imagem falha ao carregar', () => {
@@ -28,7 +28,7 @@ describe('FotoEstabelecimento', () => {
     fireEvent.error(screen.getByRole('img'))
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
-    expect(container.querySelector('svg')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="capa-gerada"]')).toBeInTheDocument()
   })
 
   it('aceita texto alternativo vazio quando o nome já aparece ao lado', () => {
@@ -51,6 +51,6 @@ describe('FotoEstabelecimento', () => {
 
     fireEvent.error(imagem)
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
-    expect(container.querySelector('svg')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="capa-gerada"]')).toBeInTheDocument()
   })
 })

@@ -14,7 +14,7 @@
   align-self: flex-start;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-coral);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -54,7 +54,7 @@
   height: 56px;
   border-radius: var(--radius-pill);
   background-color: var(--color-coral-light);
-  color: var(--color-coral);
+  color: var(--color-text-muted);
 }
 
 .valor {

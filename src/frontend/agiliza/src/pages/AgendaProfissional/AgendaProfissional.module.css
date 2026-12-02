@@ -20,7 +20,7 @@
 .hoje {
   background: none;
   border: 0;
-  color: var(--color-coral);
+  color: var(--color-text);
   font-weight: 700;
   cursor: pointer;
 }
@@ -156,7 +156,7 @@
   text-align: center;
 }
 .linkBloqueios a {
-  color: var(--color-coral);
+  color: var(--color-link);
   font-weight: 600;
 }
 .campo {
