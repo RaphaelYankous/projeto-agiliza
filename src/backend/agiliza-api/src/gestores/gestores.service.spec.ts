@@ -8,7 +8,12 @@ import { Usuario, Role } from '../usuarios/entities/usuario.entity.js';
 import { gestor, dadosPessoa, ID } from '../../test/helpers/fixtures.js';
 import { repositoryMock } from '../../test/helpers/mocks.js';
 
-vi.mock('bcrypt', () => ({ default: { hash: vi.fn(async () => 'hash-seguro') } }));
+vi.mock('bcrypt', () => ({
+  default: {
+    hash: vi.fn(async () => 'hash-seguro'),
+    compare: vi.fn(async (senha: string) => senha === 'SenhaAtual1'),
+  },
+}));
 
 function montar() {
   const registro = gestor();
@@ -20,15 +25,24 @@ function montar() {
     findOneByOrFail: vi.fn(async () => registro.usuario),
     findOneOrFail: vi.fn(async () => registro),
   };
+  const estabelecimentos = { existsBy: vi.fn(async () => false) };
   const transaction = vi.fn(async (callback: (value: typeof manager) => Promise<unknown>) =>
     callback(manager),
   );
   const service = new GestoresService(
     gestorRepository as unknown as Repository<Gestor>,
     usuarioRepository as unknown as Repository<Usuario>,
-    { transaction } as unknown as DataSource,
+    { transaction, getRepository: () => estabelecimentos } as unknown as DataSource,
   );
-  return { service, gestorRepository, usuarioRepository, manager, transaction, registro };
+  return {
+    service,
+    gestorRepository,
+    usuarioRepository,
+    manager,
+    transaction,
+    registro,
+    estabelecimentos,
+  };
 }
 
 describe('GestoresService', () => {
@@ -41,6 +55,7 @@ describe('GestoresService', () => {
     expect(bcrypt.hash).toHaveBeenCalledWith(dadosPessoa.senha, 10);
     expect(manager.create).toHaveBeenCalledWith(Usuario, {
       ...dadosPessoa,
+      cpf: '52998224725',
       perfil: Role.GESTOR,
       senha: 'hash-seguro',
       fotoPerfil: null,
@@ -53,7 +68,10 @@ describe('GestoresService', () => {
     const { service, manager } = montar();
     const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
     await service.create(dadosPessoa, { buffer: png, mimetype: 'image/png', size: png.length });
-    expect(manager.create).toHaveBeenCalledWith(Usuario, expect.objectContaining({ fotoPerfil: png }));
+    expect(manager.create).toHaveBeenCalledWith(
+      Usuario,
+      expect.objectContaining({ fotoPerfil: png }),
+    );
   });
 
   it('recusa foto inválida sem abrir a transação', async () => {
@@ -62,14 +80,6 @@ describe('GestoresService', () => {
       service.create(dadosPessoa, { buffer: Buffer.from('texto'), mimetype: 'image/png', size: 5 }),
     ).rejects.toMatchObject({ status: 400 });
     expect(transaction).not.toHaveBeenCalled();
-  });
-
-  it('lista com usuário relacionado e aceita lista vazia', async () => {
-    const { service, gestorRepository, registro } = montar();
-    await expect(service.findAll()).resolves.toEqual([registro]);
-    expect(gestorRepository.find).toHaveBeenCalledWith({ relations: { usuario: true } });
-    gestorRepository.find.mockResolvedValueOnce([]);
-    await expect(service.findAll()).resolves.toEqual([]);
   });
 
   it('consulta o gestor pelo usuarioId', async () => {
@@ -81,16 +91,13 @@ describe('GestoresService', () => {
     });
   });
 
-  it.each(['findOne', 'update', 'remove'] as const)(
-    '%s rejeita gestor ausente',
-    async (metodo) => {
-      const { service, gestorRepository, transaction, usuarioRepository } = montar();
-      gestorRepository.findOne.mockResolvedValueOnce(null);
-      await expect(service[metodo](ID, {})).rejects.toBeInstanceOf(NotFoundException);
-      expect(transaction).not.toHaveBeenCalled();
-      expect(usuarioRepository.delete).not.toHaveBeenCalled();
-    },
-  );
+  it.each(['findOne', 'update', 'remove'] as const)('%s rejeita gestor ausente', async (metodo) => {
+    const { service, gestorRepository, transaction, usuarioRepository } = montar();
+    gestorRepository.findOne.mockResolvedValueOnce(null);
+    await expect(service[metodo](ID, {})).rejects.toBeInstanceOf(NotFoundException);
+    expect(transaction).not.toHaveBeenCalled();
+    expect(usuarioRepository.delete).not.toHaveBeenCalled();
+  });
 
   it('atualiza o usuário vinculado preservando a senha omitida', async () => {
     const { service, manager, registro } = montar();
@@ -108,14 +115,32 @@ describe('GestoresService', () => {
     expect(bcrypt.hash).not.toHaveBeenCalled();
   });
 
-  it('gera novo hash ao atualizar a senha', async () => {
+  it('gera novo hash ao atualizar a senha e encerra as outras sessões', async () => {
     const { service, manager } = montar();
-    await service.update(ID, { senha: 'NovaSenha123' });
+    await service.update(ID, { senha: 'NovaSenha123', senhaAtual: 'SenhaAtual1' });
+    expect(bcrypt.compare).toHaveBeenCalledWith('SenhaAtual1', 'hash-armazenado');
     expect(bcrypt.hash).toHaveBeenCalledWith('NovaSenha123', 10);
     expect(manager.save).toHaveBeenCalledWith(
       Usuario,
-      expect.objectContaining({ senha: 'hash-seguro' }),
+      expect.objectContaining({ senha: 'hash-seguro', tokenVersao: 1 }),
     );
+  });
+
+  it('recusa trocar a senha com a senha atual errada', async () => {
+    const { service, manager } = montar();
+    await expect(
+      service.update(ID, { senha: 'NovaSenha123', senhaAtual: 'errada' }),
+    ).rejects.toThrow('Senha atual incorreta.');
+    expect(bcrypt.hash).not.toHaveBeenCalled();
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('grava o CPF sem máscara e não copia a senha atual para o usuário', async () => {
+    const { service, manager } = montar();
+    await service.update(ID, { cpf: '529.982.247-25' });
+    const [, salvo] = manager.save.mock.calls[0] as [unknown, Record<string, unknown>];
+    expect(salvo.cpf).toBe('52998224725');
+    expect(salvo).not.toHaveProperty('senhaAtual');
   });
 
   it.each(['create', 'update'] as const)('%s traduz duplicidade para 409', async (metodo) => {
@@ -144,5 +169,13 @@ describe('GestoresService', () => {
     const { service, usuarioRepository } = montar();
     await expect(service.remove(ID)).resolves.toBeUndefined();
     expect(usuarioRepository.delete).toHaveBeenCalledWith(ID);
+  });
+
+  it('recusa com 409 excluir gestor que ainda tem estabelecimento', async () => {
+    const { service, usuarioRepository, estabelecimentos } = montar();
+    estabelecimentos.existsBy.mockResolvedValueOnce(true);
+    await expect(service.remove(ID)).rejects.toBeInstanceOf(ConflictException);
+    expect(estabelecimentos.existsBy).toHaveBeenCalledWith({ gestorId: ID });
+    expect(usuarioRepository.delete).not.toHaveBeenCalled();
   });
 });

@@ -56,18 +56,18 @@ describe('Tela de Redefinir Senha', () => {
     });
   });
 
-  it('deve alertar quando a nova senha tiver menos de 6 caracteres', async () => {
+  it('deve alertar quando a nova senha tiver menos de 8 caracteres', async () => {
     renderComponent();
     const inputSenha = screen.getByLabelText(/^nova senha/i);
     const inputConfirmacao = screen.getByLabelText(/^confirmar nova senha/i);
     const botaoSalvar = screen.getByRole('button', { name: /salvar nova senha/i });
 
-    fireEvent.change(inputSenha, { target: { value: '12345' } });
-    fireEvent.change(inputConfirmacao, { target: { value: '12345' } });
+    fireEvent.change(inputSenha, { target: { value: '1234567' } });
+    fireEvent.change(inputConfirmacao, { target: { value: '1234567' } });
     fireEvent.click(botaoSalvar);
 
     await waitFor(() => {
-      expect(screen.getByText('A senha deve ter pelo menos 6 caracteres.')).toBeInTheDocument();
+      expect(screen.getByText('A senha deve ter pelo menos 8 caracteres.')).toBeInTheDocument();
     });
   });
 

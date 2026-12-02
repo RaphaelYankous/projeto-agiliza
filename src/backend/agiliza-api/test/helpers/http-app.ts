@@ -11,6 +11,7 @@ import { JWT_EXPIRES_IN } from '../../src/auth/auth.constants.js';
 import { AuthGuard } from '../../src/auth/guards/auth.guard.js';
 import { RoleGuard } from '../../src/auth/guards/roles.guard.js';
 import { Role } from '../../src/usuarios/entities/usuario.entity.js';
+import { UsuariosService } from '../../src/usuarios/usuarios.service.js';
 import { ID } from './fixtures.js';
 
 export async function criarAppTeste(metadata: ModuleMetadata) {
@@ -31,6 +32,10 @@ export async function criarAppTeste(metadata: ModuleMetadata) {
       ...(metadata.imports ?? []),
     ],
     providers: [
+      // O AuthGuard confere a versão do token no banco. Por padrão todo usuário
+      // existe com versão 0; testes que usam o UsuariosService real o declaram
+      // em metadata.providers, que vem depois e prevalece.
+      { provide: UsuariosService, useValue: { versaoToken: async () => 0 } },
       ...(metadata.providers ?? []),
       { provide: APP_GUARD, useClass: AuthGuard },
       { provide: APP_GUARD, useClass: RoleGuard },

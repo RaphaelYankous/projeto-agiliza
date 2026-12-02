@@ -1,7 +1,7 @@
 import { cnpj } from 'cpf-cnpj-validator'
 import { somenteAlfanumericos, somenteDigitos } from './mascaras'
 
-export const SENHA_TAMANHO_MINIMO = 6
+export const SENHA_TAMANHO_MINIMO = 8
 
 export function validarObrigatorio(valor: string): string | undefined {
   return valor.trim() === '' ? 'Campo obrigatório.' : undefined

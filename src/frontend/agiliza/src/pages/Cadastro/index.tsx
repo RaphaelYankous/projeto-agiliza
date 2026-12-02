@@ -20,6 +20,7 @@ import {
   validarEmail,
   validarObrigatorio,
   validarSenha,
+  SENHA_TAMANHO_MINIMO,
   validarArquivoFoto,
   validarTelefone,
 } from '../../utils/validacao'
@@ -192,7 +193,7 @@ export function Cadastro() {
           name="senha"
           type="password"
           autoComplete="new-password"
-          placeholder="Mínimo de 6 caracteres"
+          placeholder={`Mínimo de ${SENHA_TAMANHO_MINIMO} caracteres`}
           value={campos.senha}
           onChange={aoAlterar('senha')}
           error={erros.senha}

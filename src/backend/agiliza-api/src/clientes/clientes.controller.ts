@@ -20,6 +20,7 @@ import { ClientesService } from './clientes.service.js';
 import { CreateClienteDto } from './dto/create-cliente.dto.js';
 import { UpdateClienteDto } from './dto/update-cliente.dto.js';
 import { Public } from '../common/decorators/public.decorator.js';
+import { LimiteRotaSensivel } from '../common/limites-requisicao.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Role } from '../usuarios/entities/usuario.entity.js';
@@ -32,6 +33,7 @@ export class ClientesController {
 
   @Public()
   @Post()
+  @LimiteRotaSensivel()
   @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: LIMITE_UPLOAD_FOTO, files: 1 } }))
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiOperation({

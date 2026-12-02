@@ -1,0 +1,10 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Dependências e builds
+node_modules/
+
+# Variáveis de ambiente locais (exemplos .env.example são versionados)
+.env
+.env.local

@@ -2,12 +2,13 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { DataSource } from 'typeorm';
 import dotenv from 'dotenv';
+import { ARQUIVO_ENV } from '../arquivo-env.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dirname, '..', '..');
 
 dotenv.config({
-  path: path.join(root, 'src/config/development.env'),
+  path: path.resolve(root, ARQUIVO_ENV),
 });
 
 export default new DataSource({

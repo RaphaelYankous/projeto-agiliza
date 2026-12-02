@@ -78,7 +78,7 @@ async function preencherEEnviar() {
     'E-mail': 'carla.mendes@email.com',
     CPF: '52998224725',
     Telefone: '31988881001',
-    'Senha de acesso': 'segredo',
+    'Senha de acesso': 'segredo1',
   }
   for (const [rotulo, valor] of Object.entries(valores)) {
     await fireEvent.changeText(screen.getByLabelText(rotulo), valor)

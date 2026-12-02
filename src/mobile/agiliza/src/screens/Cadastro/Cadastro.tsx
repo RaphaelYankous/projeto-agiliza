@@ -17,6 +17,7 @@ import {
   validarEmail,
   validarObrigatorio,
   validarSenha,
+  SENHA_TAMANHO_MINIMO,
   validarTelefone,
 } from '@/utils/validacao'
 
@@ -213,7 +214,7 @@ export function Cadastro() {
           ref={senhaRef}
           rotulo="Senha"
           senha
-          placeholder="Mínimo de 6 caracteres"
+          placeholder={`Mínimo de ${SENHA_TAMANHO_MINIMO} caracteres`}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="new-password"

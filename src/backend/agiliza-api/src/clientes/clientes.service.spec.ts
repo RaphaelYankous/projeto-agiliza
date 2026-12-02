@@ -1,15 +1,17 @@
 import 'reflect-metadata';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import type { DataSource, Repository } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+import bcrypt from 'bcrypt';
 import { ClientesService } from './clientes.service.js';
 import { Cliente } from './entities/cliente.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 import type { CreateClienteDto } from './dto/create-cliente.dto.js';
 
 vi.mock('bcrypt', () => ({
-  genSalt: vi.fn(async () => 'salt'),
-  hash: vi.fn(async (valor: string) => `hash(${valor})`),
+  default: {
+    hash: vi.fn(async (valor: string) => `hash(${valor})`),
+    compare: vi.fn(async (senha: string, hash: string) => hash === `hash(${senha})`),
+  },
 }));
 
 const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
@@ -37,7 +39,8 @@ function montarServico(
     cpfDuplicado?: boolean;
     clienteExistente?: Partial<Cliente> | null;
     usuarioVinculado?: Partial<Usuario> | null;
-    erroNoSave?: boolean;
+    erroNoSave?: unknown;
+    erroNoDelete?: unknown;
   } = {},
 ) {
   const clienteExistente = {
@@ -52,7 +55,10 @@ function montarServico(
       if (where.cpf && opcoes.cpfDuplicado) return usuarioDuplicado;
       return null;
     }),
-    delete: vi.fn(),
+    delete: vi.fn(async () => {
+      if (opcoes.erroNoDelete) throw opcoes.erroNoDelete;
+      return { affected: 1 };
+    }),
   };
 
   const clienteRepository = {
@@ -63,12 +69,19 @@ function montarServico(
   const manager = {
     create: vi.fn((_entidade: unknown, dados: object) => ({ ...dados })),
     save: vi.fn(async (dados: object) => {
-      if (opcoes.erroNoSave) throw new Error('falha no banco');
+      if (opcoes.erroNoSave) throw opcoes.erroNoSave;
       return { id: 'novo-id', ...dados };
     }),
     update: vi.fn(async () => ({ affected: 1 })),
     findOne: vi.fn(async () =>
-      opcoes.usuarioVinculado === null ? null : ({ id: 'usuario-1', ...opcoes.usuarioVinculado } as Usuario),
+      opcoes.usuarioVinculado === null
+        ? null
+        : ({
+            id: 'usuario-1',
+            senha: 'hash(SenhaAtual1)',
+            tokenVersao: 0,
+            ...opcoes.usuarioVinculado,
+          } as Usuario),
     ),
   };
 
@@ -102,7 +115,7 @@ describe('ClientesService.create', () => {
       sobrenome: 'Silva',
       email: 'joao.silva@exemplo.com',
       senha: 'hash(SenhaForte123@)',
-      cpf: '123.456.789-00',
+      cpf: '12345678900',
       telefone: '(31) 98765-4321',
       perfil: Role.CLIENTE,
       fotoPerfil: null,
@@ -118,8 +131,7 @@ describe('ClientesService.create', () => {
 
     await service.create(dtoBase);
 
-    expect(bcrypt.genSalt).toHaveBeenCalledWith(10);
-    expect(bcrypt.hash).toHaveBeenCalledWith('SenhaForte123@', 'salt');
+    expect(bcrypt.hash).toHaveBeenCalledWith('SenhaForte123@', 10);
     expect(usuarioRepository.delete).not.toHaveBeenCalled();
   });
 
@@ -128,7 +140,10 @@ describe('ClientesService.create', () => {
 
     await service.create(dtoBase, foto());
 
-    expect(manager.create).toHaveBeenCalledWith(Usuario, expect.objectContaining({ fotoPerfil: PNG }));
+    expect(manager.create).toHaveBeenCalledWith(
+      Usuario,
+      expect.objectContaining({ fotoPerfil: PNG }),
+    );
     expect(manager.create).toHaveBeenCalledWith(Cliente, { usuarioId: 'novo-id' });
   });
 
@@ -158,12 +173,20 @@ describe('ClientesService.create', () => {
     expect(queryRunner.startTransaction).not.toHaveBeenCalled();
   });
 
-  it('retorna 400 e desfaz a transação quando o banco falha', async () => {
-    const { service, queryRunner } = montarServico({ erroNoSave: true });
+  it('desfaz a transação e propaga a falha do banco sem expor a mensagem como 400', async () => {
+    const erro = new Error('falha no banco');
+    const { service, queryRunner } = montarServico({ erroNoSave: erro });
 
-    await expect(service.create(dtoBase)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.create(dtoBase)).rejects.toBe(erro);
     expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
     expect(queryRunner.release).toHaveBeenCalled();
+  });
+
+  it('retorna 409 quando a duplicidade só aparece no índice do banco (cadastros simultâneos)', async () => {
+    const { service, queryRunner } = montarServico({ erroNoSave: { code: 'ER_DUP_ENTRY' } });
+
+    await expect(service.create(dtoBase)).rejects.toBeInstanceOf(ConflictException);
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
   });
 });
 
@@ -200,21 +223,40 @@ describe('ClientesService.update', () => {
   it('atualiza os dados do usuário vinculado, a senha (hash) e a foto', async () => {
     const { service, manager, queryRunner } = montarServico();
 
-    await service.update('cliente-1', { nome: 'Maria', senha: 'NovaSenha123' }, foto());
+    await service.update(
+      'cliente-1',
+      { nome: 'Maria', senha: 'NovaSenha123', senhaAtual: 'SenhaAtual1' },
+      foto(),
+    );
 
     expect(manager.save).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 'usuario-1',
         nome: 'Maria',
         senha: 'hash(NovaSenha123)',
+        tokenVersao: 1,
       }),
     );
-    expect(manager.update).toHaveBeenCalledWith(
-      Usuario,
-      { id: 'usuario-1' },
-      { fotoPerfil: PNG },
-    );
+    expect(manager.update).toHaveBeenCalledWith(Usuario, { id: 'usuario-1' }, { fotoPerfil: PNG });
     expect(queryRunner.commitTransaction).toHaveBeenCalled();
+  });
+
+  it('recusa trocar a senha com a senha atual errada, sem salvar nada', async () => {
+    const { service, manager, queryRunner } = montarServico();
+
+    await expect(
+      service.update('cliente-1', { senha: 'NovaSenha123', senhaAtual: 'errada' }),
+    ).rejects.toThrow('Senha atual incorreta.');
+    expect(manager.save).not.toHaveBeenCalled();
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
+  });
+
+  it('grava o CPF sem máscara', async () => {
+    const { service, manager } = montarServico();
+
+    await service.update('cliente-1', { cpf: '529.982.247-25' });
+
+    expect(manager.save).toHaveBeenCalledWith(expect.objectContaining({ cpf: '52998224725' }));
   });
 
   it('não mexe na foto quando nenhuma é enviada', async () => {
@@ -277,6 +319,19 @@ describe('ClientesService.remove', () => {
 
     await expect(service.remove('cliente-1')).resolves.toBeUndefined();
     expect(usuarioRepository.delete).toHaveBeenCalledWith('usuario-1');
+  });
+
+  it('retorna 409 quando o cliente tem histórico que o banco protege', async () => {
+    const { service } = montarServico({ erroNoDelete: { code: 'ER_ROW_IS_REFERENCED_2' } });
+
+    await expect(service.remove('cliente-1')).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('propaga outras falhas da exclusão', async () => {
+    const erro = new Error('banco fora');
+    const { service } = montarServico({ erroNoDelete: erro });
+
+    await expect(service.remove('cliente-1')).rejects.toBe(erro);
   });
 
   it('retorna 404 quando o cliente não existe', async () => {

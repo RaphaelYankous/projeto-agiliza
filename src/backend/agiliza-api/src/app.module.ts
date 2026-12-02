@@ -1,10 +1,4 @@
-import {
-  MiddlewareConsumer,
-  Module,
-  NestModule,
-  OnModuleInit,
-  RequestMethod,
-} from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ProfissionaisModule } from './profissionais/profissionais.module.js';
@@ -15,8 +9,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AcceptLanguageResolver, I18nModule } from 'nestjs-i18n';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
-import { IsUnique } from './common/validators/isUnique.validator.js';
-import { EntityManager } from 'typeorm';
 import { ClientesModule } from './clientes/clientes.module.js';
 import { ServicosModule } from './servicos/servicos.module.js';
 import { FidelidadeModule } from './fidelidade/fidelidade.module.js';
@@ -29,6 +21,10 @@ import { EstabelecimentosModule } from './estabelecimentos/estabelecimentos.modu
 import { PerfilProfissionalModule } from './perfil-profissional/perfil-profissional.module.js';
 import { PerfilClienteModule } from './perfil-cliente/perfil-cliente.module.js';
 import { NotificacoesModule } from './notificacoes/notificacoes.module.js';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { HealthModule } from './health/health.module.js';
+import { ARQUIVO_ENV } from './arquivo-env.js';
+import { LIMITE_GLOBAL } from './common/limites-requisicao.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -36,9 +32,10 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: './src/config/development.env',
+      envFilePath: ARQUIVO_ENV,
     }),
     ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot([{ name: 'default', ...LIMITE_GLOBAL }]),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -64,7 +61,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
       fallbackLanguage: 'pt-BR',
       loaderOptions: {
         path: path.join(dirname, 'i18n'),
-        watch: true,
+        watch: process.env.NODE_ENV === 'development',
       },
       resolvers: [AcceptLanguageResolver],
     }),
@@ -79,19 +76,13 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     AvaliacoesModule,
     AgendasModule,
     PerfilProfissionalModule,
-     EstabelecimentosModule,
-     PerfilClienteModule
-    ,NotificacoesModule
+    EstabelecimentosModule,
+    PerfilClienteModule,
+    NotificacoesModule,
+    HealthModule,
   ],
-  providers: [IsUnique],
 })
-export class AppModule implements NestModule, OnModuleInit {
-  constructor(private readonly entityManager: EntityManager) {}
-
-  onModuleInit() {
-    IsUnique.init(this.entityManager);
-  }
-
+export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(LoggerMiddleware).forRoutes({ path: '*splat', method: RequestMethod.ALL });
   }

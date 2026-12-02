@@ -6,7 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import bcrypt from 'bcrypt';
+import { hashSenha } from '../common/utils/senha.js';
+import { normalizarCpf } from '../common/validators/is-cpf.validator.js';
 import { randomUUID } from 'node:crypto';
 import {
   fotoPerfil,
@@ -33,7 +34,6 @@ import { detalharProfissional, type ProfissionalDetalhe } from './profissional-d
 import { Servico } from '../servicos/entities/servico.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 
-const SALT_ROUNDS = 10;
 
 @Injectable()
 export class ProfissionaisService {
@@ -117,7 +117,7 @@ export class ProfissionaisService {
     await this.garantirEstabelecimentoDoGestor(estabelecimentoId, gestorId);
 
     const { servicoIds, senha, nome, sobrenome, email, cpf, telefone } = dto;
-    const dadosPessoa = { nome, sobrenome, email, cpf, telefone };
+    const dadosPessoa = { nome, sobrenome, email, cpf: normalizarCpf(cpf), telefone };
     const servicos = await this.buscarServicosDoEstabelecimento(estabelecimentoId, servicoIds);
 
     const usuarios = this.dataSource.getRepository(Usuario);
@@ -135,7 +135,7 @@ export class ProfissionaisService {
           Usuario,
           manager.create(Usuario, {
             ...dadosPessoa,
-            senha: await bcrypt.hash(senha, SALT_ROUNDS),
+            senha: await hashSenha(senha),
             perfil: Role.PROFISSIONAL,
           }),
         );
@@ -289,14 +289,19 @@ export class ProfissionaisService {
       );
     }
 
-    const senha = await bcrypt.hash(randomUUID(), SALT_ROUNDS);
+    const senha = await hashSenha(randomUUID());
     await this.dataSource.transaction(async (manager) => {
       await manager.delete(DisponibilidadeProfissional, { profissionalId: id });
       await manager.delete(BloqueioAgenda, { profissionalId: id });
       await manager.update(
         Usuario,
         { id: profissional.usuarioId },
-        { email: `excluido+${id}@agiliza.invalid`, cpf: `excluido:${id}`, senha },
+        {
+          email: `excluido+${id}@agiliza.invalid`,
+          cpf: `excluido:${id}`,
+          senha,
+          tokenVersao: () => 'token_versao + 1',
+        },
       );
       await manager.softDelete(Profissional, { id });
     });

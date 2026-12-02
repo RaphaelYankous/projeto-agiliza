@@ -1,18 +1,15 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import bcrypt from 'bcrypt';
 import { DataSource, Repository } from 'typeorm';
 import { GestorCreateDto } from './dtos/gestor-create.dto.js';
 import { GestorUpdateDto } from './dtos/gestor-update.dto.js';
 import { Gestor } from './entities/gestor.entity.js';
 import { Role, Usuario } from '../usuarios/entities/usuario.entity.js';
 import { validarFotoOpcional, type ArquivoFoto } from '../common/utils/foto-perfil.js';
-
-const SALT_ROUNDS = 10;
+import { conferirSenha, hashSenha } from '../common/utils/senha.js';
+import { normalizarCpf } from '../common/validators/is-cpf.validator.js';
+import { ehChaveDuplicada } from '../common/utils/erros-banco.js';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
 
 export type PerfilGestorResposta = {
   id: string;
@@ -34,10 +31,6 @@ export class GestoresService {
     private readonly usuarioRepository: Repository<Usuario>,
     private readonly dataSource: DataSource,
   ) {}
-
-  findAll(): Promise<Gestor[]> {
-    return this.gestorRepository.find({ relations: { usuario: true } });
-  }
 
   async findOne(id: string): Promise<Gestor> {
     const gestor = await this.gestorRepository.findOne({
@@ -74,19 +67,17 @@ export class GestoresService {
           Usuario,
           manager.create(Usuario, {
             ...dto,
-            senha: await bcrypt.hash(dto.senha, SALT_ROUNDS),
+            cpf: normalizarCpf(dto.cpf),
+            senha: await hashSenha(dto.senha),
             perfil: Role.GESTOR,
             fotoPerfil,
           }),
         );
 
-        return manager.save(
-          Gestor,
-          manager.create(Gestor, { usuarioId: usuario.id, usuario }),
-        );
+        return manager.save(Gestor, manager.create(Gestor, { usuarioId: usuario.id, usuario }));
       });
-    } catch (error: any) {
-      if (error.code === 'ER_DUP_ENTRY') {
+    } catch (error: unknown) {
+      if (ehChaveDuplicada(error)) {
         throw new ConflictException('Email ou CPF já cadastrado.');
       }
 
@@ -97,11 +88,7 @@ export class GestoresService {
   async update(id: string, dto: GestorUpdateDto, arquivo?: ArquivoFoto): Promise<Gestor> {
     const fotoPerfil = validarFotoOpcional(arquivo);
     const gestor = await this.findOne(id);
-    const changes: Partial<GestorCreateDto> & { senha?: string } = { ...dto };
-
-    if (dto.senha) {
-      changes.senha = await bcrypt.hash(dto.senha, SALT_ROUNDS);
-    }
+    const { senha, senhaAtual, cpf, ...dados } = dto;
 
     try {
       return await this.dataSource.transaction(async (manager) => {
@@ -110,7 +97,17 @@ export class GestoresService {
           perfil: Role.GESTOR,
         });
 
-        Object.assign(usuario, changes);
+        Object.assign(usuario, dados);
+        if (cpf) usuario.cpf = normalizarCpf(cpf);
+
+        if (senha) {
+          if (!(await conferirSenha(senhaAtual ?? '', usuario.senha))) {
+            throw new BadRequestException('Senha atual incorreta.');
+          }
+          usuario.senha = await hashSenha(senha);
+          // Encerra as outras sessões: tokens emitidos antes da troca deixam de valer.
+          usuario.tokenVersao = (usuario.tokenVersao ?? 0) + 1;
+        }
 
         if (fotoPerfil !== undefined) {
           usuario.fotoPerfil = fotoPerfil;
@@ -123,8 +120,8 @@ export class GestoresService {
           relations: { usuario: true },
         });
       });
-    } catch (error: any) {
-      if (error.code === 'ER_DUP_ENTRY') {
+    } catch (error: unknown) {
+      if (ehChaveDuplicada(error)) {
         throw new ConflictException('Email ou CPF já cadastrado.');
       }
 
@@ -134,6 +131,12 @@ export class GestoresService {
 
   async remove(id: string): Promise<void> {
     const gestor = await this.findOne(id);
+    // Sem esta checagem o estabelecimento ficaria órfão e continuaria aparecendo na busca.
+    if (await this.dataSource.getRepository(Estabelecimento).existsBy({ gestorId: gestor.usuarioId })) {
+      throw new ConflictException(
+        'Exclua o estabelecimento antes de excluir a conta de gestor.',
+      );
+    }
     await this.usuarioRepository.delete(gestor.usuarioId);
   }
 }

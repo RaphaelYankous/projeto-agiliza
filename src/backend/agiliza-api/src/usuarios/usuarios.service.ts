@@ -1,59 +1,12 @@
-import { ConflictException, Injectable } from '@nestjs/common';
-import { Role, Usuario } from './entities/usuario.entity.js';
-import { EntityManager, Repository } from 'typeorm';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { UsuarioCreateDto } from './dtos/usuario-create.dto.js';
-import { UsuarioResponseDto } from './dtos/usuario-response.dto.js';
-import bcrypt from 'bcrypt';
-import { UsuarioDto } from './dtos/usuario.dto.js';
+import { Repository } from 'typeorm';
+import { Usuario } from './entities/usuario.entity.js';
 import { fotoPerfil } from '../common/utils/foto-perfil.js';
-
-const SALT_ROUNDS = 10;
 
 @Injectable()
 export class UsuariosService {
   constructor(@InjectRepository(Usuario) private usuarioRepository: Repository<Usuario>) {}
-
-  // findAll é apenas placeholder para testarmos autenticação, autorização etc
-  async findAll(): Promise<UsuarioResponseDto[]> {
-    return this.usuarioRepository.find();
-  }
-
-  async create(usuario: UsuarioCreateDto): Promise<UsuarioResponseDto> {
-    const senhaHash = await bcrypt.hash(usuario.senha, SALT_ROUNDS);
-
-    try {
-      return await this.usuarioRepository.save(
-        this.usuarioRepository.create({ ...usuario, senha: senhaHash }),
-      );
-    } catch (error: any) {
-      if (error.code === 'ER_DUP_ENTRY') {
-        throw new ConflictException('Email já cadastrado');
-      }
-      throw error;
-    }
-  }
-
-  // Método para ser utilizado na criação de Gestores, Profissionais e Clientes
-  // private async createUsuario(
-  //   manager: EntityManager,
-  //   dto: UsuarioDto,
-  //   role: Role,
-  // ): Promise<Usuario> {
-  //   const senha = await bcrypt.hash(dto.senha, SALT_ROUNDS);
-  //   return manager.save(
-  //     Usuario,
-  //     manager.create(Usuario, {
-  //       nome: dto.nome,
-  //       sobrenome: dto.sobrenome,
-  //       cpf: dto.cpf,
-  //       telefone: dto.telefone,
-  //       email: dto.email,
-  //       senha,
-  //       role,
-  //     }),
-  //   );
-  // }
 
   async fotoDe(usuarioId: string): Promise<{ foto: string | null }> {
     const usuario = await this.usuarioRepository.findOne({
@@ -67,7 +20,20 @@ export class UsuariosService {
     return this.usuarioRepository.findOneBy({ email });
   }
 
+  /** Versão atual dos tokens do usuário, ou null se ele não existe mais. */
+  async versaoToken(usuarioId: string): Promise<number | null> {
+    const usuario = await this.usuarioRepository.findOne({
+      where: { id: usuarioId },
+      select: { id: true, tokenVersao: true },
+    });
+    return usuario ? (usuario.tokenVersao ?? 0) : null;
+  }
+
+  /** Grava a nova senha e invalida todos os tokens emitidos até agora. */
   async atualizarSenha(id: string, novaSenhaHash: string): Promise<void> {
-  await this.usuarioRepository.update(id, { senha: novaSenhaHash });
-}
+    await this.usuarioRepository.update(id, {
+      senha: novaSenhaHash,
+      tokenVersao: () => 'token_versao + 1',
+    });
+  }
 }

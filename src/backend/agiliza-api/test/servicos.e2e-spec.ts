@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import request from 'supertest';
 import { configurarApp } from '../src/app.setup.js';
 import { AuthGuard } from '../src/auth/guards/auth.guard.js';
+import { UsuariosService } from '../src/usuarios/usuarios.service.js';
 import { RoleGuard } from '../src/auth/guards/roles.guard.js';
 import { Role } from '../src/usuarios/entities/usuario.entity.js';
 import { Servico } from '../src/servicos/entities/servico.entity.js';
@@ -134,6 +135,7 @@ describe('Serviços — contrato HTTP atual', () => {
           useValue: agendamentoRepository,
         },
         { provide: getRepositoryToken(PremioFidelidade), useValue: premioRepository },
+        { provide: UsuariosService, useValue: { versaoToken: async () => 0 } },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: RoleGuard },
       ],

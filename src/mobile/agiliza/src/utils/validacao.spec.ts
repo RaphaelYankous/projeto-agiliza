@@ -95,10 +95,10 @@ describe('validarTelefone', () => {
 })
 
 describe('validarSenha e validarConfirmacaoSenha', () => {
-  it('exige ao menos 6 caracteres', () => {
+  it('exige ao menos 8 caracteres', () => {
     expect(validarSenha('')).toBe('Campo obrigatório.')
-    expect(validarSenha('12345')).toBe('A senha deve ter pelo menos 6 caracteres.')
-    expect(validarSenha('123456')).toBeUndefined()
+    expect(validarSenha('1234567')).toBe('A senha deve ter pelo menos 8 caracteres.')
+    expect(validarSenha('12345678')).toBeUndefined()
   })
 
   it('exige que a confirmação seja igual à senha', () => {

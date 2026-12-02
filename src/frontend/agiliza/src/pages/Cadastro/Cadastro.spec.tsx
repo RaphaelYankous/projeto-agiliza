@@ -42,7 +42,7 @@ describe('Tela de cadastro', () => {
 
     expect(screen.getAllByText('Campo obrigatório.')).toHaveLength(4)
     expect(screen.getByText('Informe um CPF válido.')).toBeInTheDocument()
-    expect(screen.getByText('A senha deve ter pelo menos 6 caracteres.')).toBeInTheDocument()
+    expect(screen.getByText('A senha deve ter pelo menos 8 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('As senhas não coincidem.')).toBeInTheDocument()
   })
 

@@ -5,6 +5,8 @@ export interface JwtPayload {
   sub: string;
   email: string;
   role: Role;
+  /** Versão dos tokens do usuário quando este foi emitido. Ausente em tokens antigos (= 0). */
+  ver?: number;
 }
 
 export type AuthRequest = Request & { user: JwtPayload };
