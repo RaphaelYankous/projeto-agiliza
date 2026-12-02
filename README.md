@@ -34,7 +34,36 @@ Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo de
 
 ## Instruções de utilização
 
-Assim que a primeira versão do sistema estiver disponível, deverá complementar com as instruções de utilização. Descreva como instalar eventuais dependências e como executar a aplicação.
+O Agiliza tem três partes: a API (NestJS, com MySQL e MongoDB), o front web (React + Vite) e o app (Expo). Para rodar localmente:
+
+1. **API e bancos com Docker** (na raiz do repositório):
+
+   ```bash
+   docker compose up --build
+   ```
+
+   Sobe MySQL, MongoDB e a API em `http://localhost:3000/api`, aplicando as migrations. Para conferir: `http://localhost:3000/api/health`.
+   Sem Docker, siga as [instruções do backend](src/backend/README.md).
+
+2. **Front web** (em `src/frontend/agiliza`):
+
+   ```bash
+   cp .env.example .env   # VITE_API_URL=http://localhost:3000/api
+   npm install
+   npm run dev            # http://localhost:5173
+   ```
+
+3. **App mobile** (em `src/mobile/agiliza`):
+
+   ```bash
+   cp .env.example .env   # EXPO_PUBLIC_API_URL=http://<IP do seu computador>:3000/api
+   npm install
+   npx expo start
+   ```
+
+   No celular, use o IP da sua máquina na rede local, não `localhost`.
+
+Cada push e pull request roda lint, testes e build das três partes no GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 # Código
 

@@ -33,26 +33,31 @@ export function AppLayout() {
   const painelId = useId()
 
   const [avisoVisivel, setAvisoVisivel] = useState<AvisoNavegacao | null>(null)
+  const [avisoAnterior, setAvisoAnterior] = useState<AvisoNavegacao | null>(null)
   const timerAvisoRef = useRef<number | null>(null)
+  const avisoRecebido = (location.state as { aviso?: AvisoNavegacao } | null)?.aviso ?? null
+
+  // Cada aviso novo que chega pela navegação aparece já neste render.
+  if (avisoRecebido && avisoRecebido !== avisoAnterior) {
+    setAvisoAnterior(avisoRecebido)
+    setAvisoVisivel(avisoRecebido)
+  }
 
   useEffect(() => {
-    const estado = location.state as { aviso?: AvisoNavegacao } | null
-    if (estado?.aviso) {
-      setAvisoVisivel(estado.aviso)
+    if (!avisoRecebido) return
 
-      if (timerAvisoRef.current) {
-        window.clearTimeout(timerAvisoRef.current)
-      }
-
-      // Limpa o state na URL imediatamente sem rearmar o timeout
-      navigate(location.pathname, { replace: true, state: null })
-
-      timerAvisoRef.current = window.setTimeout(() => {
-        setAvisoVisivel(null)
-        timerAvisoRef.current = null
-      }, 3000)
+    if (timerAvisoRef.current) {
+      window.clearTimeout(timerAvisoRef.current)
     }
-  }, [location.state]) // Depende apenas de novas chegadas de state
+
+    // Limpa o state na URL para o aviso não voltar ao recarregar a página
+    navigate(location.pathname, { replace: true, state: null })
+
+    timerAvisoRef.current = window.setTimeout(() => {
+      setAvisoVisivel(null)
+      timerAvisoRef.current = null
+    }, 3000)
+  }, [avisoRecebido, location.pathname, navigate])
 
   useEffect(() => {
     return () => {

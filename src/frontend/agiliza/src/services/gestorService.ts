@@ -161,8 +161,9 @@ export async function atualizarGestor(
       },
     })
     return data
-  } catch (erro: any) {
-    const mensagem = erro.response?.data?.message || 'Falha ao atualizar dados do gestor.'
-    throw new GestorError(Array.isArray(mensagem) ? mensagem.join(', ') : mensagem)
+  } catch (erro) {
+    const mensagem: unknown =
+      (isAxiosError(erro) && erro.response?.data?.message) || 'Falha ao atualizar dados do gestor.'
+    throw new GestorError(Array.isArray(mensagem) ? mensagem.join(', ') : String(mensagem))
   }
 }

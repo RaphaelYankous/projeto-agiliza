@@ -1,0 +1,63 @@
+# Sobe MySQL, MongoDB e a API para desenvolvimento local:
+#   docker compose up --build
+# A API fica em http://localhost:3000/api (Swagger desligado: NODE_ENV=production
+# na imagem; para Swagger rode a API fora do Docker com npm run start:dev).
+# Os segredos abaixo são só para uso local. Em produção, use variáveis de ambiente reais.
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: agiliza
+      MYSQL_USER: agiliza
+      MYSQL_PASSWORD: agiliza
+      MYSQL_ROOT_PASSWORD: agiliza-root
+      TZ: America/Sao_Paulo
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-dados:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uagiliza", "-pagiliza"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-dados:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./src/backend/agiliza-api
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: agiliza
+      DB_PASSWORD: agiliza
+      DB_DATABASE: agiliza
+      MONGODB_URI: mongodb://mongo:27017/agiliza
+      JWT_SECRET: segredo-local-apenas-para-desenvolvimento-troque-em-producao
+      FRONTEND_URL: http://localhost:5173
+      CORS_ORIGIN: http://localhost:5173,http://localhost:8081
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      SENDGRID_FROM: ${SENDGRID_FROM:-}
+    ports:
+      - "3000:3000"
+
+volumes:
+  mysql-dados:
+  mongo-dados:

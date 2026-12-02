@@ -11,13 +11,45 @@ Para manter a organização e a qualidade do projeto, garanta que:
 2. Não sejam utilizados dados estáticos ou JSONs simulados ("mocado") nas lógicas de resposta, as requisições devem persistir e consultar em seu Banco de Dados distribuído.
 3. Seus arquivos de testes unitários ou de integração residam nesta pasta.
 
-## 🛠️ Como Executar a Aplicação (Preencher)
+## 🛠️ Como Executar a Aplicação
 
-1. **Requisitos Prévios:** Node v26.8.1, mysql/mariadb
-2. **Setup do Projeto:** `npm install`
-3. **Setup do Banco (com variáveis de ambiente configuradas):** `nest build` -> `npm run db:create` -> `npm run migration:run`
-4. **Execução:** `npm run start:dev`
-5. **Testes**: `npm run test`
+### Com Docker (mais simples)
+
+Na raiz do repositório, `docker compose up --build` sobe MySQL 8, MongoDB 7 e a API em
+`http://localhost:3000/api`, aplicando as migrations pendentes antes de iniciar.
+`GET /api/health` responde 200 quando a API e os dois bancos estão de pé.
+
+### Sem Docker
+
+1. **Requisitos:** Node 22.22+ ou 24, MySQL 8 e MongoDB 7.
+2. **Dependências:** `npm install` (em `src/backend/agiliza-api`).
+3. **Variáveis de ambiente:** copie `src/config/development.env.example` para
+   `src/config/development.env` e ajuste. Outro arquivo pode ser indicado com `ENV_FILE`.
+4. **Banco:** `npm run build` → `npm run db:create` → `npm run migration:run`
+   (as migrations rodam a partir de `dist/`, por isso o build vem antes).
+5. **Execução:** `npm run start:dev`. A documentação interativa fica em
+   `http://localhost:3000/swagger` (desligada quando `NODE_ENV=production`).
+
+### Variáveis de ambiente
+
+| Variável | Obrigatória | Para quê |
+|---|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | sim | MySQL |
+| `MONGODB_URI` | sim | MongoDB (avaliações) |
+| `JWT_SECRET` | sim | Assinatura dos tokens; use um valor longo e aleatório |
+| `FRONTEND_URL` | em produção | Links enviados por e-mail |
+| `CORS_ORIGIN` | não | Origens do front liberadas, separadas por vírgula |
+| `SENDGRID_API_KEY`, `SENDGRID_FROM` | não | Envio de e-mails; sem elas os e-mails só vão para o log |
+| `PORT` | não | Porta da API (padrão 3000) |
+| `TRUST_PROXY` | não | Número de proxies na frente da API, para o rate limit ver o IP real |
+
+### Segurança
+
+- Rate limit por IP: 120 requisições por minuto em geral e 5 por minuto em login,
+  recuperação de senha e cadastros.
+- Trocar ou redefinir a senha encerra as sessões abertas (o JWT carrega uma versão
+  conferida a cada requisição).
+- O log de requisições registra só método, caminho, status e duração.
 
 ### CORS (acesso pelo front web)
 
