@@ -4,7 +4,7 @@ import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'rea
 import { BotaoIcone } from '@/components/BotaoIcone/BotaoIcone'
 import { MenuInferior, type OpcaoMenu } from '@/components/MenuInferior/MenuInferior'
 import { escolherFoto, type FotoEscolhida, type OrigemFoto } from '@/services/fotoAparelho'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 
 type AnexoFotoProps = {
   foto?: FotoEscolhida
@@ -116,8 +116,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   cartaoComErro: {
     borderColor: cores.perigo,

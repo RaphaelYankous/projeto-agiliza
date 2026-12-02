@@ -19,7 +19,7 @@ import {
   removerBloqueio,
   type Bloqueio,
 } from '@/services/bloqueiosService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { dataDeHoje, formatarData, formatarDataCurta } from '@/utils/datas'
 import { horaCurta, minutosDoDia } from '@/utils/horarios'
 
@@ -158,7 +158,7 @@ export function Bloqueios() {
   }
 
   const puxarParaAtualizar = (
-    <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />
+    <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />
   )
 
   if (estado.status === 'carregando') {
@@ -323,8 +323,9 @@ const styles = StyleSheet.create({
   lista: {
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   item: {
     flexDirection: 'row',

@@ -22,7 +22,7 @@ import {
   type EstabelecimentoBusca,
   BuscaEstabelecimentoError,
 } from '@/services/estabelecimentoService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { CartaoEstabelecimento } from './CartaoEstabelecimento'
 
 const FILTROS = [
@@ -186,7 +186,7 @@ export function Busca() {
 
         {buscando && (
           <View style={styles.carregando}>
-            <ActivityIndicator color={cores.coral} />
+            <ActivityIndicator color={cores.navy} />
             <Text style={styles.textoSuave}>Buscando estabelecimentos…</Text>
           </View>
         )}
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   conteudo: { padding: espacos.md, gap: espacos.sm, backgroundColor: cores.fundo },
   titulo: { marginTop: espacos.sm, fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
   descricao: { marginBottom: espacos.sm, fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
-  busca: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, minHeight: 52, paddingHorizontal: espacos.md, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.cartao, backgroundColor: cores.superficie },
+  busca: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, minHeight: 52, paddingHorizontal: espacos.md, borderWidth: 1, borderColor: cores.linhaSuave, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
   input: { flex: 1, height: 50, fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
   filtros: { gap: espacos.sm, paddingVertical: espacos.sm },
   filtro: { paddingHorizontal: espacos.md, paddingVertical: espacos.sm, borderWidth: 1, borderColor: cores.borda, borderRadius: 999, backgroundColor: cores.superficie },

@@ -28,7 +28,7 @@ import {
   type StatusAgendamento,
 } from '@/services/agendamentosService'
 import { criarBloqueio, mensagemDeErroDeBloqueio, removerBloqueio } from '@/services/bloqueiosService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { dataDeHoje, formatarData, formatarParaISO } from '@/utils/datas'
 import { horaDoMinuto, montarGrade, type HorarioDaGrade } from '@/utils/gradeAgenda'
 import { minutosDoDia } from '@/utils/horarios'
@@ -333,7 +333,7 @@ export function AgendaProfissional() {
   }
 
   const puxarParaAtualizar = (
-    <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />
+    <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />
   )
 
   const agenda = estado.status === 'pronto' ? estado.agenda : null
@@ -725,9 +725,10 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: espacos.sm,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
     backgroundColor: cores.superficie,
+    ...sombras.leve,
   },
   diaAtivo: {
     backgroundColor: cores.coral,
@@ -815,9 +816,10 @@ const styles = StyleSheet.create({
     gap: espacos.xs,
     padding: espacos.md,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
     backgroundColor: cores.superficie,
+    ...sombras.leve,
   },
   itemBloqueio: {
     flexDirection: 'row',

@@ -15,7 +15,7 @@ import {
   type AvaliacaoDoCliente,
   type DadosAvaliacao,
 } from '@/services/avaliacoesService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { formatarData, formatarParaISO } from '@/utils/datas'
 import { FormularioAvaliacao } from './FormularioAvaliacao'
 import { FotoAvaliacao } from './FotoAvaliacao'
@@ -243,8 +243,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   tituloAviso: {
     fontFamily: fontes.negrito,

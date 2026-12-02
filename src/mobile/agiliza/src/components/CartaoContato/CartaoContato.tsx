@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { Botao } from '@/components/Botao/Botao'
 import { Icone, type NomeIcone } from '@/components/Icone/Icone'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 
 type CartaoContatoProps = {
   icone: NomeIcone
@@ -40,8 +40,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   icone: {
     alignItems: 'center',

@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   rotulo: {
-    fontFamily: fontes.media,
+    fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.medio,
     color: cores.texto,
   },
@@ -113,9 +113,11 @@ const styles = StyleSheet.create({
   },
   caixaFocada: {
     borderColor: cores.navy,
+    boxShadow: '0 0 0 3px rgba(7, 47, 59, 0.12)',
   },
   caixaComErro: {
     borderColor: cores.perigo,
+    boxShadow: '0 0 0 3px rgba(198, 40, 40, 0.12)',
   },
   entrada: {
     flex: 1,

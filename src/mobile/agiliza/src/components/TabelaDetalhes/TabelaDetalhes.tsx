@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 
 export type Detalhe = {
   rotulo: string
@@ -29,9 +29,10 @@ export function TabelaDetalhes({ detalhes }: TabelaDetalhesProps) {
 const styles = StyleSheet.create({
   tabela: {
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
     backgroundColor: cores.superficie,
+    ...sombras.leve,
   },
   linha: {
     flexDirection: 'row',

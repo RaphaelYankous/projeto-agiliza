@@ -144,7 +144,7 @@ export function ProfissionaisGestor() {
           />
         )}
         ItemSeparatorComponent={Separador}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
         ListHeaderComponent={
           <View style={styles.cabecalho}>
             <Text style={styles.subtitulo}>Gerencie a equipe do seu estabelecimento.</Text>

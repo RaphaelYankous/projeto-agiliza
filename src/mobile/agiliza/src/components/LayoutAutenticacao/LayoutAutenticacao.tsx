@@ -10,7 +10,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 
 type LayoutAutenticacaoProps = {
   titulo: string
@@ -37,8 +37,9 @@ export function LayoutAutenticacao({ titulo, children, ref }: LayoutAutenticacao
           <View style={styles.marca}>
             <Image
               accessible
-              source={require('@/assets/images/logo-agiliza.png')}
+              source={require('@/assets/images/logo-agiliza-escuro.png')}
               style={styles.logo}
+              resizeMode="contain"
               accessibilityRole="image"
               accessibilityLabel="Agiliza"
             />
@@ -57,13 +58,14 @@ export function LayoutAutenticacao({ titulo, children, ref }: LayoutAutenticacao
   )
 }
 
+const ALTURA_MARCA = 220
+
 const styles = StyleSheet.create({
   pagina: {
     flex: 1,
     backgroundColor: cores.fundo,
   },
   faixa: {
-    minHeight: 48,
     backgroundColor: cores.navy,
   },
   flex: {
@@ -72,23 +74,31 @@ const styles = StyleSheet.create({
   conteudo: {
     flexGrow: 1,
     alignItems: 'center',
-    paddingTop: espacos.lg,
     paddingHorizontal: espacos.md,
-    paddingBottom: 48,
+    paddingBottom: espacos.xxl,
   },
+  // Faixa navy com a logo clara; o cartão sobe por cima dela, como no web.
   marca: {
+    alignSelf: 'stretch',
     alignItems: 'center',
-    marginBottom: espacos.lg,
+    justifyContent: 'center',
+    minHeight: ALTURA_MARCA,
+    marginHorizontal: -espacos.md,
+    paddingTop: espacos.md,
+    paddingBottom: espacos.xxl + espacos.lg,
+    backgroundColor: cores.navy,
+    borderBottomLeftRadius: raios.grande,
+    borderBottomRightRadius: raios.grande,
   },
   logo: {
-    width: 128,
-    height: 128,
+    width: 88,
+    height: 99,
   },
   frase: {
-    marginTop: -espacos.sm,
-    fontFamily: fontes.regular,
+    marginTop: espacos.md,
+    fontFamily: fontes.media,
     fontSize: tamanhosFonte.normal,
-    color: cores.textoSuave,
+    color: cores.sobreNavy,
     textAlign: 'center',
   },
   cartao: {
@@ -96,12 +106,12 @@ const styles = StyleSheet.create({
     maxWidth: 500,
     width: '100%',
     marginHorizontal: 'auto',
+    marginTop: -espacos.xxl,
     paddingVertical: espacos.lg,
     paddingHorizontal: espacos.md,
     backgroundColor: cores.superficie,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    borderRadius: raios.cartao,
+    borderRadius: raios.grande,
+    ...sombras.forte,
   },
   titulo: {
     marginBottom: espacos.lg,

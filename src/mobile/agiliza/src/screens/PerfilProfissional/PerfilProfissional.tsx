@@ -15,7 +15,7 @@ import {
   atualizarFoto, atualizarNome, consultarAvaliacoes, consultarPerfil, mensagemDeErroDoPerfil, removerFoto,
   type AvaliacoesProfissional, type MeuPerfilProfissional,
 } from '@/services/perfilProfissionalService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 
 type EstadoAvaliacoes =
   | { status: 'carregando' }
@@ -119,7 +119,7 @@ export function PerfilProfissional() {
       testID="perfil-profissional"
       style={styles.pagina}
       contentContainerStyle={styles.conteudo}
-      refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />}
+      refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
     >
       <Text accessibilityRole="header" style={styles.titulo}>Perfil profissional</Text>
       {carregando && <ActivityIndicator color={cores.navy} accessibilityLabel="Carregando perfil" />}
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   pagina: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { padding: espacos.md, paddingBottom: espacos.xl, gap: espacos.md, width: '100%', maxWidth: 820, alignSelf: 'center' },
   titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto, textAlign: 'center' },
-  resumo: { alignItems: 'center', gap: espacos.sm, padding: espacos.md, backgroundColor: cores.superficie, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.cartao },
+  resumo: { alignItems: 'center', gap: espacos.sm, padding: espacos.md, backgroundColor: cores.superficie, borderWidth: 1, borderColor: cores.linhaSuave, borderRadius: raios.cartao, ...sombras.leve },
   nome: { fontFamily: fontes.negrito, fontSize: 20, color: cores.texto, textAlign: 'center' },
   descricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
   texto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },

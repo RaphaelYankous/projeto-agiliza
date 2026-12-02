@@ -18,7 +18,7 @@ import {
 } from '@/services/estabelecimentoService'
 import { listarFotosGaleria, urlFotoGaleria, type FotoGaleria } from '@/services/galeriaService'
 import { listarProfissionaisPublicos, type ProfissionalDaLista } from '@/services/profissionaisService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
 import { horaCurta } from '@/utils/horarios'
 import { mascararTelefone } from '@/utils/mascaras'
@@ -173,12 +173,12 @@ export function DetalhesEstabelecimento() {
         testID="detalhes-estabelecimento"
         contentContainerStyle={styles.conteudo}
         refreshControl={
-          <RefreshControl refreshing={atualizando} onRefresh={erro ? tentarDeNovo : atualizar} colors={[cores.coral]} />
+          <RefreshControl refreshing={atualizando} onRefresh={erro ? tentarDeNovo : atualizar} colors={[cores.coral]} tintColor={cores.coral} />
         }
       >
         {carregando && (
           <View style={styles.carregando}>
-            <ActivityIndicator color={cores.coral} />
+            <ActivityIndicator color={cores.navy} />
             <Text style={styles.texto}>Carregando detalhes…</Text>
           </View>
         )}
@@ -294,8 +294,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   carregando: { alignItems: 'center', gap: espacos.sm, paddingVertical: espacos.xl },
   fidelidade: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.ouroFundo },

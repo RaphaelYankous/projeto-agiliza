@@ -23,7 +23,13 @@ export const cores = {
   ouroEscuro: '#8f5f14',
   ouroFundo: '#fbf1e3',
   branco: '#ffffff',
+  preto: '#000000',
   sobreposicao: 'rgba(7, 47, 59, 0.7)',
+  sobreposicaoEscura: 'rgba(0, 0, 0, 0.45)',
+  // Tons derivados do navy para superfícies e linhas suaves
+  navySuave: 'rgba(7, 47, 59, 0.06)',
+  linhaSuave: 'rgba(7, 47, 59, 0.1)',
+  sobreNavy: 'rgba(255, 255, 255, 0.72)',
 }
 
 export const fontes = {
@@ -34,10 +40,14 @@ export const fontes = {
 }
 
 export const tamanhosFonte = {
+  minimo: 12,
   pequeno: 13,
   medio: 14,
   normal: 16,
+  subtitulo: 18,
+  secao: 20,
   titulo: 24,
+  destaque: 28,
 }
 
 export const espacos = {
@@ -46,9 +56,22 @@ export const espacos = {
   md: 16,
   lg: 24,
   xl: 32,
+  xxl: 48,
 }
 
 export const raios = {
-  padrao: 8,
-  cartao: 12,
+  pequeno: 6,
+  padrao: 10,
+  cartao: 14,
+  grande: 20,
+  pilula: 999,
 }
+
+// Sombras tingidas de navy (prop boxShadow, disponível na nova arquitetura do RN).
+export const sombras = {
+  leve: { boxShadow: '0 1px 2px rgba(7, 47, 59, 0.05), 0 2px 8px rgba(7, 47, 59, 0.06)' },
+  media: { boxShadow: '0 4px 12px rgba(7, 47, 59, 0.08), 0 12px 28px rgba(7, 47, 59, 0.08)' },
+  forte: { boxShadow: '0 12px 32px rgba(7, 47, 59, 0.14), 0 2px 6px rgba(7, 47, 59, 0.06)' },
+  coral: { boxShadow: '0 6px 16px rgba(241, 94, 76, 0.28)' },
+  barraInferior: { boxShadow: '0 -4px 16px rgba(7, 47, 59, 0.06)' },
+} as const

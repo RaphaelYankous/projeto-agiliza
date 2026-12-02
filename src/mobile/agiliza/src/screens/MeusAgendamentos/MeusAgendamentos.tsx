@@ -190,7 +190,7 @@ export function MeusAgendamentos() {
   }
 
   const puxarParaAtualizar = (
-    <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} />
+    <RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />
   )
 
   if (estado.status === 'carregando') {

@@ -17,7 +17,7 @@ import { CampoHora } from '@/components/CampoHora/CampoHora'
 import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirmacao'
 import { SeletorSegmentado } from '@/components/SeletorSegmentado/SeletorSegmentado'
 import { mensagemDeErroDeHorario, type Disponibilidade } from '@/services/disponibilidadesService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
 import {
   DIAS,
   DIAS_COM_ARTIGO,
@@ -269,8 +269,9 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   tituloCartao: {
     fontFamily: fontes.negrito,
@@ -304,8 +305,9 @@ const styles = StyleSheet.create({
   lista: {
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.linhaSuave,
     borderRadius: raios.cartao,
+    ...sombras.leve,
   },
   item: {
     flexDirection: 'row',
