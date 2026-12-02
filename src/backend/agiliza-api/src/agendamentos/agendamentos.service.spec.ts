@@ -49,6 +49,7 @@ function montarServico(
     horarioOcupado?: boolean;
     disponibilidades?: { horaInicio: string; horaFim: string }[];
     bloqueios?: { horaInicio: string | null; horaFim: string | null }[];
+    servicosDoProfissional?: { id: string }[];
   } = {},
 ) {
   const manager = {
@@ -61,7 +62,9 @@ function montarServico(
     }),
     findOne: vi.fn(async (entidade: unknown) => {
       if (entidade === Cliente) return cliente;
-      if (entidade === Profissional) return profissional;
+      if (entidade === Profissional) {
+        return { ...profissional, servicos: opcoes.servicosDoProfissional };
+      }
       if (entidade === Servico) return 'servico' in opcoes ? opcoes.servico : servico;
       return null;
     }),
@@ -710,6 +713,29 @@ describe('AgendamentosService.create', () => {
     ];
     expect(primeiraEntidade).toBe(Profissional);
     expect(primeiroFiltro.lock.mode).toBe('pessimistic_write');
+  });
+
+  it('aceita o serviço quando ele está entre os que o profissional realiza', async () => {
+    const { service, manager } = montarServico({
+      servicosDoProfissional: [{ id: 'serv-1' }, { id: 'serv-2' }],
+    });
+
+    await expect(service.create('usuario-1', dto('2030-10-21T10:00:00'))).resolves.toMatchObject({
+      id: 'agend-1',
+    });
+    expect(manager.save).toHaveBeenCalled();
+  });
+
+  it('retorna 400 quando o profissional não realiza o serviço, sem gravar', async () => {
+    const { service, manager, queryRunner } = montarServico({
+      servicosDoProfissional: [{ id: 'serv-2' }],
+    });
+
+    await expect(service.create('usuario-1', dto('2030-10-21T10:00:00'))).rejects.toThrow(
+      'Este profissional não realiza o serviço escolhido.',
+    );
+    expect(manager.save).not.toHaveBeenCalled();
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
   });
 
   it('retorna 409 quando o horário já está ocupado e desfaz a transação', async () => {

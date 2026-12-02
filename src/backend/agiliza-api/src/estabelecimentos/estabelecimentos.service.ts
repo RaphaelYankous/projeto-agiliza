@@ -10,6 +10,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Model } from 'mongoose';
 import { In, Like, Repository } from 'typeorm';
 import { Avaliacao, AvaliacaoDocument } from '../avaliacoes/schemas/avaliacao.schema.js';
+import { ehReferenciaEmUso } from '../common/utils/erros-banco.js';
+import { escaparLike } from '../common/utils/escapar-like.js';
 import { tipoFoto, validarFoto, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import { Profissional } from '../profissionais/entities/profissional.entity.js';
 import { Servico } from '../servicos/entities/servico.entity.js';
@@ -121,7 +123,7 @@ export class EstabelecimentosService {
   async buscar(filtros: FiltrosBusca = {}): Promise<EstabelecimentoBusca[]> {
     const nome = filtros.nome?.trim();
     const estabelecimentos = await this.estabelecimentoRepository.find({
-      where: nome ? { nome: Like(`%${nome}%`) } : {},
+      where: nome ? { nome: Like(`%${escaparLike(nome)}%`) } : {},
     });
 
     if (estabelecimentos.length === 0) return [];
@@ -270,7 +272,18 @@ export class EstabelecimentosService {
 
   async remove(id: string, gestorId: string): Promise<void> {
     const estabelecimento = await this.somenteDoGestor(id, gestorId);
-    await this.estabelecimentoRepository.remove(estabelecimento);
+    try {
+      await this.estabelecimentoRepository.remove(estabelecimento);
+    } catch (error: unknown) {
+      // Profissionais (mesmo os excluídos logicamente) e agendamentos referenciam o
+      // estabelecimento: o banco recusa a exclusão para não apagar histórico.
+      if (ehReferenciaEmUso(error)) {
+        throw new ConflictException(
+          'Não é possível excluir um estabelecimento com profissionais ou histórico de agendamentos.',
+        );
+      }
+      throw error;
+    }
   }
 
   private async somenteDoGestor(id: string, gestorId: string): Promise<Estabelecimento> {

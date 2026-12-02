@@ -60,6 +60,7 @@ export class NotificacoesService {
     const quando = new Intl.DateTimeFormat('pt-BR', {
       dateStyle: 'short',
       timeStyle: 'short',
+      timeZone: 'America/Sao_Paulo',
     }).format(agendamento.dataHoraInicio);
     const cancelado = tipo === 'agendamento_cancelado';
     const titulo = cancelado ? 'Agendamento cancelado' : 'Novo agendamento';

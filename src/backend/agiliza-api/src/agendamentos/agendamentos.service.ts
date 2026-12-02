@@ -24,6 +24,8 @@ import { Agendamento, StatusAgendamento } from './entities/agendamento.entity.js
 import { FidelidadeService } from '../fidelidade/fidelidade.service.js';
 import { NotificacoesService } from '../notificacoes/notificacoes.service.js';
 import { alinhadoAoPasso } from '../agenda/regras-horario.js';
+import { profissionalOferece } from '../profissionais/servicos-oferecidos.js';
+import { urlFrontend } from '../common/utils/frontend-url.js';
 
 const MS_POR_MINUTO = 60_000;
 
@@ -515,6 +517,15 @@ export class AgendamentosService {
         );
       }
 
+      const servicosDoProfissional = await manager.findOne(Profissional, {
+        where: { id: profissional.id },
+        relations: { servicos: true },
+        loadEagerRelations: false,
+      });
+      if (!profissionalOferece(servicosDoProfissional?.servicos, servico.id)) {
+        throw new BadRequestException('Este profissional não realiza o serviço escolhido.');
+      }
+
       const estabelecimento = await manager.findOneOrFail(Estabelecimento, {
         where: { id: profissional.estabelecimentoId },
       });
@@ -724,9 +735,7 @@ export class AgendamentosService {
       const clienteComUsuario = await this.dataSource.manager.findOneOrFail(Cliente, {
         where: { id: agendamento.clienteId },
       });
-      const frontendUrl =
-        this.configService?.get<string>('FRONTEND_URL') || 'http://localhost:5173';
-      const linkAvaliacao = `${frontendUrl}/cliente/agendamentos/${agendamento.id}/avaliar`;
+      const linkAvaliacao = `${urlFrontend(this.configService)}/cliente/agendamentos/${agendamento.id}/avaliar`;
 
       await this.emailService.enviarAgendamentoConcluido({
         destinatarioEmail: clienteComUsuario.usuario.email,
