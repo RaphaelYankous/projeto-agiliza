@@ -1,0 +1,197 @@
+.desempenho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.cabecalho h2 {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.linhaMeio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.linhaEquipe {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.linha > div,
+.linhaMeio > div,
+.linhaEquipe > div {
+  display: flex;
+  min-width: 0;
+}
+
+.linha > div > *,
+.linhaMeio > div > *,
+.linhaEquipe > div > * {
+  flex: 1;
+}
+
+.semDados {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Tabela da equipe ---------- */
+
+.tabelaRolagem {
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-md);
+}
+
+.tabela th {
+  padding: 8px var(--space-5);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabela td {
+  padding: 10px var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabela tbody tr:hover td {
+  background-color: var(--color-surface-muted);
+}
+
+.tabela .numero {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pessoa {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--gray-100);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---------- Clientes ---------- */
+
+.clientes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.clientesNumeros {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.clientesNumeros div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.clientesNumeros strong {
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.clientesNumeros span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.clientesNumeros i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.corRecorrente {
+  background-color: var(--color-chart-2);
+}
+
+.corNovo {
+  background-color: var(--color-chart-3);
+}
+
+.barraClientes {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-chart-3);
+}
+
+.barraClientes span {
+  display: block;
+  height: 100%;
+  border-right: 2px solid var(--color-surface);
+  background: var(--color-chart-2);
+}
+
+.dicaCliente {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 1100px) {
+  .linha,
+  .linhaMeio,
+  .linhaEquipe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

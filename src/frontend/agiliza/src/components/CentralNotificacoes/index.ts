@@ -1,0 +1,1 @@
+export { CentralNotificacoes } from './CentralNotificacoes'

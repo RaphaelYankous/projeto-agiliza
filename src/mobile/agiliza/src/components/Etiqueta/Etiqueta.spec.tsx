@@ -15,10 +15,10 @@ describe('Etiqueta', () => {
     expect(screen.getByLabelText('Mais 2 serviços')).toHaveTextContent('+2')
   })
 
-  it('usa as cores de destaque por padrão', async () => {
+  it('usa o fundo neutro e o texto escuro por padrão', async () => {
     await render(<Etiqueta>Em breve</Etiqueta>)
 
-    expect(screen.getByText('Em breve')).toHaveStyle({ backgroundColor: cores.coralClaro, color: cores.texto })
+    expect(screen.getByText('Em breve')).toHaveStyle({ backgroundColor: cores.neutro, color: cores.texto })
   })
 
   it.each([

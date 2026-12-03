@@ -18,6 +18,7 @@ import {
 } from '../../services/profissionaisService'
 import type { HorarioSemanal } from '../../utils/horarios'
 import styles from './HorariosDoProfissional.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type EstadoHorarios =
   | { status: 'carregando' }
@@ -58,7 +59,7 @@ function Horarios({ estabelecimento, id }: { estabelecimento: EstabelecimentoDoG
     atualizarHorarios((horarios) => horarios.filter((item) => item.id !== idHorario))
   }
 
-  if (estado.status === 'carregando') return <p>Carregando horários...</p>
+  if (estado.status === 'carregando') return <Carregando texto="Carregando horários..." variante="lista" quantidade={3} />
   if (estado.status === 'erro') return <Alert variant="error">{estado.mensagem}</Alert>
 
   return (
@@ -90,7 +91,7 @@ export function HorariosDoProfissional() {
         <ActionButton variant="secondary" onClick={() => navigate('/gestor/profissionais')}>Voltar</ActionButton>
       </header>
 
-      {estado.status === 'carregando' && <p>Carregando...</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando..." variante="lista" quantidade={3} />}
       {estado.status === 'erro' && (
         <Alert variant="error">Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.</Alert>
       )}

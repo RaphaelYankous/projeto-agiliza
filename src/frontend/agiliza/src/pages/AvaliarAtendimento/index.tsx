@@ -10,6 +10,7 @@ import { STATUS_AGENDAMENTO } from '../../services/agendamentosService'
 import styles from './AvaliarAtendimento.module.css'
 import { FormularioAvaliacao } from './FormularioAvaliacao'
 import { FotoAvaliacao } from './FotoAvaliacao'
+import { Carregando } from '../../components/Carregando'
 
 const LISTA = '/cliente/agendamentos'
 
@@ -51,9 +52,7 @@ export function AvaliarAtendimento() {
     return (
       <section className={styles.pagina}>
         {voltar}
-        <p role="status" className={styles.mensagem}>
-          Carregando atendimento…
-        </p>
+        <Carregando texto="Carregando atendimento…" variante="detalhe" />
       </section>
     )
   }

@@ -376,6 +376,19 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/usuarios/me/foto` | Foto de perfil do usuário autenticado, de qualquer perfil | Sim | Pedro Dias |
 | `GET` | `/api/notificacoes` | Lista as notificações do usuário autenticado, de qualquer perfil | Sim | Leticia Beatriz da Silva |
 | `PATCH` | `/api/notificacoes/{id}/lida` | Marca uma notificação do usuário autenticado como lida | Sim | Leticia Beatriz da Silva |
+| `GET` | `/api/estabelecimentos/busca` | Busca por nome com filtros de categoria, serviço, nota mínima e aberto agora, ordenação e paginação (total no cabeçalho `X-Total-Count`) (RF-011) | Não | Raphael Yankous |
+| `GET` | `/api/estabelecimentos/categorias` | Categorias usadas no cadastro e nos filtros da busca | Não | Raphael Yankous |
+| `GET` | `/api/estabelecimentos/meu/estatisticas` | Métricas do estabelecimento do gestor no período, com comparação ao período anterior (RF-012) | Sim | Raphael Yankous |
+| `GET` | `/api/minha-agenda/estatisticas` | Métricas do profissional autenticado no período (RF-012) | Sim | Raphael Yankous |
+| `GET` | `/api/estabelecimentos/{id}/avaliacoes` | Avaliações públicas do estabelecimento: média, distribuição e lista paginada (RF-013) | Não | Raphael Yankous |
+| `GET` | `/api/profissionais/{id}/avaliacoes` | Avaliações públicas de um profissional (RF-013) | Não | Raphael Yankous |
+| `PUT` | `/api/avaliacoes/{id}/resposta` | Resposta pública do gestor a uma avaliação do seu estabelecimento | Sim | Raphael Yankous |
+| `GET` | `/api/favoritos` | Estabelecimentos favoritos do cliente autenticado | Sim | Raphael Yankous |
+| `PUT` | `/api/favoritos/{estabelecimentoId}` | Favorita um estabelecimento (idempotente) | Sim | Raphael Yankous |
+| `DELETE` | `/api/favoritos/{estabelecimentoId}` | Remove um estabelecimento dos favoritos | Sim | Raphael Yankous |
+| `GET` | `/api/agendamentos/meus/recentes` | Serviços e profissionais já atendidos pelo cliente, para "Agende de novo" | Sim | Raphael Yankous |
+| `GET` | `/api/notificacoes/nao-lidas/contagem` | Quantidade de notificações não lidas (badge do sino) | Sim | Raphael Yankous |
+| `PATCH` | `/api/notificacoes/lidas` | Marca todas as notificações do usuário como lidas | Sim | Raphael Yankous |
 
 Os status de agendamento são numéricos: `0` (pendente), `2` (concluído), `3` (cancelado) e `4` (não compareceu). A antiga rota `PATCH /api/agendamentos/{id}` e o status `1` (confirmado) foram removidos. A conclusão ocorre de forma automática por rotina agendada (`@nestjs/schedule`) de 30 em 30 minutos (entre 08h e 01h no horário de Brasília) para agendamentos pendentes cujo horário de término já passou, liberando imediatamente a avaliação pelo cliente. À meia-noite (horário de Brasília, `America/Sao_Paulo`), uma segunda rotina processa os agendamentos concluídos dos dias anteriores (`pontos_processados_em` nulo), creditando os pontos de fidelidade em `cliente_estabelecimentos` (quando o estabelecimento está com fidelidade ativa e o serviço oferece pontos positivos) e enviando o e-mail de conclusão com o convite para avaliar.
 
@@ -2407,6 +2420,80 @@ O e-mail vai para o **cliente** do agendamento e traz estabelecimento, serviço 
 
 ---
  
+
+### 3.2.15. Busca com filtros, métricas, avaliações públicas, favoritos e lembretes
+
+Esta seção cobre os requisitos RF-010 (lembretes), RF-011 (filtros de busca), RF-012 (métricas) e RF-013 (avaliações públicas).
+
+#### Endpoint: `/api/estabelecimentos/busca` (Busca com filtros)
+
+- **Método:** `GET` (público)
+- **Parâmetros de consulta (todos opcionais):**
+
+| Parâmetro | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `nome` | texto | Parte do nome do estabelecimento |
+| `ordenarPor` / `ordem` | `distancia`, `preco`, `avaliacao`, `nome` / `asc`, `desc` | Ordenação |
+| `lat`, `lng`, `raio` | número | Posição do cliente e raio em km, para distância e ordenação por proximidade |
+| `categoria` | `cabelo`, `barba`, `unhas`, `estetica`, `maquiagem` | Categoria principal do estabelecimento |
+| `servico` | texto | Nome de um serviço oferecido (busca parcial) |
+| `notaMinima` | 1 a 5 | Nota média mínima |
+| `abertoAgora` | `true` / `false` | Somente estabelecimentos abertos no horário atual |
+| `pagina`, `limite` | inteiro (limite até 100) | Paginação; o total de resultados vem no cabeçalho `X-Total-Count` |
+
+- **Resposta (200):** lista de estabelecimentos com `categoria`, `abertoAgora`, `notaMedia`, `totalAvaliacoes`, `distanciaKm` (quando há posição), `precoMinimo` e `servicos`.
+
+`GET /api/estabelecimentos/categorias` devolve `[{ "valor": "cabelo", "rotulo": "Cabelo" }, ...]`. O campo `categoria` também é aceito no cadastro e na edição do estabelecimento.
+
+#### Endpoint: `/api/estabelecimentos/meu/estatisticas` (Métricas do gestor)
+
+- **Método:** `GET` — perfil `gestor`.
+- **Parâmetros:** `de` e `ate` (`YYYY-MM-DD`, inclusivos). Sem datas, usa os últimos 30 dias. Período máximo de 366 dias.
+- **Resposta (200), resumida:**
+
+```json
+{
+  "periodo": { "de": "2026-11-03", "ate": "2026-12-02", "dias": 30 },
+  "totais": { "agendamentos": 402, "concluidos": 371, "faturamento": 3248550, "ticketMedio": 8756,
+              "cancelamentos": 18, "taxaCancelamento": 0.045, "notaMedia": 4.7, "clientesNovos": 64, "clientesRecorrentes": 120 },
+  "anterior": { "faturamento": 2810000, "concluidos": 330, "ticketMedio": 8515, "notaMedia": 4.6 },
+  "serie": [{ "data": "2026-11-03", "agendamentos": 14, "concluidos": 13, "faturamento": 112000 }],
+  "topServicos": [{ "id": "…", "nome": "Corte feminino", "quantidade": 96, "faturamento": 864000 }],
+  "profissionais": [{ "id": "…", "nome": "Mariana Costa", "atendimentos": 120, "faturamento": 1080000, "notaMedia": 4.9 }],
+  "status": { "pendentes": 12, "concluidos": 371, "cancelados": 18, "naoCompareceu": 1 },
+  "mapaCalor": [{ "diaSemana": 5, "hora": 10, "quantidade": 9 }]
+}
+```
+
+Valores monetários em centavos. `GET /api/minha-agenda/estatisticas` (perfil `profissional`) usa os mesmos parâmetros e devolve, para o profissional autenticado, atendimentos, faturamento, nota média e ocupação da agenda, com o período anterior e a série diária.
+
+#### Endpoints de avaliações públicas
+
+- `GET /api/estabelecimentos/{id}/avaliacoes?pagina=1&limite=10` e `GET /api/profissionais/{id}/avaliacoes` (públicos) devolvem `{ total, media, distribuicao: { "1": n, …, "5": n }, itens }`. Cada item traz nota, comentário, nome abreviado do cliente (ex.: "Camila R."), serviço, profissional, data e a resposta do estabelecimento, se houver.
+- `PUT /api/avaliacoes/{id}/resposta` (perfil `gestor`, só do próprio estabelecimento) recebe `{ "resposta": "texto até 500 caracteres" }` e grava `resposta` e `respondidaEm` no documento da avaliação (MongoDB). Quando uma avaliação nova chega, o profissional e o gestor recebem uma notificação no aplicativo.
+
+#### Endpoints de favoritos e "Agende de novo"
+
+- `GET /api/favoritos`, `PUT /api/favoritos/{estabelecimentoId}` (204, idempotente) e `DELETE /api/favoritos/{estabelecimentoId}` (204) — perfil `cliente`. Tabela `favoritos` com chave única (cliente, estabelecimento).
+- `GET /api/agendamentos/meus/recentes` — últimas combinações distintas de serviço e profissional já concluídas pelo cliente, com preço e data do último atendimento.
+
+#### Lembretes e notificações (RF-010)
+
+- Rotina `@Cron('*/15 * * * *')` (America/Sao_Paulo) procura agendamentos pendentes que começam nas próximas 24 horas e ainda não tiveram lembrete (`agendamentos.lembrete_enviado_em` nulo). Para cada um, envia e-mail (SendGrid) e cria uma notificação do tipo `lembrete`, marcando o envio para não repetir.
+- `GET /api/notificacoes/nao-lidas/contagem` devolve `{ "total": 3 }`, usado no sino com contador da web e do mobile.
+- `PATCH /api/notificacoes/lidas` marca todas como lidas (204).
+
+#### Migrações desta entrega
+
+| Migração | O que faz |
+| :--- | :--- |
+| `1794700000000-AdicionarLembreteEnviadoEmAgendamentos` | Coluna `lembrete_enviado_em` em `agendamentos` |
+| `1794700000001-AdicionarCategoriaEstabelecimentos` | Coluna `categoria` em `estabelecimentos` |
+| `1794700000002-CriarFavoritos` | Tabela `favoritos` |
+
+Rodar `npm run migration:run` em `src/backend/agiliza-api` depois de atualizar o código.
+
+---
 
 ### 3.3. Segurança e Autorização
 

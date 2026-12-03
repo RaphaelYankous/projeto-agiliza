@@ -1,65 +1,85 @@
 .page {
   display: grid;
-  grid-template-columns: minmax(360px, 5fr) 7fr;
+  grid-template-columns: minmax(380px, 5fr) 7fr;
   min-height: 100vh;
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
   color: var(--color-text);
 }
 
 /* ---------- Painel da marca (desktop) ---------- */
 
 .marca {
-  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--space-6);
-  padding: var(--space-8) clamp(32px, 5vw, 72px);
-  overflow: hidden;
-  background:
-    radial-gradient(80% 50% at 100% 0%, rgba(241, 94, 76, 0.22), transparent 70%),
-    radial-gradient(70% 50% at 0% 100%, rgba(214, 156, 72, 0.14), transparent 70%),
-    linear-gradient(160deg, var(--color-navy) 0%, var(--color-navy-dark) 100%);
-  color: var(--color-white);
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-7) clamp(32px, 4vw, 56px);
+  background-color: var(--color-navy);
+  color: #ffffff;
 }
 
-.logoMarca {
-  width: 148px;
-  height: auto;
+:root[data-theme='dark'] .marca {
+  background-color: #0e2129;
+  border-right: 1px solid var(--color-border);
+}
+
+.linkMarca {
+  align-self: flex-start;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.meio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
 }
 
 .chamada {
-  max-width: 13ch;
-  font-size: clamp(30px, 3.2vw, 42px);
-  font-weight: 800;
-  line-height: 1.1;
+  max-width: 20ch;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
 .destaques {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  max-width: 380px;
+  gap: var(--space-5);
+  max-width: 400px;
   list-style: none;
-  font-size: 15px;
-  color: var(--color-on-navy);
+  font-size: var(--font-size-md);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .destaques li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
+}
+
+.destaques strong {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .iconeDestaque {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.08);
-  color: var(--color-coral);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.rodape {
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, 0.5);
 }
 
 /* ---------- Formulário ---------- */
@@ -72,48 +92,23 @@
   padding: var(--space-8) var(--space-4);
 }
 
-.brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: var(--space-5);
-}
-
-.logo,
-.logoCelular {
-  width: 132px;
-  height: auto;
-}
-
-.logoCelular {
+.marcaCelular {
   display: none;
-}
-
-.tagline {
-  margin-top: -6px;
-  font-size: 15px;
-  color: var(--color-text-muted);
-  text-align: center;
+  margin-bottom: var(--space-6);
+  text-decoration: none;
 }
 
 .card {
   width: 100%;
-  max-width: 460px;
-  padding: var(--space-7) 36px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-navy-line);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
-  animation: surgir 260ms var(--ease);
+  max-width: 400px;
 }
 
 .title {
   margin-bottom: var(--space-6);
   font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
-  text-align: center;
+  color: var(--color-text);
 }
 
 @media (max-width: 960px) {
@@ -121,44 +116,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* No celular, a marca vira uma faixa navy atrás do topo do cartão. */
   .marca {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 220px;
-    padding: 0;
-  }
-
-  .marca > * {
     display: none;
   }
 
   .content {
-    position: relative;
     justify-content: flex-start;
-    padding-top: var(--space-6);
+    padding-top: var(--space-7);
   }
 
-  .logo {
-    display: none;
-  }
-
-  .logoCelular {
+  .marcaCelular {
     display: block;
-  }
-
-  .tagline {
-    margin-top: 0;
-    color: var(--color-on-navy);
-  }
-}
-
-@media (max-width: 480px) {
-  .logoCelular {
-    width: 112px;
-  }
-
-  .card {
-    padding: var(--space-6) var(--space-4);
   }
 }

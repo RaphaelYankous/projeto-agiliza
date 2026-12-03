@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { ActivityIndicator, Alert, Linking, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Linking, Platform, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
@@ -18,7 +18,9 @@ import {
   removerFotoGaleria,
   type FotoGaleria,
 } from '@/services/galeriaService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_CARGA = 'Não foi possível carregar as fotos. Tente novamente em instantes.'
 const ERRO_SELECAO = 'Não foi possível usar as fotos escolhidas. Tente novamente.'
@@ -42,6 +44,8 @@ async function buscarFotos(estabelecimento: MeuEstabelecimento): Promise<FotoGal
 }
 
 export function FotosEstabelecimento() {
+  const styles = useEstilos()
+  const cores = useCores()
   const {
     carregando,
     atualizando,
@@ -159,7 +163,7 @@ export function FotosEstabelecimento() {
   if (carregando) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando fotos" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando fotos" />
       </View>
     )
   }
@@ -277,7 +281,7 @@ export function FotosEstabelecimento() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -318,4 +322,4 @@ const styles = StyleSheet.create({
     fontFamily: fontes.seminegrito,
     color: cores.texto,
   },
-})
+}))

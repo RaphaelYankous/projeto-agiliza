@@ -708,13 +708,13 @@ describe('DetalhesEstabelecimento', () => {
       await waitFor(() => expect(urlsDosSlides()).toEqual([urlDaGaleria('foto-a'), urlDaGaleria('foto-b')]))
     })
 
-    it('mostra o ícone de loja quando não há fotos', async () => {
+    it('mostra as iniciais do estabelecimento quando não há fotos', async () => {
       await abrir()
 
       await screen.findByText('Corte e tratamento de cabelo')
       expect(screen.getByTestId('carrossel-fotos')).toBeOnTheScreen()
       expect(screen.queryByRole('image', { name: /de Salão Cabelo & Cia$/ })).not.toBeOnTheScreen()
-      expect(screen.getByTestId('icone-loja', { includeHiddenElements: true })).toBeOnTheScreen()
+      expect(screen.getByTestId('capa-iniciais', { includeHiddenElements: true })).toHaveTextContent('SC')
     })
 
     it('mostra a foto principal sem esperar a galeria e ganha os slides quando ela chega', async () => {

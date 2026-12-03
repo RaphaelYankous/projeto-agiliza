@@ -1,35 +1,77 @@
 :root {
-  /* ---- Paleta (inalterada; espelhada em src/mobile/agiliza/src/styles/tema.ts) ---- */
+  /* ---- Marca (espelhada em src/mobile/agiliza/src/styles/tema.ts) ---- */
   --color-navy: #072f3b;
   --color-navy-dark: #04212a;
-  --color-coral: #f15e4c;
-  --color-coral-dark: #e05747;
-  --color-coral-light: #fdecea;
-  --color-bg: #fbfbfb;
+  --color-coral: #f15e4c;          /* acento: seleção, favorito, destaque pontual */
+  --color-coral-dark: #c8432f;     /* fundo de botão primário (texto branco com contraste AA) */
+  --color-coral-light: #fdeeeb;
+
+  /* ---- Neutros (cinza levemente azulado) ---- */
+  --gray-25: #fbfcfc;
+  --gray-50: #f6f7f8;
+  --gray-100: #eef0f2;
+  --gray-200: #e2e6e9;
+  --gray-300: #cfd5d9;
+  --gray-400: #9aa5ab;
+  --gray-500: #6b777d;
+  --gray-600: #4f5b61;
+  --gray-700: #36434a;
+  --gray-800: #1d2b32;
+  --gray-900: #0e1c22;
+
+  --color-bg: var(--gray-50);
   --color-surface: #ffffff;
+  --color-surface-muted: var(--gray-50);
   --color-white: #ffffff;
-  --color-border: #dbdbd9;
-  --color-text: #072f3b;
-  --color-text-muted: #7a7e81;
+  --color-border: var(--gray-200);
+  --color-border-strong: var(--gray-300);
+  --color-text: #0d2a33;
+  --color-text-muted: #5d6b71;
+  --color-text-subtle: #7d898f;
+  --color-link: #b8412f;
   --color-danger: #c62828;
-  --color-danger-bg: #fdecec;
-  --color-success: #2e7d32;
-  --color-success-bg: #edf7ee;
-  --color-warning: #d98c18;
-  --color-warning-bg: #fff8e8;
+  --color-danger-dark: #a51f1f;
+  --color-danger-bg: #fdf0f0;
+  --color-success: #23793a;
+  --color-success-bg: #eef7f0;
+  --color-warning: #b7791f;
+  --color-warning-bg: #fdf7ea;
   --color-warning-text: #7a4b05;
   --color-gold: #d69c48;
-  --color-info-bg: #e6f0f2;
-  --color-neutral-100: #f6f6f6;
-  --color-neutral-200: #f0f0f0;
-  --color-neutral-300: #eeeeee;
-  --color-overlay: rgba(4, 33, 42, 0.6);
-  --color-shadow: rgba(7, 47, 59, 0.16);
+  --color-info-bg: var(--gray-100);
+  --color-neutral-100: var(--gray-50);
+  --color-neutral-200: var(--gray-100);
+  --color-neutral-300: var(--gray-200);
+  --color-overlay: rgba(14, 28, 34, 0.48);
+  --color-shadow: rgba(14, 28, 34, 0.12);
 
-  /* Tons derivados do navy, para superfícies e bordas suaves */
-  --color-navy-soft: rgba(7, 47, 59, 0.06);
-  --color-navy-line: rgba(7, 47, 59, 0.1);
+  --color-navy-soft: var(--gray-100);
+  --color-navy-line: var(--gray-200);
   --color-on-navy: rgba(255, 255, 255, 0.72);
+
+  /* ---- Tokens semânticos (mudam entre tema claro e escuro) ---- */
+  --color-brand: #072f3b;
+  --color-brand-dark: #04212a;
+  --color-strong: #0d2a33;
+  --color-focus: #0d2a33;
+  --color-glass: rgba(255, 255, 255, 0.9);
+  --color-skeleton: var(--gray-100);
+  --color-skeleton-shine: var(--gray-50);
+  --color-selecao: #0d2a33;        /* fundo de item selecionado (chips, segmentos) */
+  --color-on-selecao: #ffffff;
+  --color-chart-1: #f15e4c;
+  --color-chart-2: #2b5866;
+  --color-chart-3: #9aa5ab;
+  --color-chart-4: #23793a;
+  --color-chart-5: #d69c48;
+  --color-chart-grid: var(--gray-100);
+  /* Rampa sequencial (mapa de calor, barras de distribuição) */
+  --color-seq-1: #e8eef0;
+  --color-seq-2: #c3d3d8;
+  --color-seq-3: #8fadb7;
+  --color-seq-4: #4f7d8b;
+  --color-seq-5: #1c4f5e;
+  color-scheme: light;
 
   /* ---- Espaçamento (escala de 4px) ---- */
   --space-1: 4px;
@@ -41,40 +83,120 @@
   --space-7: 32px;
   --space-8: 48px;
 
-  /* ---- Raios ---- */
+  /* ---- Raios (contidos) ---- */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
   --radius-pill: 999px;
 
-  /* ---- Sombras (tingidas de navy para combinar com a paleta) ---- */
-  --shadow-xs: 0 1px 2px rgba(7, 47, 59, 0.06);
-  --shadow-sm: 0 1px 2px rgba(7, 47, 59, 0.05), 0 2px 8px rgba(7, 47, 59, 0.06);
-  --shadow-md: 0 4px 12px rgba(7, 47, 59, 0.08), 0 12px 28px rgba(7, 47, 59, 0.08);
-  --shadow-lg: 0 12px 32px rgba(7, 47, 59, 0.14), 0 2px 6px rgba(7, 47, 59, 0.06);
-  --shadow-coral: 0 6px 16px rgba(241, 94, 76, 0.28);
+  /* ---- Sombras: só em camadas flutuantes ---- */
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px rgba(14, 28, 34, 0.04);
+  --shadow-md: 0 4px 16px rgba(14, 28, 34, 0.08), 0 1px 3px rgba(14, 28, 34, 0.06);
+  --shadow-lg: 0 16px 40px rgba(14, 28, 34, 0.16), 0 2px 6px rgba(14, 28, 34, 0.06);
+  --shadow-coral: none;
 
   /* ---- Tipografia ---- */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 12px;
   --font-size-sm: 13px;
   --font-size-md: 14px;
-  --font-size-base: 16px;
-  --font-size-lg: 18px;
-  --font-size-xl: 22px;
-  --font-size-2xl: 28px;
-  --font-size-3xl: 36px;
+  --font-size-base: 15px;
+  --font-size-lg: 17px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
 
   /* ---- Movimento e foco ---- */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration: 180ms;
-  --focus-ring: 0 0 0 3px rgba(7, 47, 59, 0.16);
-  --focus-ring-coral: 0 0 0 3px rgba(241, 94, 76, 0.28);
+  --duration: 150ms;
+  --focus-ring: 0 0 0 3px rgba(13, 42, 51, 0.14);
+  --focus-ring-coral: 0 0 0 3px rgba(13, 42, 51, 0.14);
 
   /* ---- Layout ---- */
-  --content-max: 1120px;
+  --content-max: 1160px;
   /* Pontos de quebra usados no projeto: 480px (celular), 768px (tablet/menu lateral), 1024px. */
+}
+
+/* ---- Tema escuro: grafite azulado, mesma identidade ---- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --gray-25: #101b20;
+  --gray-50: #0b1519;
+  --gray-100: #16232a;
+  --gray-200: #22323a;
+  --gray-300: #314149;
+  --gray-400: #5f6f77;
+  --gray-500: #85959c;
+  --gray-600: #a6b3b9;
+  --gray-700: #c7d0d4;
+  --gray-800: #e1e7ea;
+  --gray-900: #f1f4f5;
+
+  --color-bg: #0b1519;
+  --color-surface: #111d22;
+  --color-surface-muted: #0e191e;
+  --color-border: #22323a;
+  --color-border-strong: #314149;
+  --color-text: #e8eef0;
+  --color-text-muted: #9aaab1;
+  --color-text-subtle: #7b8c94;
+  --color-link: #f58a7b;
+  --color-coral: #f4705f;
+  --color-coral-dark: #d4503d;
+  --color-coral-light: rgba(244, 112, 95, 0.14);
+  --color-danger: #ef6b6b;
+  --color-danger-dark: #f28b8b;
+  --color-danger-bg: rgba(239, 107, 107, 0.12);
+  --color-success: #5cbf73;
+  --color-success-bg: rgba(92, 191, 115, 0.12);
+  --color-warning: #e9a640;
+  --color-warning-bg: rgba(233, 166, 64, 0.12);
+  --color-warning-text: #f2c77f;
+  --color-gold: #e2b064;
+  --color-info-bg: #16232a;
+  --color-neutral-100: #0e191e;
+  --color-neutral-200: #16232a;
+  --color-neutral-300: #22323a;
+  --color-overlay: rgba(0, 0, 0, 0.6);
+  --color-shadow: rgba(0, 0, 0, 0.4);
+  --color-navy-soft: #16232a;
+  --color-navy-line: #22323a;
+  --color-brand: #1b4a58;
+  --color-brand-dark: #153c48;
+  --color-strong: #e8eef0;
+  --color-focus: #e8eef0;
+  --color-glass: rgba(11, 21, 25, 0.88);
+  --color-skeleton: #16232a;
+  --color-skeleton-shine: #1d2c33;
+  --color-selecao: #e8eef0;
+  --color-on-selecao: #0b1519;
+  --color-chart-2: #7fb1c0;
+  --color-chart-4: #4fae68;
+  --color-chart-3: #5f6f77;
+  --color-chart-grid: #1b2a31;
+  --color-seq-1: #16262d;
+  --color-seq-2: #1f3d48;
+  --color-seq-3: #2d5d6c;
+  --color-seq-4: #4b8798;
+  --color-seq-5: #7fb1c0;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --focus-ring: 0 0 0 3px rgba(232, 238, 240, 0.18);
+  --focus-ring-coral: 0 0 0 3px rgba(232, 238, 240, 0.18);
+}
+
+/* Troca suave de tema (só durante a troca, para não animar tudo sempre) */
+:root.trocando-tema,
+:root.trocando-tema * {
+  transition: background-color 240ms var(--ease), border-color 240ms var(--ease), color 240ms var(--ease) !important;
+}
+
+/* Mapa Leaflet no escuro */
+:root[data-theme='dark'] .leaflet-tile-pane {
+  filter: brightness(0.7) invert(1) contrast(0.9) hue-rotate(200deg) saturate(0.4) brightness(0.9);
 }
 
 * {
@@ -95,15 +217,17 @@ html, body, #root {
 body {
   font-size: var(--font-size-base);
   line-height: 1.5;
+  font-feature-settings: 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4 {
-  color: var(--color-navy);
+  color: var(--color-text);
+  font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 button, input, select, textarea {
@@ -120,13 +244,22 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-navy);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Algarismos de largura fixa para valores, horários e tabelas (aplicado onde há números). */
+.tnum,
+table,
+time,
+input[inputmode='numeric'],
+input[inputmode='decimal'] {
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
   background-color: var(--color-coral-light);
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -148,4 +281,10 @@ a {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Brilho do skeleton (componente Skeleton) */
+@keyframes brilhar {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }

@@ -69,3 +69,15 @@ export function validarHorario(
   }
   return null;
 }
+
+/** O estabelecimento está aberto neste momento (dia de funcionamento e dentro do horário)? */
+export function estaAberto(funcionamento: Funcionamento, agora = new Date()): boolean {
+  const dias = funcionamento.diasFuncionamento;
+  if (dias && dias.length > 0 && !dias.includes(NOMES_DIAS[agora.getDay()])) return false;
+  if (!funcionamento.horarioAbertura || !funcionamento.horarioFechamento) return false;
+  const minutos = agora.getHours() * 60 + agora.getMinutes();
+  return (
+    minutos >= minutosDoDia(funcionamento.horarioAbertura) &&
+    minutos < minutosDoDia(funcionamento.horarioFechamento)
+  );
+}

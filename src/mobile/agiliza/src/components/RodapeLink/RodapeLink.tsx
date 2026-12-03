@@ -1,6 +1,7 @@
 import { Link, type Href } from 'expo-router'
-import { StyleSheet, Text } from 'react-native'
-import { cores, fontes, tamanhosFonte } from '@/styles/tema'
+import { Text } from 'react-native'
+import { fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type RodapeLinkProps = {
   texto: string
@@ -10,6 +11,7 @@ type RodapeLinkProps = {
 }
 
 export function RodapeLink({ texto, rotuloLink, href, dismissTo = false }: RodapeLinkProps) {
+  const styles = useEstilos()
   return (
     <Text style={styles.rodape}>
       {texto}{' '}
@@ -20,7 +22,7 @@ export function RodapeLink({ texto, rotuloLink, href, dismissTo = false }: Rodap
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   rodape: {
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.medio,
@@ -29,6 +31,6 @@ const styles = StyleSheet.create({
   },
   link: {
     fontFamily: fontes.seminegrito,
-    color: cores.coral,
+    color: cores.coralEscuro,
   },
-})
+}))

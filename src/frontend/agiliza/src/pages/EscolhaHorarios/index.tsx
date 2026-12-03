@@ -5,6 +5,7 @@ import { api } from '../../services/api'
 import { criarAgendamento } from '../../services/agendamentosService'
 import { buscarEstabelecimentoPorId } from '../../services/estabelecimentoService'
 import styles from './EscolhaHorarios.module.css'
+import { Carregando } from '../../components/Carregando'
 
 const DURACAO_SLOT = 30
 
@@ -209,7 +210,6 @@ export function EscolhaHorarios() {
       <Link to={location.state?.origem ?? '/'} className={styles.voltar}>← Voltar</Link>
       <header className={styles.cabecalho}>
         <div>
-          <p className={styles.eyebrow}>Agendamento</p>
           <h1>Escolha um horário</h1>
         </div>
         <div className={styles.mes}>
@@ -241,7 +241,7 @@ export function EscolhaHorarios() {
         <span>{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date(`${dia}T12:00:00`))}</span>
       </div>
       {(parametrosInvalidos || erro || erroFuncionamento) && <Alert variant="error">{parametrosInvalidos ? 'Selecione um profissional e um serviço antes de escolher o horário.' : erroFuncionamento || erro}</Alert>}
-      {parametrosInvalidos ? <p className={styles.aviso} role="status">Escolha um profissional e um serviço para ver os horários.</p> : erroFuncionamento ? null : carregando || !funcionamento ? <p className={styles.aviso} role="status">Carregando horários...</p> : horarios.length === 0 ? (erro ? null : <p className={styles.aviso} role="status">Não há horários disponíveis neste dia.</p>) :
+      {parametrosInvalidos ? <p className={styles.aviso} role="status">Escolha um profissional e um serviço para ver os horários.</p> : erroFuncionamento ? null : carregando || !funcionamento ? <Carregando texto="Carregando horários..." variante="chips" quantidade={8} /> : horarios.length === 0 ? (erro ? null : <p className={styles.aviso} role="status">Não há horários disponíveis neste dia.</p>) :
         <div className={styles.grade} aria-label="Horários do dia">
           {slots.map((slot) => {
             const disponivel = horarios.includes(slot)

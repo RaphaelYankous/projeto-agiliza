@@ -8,6 +8,9 @@ import { API, meuEstabelecimento, servidor } from './test/servidor'
 import { simularTela } from './test/tela'
 import { criarToken } from './test/token'
 
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+vi.mock('sonner', () => ({ toast, Toaster: () => null }))
+
 vi.mock('react-leaflet', () => ({ MapContainer: () => null, TileLayer: () => null, Marker: () => null, Popup: () => null }))
 
 function abrir(
@@ -21,6 +24,7 @@ function abrir(
     meuEstabelecimento(null),
     http.get(`${API}/estabelecimentos/busca`, () => HttpResponse.json([])),
     http.get(`${API}/notificacoes`, () => HttpResponse.json(notificacoes)),
+    http.get(`${API}/minha-agenda`, () => HttpResponse.json({ data: '', disponibilidades: [], bloqueios: [], agendamentos: [] })),
   )
   window.history.pushState({}, '', rota)
   return render(<App />)
@@ -84,7 +88,7 @@ describe('Aplicação: rotas e layout', () => {
     localStorage.clear()
 
     abrir('/gestor', 'gestor')
-    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Painel', 'Agenda da equipe', 'Profissionais', 'Serviços', 'Fidelidade'])
+    expect(menuPrincipal().getAllByRole('link').map((link) => link.textContent)).toEqual(['Painel', 'Agenda da equipe', 'Profissionais', 'Serviços', 'Fidelidade', 'Avaliações'])
     expect(await screen.findByRole('heading', { name: 'Nenhum estabelecimento vinculado' })).toBeInTheDocument()
   })
 
@@ -93,7 +97,7 @@ describe('Aplicação: rotas e layout', () => {
     abrir('/gestor/servicos', 'cliente')
 
     expect(window.location.pathname).toBe('/')
-    expect(screen.getByRole('alert')).toHaveTextContent('Você não tem permissão para acessar essa página.')
+    expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para acessar essa página.', expect.anything())
     await screen.findByText('Nenhum estabelecimento cadastrado ainda.')
   })
 
@@ -147,7 +151,7 @@ describe('Aplicação: rotas e layout', () => {
 
     abrir('/cliente/fidelidade', 'profissional')
     expect(window.location.pathname).toBe('/')
-    expect(screen.getByRole('alert')).toHaveTextContent('Você não tem permissão para acessar essa página.')
+    expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para acessar essa página.', expect.anything())
   })
 
   it('manda quem já está logado do login para o início', () => {
@@ -158,8 +162,9 @@ describe('Aplicação: rotas e layout', () => {
   })
 
   it('volta para o login com aviso quando a API responde 401 durante o uso', async () => {
-    servidor.use(http.get(`${API}/minha-agenda`, () => HttpResponse.json({}, { status: 401 })))
     abrir('/', 'profissional')
+    await screen.findByRole('heading', { name: 'Nenhum atendimento hoje' })
+    servidor.use(http.get(`${API}/minha-agenda`, () => HttpResponse.json({}, { status: 401 })))
 
     await userEvent.click(menuPrincipal().getByRole('link', { name: 'Agenda' }))
 
@@ -197,7 +202,7 @@ describe('Aplicação: rotas e layout', () => {
     expect(itemPerfil).toHaveAttribute('href', '/gestor/perfil')
     expect(itemPerfil).not.toHaveAttribute('aria-disabled')
 
-    await userEvent.click(screen.getByRole('heading', { name: 'Painel do Gestor' }))
+    await userEvent.click(screen.getByRole('heading', { name: 'Visão geral' }))
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
@@ -260,8 +265,27 @@ describe('Aplicação: rotas e layout', () => {
       await userEvent.click(screen.getByRole('button', { name: /Novo agendamento/ }))
 
       await vi.waitFor(() => expect(marcadas).toEqual(['n1']))
-      expect(sino.querySelector('.pontoNotificacao')).not.toBeInTheDocument()
+      await vi.waitFor(() => expect(sino.querySelector('.pontoNotificacao')).not.toBeInTheDocument())
       expect(screen.getByRole('button', { name: /Novo agendamento/ }).closest('li')).toHaveClass('notificacaoLida')
+    })
+
+    it('mostra quantas não lidas há e marca todas de uma vez', async () => {
+      let marcouTodas = false
+      servidor.use(
+        http.patch(`${API}/notificacoes/lidas`, () => {
+          marcouTodas = true
+          return new HttpResponse(null, { status: 204 })
+        }),
+      )
+      abrir('/buscar', 'cliente', { notificacoes: [NOVA, { ...NOVA, id: 'n3' }, LIDA] })
+      const sino = screen.getByRole('button', { name: 'Notificações' })
+      await vi.waitFor(() => expect(sino.querySelector('.pontoNotificacao')).toHaveTextContent('2'))
+
+      await userEvent.click(sino)
+      await userEvent.click(screen.getByRole('button', { name: 'Marcar todas como lidas' }))
+
+      await vi.waitFor(() => expect(marcouTodas).toBe(true))
+      await vi.waitFor(() => expect(sino.querySelector('.pontoNotificacao')).not.toBeInTheDocument())
     })
 
     it('avisa quando não há notificações', async () => {

@@ -14,6 +14,7 @@ import { Icone } from '../../components/Icone'
 import { Modal } from '../../components/Modal'
 import { StatusAtendimento } from '../../components/StatusAtendimento'
 import styles from './AgendaProfissional.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type Horario = { inicio: number; fim: number; tipo: 'livre' | 'agendado' | 'bloqueado'; agendamento?: Agendamento; bloqueio?: Bloqueio }
 
@@ -193,7 +194,7 @@ export function AgendaProfissional() {
 
       {erro && <p role="alert" className={styles.erro}>{erro}</p>}
       {erroOperacao && <p role="alert" className={styles.erro}>{erroOperacao}</p>}
-      {carregando ? <p role="status" className={styles.aviso}>Carregando agenda...</p> :
+      {carregando ? <Carregando texto="Carregando agenda..." variante="agenda" quantidade={5} /> :
         agenda && (horarios.length ? <div className={styles.grade} aria-label="Horários do dia">
           {horarios.map((item) => <div key={`${item.inicio}-${item.fim}`} className={styles.linha}>
             <time className={styles.horario}>{hora(item.inicio)}</time>

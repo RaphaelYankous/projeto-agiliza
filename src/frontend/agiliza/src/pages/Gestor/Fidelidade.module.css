@@ -12,9 +12,9 @@
 
 .titulo {
   font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .subtitulo {
@@ -108,7 +108,7 @@
 
 .pontos {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-gold);
 }
 
@@ -134,7 +134,7 @@
 
 .vazio h2 {
   font-size: 18px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .vazio p {
@@ -149,7 +149,7 @@
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
   font-weight: 600;
-  color: var(--color-navy);
+  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -158,7 +158,7 @@
 }
 
 .botaoLink:focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -185,7 +185,7 @@
 }
 
 .resumoPremio strong {
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .resumoPremio p {

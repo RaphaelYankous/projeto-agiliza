@@ -1,0 +1,45 @@
+.dialogo {
+  width: min(100%, 420px);
+}
+
+.dialogo h2 {
+  order: 1;
+}
+
+.selo {
+  order: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--color-info-bg);
+  color: var(--color-text);
+}
+
+.seloPerigo {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.mensagem {
+  order: 2;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+}
+
+.acoes {
+  order: 3;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 480px) {
+  .acoes {
+    flex-direction: column-reverse;
+  }
+}

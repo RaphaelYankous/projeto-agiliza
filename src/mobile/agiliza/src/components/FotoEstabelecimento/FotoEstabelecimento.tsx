@@ -1,7 +1,9 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
+import { CapaIniciais, useTomDaCapa } from '@/components/CapaIniciais/CapaIniciais'
 import { ImagemComReserva } from '@/components/ImagemComReserva/ImagemComReserva'
 import { urlFotoEstabelecimento } from '@/services/estabelecimentoService'
-import { cores, raios } from '@/styles/tema'
+import { raios } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type FotoEstabelecimentoProps = {
   id: string
@@ -20,9 +22,11 @@ export function FotoEstabelecimento({
   rotulo = `Foto de ${nome}`,
   decorativa = false,
 }: FotoEstabelecimentoProps) {
+  const styles = useEstilos()
+  const tom = useTomDaCapa(nome)
   return (
     <View
-      style={[styles.moldura, { width: tamanho, height: tamanho }]}
+      style={[styles.moldura, { width: tamanho, height: tamanho, backgroundColor: tom.fundo }]}
       accessibilityElementsHidden={decorativa}
       importantForAccessibility={decorativa ? 'no-hide-descendants' : 'auto'}
       testID="foto-estabelecimento"
@@ -32,21 +36,22 @@ export function FotoEstabelecimento({
         rotulo={rotulo}
         tamanhoIcone={Math.round(tamanho * 0.45)}
         style={styles.imagem}
+        reserva={<CapaIniciais nome={nome} tamanho={Math.max(13, Math.round(tamanho * 0.34))} />}
       />
     </View>
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   moldura: {
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     borderRadius: raios.padrao,
-    backgroundColor: cores.coralClaro,
+    backgroundColor: cores.neutro,
   },
   imagem: {
     width: '100%',
     height: '100%',
   },
-})
+}))

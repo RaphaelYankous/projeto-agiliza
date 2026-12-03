@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
 import {
   ROTULOS_STATUS_AGENDAMENTO,
@@ -6,15 +6,17 @@ import {
   type AgendamentoDoCliente,
   type StatusAgendamento,
 } from '@/services/agendamentosService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte, type Cores } from '@/styles/tema'
 import { formatarDataHora } from '@/utils/formatacao'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
-const CORES_STATUS: Record<StatusAgendamento, { fundo: string; texto: string }> = {
-  [STATUS_AGENDAMENTO.PENDENTE]: { fundo: cores.informacaoFundo, texto: cores.navy },
+const coresStatus = (cores: Cores): Record<StatusAgendamento, { fundo: string; texto: string }> => ({
+  [STATUS_AGENDAMENTO.PENDENTE]: { fundo: cores.informacaoFundo, texto: cores.texto },
   [STATUS_AGENDAMENTO.CONCLUIDO]: { fundo: cores.sucessoFundo, texto: cores.sucesso },
   [STATUS_AGENDAMENTO.CANCELADO]: { fundo: cores.perigoFundo, texto: cores.perigo },
   [STATUS_AGENDAMENTO.NAO_COMPARECEU]: { fundo: cores.neutro, texto: cores.textoSuave },
-}
+})
 
 type CartaoAgendamentoProps = {
   agendamento: AgendamentoDoCliente
@@ -35,9 +37,11 @@ export function CartaoAgendamento({
   aoAvaliar,
   agora,
 }: CartaoAgendamentoProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const { estabelecimento, servico, profissional, status, dataHoraInicio } = agendamento
   const nomeProfissional = `${profissional.nome} ${profissional.sobrenome}`.trim()
-  const estiloStatus = CORES_STATUS[status]
+  const estiloStatus = coresStatus(cores)[status]
   const mostrarAvaliar = avaliavel && notaAvaliacao === undefined && !!aoAvaliar
   const mostrarAcoes = cancelavel || notaAvaliacao !== undefined || mostrarAvaliar
 
@@ -53,7 +57,7 @@ export function CartaoAgendamento({
       </View>
 
       <View style={styles.linhaData}>
-        <Icone nome="relogio" tamanho={16} cor={cores.coral} />
+        <Icone nome="relogio" tamanho={16} cor={cores.textoSuave} />
         <Text style={styles.detalhe}>{formatarDataHora(dataHoraInicio, agora)}</Text>
       </View>
 
@@ -101,7 +105,7 @@ export function CartaoAgendamento({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   cartao: {
     gap: 6,
     padding: espacos.md,
@@ -121,7 +125,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: fontes.negrito,
     fontSize: tamanhosFonte.normal,
-    color: cores.navy,
+    color: cores.texto,
   },
   badge: {
     paddingVertical: espacos.xs,
@@ -155,19 +159,19 @@ const styles = StyleSheet.create({
     borderRadius: raios.padrao,
   },
   botaoCancelarPressionado: {
-    backgroundColor: cores.coralClaro,
+    backgroundColor: cores.perigoFundo,
   },
   textoCancelar: {
-    fontFamily: fontes.negrito,
+    fontFamily: fontes.media,
     fontSize: tamanhosFonte.medio,
-    color: cores.coral,
+    color: cores.perigo,
   },
   botaoAvaliar: {
     justifyContent: 'center',
     minHeight: 36,
     paddingHorizontal: espacos.md,
     borderWidth: 1,
-    borderColor: cores.navy,
+    borderColor: cores.realce,
     borderRadius: raios.padrao,
     backgroundColor: cores.superficie,
   },
@@ -177,7 +181,7 @@ const styles = StyleSheet.create({
   textoAvaliar: {
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.medio,
-    color: cores.navy,
+    color: cores.texto,
   },
   botaoAvaliado: {
     flexDirection: 'row',
@@ -193,6 +197,6 @@ const styles = StyleSheet.create({
   textoAvaliado: {
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.pequeno,
-    color: cores.navy,
+    color: cores.texto,
   },
-})
+}))

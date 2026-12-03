@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
   IsEmail,
+  IsIn,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -13,6 +14,7 @@ import {
   Min,
 } from 'class-validator';
 import { IsCnpj } from '../../common/validators/is-cnpj.validator.js';
+import { CATEGORIAS_ESTABELECIMENTO, type CategoriaEstabelecimento } from '../categorias.js';
 
 const FORMATO_HORARIO = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -139,6 +141,15 @@ export class CreateEstabelecimentoDto {
   @ArrayMaxSize(7)
   @IsOptional()
   diasFuncionamento?: string[];
+
+  @ApiPropertyOptional({
+    enum: CATEGORIAS_ESTABELECIMENTO,
+    example: 'cabelo',
+    description: 'Categoria principal, usada nos filtros da busca',
+  })
+  @IsIn(CATEGORIAS_ESTABELECIMENTO)
+  @IsOptional()
+  categoria?: CategoriaEstabelecimento;
 
   @ApiPropertyOptional({
     example: 'a1b2c3d4-0000-0000-0000-000000000000',

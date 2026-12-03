@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { Text, View } from 'react-native'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { Icone, type NomeIcone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type Variante = 'erro' | 'sucesso' | 'atencao' | 'informacao'
 
@@ -17,6 +18,7 @@ const ICONES: Partial<Record<Variante, NomeIcone>> = {
 }
 
 export function Alerta({ variante, children, icone: iconeEscolhido }: AlertaProps) {
+  const styles = useEstilos()
   const icone = iconeEscolhido ?? ICONES[variante]
 
   return (
@@ -32,7 +34,7 @@ export function Alerta({ variante, children, icone: iconeEscolhido }: AlertaProp
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   alerta: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -76,4 +78,4 @@ const styles = StyleSheet.create({
   texto_informacao: {
     color: cores.texto,
   },
-})
+}))

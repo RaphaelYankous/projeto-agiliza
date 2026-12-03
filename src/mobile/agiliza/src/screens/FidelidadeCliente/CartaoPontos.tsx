@@ -1,10 +1,12 @@
 import { Image } from 'expo-image'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
 import { Icone } from '@/components/Icone/Icone'
 import type { PontosNoEstabelecimento } from '@/services/fidelidadeService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { pontos } from '@/utils/formatoPremio'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type CartaoPontosProps = {
   estabelecimento: PontosNoEstabelecimento
@@ -12,6 +14,8 @@ type CartaoPontosProps = {
 }
 
 export function CartaoPontos({ estabelecimento, aoAbrir }: CartaoPontosProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const { nome, foto, fidelidade } = estabelecimento
   const saldo = pontos(estabelecimento.pontos)
   const saldoEmDestaque = fidelidade && estabelecimento.pontos > 0
@@ -46,7 +50,7 @@ export function CartaoPontos({ estabelecimento, aoAbrir }: CartaoPontosProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   cartao: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -91,4 +95,4 @@ const styles = StyleSheet.create({
   saldoEmDestaque: {
     color: cores.ouroEscuro,
   },
-})
+}))

@@ -1,10 +1,11 @@
 import { Image } from 'expo-image'
 import { useState } from 'react'
-import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native'
 import { BotaoIcone } from '@/components/BotaoIcone/BotaoIcone'
 import { MenuInferior, type OpcaoMenu } from '@/components/MenuInferior/MenuInferior'
 import { escolherFoto, type FotoEscolhida, type OrigemFoto } from '@/services/fotoAparelho'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type AnexoFotoProps = {
   foto?: FotoEscolhida
@@ -32,6 +33,7 @@ export function AnexoFoto({
   erro,
   desabilitado = false,
 }: AnexoFotoProps) {
+  const styles = useEstilos()
   const [menuAberto, setMenuAberto] = useState(false)
 
   const usar = async (origem: OrigemFoto) => {
@@ -104,7 +106,7 @@ export function AnexoFoto({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   campo: {
     alignItems: 'flex-start',
     gap: espacos.sm,
@@ -154,4 +156,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.pequeno,
     color: cores.perigo,
   },
-})
+}))

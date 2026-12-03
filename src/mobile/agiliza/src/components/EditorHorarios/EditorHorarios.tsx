@@ -1,15 +1,5 @@
 import { useCallback, useRef, useState, type ReactElement, type ReactNode } from 'react'
-import {
-  ScrollView,
-  type RefreshControlProps,
-  StyleSheet,
-  Text,
-  View,
-  type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  type ScrollViewInstance,
-} from 'react-native'
+import { ScrollView, type RefreshControlProps, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { BotaoIcone } from '@/components/BotaoIcone/BotaoIcone'
@@ -17,7 +7,7 @@ import { CampoHora } from '@/components/CampoHora/CampoHora'
 import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirmacao'
 import { SeletorSegmentado } from '@/components/SeletorSegmentado/SeletorSegmentado'
 import { mensagemDeErroDeHorario, type Disponibilidade } from '@/services/disponibilidadesService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import {
   DIAS,
   DIAS_COM_ARTIGO,
@@ -30,6 +20,7 @@ import {
   type Funcionamento,
   type HorarioSemanal,
 } from '@/utils/horarios'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type EditorHorariosProps = {
   horarios: Disponibilidade[]
@@ -58,6 +49,7 @@ export function EditorHorarios({
   refreshControl,
   cabecalho,
 }: EditorHorariosProps) {
+  const styles = useEstilos()
   const [diaSemana, setDiaSemana] = useState(1)
   const [horaInicio, setHoraInicio] = useState(funcionamento ? horaCurta(funcionamento.horarioAbertura) : '08:00')
   const [horaFim, setHoraFim] = useState(funcionamento ? horaCurta(funcionamento.horarioFechamento) : '20:00')
@@ -249,7 +241,7 @@ export function EditorHorarios({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   pagina: {
     flex: 1,
     backgroundColor: cores.fundo,
@@ -334,4 +326,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.textoSuave,
   },
-})
+}))

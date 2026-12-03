@@ -9,6 +9,9 @@ export type FiltrosBusca = {
   lat?: number
   lng?: number
   raio?: number
+  categoria?: string
+  notaMinima?: number
+  abertoAgora?: boolean
 }
 
 export type EstabelecimentoBusca = {
@@ -24,6 +27,8 @@ export type EstabelecimentoBusca = {
   precoMinimo?: number | null
   fotoAtualizadaEm?: string | null
   fidelidade?: boolean
+  categoria?: string | null
+  abertoAgora?: boolean
 }
 
 export class BuscaEstabelecimentoError extends Error {}
@@ -42,6 +47,9 @@ export async function buscarEstabelecimentos(filtros: FiltrosBusca = {}): Promis
         lat: filtros.lat,
         lng: filtros.lng,
         raio: filtros.raio,
+        categoria: filtros.categoria || undefined,
+        notaMinima: filtros.notaMinima,
+        abertoAgora: filtros.abertoAgora ? 'true' : undefined,
       },
     })
     return resposta.data

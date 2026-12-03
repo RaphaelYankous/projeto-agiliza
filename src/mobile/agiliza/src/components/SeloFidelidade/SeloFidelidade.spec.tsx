@@ -3,12 +3,12 @@ import { cores } from '@/styles/tema'
 import { SeloFidelidade } from './SeloFidelidade'
 
 describe('SeloFidelidade', () => {
-  it('mostra o presente branco num círculo dourado escondido do leitor de tela', async () => {
+  it('mostra o presente num círculo neutro escondido do leitor de tela', async () => {
     await render(<SeloFidelidade />)
 
     expect(screen.queryByTestId('selo-fidelidade')).not.toBeOnTheScreen()
     const selo = screen.getByTestId('selo-fidelidade', { includeHiddenElements: true })
-    expect(selo).toHaveStyle({ width: 30, height: 30, borderRadius: 15, backgroundColor: cores.ouro })
+    expect(selo).toHaveStyle({ width: 30, height: 30, borderRadius: 15, backgroundColor: cores.superficie, borderColor: cores.borda })
     expect(screen.getByTestId('icone-presente', { includeHiddenElements: true })).toBeOnTheScreen()
   })
 

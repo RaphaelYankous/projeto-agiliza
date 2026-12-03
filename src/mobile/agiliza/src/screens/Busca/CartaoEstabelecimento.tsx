@@ -1,10 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { FotoEstabelecimento } from '@/components/FotoEstabelecimento/FotoEstabelecimento'
 import { SeloFidelidade } from '@/components/SeloFidelidade/SeloFidelidade'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 function decimal(valor: number): string {
   return valor.toFixed(1).replace('.', ',')
@@ -48,6 +49,7 @@ type CartaoEstabelecimentoProps = {
 }
 
 export function CartaoEstabelecimento({ estabelecimento }: CartaoEstabelecimentoProps) {
+  const styles = useEstilos()
   const textoDistancia = distancia(estabelecimento.distanciaKm)
   const textoPreco = precoInicial(estabelecimento.precoMinimo)
 
@@ -80,7 +82,7 @@ export function CartaoEstabelecimento({ estabelecimento }: CartaoEstabelecimento
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   cartao: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderWidth: 1, borderColor: cores.linhaSuave, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
   pressionado: { opacity: 0.7 },
   dados: { flex: 1, gap: 4 },
@@ -89,4 +91,4 @@ const styles = StyleSheet.create({
   endereco: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   metricas: { flexDirection: 'row', flexWrap: 'wrap', columnGap: espacos.md, rowGap: 2 },
   metrica: { fontFamily: fontes.media, fontSize: tamanhosFonte.pequeno, color: cores.texto },
-})
+}))

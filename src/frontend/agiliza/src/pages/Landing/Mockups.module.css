@@ -1,511 +1,52 @@
-/* Cena que segura a tela recriada e os avisos flutuantes */
-.cena {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  padding: 24px 0;
-  animation: entrar 0.6s ease-out both;
-}
-
-/* ---------- Celular (cliente) ---------- */
-.celular {
-  position: relative;
-  width: 290px;
-  padding: 12px;
-  border-radius: 40px;
-  background: var(--color-navy-dark);
-  box-shadow:
-    0 40px 80px rgba(4, 33, 42, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.entalhe {
-  position: absolute;
-  top: 18px;
-  left: 50%;
-  width: 84px;
-  height: 20px;
-  border-radius: var(--radius-pill);
-  background: var(--color-navy-dark);
-  transform: translateX(-50%);
-  z-index: 1;
-}
-
-.telaCelular {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 0 16px;
-  overflow: hidden;
-  border-radius: 30px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-align: left;
-}
-
-.capa {
+.miniHorarios {
   display: grid;
-  place-items: center;
-  height: 112px;
-  padding-top: 18px;
-  background: linear-gradient(135deg, var(--color-navy) 0%, #0c4a5c 100%);
-}
-
-.logoCapa {
-  height: 80px;
-  width: auto;
-}
-
-.estabelecimento {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 4px 16px 0;
-}
-
-.estabelecimento strong {
-  font-size: 15px;
-}
-
-.estabelecimento span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-.estabelecimento svg {
-  color: var(--color-gold);
-}
-
-.rotuloMock {
-  padding: 0 16px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.chips {
-  display: flex;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  padding: 0 16px;
 }
 
-.chips span {
-  padding: 5px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.chips .chipAtivo {
-  border-color: var(--color-navy);
-  background: var(--color-navy);
-  color: var(--color-white);
-}
-
-.profissionais {
-  display: flex;
-  gap: 8px;
-  padding: 0 16px;
-}
-
-.profissionais span {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--color-neutral-200);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-navy);
-}
-
-.profissionais .avatarAtivo {
-  background: var(--color-coral-light);
-  color: var(--color-coral);
-  box-shadow: 0 0 0 2px var(--color-coral);
-}
-
-.horarios {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  padding: 0 16px;
-}
-
-/* Estados dos horários (usados no celular e no visual pequeno) */
 .livre,
 .ocupado,
 .selecionado {
   padding: 7px 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
 .livre {
-  border: 1px solid var(--color-border);
-  color: var(--color-navy);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
 }
 
 .ocupado {
   border: 1px solid transparent;
-  background: var(--color-neutral-200);
-  color: var(--color-text-muted);
+  color: var(--color-text-subtle);
   text-decoration: line-through;
 }
 
 .selecionado {
-  border: 1px solid var(--color-coral);
-  background: var(--color-coral);
-  color: var(--color-white);
-  box-shadow: 0 6px 14px rgba(241, 94, 76, 0.35);
-}
-
-.botaoMock {
-  margin: 6px 16px 0;
-  padding: 11px 0;
-  border-radius: var(--radius-md);
-  background: var(--color-coral);
-  color: var(--color-white);
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
-}
-
-/* ---------- Janela (gestor) ---------- */
-.janela {
-  width: min(100%, 520px);
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-align: left;
-  box-shadow:
-    0 40px 80px rgba(4, 33, 42, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.barraJanela {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  background: var(--color-neutral-200);
-}
-
-.barraJanela > span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--color-border);
-}
-
-.barraJanela > span:first-child {
-  background: var(--color-coral);
-}
-
-.barraJanela p {
-  margin-left: 10px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-.corpoJanela {
-  display: flex;
-}
-
-.lateral {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 10px;
-  background: var(--color-navy);
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.lateral span {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-md);
-}
-
-.lateral .lateralAtivo {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--color-white);
-}
-
-.conteudoPainel {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 14px;
-}
-
-.topoPainel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.topoPainel strong {
-  font-size: 14px;
-}
-
-.selo {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-success-bg);
-  color: var(--color-success);
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.indicadores {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.indicadores div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.indicadores span {
-  font-size: 10px;
-  color: var(--color-text-muted);
-}
-
-.indicadores strong {
-  font-size: 17px;
-  color: var(--color-navy);
-}
-
-.indicadores div:last-child strong {
-  color: var(--color-coral);
-}
-
-.conteudoPainel .rotuloMock {
-  padding: 0;
-}
-
-.agendaEquipe {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.colunaEquipe {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.nomeEquipe {
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.agendado,
-.colunaEquipe .livre,
-.bloqueado {
-  height: 28px;
-  padding: 0 8px;
-  border-radius: var(--radius-sm);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 28px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-align: left;
-}
-
-.agendado {
-  border-left: 3px solid var(--color-navy);
-  background: var(--color-info-bg);
-  color: var(--color-navy);
-}
-
-.colunaEquipe .livre {
-  padding: 0;
-  border: 1px dashed var(--color-border);
-}
-
-.bloqueado {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-neutral-200),
-    var(--color-neutral-200) 4px,
-    var(--color-neutral-100) 4px,
-    var(--color-neutral-100) 8px
-  );
-  color: var(--color-text-muted);
-}
-
-/* ---------- Avisos flutuantes ---------- */
-.flutuante {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-align: left;
-  box-shadow: 0 16px 40px rgba(4, 33, 42, 0.3);
-  animation: flutuar 0.6s 0.4s ease-out both;
-}
-
-.flutuante div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.flutuante strong {
-  font-size: 13px;
-}
-
-.flutuante div span {
-  font-size: 11px;
-  color: var(--color-text-muted);
-}
-
-/* Fica abaixo do botão "Confirmar", sobre a borda do celular */
-.flutuanteBaixo {
-  bottom: -16px;
-  left: max(0px, calc(50% - 250px));
-}
-
-.flutuanteTopo {
-  top: 0;
-  right: 0;
-}
-
-.iconeSucesso,
-.iconeAviso {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.iconeSucesso {
-  background: var(--color-success-bg);
-  color: var(--color-success);
-}
-
-.iconeAviso {
-  background: var(--color-coral-light);
-  color: var(--color-coral);
-}
-
-/* ---------- Visuais pequenos da grade de recursos ---------- */
-.miniHorarios {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  border: 1px solid var(--color-selecao);
+  background: var(--color-selecao);
+  color: var(--color-on-selecao);
 }
 
 .miniGrafico {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 6px;
   height: 120px;
-  padding-top: 8px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .miniGrafico span {
   flex: 1;
-  border-radius: 6px 6px 2px 2px;
-  background: var(--color-info-bg);
+  border-radius: 3px 3px 0 0;
+  background: var(--gray-200);
 }
 
-.miniGrafico span:nth-last-child(2) {
+.miniGrafico .barraDestaque {
   background: var(--color-coral);
-}
-
-@keyframes entrar {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes flutuar {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cena,
-  .flutuante {
-    animation: none;
-  }
-}
-
-@media (max-width: 480px) {
-  .celular {
-    width: 260px;
-  }
-
-  .flutuanteBaixo {
-    left: 0;
-  }
-
-  .flutuanteTopo {
-    position: static;
-    margin-bottom: 12px;
-  }
-
-  .cena:has(.flutuanteTopo) {
-    flex-direction: column-reverse;
-    align-items: center;
-  }
-
-  .indicadores strong {
-    font-size: 14px;
-  }
-
-  .lateral {
-    display: none;
-  }
 }

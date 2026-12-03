@@ -7,7 +7,12 @@ import { ID } from './helpers/fixtures.js';
 import { criarAppTeste, testarRotasProtegidas, type AppTeste } from './helpers/http-app.js';
 
 describe('Notificações — HTTP', () => {
-  const service = { listar: vi.fn(), marcarComoLida: vi.fn() };
+  const service = {
+    listar: vi.fn(),
+    marcarComoLida: vi.fn(),
+    contarNaoLidas: vi.fn(async () => ({ total: 2 })),
+    marcarTodasComoLidas: vi.fn(async () => undefined),
+  };
   let contexto: AppTeste;
 
   beforeAll(async () => {
@@ -49,7 +54,7 @@ describe('Notificações — HTTP', () => {
         .expect(200);
 
       expect(resposta.body).toEqual([expect.objectContaining({ id: 'n1', lida: false })]);
-      expect(service.listar).toHaveBeenCalledWith('usuario-do-token');
+      expect(service.listar).toHaveBeenCalledWith('usuario-do-token', 50);
     },
   );
 
@@ -74,5 +79,25 @@ describe('Notificações — HTTP', () => {
       .expect(404);
 
     expect(resposta.body.message).toBe('Notificação não encontrada.');
+  });
+
+  it('GET /nao-lidas/contagem devolve o total de não lidas do usuário do token', async () => {
+    const resposta = await request(contexto.app.getHttpServer())
+      .get('/api/notificacoes/nao-lidas/contagem')
+      .auth(contexto.token(Role.CLIENTE), { type: 'bearer' })
+      .expect(200);
+
+    expect(resposta.body).toEqual({ total: 2 });
+    expect(service.contarNaoLidas).toHaveBeenCalledWith(ID);
+  });
+
+  it('PATCH /lidas marca todas como lidas sem confundir com /:id/lida', async () => {
+    await request(contexto.app.getHttpServer())
+      .patch('/api/notificacoes/lidas')
+      .auth(contexto.token(Role.GESTOR), { type: 'bearer' })
+      .expect(204);
+
+    expect(service.marcarTodasComoLidas).toHaveBeenCalledWith(ID);
+    expect(service.marcarComoLida).not.toHaveBeenCalled();
   });
 });

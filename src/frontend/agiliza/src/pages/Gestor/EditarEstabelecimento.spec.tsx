@@ -38,9 +38,9 @@ describe('Tela Editar estabelecimento', () => {
     abrir()
 
     expect(screen.getByRole('heading', { name: 'Editar Estabelecimento' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando…')
+    expect(screen.getByText('Carregando…')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Salvar alterações' })).toBeInTheDocument()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByText('Carregando…')).not.toBeInTheDocument()
   })
 
   it('aberta direto pela URL, preenche o formulário com os dados da API e mostra a foto atual', async () => {

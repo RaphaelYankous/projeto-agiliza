@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { EditorHorarios } from '@/components/EditorHorarios/EditorHorarios'
 import {
@@ -11,8 +11,10 @@ import {
 } from '@/services/disponibilidadesService'
 import { buscarMeuEstabelecimento } from '@/services/estabelecimentoService'
 import { ProfissionalError, buscarProfissional } from '@/services/profissionaisService'
-import { cores, espacos } from '@/styles/tema'
+import { espacos } from '@/styles/tema'
 import type { Funcionamento, HorarioSemanal } from '@/utils/horarios'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoHorarios =
   | { status: 'carregando' }
@@ -38,6 +40,8 @@ async function carregar(id: string) {
 }
 
 export function HorariosDoProfissional() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { id, nome } = useLocalSearchParams<{ id: string; nome?: string }>()
   const [estado, setEstado] = useState<EstadoHorarios>({ status: 'carregando' })
 
@@ -79,7 +83,7 @@ export function HorariosDoProfissional() {
       <Stack.Screen options={{ title: titulo }} />
       {estado.status === 'carregando' && (
         <View style={styles.centro}>
-          <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando horários" />
+          <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando horários" />
         </View>
       )}
       {estado.status === 'erro' && (
@@ -100,7 +104,7 @@ export function HorariosDoProfissional() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -112,4 +116,4 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.fundo,
   },
-})
+}))

@@ -1,8 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { Text, View } from 'react-native'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import type { CampoHoraProps } from './CampoHora'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 export function CampoHora({ rotulo, valor, aoAlterar }: CampoHoraProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View style={styles.campo}>
       <Text style={styles.rotulo}>{rotulo}</Text>
@@ -29,7 +33,7 @@ export function CampoHora({ rotulo, valor, aoAlterar }: CampoHoraProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   campo: {
     flex: 1,
     gap: 6,
@@ -39,4 +43,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.texto,
   },
-})
+}))

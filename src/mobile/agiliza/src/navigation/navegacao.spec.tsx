@@ -91,13 +91,13 @@ const PERFIS = [
 ] as const
 
 const ABA_INICIAL = {
-  cliente: { rota: 'busca', rotulo: 'Buscar', titulo: 'Buscar' },
+  cliente: { rota: 'inicio', rotulo: 'Início', titulo: 'Início' },
   profissional: { rota: 'agenda', rotulo: 'Agenda', titulo: 'Minha agenda' },
   gestor: { rota: 'painel', rotulo: 'Painel', titulo: 'Painel' },
 } as const
 
 const ABAS_HABILITADAS = {
-  cliente: ['Buscar', 'Agenda', 'Fidelidade', 'Perfil'],
+  cliente: ['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil'],
   profissional: ['Agenda', 'Disponibilidade', 'Bloqueios', 'Perfil'],
   gestor: ['Painel', 'Agenda', 'Serviços', 'Fidelidade', 'Perfil'],
 } as const
@@ -238,6 +238,7 @@ describe('navegação por abas', () => {
 
     it('abre a aba Agenda do cliente com o título "Meus agendamentos" e recarrega ao voltar', async () => {
       const rotas = await abrirLogado('cliente')
+      jest.mocked(listarMeusAgendamentos).mockClear()
 
       await fireEvent.press(aba('Agenda'))
 
@@ -325,9 +326,9 @@ describe('navegação por abas', () => {
       await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
       await fireEvent.changeText(screen.getByLabelText('Senha'), 'segredo')
       await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }))
-      await screen.findByRole('heading', { name: 'Buscar' })
+      await screen.findByRole('heading', { name: 'Início' })
 
-      expect(rotas.getPathname()).toBe('/cliente/busca')
+      expect(rotas.getPathname()).toBe('/cliente/inicio')
       expect(rotulosDasAbas()).toEqual(['Início', 'Buscar', 'Agenda', 'Fidelidade', 'Perfil'])
       expect(testRouter.canGoBack()).toBe(false)
     })
@@ -336,9 +337,9 @@ describe('navegação por abas', () => {
       tokenGuardado = tokenDoPerfil('cliente')
 
       const rotas = await renderRouter('./src/app', { initialUrl: '/gestor/perfil' })
-      await screen.findByRole('heading', { name: 'Buscar' })
+      await screen.findByRole('heading', { name: 'Início' })
 
-      expect(rotas.getPathname()).toBe('/cliente/busca')
+      expect(rotas.getPathname()).toBe('/cliente/inicio')
       expect(rotulosDasAbas()).not.toContain('Painel')
     })
   })

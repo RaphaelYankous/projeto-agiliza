@@ -1,10 +1,13 @@
 import { Link, useSearchParams } from 'react-router'
-import logoEscuro from '../../assets/logo-agiliza-escuro.png'
+import capturaCliente from '../../assets/landing/agendamento-cliente.jpg'
+import capturaGestor from '../../assets/landing/painel-gestor.jpg'
+import { BotaoTema } from '../../components/BotaoTema'
 import { Icone } from '../../components/Icone'
+import { Marca } from '../../components/Marca'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { lerPerfilCadastro, type PerfilCadastro } from '../../services/cadastroService'
 import { CONTEUDO_LANDING, OPCOES_PERFIL_LANDING } from './conteudo'
-import { MiniVisual, MockupCliente, MockupGestor } from './Mockups'
+import { MiniVisual } from './Mockups'
 import { SobreNos } from './SobreNos'
 import styles from './Landing.module.css'
 
@@ -27,7 +30,9 @@ export function Landing() {
     <div className={styles.pagina}>
       <header className={styles.cabecalho}>
         <div className={`${styles.container} ${styles.cabecalhoConteudo}`}>
-          <img src={logoEscuro} alt="Agiliza" className={styles.logo} />
+          <Link to="/" className={styles.logo} aria-label="Agiliza">
+            <Marca tamanho={28} />
+          </Link>
           <nav className={styles.navegacao} aria-label="Seções da página">
             {NAVEGACAO.map((item) => (
               <a key={item.href} href={item.href}>
@@ -36,6 +41,7 @@ export function Landing() {
             ))}
           </nav>
           <nav className={styles.acoesCabecalho} aria-label="Acesso">
+            <BotaoTema />
             <Link to="/login" className={`${styles.botao} ${styles.botaoFantasma}`}>
               Entrar
             </Link>
@@ -82,9 +88,21 @@ export function Landing() {
               </ul>
             </div>
 
-            <div className={styles.heroVisual}>
-              {perfil === 'gestor' ? <MockupGestor key="gestor" /> : <MockupCliente key="cliente" />}
-            </div>
+            <figure className={styles.heroVisual}>
+              <div className={styles.quadro}>
+                <div className={styles.quadroBarra} aria-hidden="true">
+                  <i /><i /><i />
+                  <span>agiliza.app{perfil === 'gestor' ? '/gestor' : '/estabelecimentos'}</span>
+                </div>
+                <img
+                  key={perfil}
+                  src={perfil === 'gestor' ? capturaGestor : capturaCliente}
+                  alt={perfil === 'gestor' ? 'Prévia do painel do gestor' : 'Prévia do app para clientes'}
+                  width={1440}
+                  height={900}
+                />
+              </div>
+            </figure>
           </div>
         </section>
 
@@ -100,7 +118,7 @@ export function Landing() {
                 <ul>
                   {conteudo.antesDepois.map((item) => (
                     <li key={item.antes}>
-                      <Icone nome="erro" tamanho={18} />
+                      <Icone nome="fechar" tamanho={16} />
                       {item.antes}
                     </li>
                   ))}
@@ -111,7 +129,7 @@ export function Landing() {
                 <ul>
                   {conteudo.antesDepois.map((item) => (
                     <li key={item.depois}>
-                      <Icone nome="confirmar" tamanho={18} />
+                      <Icone nome="confirmar" tamanho={16} />
                       {item.depois}
                     </li>
                   ))}
@@ -266,7 +284,7 @@ export function Landing() {
       <footer className={styles.rodape}>
         <div className={`${styles.container} ${styles.rodapeGrade}`}>
           <div className={styles.rodapeMarca}>
-            <img src={logoEscuro} alt="" className={styles.logoRodape} />
+            <Marca tamanho={26} />
             <p>Agende seu horário em segundos.</p>
           </div>
           <nav aria-label="Produto">

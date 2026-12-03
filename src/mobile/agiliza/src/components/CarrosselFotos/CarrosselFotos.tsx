@@ -1,8 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, type FlatListProps } from 'react-native'
+import { FlatList, Pressable, Text, useWindowDimensions, View, type FlatListProps } from 'react-native'
 import { GaleriaAmpliada } from '@/components/GaleriaAmpliada/GaleriaAmpliada'
+import { CapaIniciais, useTomDaCapa } from '@/components/CapaIniciais/CapaIniciais'
 import { ImagemComReserva } from '@/components/ImagemComReserva/ImagemComReserva'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 export type FotoCarrossel = {
   chave: string
@@ -18,6 +20,8 @@ const TAMANHO_ICONE = 56
 const VISIBILIDADE = { itemVisiblePercentThreshold: 50 }
 
 export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
+  const styles = useEstilos()
+  const tom = useTomDaCapa(nome)
   const janela = useWindowDimensions()
   const [larguraMedida, setLarguraMedida] = useState<number>()
   const [indice, setIndice] = useState(0)
@@ -49,11 +53,16 @@ export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
   return (
     <View
       testID="carrossel-fotos"
-      style={styles.moldura}
+      style={[styles.moldura, total === 0 && { backgroundColor: tom.fundo }]}
       onLayout={(evento) => setLarguraMedida(evento.nativeEvent.layout.width)}
     >
       {total === 0 ? (
-        <ImagemComReserva uri={null} rotulo={`Foto de ${nome}`} tamanhoIcone={TAMANHO_ICONE} />
+        <ImagemComReserva
+          uri={null}
+          rotulo={`Foto de ${nome}`}
+          tamanhoIcone={TAMANHO_ICONE}
+          reserva={<CapaIniciais nome={nome} tamanho={40} />}
+        />
       ) : (
         <FlatList
           ref={lista}
@@ -112,14 +121,14 @@ export function CarrosselFotos({ fotos, nome }: CarrosselFotosProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   moldura: {
     aspectRatio: 16 / 9,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     borderRadius: raios.cartao,
-    backgroundColor: cores.coralClaro,
+    backgroundColor: cores.neutro,
   },
   lista: {
     alignSelf: 'stretch',
@@ -147,4 +156,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.pequeno,
     color: cores.branco,
   },
-})
+}))

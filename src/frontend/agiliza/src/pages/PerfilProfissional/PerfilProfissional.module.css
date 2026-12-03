@@ -6,9 +6,9 @@
 .perfil h1 {
   margin-bottom: 22px;
   font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 .resumo {
   display: flex;
@@ -50,7 +50,7 @@
   border: 1px solid var(--color-border);
   border-radius: 50%;
   background: var(--color-surface);
-  color: var(--color-coral);
+  color: var(--color-link);
   cursor: pointer;
 }
 .botaoFoto input {
@@ -88,8 +88,8 @@
   display: grid;
   place-items: center;
   background: var(--color-neutral-300);
-  color: var(--color-navy);
-  font-weight: 700;
+  color: var(--color-text);
+  font-weight: 600;
   text-transform: uppercase;
   font-size: 22px;
 }
@@ -124,7 +124,7 @@
   color: var(--color-text-muted);
 }
 .editar {
-  color: var(--color-coral);
+  color: var(--color-link);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -274,12 +274,12 @@ a.opcao:hover {
 .acoes .salvar {
   background: var(--color-coral);
   border-color: var(--color-coral);
-  color: var(--color-surface);
+  color: var(--color-white);
 }
 .acoes .remover {
   background: var(--color-danger);
   border-color: var(--color-danger);
-  color: var(--color-surface);
+  color: var(--color-white);
 }
 .perfil button:focus-visible,
 .perfil a:focus-visible {

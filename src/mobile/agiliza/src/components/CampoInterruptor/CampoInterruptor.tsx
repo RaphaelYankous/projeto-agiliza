@@ -1,5 +1,7 @@
-import { StyleSheet, Switch, Text, View } from 'react-native'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { Switch, Text, View } from 'react-native'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type CampoInterruptorProps = {
   rotulo: string
@@ -9,6 +11,8 @@ type CampoInterruptorProps = {
 }
 
 export function CampoInterruptor({ rotulo, valor, aoAlterar, desabilitado = false }: CampoInterruptorProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View style={styles.linha}>
       <Text accessible={false} importantForAccessibility="no" style={styles.rotulo}>{rotulo}</Text>
@@ -19,14 +23,14 @@ export function CampoInterruptor({ rotulo, valor, aoAlterar, desabilitado = fals
         value={valor}
         onValueChange={aoAlterar}
         trackColor={{ false: cores.borda, true: cores.informacaoFundo }}
-        thumbColor={valor ? cores.navy : cores.superficie}
+        thumbColor={valor ? cores.marca : cores.superficie}
         ios_backgroundColor={cores.borda}
       />
     </View>
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   linha: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -40,4 +44,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
   },
-})
+}))

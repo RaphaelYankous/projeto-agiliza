@@ -1,0 +1,53 @@
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  text-align: center;
+  animation: surgir 320ms var(--ease);
+}
+
+.compacto {
+  padding: var(--space-6) var(--space-4);
+}
+
+.icone {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--gray-100);
+  color: var(--color-text-muted);
+}
+
+.compacto .icone {
+  width: 36px;
+  height: 36px;
+}
+
+.anel {
+  display: none;
+}
+
+.titulo {
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.texto {
+  max-width: 420px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+.acao {
+  margin-top: var(--space-3);
+}

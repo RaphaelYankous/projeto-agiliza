@@ -1,0 +1,41 @@
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.botao:hover {
+  background-color: var(--color-navy-soft);
+}
+
+.sobreNavy {
+  color: var(--color-white);
+}
+
+.sobreNavy:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.icone {
+  display: inline-flex;
+  animation: girar 320ms var(--ease);
+}
+
+@keyframes girar {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

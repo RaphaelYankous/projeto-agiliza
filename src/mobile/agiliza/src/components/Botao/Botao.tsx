@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { ActivityIndicator, Pressable, Text } from 'react-native'
+import { espacos, fontes, raios, tamanhosFonte, type Cores } from '@/styles/tema'
 import { Etiqueta } from '../Etiqueta/Etiqueta'
 import { Icone, type NomeIcone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { haptics } from '@/utils/haptics'
+import { useCores } from '@/contexts/TemaContext'
 
 type Variante = 'primario' | 'secundario' | 'contorno' | 'perigo' | 'perigoContorno'
 
@@ -20,13 +23,13 @@ type BotaoProps = {
   etiqueta?: string
 }
 
-const COR_DO_TEXTO: Record<Variante, string> = {
+const corDoTexto = (cores: Cores): Record<Variante, string> => ({
   primario: cores.branco,
-  secundario: cores.navy,
-  contorno: cores.navy,
+  secundario: cores.texto,
+  contorno: cores.texto,
   perigo: cores.branco,
   perigoContorno: cores.perigo,
-}
+})
 
 export function Botao({
   children,
@@ -41,8 +44,11 @@ export function Botao({
   compacto = false,
   etiqueta,
 }: BotaoProps) {
+  const styles = useEstilos()
+  const pressionados = usePressionados()
+  const cores = useCores()
   const inativo = desabilitado || carregando
-  const corTexto = COR_DO_TEXTO[variante]
+  const corTexto = corDoTexto(cores)[variante]
   const rotulo = rotuloAcessivel ?? (etiqueta && typeof children === 'string' ? `${children}, ${etiqueta}` : undefined)
 
   return (
@@ -51,7 +57,7 @@ export function Botao({
       accessibilityLabel={rotulo}
       accessibilityState={{ disabled: inativo, busy: carregando }}
       disabled={inativo}
-      onPress={onPress}
+      onPress={onPress ? () => { haptics.toque(); onPress() } : undefined}
       style={({ pressed }) => [
         styles.botao,
         styles[variante],
@@ -76,31 +82,30 @@ export function Botao({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   botao: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: espacos.sm,
-    minHeight: 48,
-    paddingVertical: 12,
-    paddingHorizontal: espacos.lg,
+    minHeight: 46,
+    paddingVertical: 11,
+    paddingHorizontal: espacos.md + 4,
     borderRadius: raios.padrao,
     borderWidth: 1,
     borderColor: 'transparent',
   },
+  // Coral escurecido: o texto branco passa no contraste AA.
   primario: {
-    backgroundColor: cores.coral,
-    ...sombras.coral,
+    backgroundColor: cores.coralEscuro,
   },
   secundario: {
     backgroundColor: cores.superficie,
     borderColor: cores.borda,
-    ...sombras.leve,
   },
   contorno: {
     backgroundColor: cores.superficie,
-    borderColor: cores.navy,
+    borderColor: cores.borda,
   },
   perigo: {
     backgroundColor: cores.perigo,
@@ -116,29 +121,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: espacos.sm,
   },
   inativo: {
-    opacity: 0.6,
-    boxShadow: 'none',
+    opacity: 0.5,
   },
   pressionado: {
     transform: [{ scale: 0.98 }],
   },
-  // Rótulo em negrito para o branco continuar legível sobre o coral.
   texto: {
-    fontFamily: fontes.negrito,
-    fontSize: tamanhosFonte.normal,
-    letterSpacing: 0.2,
+    fontFamily: fontes.seminegrito,
+    fontSize: 15,
   },
-})
+}))
 
-const pressionados = StyleSheet.create({
+const usePressionados = criarEstilos((cores) => ({
   primario: {
-    backgroundColor: cores.coralEscuro,
+    backgroundColor: cores.coralPressionado,
   },
   secundario: {
     backgroundColor: cores.neutro,
   },
   contorno: {
-    backgroundColor: cores.informacaoFundo,
+    backgroundColor: cores.neutro,
   },
   perigo: {
     backgroundColor: cores.perigoEscuro,
@@ -146,4 +148,4 @@ const pressionados = StyleSheet.create({
   perigoContorno: {
     backgroundColor: cores.perigoFundo,
   },
-})
+}))

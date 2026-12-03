@@ -1,7 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Botao } from '@/components/Botao/Botao'
 import { Icone, type NomeIcone } from '@/components/Icone/Icone'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type CartaoContatoProps = {
   icone: NomeIcone
@@ -13,10 +15,12 @@ type CartaoContatoProps = {
 }
 
 export function CartaoContato({ icone, titulo, valor, descricao, rotuloAcao, aoAcionar }: CartaoContatoProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View style={styles.cartao}>
       <View style={styles.icone}>
-        <Icone nome={icone} cor={cores.coral} tamanho={28} />
+        <Icone nome={icone} cor={cores.textoSuave} tamanho={22} />
       </View>
       <Text accessibilityRole="header" style={styles.titulo}>
         {titulo}
@@ -33,7 +37,7 @@ export function CartaoContato({ icone, titulo, valor, descricao, rotuloAcao, aoA
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   cartao: {
     alignItems: 'center',
     gap: espacos.sm,
@@ -50,10 +54,10 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: cores.coralClaro,
+    backgroundColor: cores.neutro,
   },
   titulo: { fontFamily: fontes.negrito, fontSize: 18, color: cores.texto, textAlign: 'center' },
-  valor: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.navy, textAlign: 'center' },
+  valor: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto, textAlign: 'center' },
   descricao: {
     fontFamily: fontes.regular,
     fontSize: tamanhosFonte.medio,
@@ -61,4 +65,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: espacos.xs,
   },
-})
+}))

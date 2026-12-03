@@ -65,14 +65,14 @@ describe('Botao', () => {
     expect(screen.getByText('Excluir prêmio')).toHaveStyle({ color: cores.branco })
   })
 
-  it('tem borda e texto navy na variante contorno', async () => {
+  it('tem borda neutra e texto escuro na variante contorno', async () => {
     await render(<Botao variante="contorno">Editar</Botao>)
 
     expect(screen.getByRole('button', { name: 'Editar' })).toHaveStyle({
       backgroundColor: cores.superficie,
-      borderColor: cores.navy,
+      borderColor: cores.borda,
     })
-    expect(screen.getByText('Editar')).toHaveStyle({ color: cores.navy })
+    expect(screen.getByText('Editar')).toHaveStyle({ color: cores.texto })
   })
 
   it('tem borda e texto vermelhos na variante perigoContorno', async () => {
@@ -99,7 +99,7 @@ describe('Botao', () => {
   it('usa o espaço lateral padrão e deixa o texto quebrar fora do modo compacto', async () => {
     await render(<Botao>Horários</Botao>)
 
-    expect(screen.getByRole('button', { name: 'Horários' })).toHaveStyle({ paddingHorizontal: 24 })
+    expect(screen.getByRole('button', { name: 'Horários' })).toHaveStyle({ paddingHorizontal: 20 })
     expect(screen.getByText('Horários').props.numberOfLines).toBeUndefined()
   })
 
@@ -126,9 +126,9 @@ describe('Botao', () => {
   })
 
   it.each([
-    ['primario', cores.coral, cores.coralEscuro],
+    ['primario', cores.coralEscuro, cores.coralPressionado],
     ['secundario', cores.superficie, cores.neutro],
-    ['contorno', cores.superficie, cores.informacaoFundo],
+    ['contorno', cores.superficie, cores.neutro],
     ['perigo', cores.perigo, cores.perigoEscuro],
     ['perigoContorno', cores.superficie, cores.perigoFundo],
   ] as const)('muda o fundo e encolhe enquanto o botão %s está pressionado', async (variante, fundo, fundoPressionado) => {

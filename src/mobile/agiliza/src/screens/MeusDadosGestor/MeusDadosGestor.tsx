@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
@@ -11,11 +11,15 @@ import {
   type DadosAtualizacaoGestor,
   type PerfilGestor,
 } from '@/services/perfilGestorService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { mascararCpf, mascararTelefone } from '@/utils/mascaras'
 import { validarCpf, validarEmail, validarObrigatorio, validarTelefone } from '@/utils/validacao'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 export function MeusDadosGestor() {
+  const styles = useEstilos()
+  const cores = useCores()
   const [dados, setDados] = useState<PerfilGestor | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
@@ -55,7 +59,7 @@ export function MeusDadosGestor() {
   if (carregando) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando dados" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando dados" />
       </View>
     )
   }
@@ -155,7 +159,7 @@ export function MeusDadosGestor() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -193,4 +197,4 @@ const styles = StyleSheet.create({
     borderRadius: raios.cartao,
     ...sombras.leve,
   },
-})
+}))

@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes } from '@/styles/tema'
+import { Pressable, Text, View } from 'react-native'
+import { espacos, fontes, raios } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type Opcao<T extends string> = {
   valor: T
@@ -22,6 +23,7 @@ export function SeletorSegmentado<T extends string>({
   aoAlterar,
   formato = 'pilula',
 }: SeletorSegmentadoProps<T>) {
+  const styles = useEstilos()
   return (
     <View style={styles.grupo} accessibilityRole="radiogroup" accessibilityLabel={rotulo}>
       {opcoes.map((opcao) => {
@@ -48,41 +50,45 @@ export function SeletorSegmentado<T extends string>({
   )
 }
 
-const styles = StyleSheet.create({
+// Trilho cinza com a opção ativa em superfície: o mesmo controle segmentado do web.
+const useEstilos = criarEstilos((cores) => ({
   grupo: {
     flexDirection: 'row',
-    gap: espacos.xs,
+    gap: 2,
+    padding: 3,
+    borderRadius: raios.padrao,
+    backgroundColor: cores.neutro,
   },
   opcao: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
-    paddingVertical: 10,
-    paddingHorizontal: espacos.md,
+    minHeight: 38,
+    paddingVertical: 8,
+    paddingHorizontal: espacos.sm,
     borderWidth: 1,
-    borderColor: cores.borda,
-    borderRadius: 999,
-    backgroundColor: cores.superficie,
+    borderColor: 'transparent',
+    borderRadius: raios.pequeno,
   },
   quadrado: {
     paddingHorizontal: espacos.xs,
-    borderRadius: 10,
   },
   selecionada: {
-    backgroundColor: cores.navy,
-    borderColor: cores.navy,
+    backgroundColor: cores.superficie,
+    borderColor: cores.borda,
+    boxShadow: '0 1px 2px rgba(14, 28, 34, 0.08)',
   },
   pressionada: {
-    backgroundColor: cores.fundo,
+    opacity: 0.8,
   },
   texto: {
-    fontFamily: fontes.seminegrito,
-    fontSize: 15,
-    color: cores.navy,
+    fontFamily: fontes.media,
+    fontSize: 14,
+    color: cores.textoSuave,
     textAlign: 'center',
   },
   textoSelecionado: {
-    color: cores.branco,
+    fontFamily: fontes.seminegrito,
+    color: cores.texto,
   },
-})
+}))

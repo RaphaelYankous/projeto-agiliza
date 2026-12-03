@@ -11,7 +11,7 @@ export type Aba = {
 
 export const ABAS: Record<Perfil, Aba[]> = {
   cliente: [
-    { rota: 'inicio', rotulo: 'Início', icone: 'casa', habilitada: false },
+    { rota: 'inicio', rotulo: 'Início', icone: 'casa', habilitada: true },
     { rota: 'busca', rotulo: 'Buscar', icone: 'busca', habilitada: true },
     {
       rota: 'agenda',

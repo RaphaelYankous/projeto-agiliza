@@ -1,11 +1,12 @@
-import { Modal, StyleSheet, Text, View } from 'react-native'
+import { Modal, Text, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { GestureViewer, useGestureViewerState } from 'react-native-gesture-image-viewer'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BotaoIcone } from '@/components/BotaoIcone/BotaoIcone'
 import type { FotoCarrossel } from '@/components/CarrosselFotos/CarrosselFotos'
 import { ImagemComReserva } from '@/components/ImagemComReserva/ImagemComReserva'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type GaleriaAmpliadaProps = {
   fotos: FotoCarrossel[]
@@ -18,6 +19,7 @@ type GaleriaAmpliadaProps = {
 const TAMANHO_ICONE = 72
 
 export function GaleriaAmpliada({ fotos, nome, indiceInicial, aoFechar, aoFalhar }: GaleriaAmpliadaProps) {
+  const styles = useEstilos()
   const { currentIndex } = useGestureViewerState()
   const { top } = useSafeAreaInsets()
   const total = fotos.length
@@ -60,7 +62,7 @@ export function GaleriaAmpliada({ fotos, nome, indiceInicial, aoFechar, aoFalhar
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   fundo: {
     flex: 1,
     backgroundColor: cores.preto,
@@ -89,4 +91,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.normal,
     color: cores.branco,
   },
-})
+}))

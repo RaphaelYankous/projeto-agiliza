@@ -21,9 +21,18 @@ export type EstabelecimentoBusca = {
   totalAvaliacoes: number
   precoMinimo: number | null
   fotoAtualizadaEm?: string | null
+  categoria?: string | null
+  abertoAgora?: boolean
+  servicos?: string[]
 }
 
+export type Categoria = { valor: string; rotulo: string }
+
 export type FiltrosBusca = {
+  categoria?: string
+  notaMinima?: number
+  abertoAgora?: boolean
+  servico?: string
   nome?: string
   ordenarPor?: OrdenacaoBusca
   lat?: number
@@ -72,6 +81,7 @@ export type DadosCriacaoEstabelecimento = {
   diasFuncionamento?: string[]
   descricao?: string
   fidelidade?: boolean
+  categoria?: string
 }
 
 type ServicoResumo = {
@@ -107,6 +117,10 @@ export async function buscarEstabelecimentos(
         lat: filtros.lat,
         lng: filtros.lng,
         raio: filtros.raio,
+        categoria: filtros.categoria || undefined,
+        notaMinima: filtros.notaMinima,
+        abertoAgora: filtros.abertoAgora ? 'true' : undefined,
+        servico: filtros.servico?.trim() || undefined,
       },
     })
     return resposta.data
@@ -245,4 +259,13 @@ function erroDeDadosRecusados(mensagem: unknown): EstabelecimentoError {
     return new EstabelecimentoError(mensagem.join(' '))
   }
   return new EstabelecimentoError('Revise os dados informados e tente novamente.')
+}
+
+export async function listarCategorias(): Promise<Categoria[]> {
+  try {
+    const { data } = await api.get<Categoria[]>('/estabelecimentos/categorias')
+    return data
+  } catch {
+    return []
+  }
 }

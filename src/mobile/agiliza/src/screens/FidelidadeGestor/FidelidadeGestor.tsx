@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { BotaoIcone } from '@/components/BotaoIcone/BotaoIcone'
@@ -10,8 +10,10 @@ import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirma
 import { useCargaDaTela } from '@/hooks/useCargaDaTela'
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { excluirPremio, listarPremios, type Premio } from '@/services/premiosService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { descontoPorExtenso, pontos } from '@/utils/formatoPremio'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_CARGA = 'Não foi possível carregar os prêmios agora. Tente novamente em instantes.'
 const ERRO_EXCLUSAO = 'Não foi possível excluir o prêmio agora. Tente novamente em instantes.'
@@ -31,6 +33,8 @@ function descricaoDoPremio(premio: Premio) {
 }
 
 export function FidelidadeGestor() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { salvo } = useLocalSearchParams<{ salvo?: string }>()
   const {
     carregando,
@@ -106,7 +110,7 @@ export function FidelidadeGestor() {
   if (carregando) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando prêmios" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando prêmios" />
       </View>
     )
   }
@@ -193,10 +197,11 @@ export function FidelidadeGestor() {
 }
 
 function Separador() {
+  const styles = useEstilos()
   return <View style={styles.separador} />
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -227,4 +232,4 @@ const styles = StyleSheet.create({
   separador: {
     height: 12,
   },
-})
+}))

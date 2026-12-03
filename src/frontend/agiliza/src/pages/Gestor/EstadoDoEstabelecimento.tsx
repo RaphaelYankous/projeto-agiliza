@@ -1,5 +1,6 @@
 import { Alert } from '../../components/Alert'
 import styles from './CriarEstabelecimento.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type EstadoDoEstabelecimentoProps = {
   titulo: string
@@ -11,7 +12,7 @@ export function EstadoDoEstabelecimento({ titulo, status }: EstadoDoEstabelecime
     <div className={styles.tela}>
       <h2>{titulo}</h2>
       {status === 'carregando' ? (
-        <p role="status" className={styles.carregando}>Carregando…</p>
+        <Carregando texto="Carregando…" variante="detalhe" />
       ) : (
         <Alert variant="error">
           Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.

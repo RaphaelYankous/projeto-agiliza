@@ -1,12 +1,16 @@
 .container {
   display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
-  background-color: var(--color-bg);
+  /* A coluna do menu mantém o fundo mesmo quando a página é mais alta que a tela. */
+  background:
+    linear-gradient(90deg, var(--color-surface) 247px, var(--color-border) 247px 248px, transparent 248px),
+    var(--color-bg);
 }
 
 .painelFechado {
   grid-template-columns: minmax(0, 1fr);
+  background: var(--color-bg);
 }
 
 .painelFechado .painel {
@@ -20,27 +24,32 @@
   top: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
+  gap: var(--space-5);
   height: 100vh;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-4) var(--space-3);
   overflow-y: auto;
-  background:
-    radial-gradient(120% 60% at 0% 0%, rgba(241, 94, 76, 0.12), transparent 60%),
-    linear-gradient(180deg, var(--color-navy) 0%, var(--color-navy-dark) 100%);
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
 }
 
 .logo {
-  display: block;
-  width: 128px;
-  height: auto;
-  margin: var(--space-2) auto 0;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.logo:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .itens {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
   list-style: none;
 }
 
@@ -48,48 +57,64 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: 11px var(--space-4);
+  gap: 10px;
+  height: 36px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
-  font-size: 15px;
+  font-size: var(--font-size-md);
   font-weight: 500;
-  color: var(--color-on-navy);
+  color: var(--color-text-muted);
   text-decoration: none;
   transition:
     background-color var(--duration) var(--ease),
     color var(--duration) var(--ease);
 }
 
+.item svg {
+  width: 18px;
+  height: 18px;
+}
+
 .item:hover {
-  background-color: rgba(255, 255, 255, 0.06);
-  color: var(--color-white);
+  background-color: var(--gray-100);
+  color: var(--color-text);
 }
 
 a.item:focus-visible {
-  outline: 2px solid var(--color-coral);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
 }
 
 .ativo,
 .ativo:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: var(--color-white);
+  color: var(--color-text);
   font-weight: 600;
 }
 
-.ativo::before {
+/* Fundo do item ativo: desliza entre os itens (motion layoutId). */
+.indicador {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--gray-100);
+}
+
+.indicador::before {
   content: '';
   position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 0;
+  top: 9px;
+  bottom: 9px;
+  left: -12px;
   width: 3px;
   border-radius: 0 3px 3px 0;
   background-color: var(--color-coral);
 }
 
-.ativo svg {
-  color: var(--color-coral);
+.itemConteudo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .desabilitado {
@@ -112,10 +137,10 @@ a.item:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
+  height: 56px;
   padding: 0 var(--space-6);
-  background-color: rgba(255, 255, 255, 0.85);
-  border-bottom: 1px solid var(--color-navy-line);
+  background-color: var(--color-glass);
+  border-bottom: 1px solid var(--color-border);
   backdrop-filter: saturate(180%) blur(12px);
   -webkit-backdrop-filter: saturate(180%) blur(12px);
 }
@@ -125,12 +150,12 @@ a.item:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border: none;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-navy);
+  color: var(--color-text);
   cursor: pointer;
   transition: background-color var(--duration) var(--ease);
 }
@@ -151,17 +176,6 @@ a.item:focus-visible {
   position: relative;
 }
 
-.pontoNotificacao {
-  position: absolute;
-  top: 9px;
-  right: 10px;
-  width: 9px;
-  height: 9px;
-  border: 2px solid var(--color-surface);
-  border-radius: 50%;
-  background-color: var(--color-coral);
-  box-sizing: content-box;
-}
 
 .acoes {
   display: flex;
@@ -169,82 +183,10 @@ a.item:focus-visible {
   gap: var(--space-2);
 }
 
-/* ---------- Painel de notificações ---------- */
-
-.notificacoes {
-  position: relative;
-}
-
-.painelNotificacoes {
-  position: absolute;
-  top: 52px;
-  right: 0;
-  z-index: 30;
-  width: 320px;
-  padding: var(--space-2);
-  border: 1px solid var(--color-navy-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-navy);
-  box-shadow: var(--shadow-lg);
-  animation: surgir var(--duration) var(--ease);
-}
-
-.painelNotificacoes > strong {
-  display: block;
-  padding: var(--space-2) var(--space-3) var(--space-3);
-  font-size: 15px;
-}
-
-.painelNotificacoes > p {
-  padding: 0 var(--space-3) var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.painelNotificacoes ul {
+.esquerda {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 360px;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.painelNotificacoes li {
-  position: relative;
-  border-radius: var(--radius-md);
-  background: var(--color-coral-light);
-}
-
-.painelNotificacoes li.notificacaoLida {
-  background: transparent;
-}
-
-.painelNotificacoes li button {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 2px;
-  padding: var(--space-3);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-navy);
-  font-size: var(--font-size-md);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--duration) var(--ease);
-}
-
-.painelNotificacoes li button:hover {
-  background-color: var(--color-navy-soft);
-}
-
-.painelNotificacoes li button span {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: 1.4;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 /* ---------- Conteúdo ---------- */
@@ -255,12 +197,14 @@ a.item:focus-visible {
   max-width: calc(var(--content-max) + 2 * var(--space-8));
   margin: 0 auto;
   padding: var(--space-7) var(--space-8) var(--space-8);
-  animation: surgir 240ms var(--ease);
 }
 
-.alerta {
-  max-width: var(--content-max);
-  margin: 0 auto var(--space-6);
+.painelFechado .indicador::before {
+  display: none;
+}
+
+.pagina {
+  min-width: 0;
 }
 
 .fundo {
@@ -270,6 +214,7 @@ a.item:focus-visible {
 @media (max-width: 768px) {
   .container {
     grid-template-columns: minmax(0, 1fr);
+    background: var(--color-bg);
   }
 
   .painel {
@@ -290,7 +235,7 @@ a.item:focus-visible {
   }
 
   .barraSuperior {
-    height: 60px;
+    height: 56px;
     padding: 0 var(--space-3);
   }
 

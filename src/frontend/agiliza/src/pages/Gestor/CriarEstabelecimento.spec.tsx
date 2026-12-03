@@ -36,7 +36,7 @@ describe('Tela Criar estabelecimento', () => {
   it('confere se o gestor já tem estabelecimento antes de mostrar o formulário', async () => {
     abrir()
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando…')
+    expect(screen.getByText('Carregando…')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Criar estabelecimento' })).not.toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Criar estabelecimento' })).toBeInTheDocument()
     expect(screen.queryByText('Carregando…')).not.toBeInTheDocument()

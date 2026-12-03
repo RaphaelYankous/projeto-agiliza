@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
 import type { Posicao } from '@/hooks/useLocalizacao'
 import type { EstabelecimentoBusca } from '@/services/estabelecimentoService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type Props = {
   estabelecimentos: EstabelecimentoBusca[]
@@ -10,6 +12,8 @@ type Props = {
 }
 
 export function MapaEstabelecimentos({ estabelecimentos }: Props) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View accessible accessibilityLabel="Mapa dos estabelecimentos" style={styles.mapa}>
       <View style={styles.linhaMapa} />
@@ -30,7 +34,7 @@ export function MapaEstabelecimentos({ estabelecimentos }: Props) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   mapa: { height: 190, marginTop: espacos.sm, overflow: 'hidden', borderRadius: raios.cartao, backgroundColor: '#dce9e4' },
   linhaMapa: { position: 'absolute', top: 82, left: -30, width: '130%', height: 22, transform: [{ rotate: '-12deg' }], backgroundColor: '#f7f3dd' },
   linhaMapaVertical: { position: 'absolute', top: -20, left: '55%', width: 18, height: 240, transform: [{ rotate: '22deg' }], backgroundColor: '#f7f3dd' },
@@ -40,4 +44,4 @@ const styles = StyleSheet.create({
   marcadorUm: { top: 45, left: '25%' },
   marcadorDois: { top: 105, left: '67%' },
   marcadorTres: { top: 70, left: '82%' },
-})
+}))

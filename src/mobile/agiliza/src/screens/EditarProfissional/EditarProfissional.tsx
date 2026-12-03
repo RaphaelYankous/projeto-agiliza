@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { FormularioProfissional, type ValoresProfissional } from '@/components/FormularioProfissional/FormularioProfissional'
 import {
@@ -11,7 +11,9 @@ import {
   type DadosNovoProfissional,
   type ProfissionalDetalhe,
 } from '@/services/profissionaisService'
-import { cores, espacos } from '@/styles/tema'
+import { espacos } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoProfissional =
   | { status: 'carregando' }
@@ -39,6 +41,8 @@ function avisoDaEdicao(nome: string, fotoSalva: boolean): string {
 }
 
 export function EditarProfissional() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { id, estabelecimentoId } = useLocalSearchParams<{ id: string; estabelecimentoId: string }>()
   const [estado, setEstado] = useState<EstadoProfissional>({ status: 'carregando' })
 
@@ -75,7 +79,7 @@ export function EditarProfissional() {
   if (estado.status === 'carregando') {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando profissional" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando profissional" />
       </View>
     )
   }
@@ -101,7 +105,7 @@ export function EditarProfissional() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -113,4 +117,4 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.fundo,
   },
-})
+}))

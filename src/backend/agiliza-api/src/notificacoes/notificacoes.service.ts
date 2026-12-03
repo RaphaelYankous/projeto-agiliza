@@ -17,11 +17,11 @@ export type NotificacaoResposta = {
 export class NotificacoesService {
   constructor(private readonly dataSource: DataSource) {}
 
-  async listar(usuarioId: string): Promise<NotificacaoResposta[]> {
+  async listar(usuarioId: string, limite = 50): Promise<NotificacaoResposta[]> {
     const notificacoes = await this.dataSource.manager.find(Notificacao, {
       where: { usuarioId },
       order: { createdAt: 'DESC' },
-      take: 50,
+      take: Math.min(Math.max(1, limite), 100),
     });
     return notificacoes.map((item) => ({
       id: item.id,
@@ -31,6 +31,33 @@ export class NotificacoesService {
       lida: item.lida,
       criadaEm: item.createdAt,
     }));
+  }
+
+  async contarNaoLidas(usuarioId: string): Promise<{ total: number }> {
+    const total = await this.dataSource.manager.count(Notificacao, {
+      where: { usuarioId, lida: false },
+    });
+    return { total };
+  }
+
+  async marcarTodasComoLidas(usuarioId: string): Promise<void> {
+    await this.dataSource.manager.update(Notificacao, { usuarioId, lida: false }, { lida: true });
+  }
+
+  /** Cria a mesma notificação para vários usuários (ignora destinatários vazios ou repetidos). */
+  async criar(
+    usuarioIds: (string | null | undefined)[],
+    tipo: string,
+    titulo: string,
+    mensagem: string,
+  ): Promise<void> {
+    const destinatarios = [...new Set(usuarioIds.filter((id): id is string => !!id))];
+    if (destinatarios.length === 0) return;
+    await this.dataSource.manager.save(
+      destinatarios.map((usuarioId) =>
+        this.dataSource.manager.create(Notificacao, { usuarioId, tipo, titulo, mensagem }),
+      ),
+    );
   }
 
   async marcarComoLida(usuarioId: string, id: string): Promise<void> {

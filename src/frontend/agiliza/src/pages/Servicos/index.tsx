@@ -13,6 +13,7 @@ import {
 } from '../../services/servicosService'
 import { CartaoServico } from './CartaoServico'
 import styles from './Servicos.module.css'
+import { Carregando } from '../../components/Carregando'
 
 export function Servicos() {
   const navigate = useNavigate()
@@ -60,7 +61,7 @@ export function Servicos() {
         <p className={styles.subtitulo}>Gerencie os serviços e catálogo do seu estabelecimento.</p>
       </header>
 
-      {estado.status === 'carregando' && <p className={styles.carregando}>Carregando…</p>}
+      {estado.status === 'carregando' && <Carregando texto="Carregando…" variante="lista" quantidade={4} />}
       {estado.status === 'erro' && (
         <Alert variant="error">
           Não foi possível carregar o seu estabelecimento. Tente novamente mais tarde.
@@ -81,7 +82,7 @@ export function Servicos() {
 
       {estado.status === 'pronto' && (
         listaDoEstabelecimento.status === 'carregando' ? (
-          <p className={styles.carregando}>Carregando serviços…</p>
+          <Carregando texto="Carregando serviços…" variante="lista" quantidade={4} />
         ) : listaDoEstabelecimento.status === 'erro' ? (
           <Alert variant="error">
             Não foi possível carregar os serviços. Tente novamente mais tarde.

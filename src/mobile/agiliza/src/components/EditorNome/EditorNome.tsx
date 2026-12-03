@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CampoTexto } from '@/components/CampoTexto/CampoTexto'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 type EditorNomeProps = {
   nome: string
@@ -13,6 +14,7 @@ type EditorNomeProps = {
 }
 
 export function EditorNome({ nome: inicial, sobrenome: sobrenomeInicial, aoSalvar, aoFechar }: EditorNomeProps) {
+  const styles = useEstilos()
   const [nome, setNome] = useState(inicial)
   const [sobrenome, setSobrenome] = useState(sobrenomeInicial)
   const [erro, setErro] = useState('')
@@ -54,9 +56,9 @@ export function EditorNome({ nome: inicial, sobrenome: sobrenomeInicial, aoSalva
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   fundo: { flex: 1, backgroundColor: cores.sobreposicaoEscura },
   rolagem: { flexGrow: 1, justifyContent: 'center', padding: espacos.lg },
   cartao: { width: '100%', maxWidth: 500, alignSelf: 'center', padding: espacos.md, gap: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie },
   titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
-})
+}))

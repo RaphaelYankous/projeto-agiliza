@@ -11,11 +11,13 @@ import {
   HttpStatus,
   ParseFilePipe,
   Query,
+  Res,
   StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Public } from '../common/decorators/public.decorator.js';
@@ -25,6 +27,7 @@ import { Role } from '../usuarios/entities/usuario.entity.js';
 import type { JwtPayload } from '../auth/types/jwt-payload.js';
 import { EstabelecimentosService } from './estabelecimentos.service.js';
 import { BuscarEstabelecimentosDto } from './dto/buscar-estabelecimentos.dto.js';
+import { listarCategorias } from './categorias.js';
 import { CreateEstabelecimentoDto } from './dto/create-estabelecimento.dto.js';
 import { UpdateEstabelecimentoDto } from './dto/update-estabelecimento.dto.js';
 
@@ -58,8 +61,20 @@ export class EstabelecimentosController {
   @ApiOperation({
     summary: 'Busca estabelecimentos pelo nome e ordena por distância, preço ou avaliação',
   })
-  buscar(@Query() filtros: BuscarEstabelecimentosDto) {
-    return this.estabelecimentosService.buscar(filtros);
+  async buscar(
+    @Query() filtros: BuscarEstabelecimentosDto,
+    @Res({ passthrough: true }) resposta: Response,
+  ) {
+    const resultado = await this.estabelecimentosService.buscarPaginado(filtros);
+    resposta.setHeader('X-Total-Count', String(resultado.total));
+    return resultado.itens;
+  }
+
+  @Get('categorias')
+  @Public()
+  @ApiOperation({ summary: 'Lista as categorias de estabelecimento usadas nos filtros' })
+  categorias() {
+    return listarCategorias();
   }
 
   @Get(':id/foto')

@@ -13,7 +13,7 @@
   align-self: flex-start;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-coral);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -22,7 +22,7 @@
 }
 
 .voltar:focus-visible {
-  outline: 2px solid var(--color-navy);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -35,8 +35,8 @@
 
 .titulo {
   font-size: 32px;
-  font-weight: 700;
-  color: var(--color-navy);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .subtitulo {
@@ -65,7 +65,7 @@
 
 .bannerSaldoPausado {
   background-color: var(--color-neutral-200);
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .textosSaldo {
@@ -82,7 +82,7 @@
 
 .valorSaldo {
   font-size: 36px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
 }
 
@@ -105,8 +105,8 @@
 
 .tituloSecao {
   font-size: 18px;
-  font-weight: 700;
-  color: var(--color-navy);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .listaPremios {
@@ -146,7 +146,7 @@
 
 .pontosPremio {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-gold);
 }
 
@@ -177,7 +177,7 @@
 
 .vazio h3 {
   font-size: 18px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .vazio p {
@@ -206,8 +206,8 @@
 
 .tituloComprovante {
   font-size: 18px;
-  font-weight: 700;
-  color: var(--color-navy);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .instrucaoComprovante {
@@ -243,8 +243,8 @@
 .gradeComprovante dd {
   margin-top: 4px;
   font-size: 15px;
-  font-weight: 700;
-  color: var(--color-navy);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .rodapeComprovante {
@@ -266,7 +266,7 @@
 .resumoPremio strong {
   display: block;
   font-size: 15px;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .resumoPremio p {
@@ -294,8 +294,8 @@
 }
 
 .detalhesModal dd {
-  font-weight: 700;
-  color: var(--color-navy);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .avisoEmail {
@@ -307,7 +307,7 @@
   background-color: var(--color-info-bg);
   font-size: 13px;
   line-height: 1.45;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .avisoEmail svg {

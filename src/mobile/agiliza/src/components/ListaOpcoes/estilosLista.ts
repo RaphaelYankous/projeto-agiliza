@@ -1,7 +1,7 @@
-import { StyleSheet } from 'react-native'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
-export const estilosLista = StyleSheet.create({
+export const useEstilosLista = criarEstilos((cores) => ({
   campo: {
     gap: 6,
   },
@@ -78,4 +78,4 @@ export const estilosLista = StyleSheet.create({
     fontSize: tamanhosFonte.pequeno,
     color: cores.perigo,
   },
-})
+}))

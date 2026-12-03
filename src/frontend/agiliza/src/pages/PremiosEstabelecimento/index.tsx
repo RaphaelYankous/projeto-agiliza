@@ -16,6 +16,7 @@ import {
 } from '../../services/fidelidadeService'
 import { formatarDataHoraCompleta } from '../../utils/formatacao'
 import styles from './PremiosEstabelecimento.module.css'
+import { Carregando } from '../../components/Carregando'
 
 type DadosEstabelecimento = {
   nome: string
@@ -154,7 +155,7 @@ export function PremiosEstabelecimento() {
     return (
       <section className={styles.pagina}>
         {linkVoltar}
-        <p className={styles.carregando}>Carregando prêmios…</p>
+        <Carregando texto="Carregando prêmios…" variante="cartoes" quantidade={3} />
       </section>
     )
   }

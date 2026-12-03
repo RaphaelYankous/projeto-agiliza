@@ -1,8 +1,10 @@
 import { Image } from 'expo-image'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
 import { urlFotoGaleria, type FotoGaleria } from '@/services/galeriaService'
-import { cores, espacos, raios } from '@/styles/tema'
+import { espacos, raios } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type GaleriaFotosProps = {
   estabelecimentoId: string
@@ -12,6 +14,8 @@ type GaleriaFotosProps = {
 }
 
 export function GaleriaFotos({ estabelecimentoId, fotos, desabilitado = false, aoRemover }: GaleriaFotosProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View style={styles.grade}>
       {fotos.map((foto, indice) => {
@@ -50,7 +54,7 @@ export function GaleriaFotos({ estabelecimentoId, fotos, desabilitado = false, a
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   grade: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -89,4 +93,4 @@ const styles = StyleSheet.create({
   desabilitado: {
     opacity: 0.5,
   },
-})
+}))

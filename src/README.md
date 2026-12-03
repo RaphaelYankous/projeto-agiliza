@@ -55,3 +55,33 @@ npm run test:coverage
 O frontend utiliza Vitest e React Testing Library, com a API simulada pelo MSW, então não precisa do backend rodando.
 Veja a estratégia e a tabela de cobertura na
 [seção 4 da documentação do frontend](../docs/frontend-web.md#4-estratégia-e-relatório-de-testes-web).
+
+### Dados de demonstração
+
+Para ver o painel, as avaliações e a agenda cheios, popule o banco local (depois das migrações) em `src/backend/agiliza-api`:
+
+```bash
+node scripts/seed-demo.mjs
+```
+
+O script cria 4 estabelecimentos (cabelo, barba, unhas e estética) em Belo Horizonte, com equipe, serviços, cerca de 90 dias de agendamentos, avaliações com respostas, favoritos, pontos de fidelidade e notificações. Todas as contas usam a senha `Demo@1234`:
+
+| Perfil | E-mail |
+| :--- | :--- |
+| Gestor | `marina@demo.agiliza.com`, `ricardo@demo.agiliza.com`, `larissa@demo.agiliza.com`, `sofia@demo.agiliza.com` |
+| Profissional | `marina.prof1@demo.agiliza.com` (troque o prefixo pelo do gestor e o número da pessoa) |
+| Cliente | `cliente1@demo.agiliza.com` até `cliente12@demo.agiliza.com` |
+
+Rodar de novo não duplica nada: se as contas de demonstração já existem, o script só avisa e sai.
+
+### Testes no Windows
+
+Rode os testes (Vitest no web, Jest no mobile) a partir de um terminal que abra a pasta com a letra do disco em maiúscula, como o PowerShell (`C:\...`). Pelo Git Bash integrado ao VS Code o caminho pode chegar como `c:\...`, e o Jest e o Vitest passam a tratar o mesmo arquivo como dois módulos diferentes (mocks ignorados, duas cópias do React).
+
+### Atualizar o banco depois de puxar o código
+
+Novas colunas e tabelas (lembretes, categoria do estabelecimento e favoritos) chegam por migração. Execute em `src/backend/agiliza-api`:
+
+```bash
+npm run migration:run
+```

@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { Linking, ScrollView, StyleSheet, Text } from 'react-native'
+import { Linking, ScrollView, Text } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { CartaoContato } from '@/components/CartaoContato/CartaoContato'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { EMAIL_SUPORTE, WHATSAPP_SUPORTE_EXIBICAO, linkEmail, linkWhatsApp } from '@/utils/contatoSuporte'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 export const ERRO_EMAIL = `Não foi possível abrir o app de e-mail. Escreva para ${EMAIL_SUPORTE}.`
 export const ERRO_WHATSAPP = `Não foi possível abrir o WhatsApp. Fale com a gente pelo número ${WHATSAPP_SUPORTE_EXIBICAO}.`
 
 export function FaleConosco() {
+  const styles = useEstilos()
   const [erro, setErro] = useState<string>()
 
   // Sem canOpenURL: no iPhone ele exige declarar o "mailto" no app.json. Se o
@@ -48,7 +50,7 @@ export function FaleConosco() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   pagina: { flex: 1, backgroundColor: cores.fundo },
   conteudo: {
     gap: espacos.md,
@@ -64,4 +66,4 @@ const styles = StyleSheet.create({
     color: cores.textoSuave,
     textAlign: 'center',
   },
-})
+}))

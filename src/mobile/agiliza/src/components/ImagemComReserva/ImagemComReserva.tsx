@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { StyleProp, ImageStyle } from 'react-native'
 import { Image, type ImageContentFit } from 'expo-image'
 import { Icone } from '@/components/Icone/Icone'
-import { cores } from '@/styles/tema'
+import { useCores } from '@/contexts/TemaContext'
 
 type ImagemComReservaProps = {
   uri: string | null
@@ -11,6 +11,8 @@ type ImagemComReservaProps = {
   style?: StyleProp<ImageStyle>
   contentFit?: ImageContentFit
   aoFalhar?: () => void
+  /** O que mostrar sem foto; por padrão, o ícone de loja. */
+  reserva?: ReactNode
 }
 
 export function ImagemComReserva({
@@ -20,11 +22,13 @@ export function ImagemComReserva({
   style,
   contentFit = 'cover',
   aoFalhar,
+  reserva,
 }: ImagemComReservaProps) {
+  const cores = useCores()
   const [uriComFalha, setUriComFalha] = useState<string | null>(null)
 
   if (!uri || uriComFalha === uri) {
-    return <Icone nome="loja" tamanho={tamanhoIcone} cor={cores.coral} />
+    return reserva ?? <Icone nome="loja" tamanho={tamanhoIcone} cor={cores.textoSuave} />
   }
 
   return (

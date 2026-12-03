@@ -28,6 +28,8 @@ import { LIMITE_GLOBAL } from './common/limites-requisicao.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+import { EstatisticasModule } from './estatisticas/estatisticas.module.js';
+import { FavoritosModule } from './favoritos/favoritos.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -74,6 +76,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
     ProfissionaisModule,
     AgendamentosModule,
     AvaliacoesModule,
+    FavoritosModule,
+    EstatisticasModule,
     AgendasModule,
     PerfilProfissionalModule,
     EstabelecimentosModule,

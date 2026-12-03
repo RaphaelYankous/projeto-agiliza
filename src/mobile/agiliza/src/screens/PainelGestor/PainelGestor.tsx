@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
-import { CartaoIndicador } from '@/components/CartaoIndicador/CartaoIndicador'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
 import { LinhaInfo } from '@/components/LinhaInfo/LinhaInfo'
 import { useCargaDaTela } from '@/hooks/useCargaDaTela'
+import { Esqueleto } from '@/components/Esqueleto/Esqueleto'
+import { DesempenhoGestor } from './DesempenhoGestor'
 import { buscarResumoMensal, type ResumoMensal } from '@/services/agendamentosService'
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { listarProfissionais } from '@/services/profissionaisService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
-import { formatarPreco } from '@/utils/formatacao'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { horaCurta, statusFuncionamento, type StatusFuncionamento } from '@/utils/horarios'
 import { mascararTelefone } from '@/utils/mascaras'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_CARGA = 'Não foi possível carregar o painel.'
 
@@ -57,6 +59,7 @@ const SELOS: Record<StatusFuncionamento, { texto: string; variante: 'sucesso' | 
 }
 
 function Contador({ valor, rotulo }: { valor: number | null; rotulo: string }) {
+  const styles = useEstilos()
   const texto = valor === null ? '—' : String(valor)
   return (
     <View accessible accessibilityLabel={`${rotulo}: ${texto}`} style={styles.contador}>
@@ -67,6 +70,7 @@ function Contador({ valor, rotulo }: { valor: number | null; rotulo: string }) {
 }
 
 function CartaoEstabelecimento({ estabelecimento, dados }: { estabelecimento: MeuEstabelecimento; dados: DadosPainel }) {
+  const styles = useEstilos()
   const selo = SELOS[statusFuncionamento(estabelecimento.horarioAbertura, estabelecimento.horarioFechamento)]
   const horario =
     estabelecimento.horarioAbertura && estabelecimento.horarioFechamento
@@ -85,6 +89,7 @@ function CartaoEstabelecimento({ estabelecimento, dados }: { estabelecimento: Me
       ) : null}
       <LinhaInfo icone="relogio" rotulo="Horário" valor={horario} />
       <View style={styles.contadores}>
+        <Contador valor={dados.resumo?.agendamentosHoje ?? null} rotulo="Agendamentos hoje" />
         <Contador valor={dados.servicos} rotulo="Serviços cadastrados" />
         <Contador valor={dados.profissionais} rotulo="Profissionais na equipe" />
       </View>
@@ -92,31 +97,8 @@ function CartaoEstabelecimento({ estabelecimento, dados }: { estabelecimento: Me
   )
 }
 
-function ResumoDoMes({ resumo }: { resumo: ResumoMensal | null }) {
-  return (
-    <View style={styles.secao}>
-      <Text style={styles.tituloSecao} accessibilityRole="header">
-        Resumo do mês
-      </Text>
-      {resumo ? (
-        <View style={styles.grade}>
-          <CartaoIndicador icone="tesoura" valor={resumo.servicosRealizados} rotulo="Serviços realizados no mês" />
-          <CartaoIndicador icone="calendario" valor={resumo.agendamentos} rotulo="Agendamentos do mês" />
-          <CartaoIndicador
-            icone="painel"
-            valor={formatarPreco(resumo.faturamentoEstimado)}
-            rotulo="Faturamento estimado no mês"
-          />
-          <CartaoIndicador icone="relogio" valor={resumo.agendamentosHoje} rotulo="Agendamentos hoje" />
-        </View>
-      ) : (
-        <Text style={styles.indisponivel}>Resumo indisponível no momento.</Text>
-      )}
-    </View>
-  )
-}
-
 function Gestao() {
+  const styles = useEstilos()
   return (
     <View style={styles.secao}>
       <Text style={styles.tituloSecao} accessibilityRole="header">
@@ -125,11 +107,14 @@ function Gestao() {
             <ItemAtalho icone="loja" rotulo="Dados do estabelecimento" onPress={() => router.push('/gestor/dados')} />
       <ItemAtalho icone="imagem" rotulo="Fotos do estabelecimento" onPress={() => router.push('/gestor/fotos')} />
       <ItemAtalho icone="pessoas" rotulo="Profissionais" onPress={() => router.push('/gestor/profissionais')} />
+      <ItemAtalho icone="estrela" rotulo="Avaliações dos clientes" descricao="Leia e responda" onPress={() => router.push('/gestor/avaliacoes')} />
     </View>
   )
 }
 
 export function PainelGestor() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { aviso } = useLocalSearchParams<{ aviso?: string }>()
   const {
     carregando,
@@ -156,14 +141,12 @@ export function PainelGestor() {
   }, [aviso])
 
   const carregado = !semEstabelecimento && estabelecimento && dados
-  const titulo = carregado && estabelecimento.nome ? `Painel · ${estabelecimento.nome}` : 'Painel'
+  const titulo = 'Painel'
 
   let conteudo
   if (carregando) {
     conteudo = (
-      <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando painel" />
-      </View>
+      <Esqueleto variante="indicadores" quantidade={4} rotulo="Carregando painel" />
     )
   } else if (semEstabelecimento) {
     conteudo = (
@@ -195,7 +178,7 @@ export function PainelGestor() {
       <>
         {mensagem && <Alerta variante={mensagem.variante}>{mensagem.texto}</Alerta>}
         <CartaoEstabelecimento estabelecimento={estabelecimento} dados={dados} />
-        <ResumoDoMes resumo={dados.resumo} />
+        <DesempenhoGestor />
         <Gestao />
       </>
     )
@@ -216,7 +199,7 @@ export function PainelGestor() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   pagina: {
     backgroundColor: cores.fundo,
   },
@@ -238,9 +221,8 @@ const styles = StyleSheet.create({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.linhaSuave,
+    borderColor: cores.borda,
     borderRadius: raios.cartao,
-    ...sombras.leve,
   },
   topoCartao: {
     flexDirection: 'row',
@@ -252,37 +234,43 @@ const styles = StyleSheet.create({
   },
   nome: {
     flexShrink: 1,
-    fontFamily: fontes.negrito,
+    fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
   },
   contadores: {
     flexDirection: 'row',
-    gap: espacos.sm,
     marginTop: espacos.sm,
+    marginHorizontal: -espacos.md,
+    marginBottom: -espacos.md,
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
   },
   contador: {
     flex: 1,
-    gap: espacos.xs,
-    padding: espacos.sm,
-    backgroundColor: cores.neutro,
-    borderRadius: raios.padrao,
+    gap: 2,
+    paddingVertical: 12,
+    paddingHorizontal: espacos.md,
+    borderLeftWidth: 1,
+    borderLeftColor: cores.borda,
+    marginLeft: -1,
   },
   numeroContador: {
-    fontFamily: fontes.negrito,
-    fontSize: tamanhosFonte.titulo,
+    fontFamily: fontes.seminegrito,
+    fontSize: tamanhosFonte.secao,
     color: cores.texto,
+    fontVariant: ['tabular-nums'],
   },
   rotuloContador: {
     fontFamily: fontes.regular,
-    fontSize: tamanhosFonte.pequeno,
+    fontSize: tamanhosFonte.minimo,
     color: cores.textoSuave,
   },
   secao: {
     gap: espacos.md,
   },
   tituloSecao: {
-    fontFamily: fontes.negrito,
+    fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
   },
@@ -296,4 +284,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.medio,
     color: cores.textoSuave,
   },
-})
+}))

@@ -1,10 +1,18 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Model } from 'mongoose';
 import { Repository } from 'typeorm';
 import { Agendamento, StatusAgendamento } from '../agendamentos/entities/agendamento.entity.js';
 import { Cliente } from '../clientes/entities/cliente.entity.js';
+import { Estabelecimento } from '../estabelecimentos/entities/estabelecimento.entity.js';
+import { NotificacoesService } from '../notificacoes/notificacoes.service.js';
 import { tipoFoto, validarFotoOpcional, type ArquivoFoto } from '../common/utils/foto-perfil.js';
 import type { CriarAvaliacaoClienteDto } from './dto/criar-avaliacao-cliente.dto.js';
 import { Avaliacao, type AvaliacaoDocument } from './schemas/avaliacao.schema.js';
@@ -39,6 +47,7 @@ export class AvaliacoesClienteService {
     @InjectModel(Avaliacao.name) private readonly avaliacaoModel: Model<AvaliacaoDocument>,
     @InjectModel(AvaliacaoVinculo.name)
     private readonly vinculoModel: Model<AvaliacaoVinculoDocument>,
+    @Optional() private readonly notificacoes?: NotificacoesService,
   ) {}
 
   async criar(
@@ -89,6 +98,7 @@ export class AvaliacoesClienteService {
         comentario,
       });
       await this.vinculoModel.updateOne({ agendamentoId }, { avaliacaoId: String(avaliacao._id) });
+      await this.avisarNovaAvaliacao(agendamento.id, avaliacao.nota);
       return {
         id: String(avaliacao._id),
         agendamentoId,
@@ -138,6 +148,34 @@ export class AvaliacoesClienteService {
       this.avaliacaoModel.deleteMany({ agendamentoId }).exec(),
       this.vinculoModel.deleteMany({ agendamentoId }).exec(),
     ]);
+  }
+
+  // Avisa o profissional e o gestor; falhar aqui não desfaz a avaliação.
+  private async avisarNovaAvaliacao(agendamentoId: string, nota: number): Promise<void> {
+    if (!this.notificacoes) return;
+    try {
+      const completo = await this.agendamentos.findOne({
+        where: { id: agendamentoId },
+        relations: { servico: true, profissional: true, cliente: { usuario: true } },
+        withDeleted: true,
+        loadEagerRelations: false,
+      });
+      if (!completo?.profissional) return;
+      const estabelecimento = await this.agendamentos.manager.findOne(Estabelecimento, {
+        where: { id: completo.profissional.estabelecimentoId },
+        select: { id: true, gestorId: true },
+        loadEagerRelations: false,
+      });
+      const estrelas = '★'.repeat(nota) + '☆'.repeat(5 - nota);
+      await this.notificacoes.criar(
+        [completo.profissional.usuarioId, estabelecimento?.gestorId],
+        'avaliacao_recebida',
+        `Nova avaliação ${estrelas}`,
+        `${completo.cliente?.usuario?.nome ?? 'Um cliente'} avaliou ${completo.servico?.nome ?? 'o atendimento'} com ${nota} estrela${nota > 1 ? 's' : ''}.`,
+      );
+    } catch {
+      return;
+    }
   }
 
   private async buscarCliente(usuarioId: string): Promise<Cliente> {

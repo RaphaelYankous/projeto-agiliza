@@ -1,0 +1,76 @@
+import { api } from './api'
+
+export type Totais = {
+  agendamentos: number
+  concluidos: number
+  faturamento: number
+  faturamentoPrevisto: number
+  ticketMedio: number
+  cancelamentos: number
+  naoComparecimentos: number
+  taxaCancelamento: number
+  notaMedia: number | null
+  totalAvaliacoes: number
+}
+
+export type PontoSerie = { data: string; agendamentos: number; concluidos: number; faturamento: number }
+export type ServicoRanking = { id: string; nome: string; quantidade: number; faturamento: number }
+
+export type EstatisticasEstabelecimento = {
+  periodo: { de: string; ate: string; dias: number }
+  totais: Totais & { clientesNovos: number; clientesRecorrentes: number }
+  anterior: Totais
+  serie: PontoSerie[]
+  topServicos: ServicoRanking[]
+  profissionais: {
+    id: string
+    nome: string
+    atendimentos: number
+    faturamento: number
+    notaMedia: number | null
+    totalAvaliacoes: number
+  }[]
+  status: { pendentes: number; concluidos: number; cancelados: number; naoCompareceu: number }
+  mapaCalor: { diaSemana: number; hora: number; quantidade: number }[]
+}
+
+export type EstatisticasProfissional = {
+  periodo: { de: string; ate: string; dias: number }
+  atendimentos: number
+  agendamentos: number
+  faturamento: number
+  notaMedia: number | null
+  totalAvaliacoes: number
+  ocupacao: number | null
+  anterior: { atendimentos: number; agendamentos: number; faturamento: number; notaMedia: number | null; ocupacao: number | null }
+  serie: PontoSerie[]
+  topServicos: ServicoRanking[]
+}
+
+export type Periodo = { de: string; ate: string }
+
+function dataIso(data: Date) {
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`
+}
+
+/** Últimos N dias terminando hoje. */
+export function ultimosDias(dias: number, hoje = new Date()): Periodo {
+  const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (dias - 1))
+  return { de: dataIso(inicio), ate: dataIso(hoje) }
+}
+
+export async function buscarEstatisticasDoEstabelecimento(periodo: Periodo): Promise<EstatisticasEstabelecimento> {
+  const { data } = await api.get<EstatisticasEstabelecimento>('/estabelecimentos/meu/estatisticas', { params: periodo })
+  return data
+}
+
+export async function buscarMinhasEstatisticas(periodo: Periodo): Promise<EstatisticasProfissional> {
+  const { data } = await api.get<EstatisticasProfissional>('/minha-agenda/estatisticas', { params: periodo })
+  return data
+}
+
+/** Variação percentual entre o valor atual e o anterior (null quando não há base de comparação). */
+export function variacao(atual: number, anterior: number): number | null {
+  if (!anterior) return atual ? null : 0
+  return (atual - anterior) / anterior
+}

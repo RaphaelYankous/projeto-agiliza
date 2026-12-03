@@ -1,5 +1,9 @@
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated'
+import { Esqueleto } from '@/components/Esqueleto/Esqueleto'
+import { ListaAvaliacoes } from '@/components/ListaAvaliacoes/ListaAvaliacoes'
+import { useFavoritos } from '@/contexts/FavoritosContext'
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
@@ -18,10 +22,12 @@ import {
 } from '@/services/estabelecimentoService'
 import { listarFotosGaleria, urlFotoGaleria, type FotoGaleria } from '@/services/galeriaService'
 import { listarProfissionaisPublicos, type ProfissionalDaLista } from '@/services/profissionaisService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
 import { horaCurta } from '@/utils/horarios'
 import { mascararTelefone } from '@/utils/mascaras'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type Escolha = {
   servicoId?: string
@@ -46,7 +52,34 @@ function escolhaValida(escolha: Escolha, servicos: ServicoPublico[], profissiona
   return profissionalMantido ? escolha : { servicoId }
 }
 
+function BotaoFavoritoCabecalho({ id, nome }: { id: string; nome: string }) {
+  const { ativo, ehFavorito, alternar } = useFavoritos()
+  const escala = useSharedValue(1)
+  const animado = useAnimatedStyle(() => ({ transform: [{ scale: escala.value }] }))
+  if (!ativo) return null
+  const marcado = ehFavorito(id)
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={marcado ? `Remover ${nome} dos favoritos` : `Favoritar ${nome}`}
+      accessibilityState={{ selected: marcado }}
+      hitSlop={10}
+      style={{ marginRight: 12 }}
+      onPress={() => {
+        escala.set(withSequence(withSpring(1.35, { damping: 6 }), withSpring(1)))
+        alternar(id)
+      }}
+    >
+      <Animated.View style={animado}>
+        <Icone nome="coracao" cor={marcado ? '#f4705f' : '#ffffff'} preenchido={marcado} />
+      </Animated.View>
+    </Pressable>
+  )
+}
+
 export function DetalhesEstabelecimento() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { id } = useLocalSearchParams<{ id: string }>()
   const [estabelecimento, setEstabelecimento] = useState<EstabelecimentoDetalhe>()
   const [servicos, setServicos] = useState<ServicoPublico[]>([])
@@ -168,7 +201,12 @@ export function DetalhesEstabelecimento() {
 
   return (
     <>
-      <Stack.Screen options={{ title: estabelecimento?.nome ?? 'Detalhes' }} />
+      <Stack.Screen
+        options={{
+          title: estabelecimento?.nome ?? 'Detalhes',
+          headerRight: () => (estabelecimento ? <BotaoFavoritoCabecalho id={estabelecimento.id} nome={estabelecimento.nome} /> : null),
+        }}
+      />
       <ScrollView
         testID="detalhes-estabelecimento"
         contentContainerStyle={styles.conteudo}
@@ -177,9 +215,12 @@ export function DetalhesEstabelecimento() {
         }
       >
         {carregando && (
-          <View style={styles.carregando}>
-            <ActivityIndicator color={cores.navy} />
-            <Text style={styles.texto}>Carregando detalhes…</Text>
+          <View>
+            <View style={styles.carregando}>
+              <ActivityIndicator color={cores.texto} />
+              <Text style={styles.texto}>Carregando detalhes…</Text>
+            </View>
+            <Esqueleto variante="detalhe" quantidade={2} rotulo="Carregando detalhes" />
           </View>
         )}
         {erro && (
@@ -278,6 +319,9 @@ export function DetalhesEstabelecimento() {
                 </Botao>
               </>
             )}
+
+            <Text accessibilityRole="header" style={styles.tituloAvaliacoes}>Avaliações</Text>
+            <ListaAvaliacoes estabelecimentoId={estabelecimento.id} />
           </>
         )}
       </ScrollView>
@@ -285,7 +329,8 @@ export function DetalhesEstabelecimento() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
+  tituloAvaliacoes: { marginTop: espacos.lg, fontFamily: fontes.negrito, fontSize: tamanhosFonte.secao, color: cores.texto },
   conteudo: { padding: espacos.md, gap: espacos.sm, backgroundColor: cores.fundo },
   texto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   descricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
@@ -299,11 +344,11 @@ const styles = StyleSheet.create({
     ...sombras.leve,
   },
   carregando: { alignItems: 'center', gap: espacos.sm, paddingVertical: espacos.xl },
-  fidelidade: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.ouroFundo },
+  fidelidade: { flexDirection: 'row', gap: espacos.md, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie, borderWidth: 1, borderColor: cores.borda },
   fidelidadeTextos: { flex: 1, gap: espacos.xs },
   fidelidadeTitulo: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
-  fidelidadeDescricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },
+  fidelidadeDescricao: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   verPremios: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2, marginTop: espacos.xs },
-  verPremiosTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.ouroEscuro },
+  verPremiosTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.coralEscuro },
   pressionado: { opacity: 0.7 },
-})
+}))

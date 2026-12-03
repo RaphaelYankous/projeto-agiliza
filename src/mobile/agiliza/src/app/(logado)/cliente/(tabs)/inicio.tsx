@@ -1,3 +1,3 @@
-export default function Aba() {
-  return null
-}
+import { InicioCliente } from '@/screens/InicioCliente/InicioCliente'
+
+export default InicioCliente

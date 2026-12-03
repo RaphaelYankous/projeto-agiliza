@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import type { Premio } from '@/services/premiosService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { descontoPorExtenso, pontos } from '@/utils/formatoPremio'
 import { Icone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type CartaoPremioProps = {
   premio: Premio
@@ -12,6 +14,8 @@ type CartaoPremioProps = {
 }
 
 export function CartaoPremio({ premio, acao, esmaecido = false }: CartaoPremioProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   return (
     <View style={[styles.cartao, esmaecido && styles.esmaecido]} testID={esmaecido ? 'premio-esmaecido' : undefined}>
       <View style={[styles.circulo, esmaecido && styles.circuloEsmaecido]}>
@@ -27,7 +31,7 @@ export function CartaoPremio({ premio, acao, esmaecido = false }: CartaoPremioPr
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   cartao: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -79,4 +83,4 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: espacos.sm,
   },
-})
+}))

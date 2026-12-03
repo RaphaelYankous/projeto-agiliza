@@ -12,6 +12,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-neutral-200);
-  color: var(--color-text-muted);
+  background-color: color-mix(in srgb, var(--tom) 14%, var(--color-surface));
+  color: color-mix(in srgb, var(--tom) 85%, var(--color-text));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+:root[data-theme='dark'] .semFoto {
+  background-color: color-mix(in srgb, var(--tom) 35%, var(--color-surface));
+  color: color-mix(in srgb, var(--tom) 25%, #ffffff);
 }

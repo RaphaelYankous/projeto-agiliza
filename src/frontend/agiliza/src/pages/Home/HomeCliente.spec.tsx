@@ -98,15 +98,6 @@ describe('Home do cliente', () => {
     expect(screen.getByText('Detalhe em /estabelecimentos/perto')).toBeInTheDocument()
   })
 
-  it('abre o Fale Conosco pelo botão de ajuda', async () => {
-    responder()
-    renderizar()
-
-    await userEvent.click(await screen.findByRole('link', { name: 'Ajuda' }))
-
-    expect(screen.getByText('Fale Conosco em /fale-conosco')).toBeInTheDocument()
-  })
-
   it('com a localização, centraliza o mapa no usuário e ordena pelos mais próximos', async () => {
     localizacao({ coords: { latitude: -19.921, longitude: -43.941 } })
     responder()

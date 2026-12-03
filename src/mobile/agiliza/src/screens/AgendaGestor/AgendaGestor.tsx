@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router'
 import { Image } from 'expo-image'
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
@@ -23,8 +23,10 @@ import {
   ROTULOS_STATUS_AGENDAMENTO,
   VARIANTES_STATUS_AGENDAMENTO,
 } from '@/services/agendamentosService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { dataDeHoje, formatarData, formatarParaISO } from '@/utils/datas'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_EQUIPE = 'Não foi possível carregar os profissionais da equipe.'
 const ERRO_AGENDA = 'Não foi possível carregar esta agenda.'
@@ -51,6 +53,8 @@ function statusDo(item: AgendamentoDaEquipe) {
 }
 
 export function AgendaGestor() {
+  const styles = useEstilos()
+  const cores = useCores()
   const [data, setData] = useState(dataDeHoje)
   const [selecionadoId, setSelecionadoId] = useState<string>()
   const [agenda, setAgenda] = useState<AgendaDoProfissional | null>(null)
@@ -146,7 +150,7 @@ export function AgendaGestor() {
   }
 
   if (equipe.carregando) {
-    return <View style={styles.centro}><ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando profissionais" /></View>
+    return <View style={styles.centro}><ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando profissionais" /></View>
   }
 
   if (equipe.semEstabelecimento) {
@@ -220,7 +224,7 @@ export function AgendaGestor() {
                    <Pressable accessibilityRole="button" accessibilityLabel="Próximo dia" onPress={() => selecionarData(deslocar(data, 1))} style={styles.botaoNavegacao}><Text style={styles.seta}>›</Text></Pressable>
                  </View>
                 {erroAgenda && <Alerta variante="erro">{erroAgenda}</Alerta>}
-                {carregandoAgenda ? <ActivityIndicator color={cores.navy} accessibilityLabel="Carregando agenda" /> : agenda && agenda.agendamentos.length > 0 ? (
+                {carregandoAgenda ? <ActivityIndicator color={cores.texto} accessibilityLabel="Carregando agenda" /> : agenda && agenda.agendamentos.length > 0 ? (
                   <View style={styles.listaAtendimentos}>
                     {agenda.agendamentos.map((item) => { const status = statusDo(item); return (
                       <View key={item.id} style={styles.atendimento}>
@@ -283,7 +287,7 @@ export function AgendaGestor() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.fundo },
   pagina: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { flexGrow: 1, gap: espacos.md, padding: espacos.md, paddingBottom: espacos.xl },
@@ -292,15 +296,15 @@ const styles = StyleSheet.create({
   tituloSecao: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
   listaProfissionais: { gap: espacos.sm, paddingRight: espacos.md },
   cartaoProfissional: { width: 190, alignItems: 'flex-start', gap: espacos.sm, padding: espacos.md, borderWidth: 1, borderColor: cores.linhaSuave, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
-  cartaoSelecionado: { borderColor: cores.coral, backgroundColor: cores.coralClaro },
-  avatar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: cores.navy },
+  cartaoSelecionado: { borderColor: cores.realce, backgroundColor: cores.superficie },
+  avatar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: cores.marca },
   avatarTexto: { fontFamily: fontes.seminegrito, color: cores.branco },
   dadosProfissional: { gap: 3 },
   nomeProfissional: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
   servicos: { fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
   painel: { gap: espacos.md, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie },
   painelCabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacos.sm },
-  botaoHoje: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: raios.padrao, backgroundColor: cores.coralClaro },
+  botaoHoje: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: raios.padrao, backgroundColor: cores.neutro },
   textoBotao: { fontFamily: fontes.seminegrito, color: cores.coralEscuro },
   navegacao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   botaoNavegacao: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: cores.borda, borderRadius: raios.padrao },
@@ -311,14 +315,14 @@ const styles = StyleSheet.create({
   dadosAtendimento: { flex: 1, gap: 3 },
   acoesAtendimento: { alignItems: 'flex-end', gap: espacos.xs },
   botaoCancelar: { minHeight: 36, justifyContent: 'center', paddingHorizontal: espacos.sm, borderRadius: raios.padrao },
-  botaoCancelarPressionado: { backgroundColor: cores.coralClaro },
-  textoCancelar: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.pequeno, color: cores.coral },
+  botaoCancelarPressionado: { backgroundColor: cores.perigoFundo },
+  textoCancelar: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.perigo },
   botaoNaoCompareceu: { minHeight: 36, justifyContent: 'center', paddingHorizontal: espacos.sm, borderRadius: raios.padrao },
   botaoNaoCompareceuPressionado: { backgroundColor: cores.informacaoFundo },
-  textoNaoCompareceu: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.navy },
+  textoNaoCompareceu: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.texto },
   horario: { fontFamily: fontes.seminegrito, color: cores.coralEscuro },
   cliente: { fontFamily: fontes.seminegrito, color: cores.texto },
   servico: { fontFamily: fontes.regular, color: cores.textoSuave },
   bloqueios: { gap: espacos.sm, paddingTop: espacos.sm, borderTopWidth: 1, borderTopColor: cores.borda },
   textoBloqueio: { fontFamily: fontes.regular, color: cores.textoSuave },
-})
+}))

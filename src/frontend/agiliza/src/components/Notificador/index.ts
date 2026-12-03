@@ -1,0 +1,1 @@
+export { Notificador } from './Notificador'

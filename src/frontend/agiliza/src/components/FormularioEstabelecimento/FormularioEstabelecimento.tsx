@@ -38,7 +38,16 @@ export type ValoresIniciaisEstabelecimento = {
   diasFuncionamento?: string[]
   fidelidade?: boolean
   descricao?: string | null
+  categoria?: string | null
 }
+
+const CATEGORIAS = [
+  { valor: 'cabelo', rotulo: 'Cabelo' },
+  { valor: 'barba', rotulo: 'Barba' },
+  { valor: 'unhas', rotulo: 'Unhas' },
+  { valor: 'estetica', rotulo: 'Estética' },
+  { valor: 'maquiagem', rotulo: 'Maquiagem' },
+] as const
 
 const DIAS_SEMANA = [
   { valor: 'domingo', rotulo: 'Domingo' },
@@ -66,9 +75,10 @@ type Campos = {
   diasFuncionamento: string[]
   fidelidade: boolean
   descricao: string
+  categoria: string
 }
 
-type CampoDeTexto = Exclude<keyof Campos, 'diasFuncionamento' | 'fidelidade'>
+type CampoDeTexto = Exclude<keyof Campos, 'diasFuncionamento' | 'fidelidade' | 'categoria'>
 
 type Erros = Partial<Record<keyof Campos, string>>
 
@@ -139,6 +149,7 @@ function camposIniciais(valores: ValoresIniciaisEstabelecimento = {}): Campos {
     diasFuncionamento: valores.diasFuncionamento ?? [],
     fidelidade: valores.fidelidade ?? false,
     descricao: valores.descricao ?? '',
+    categoria: valores.categoria ?? '',
   }
 }
 
@@ -226,6 +237,7 @@ export function FormularioEstabelecimento({
           diasFuncionamento: campos.diasFuncionamento,
           fidelidade: campos.fidelidade,
           descricao: campos.descricao.trim(),
+          ...(campos.categoria ? { categoria: campos.categoria } : {}),
         },
         foto,
       )
@@ -349,6 +361,24 @@ export function FormularioEstabelecimento({
         onChange={aoAlterar('horarioFechamento')}
         error={erros.horarioFechamento}
       />
+
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.legend}>Categoria principal</legend>
+        <p className={styles.dica}>Ajuda os clientes a encontrarem você nos filtros da busca.</p>
+        <div className={styles.diasGrid} role="radiogroup" aria-label="Categoria principal">
+          {CATEGORIAS.map(({ valor, rotulo }) => (
+            <label key={valor} className={styles.checkbox}>
+              <input
+                type="radio"
+                name="categoria"
+                checked={campos.categoria === valor}
+                onChange={() => setCampos((atuais) => ({ ...atuais, categoria: valor }))}
+              />
+              <span>{rotulo}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <fieldset className={styles.fieldset}>
         <legend className={styles.legend}>Dias de funcionamento</legend>

@@ -106,7 +106,7 @@ describe('Tela de busca', () => {
     responderBusca([])
     renderizar()
 
-    expect(await screen.findByRole('heading', { name: 'Nenhuma barbearia encontrada' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Nenhum estabelecimento encontrado' })).toBeInTheDocument()
     expect(screen.getByText('0 estabelecimento(s) encontrado(s)')).toBeInTheDocument()
   })
 
@@ -115,7 +115,7 @@ describe('Tela de busca', () => {
     renderizar()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível concluir a busca agora.')
-    expect(screen.queryByRole('heading', { name: 'Nenhuma barbearia encontrada' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Nenhum estabelecimento encontrado' })).not.toBeInTheDocument()
   })
 
   it('usa a localização do navegador para ordenar por distância', async () => {

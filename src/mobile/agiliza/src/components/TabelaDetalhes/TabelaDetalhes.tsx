@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { Text, View } from 'react-native'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
 
 export type Detalhe = {
   rotulo: string
@@ -12,6 +13,7 @@ type TabelaDetalhesProps = {
 }
 
 export function TabelaDetalhes({ detalhes }: TabelaDetalhesProps) {
+  const styles = useEstilos()
   if (detalhes.length === 0) return null
 
   return (
@@ -26,7 +28,7 @@ export function TabelaDetalhes({ detalhes }: TabelaDetalhesProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   tabela: {
     borderWidth: 1,
     borderColor: cores.linhaSuave,
@@ -61,4 +63,4 @@ const styles = StyleSheet.create({
   valorDestaque: {
     color: cores.ouroEscuro,
   },
-})
+}))

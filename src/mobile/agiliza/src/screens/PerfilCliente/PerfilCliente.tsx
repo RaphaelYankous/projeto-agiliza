@@ -1,17 +1,22 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Avatar, iniciaisDe } from '@/components/Avatar/Avatar'
 import { Botao } from '@/components/Botao/Botao'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
+import { SeletorAparencia } from '@/components/SeletorAparencia/SeletorAparencia'
 import { useAuth } from '@/contexts/AuthContext'
 import { consultarFoto, consultarPerfil, type PerfilCliente as DadosPerfil } from '@/services/perfilClienteService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ERRO_CARGA = 'Não foi possível carregar seu perfil. Verifique sua conexão e tente novamente.'
 
 export function PerfilCliente() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { sair } = useAuth()
   const { aviso } = useLocalSearchParams<{ aviso?: string }>()
   const [perfil, setPerfil] = useState<DadosPerfil | null>(null)
@@ -78,7 +83,7 @@ export function PerfilCliente() {
       refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
     >
       {sucesso ? <Alerta variante="sucesso">{sucesso}</Alerta> : null}
-      {carregando && <ActivityIndicator color={cores.navy} accessibilityLabel="Carregando perfil" />}
+      {carregando && <ActivityIndicator color={cores.texto} accessibilityLabel="Carregando perfil" />}
       {erro && !carregando ? <Alerta variante="erro">{ERRO_CARGA}</Alerta> : null}
       {erro && !carregando && !perfil && (
         <Botao variante="secundario" onPress={tentarNovamente}>
@@ -114,12 +119,13 @@ export function PerfilCliente() {
         descricao="Fale com o suporte por e-mail ou WhatsApp"
         onPress={() => router.push('/cliente/fale-conosco')}
       />
+      <SeletorAparencia />
       <ItemAtalho icone="sair" rotulo="Sair" descricao="Encerrar sessão" onPress={sair} />
     </ScrollView>
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   pagina: { flex: 1, backgroundColor: cores.fundo },
   conteudo: {
     gap: espacos.md,
@@ -142,4 +148,4 @@ const styles = StyleSheet.create({
   nome: { fontFamily: fontes.negrito, fontSize: 20, color: cores.texto, textAlign: 'center' },
   email: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave, textAlign: 'center' },
   tituloSecao: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.normal, color: cores.texto, marginTop: espacos.sm },
-})
+}))

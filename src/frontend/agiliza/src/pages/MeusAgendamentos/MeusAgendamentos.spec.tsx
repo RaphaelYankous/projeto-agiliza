@@ -64,7 +64,7 @@ describe('Tela Meus agendamentos', () => {
     await screen.findByRole('list')
 
     expect(servicosNaLista()).toEqual(['Corte', 'Barba'])
-    expect(screen.getAllByText('pendente')).toHaveLength(2)
+    expect(screen.getAllByText('Confirmado')).toHaveLength(2)
   })
 
   it('mostra no histórico os concluídos, cancelados e não compareceu, do mais recente para o mais antigo', async () => {
@@ -75,7 +75,7 @@ describe('Tela Meus agendamentos', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Histórico' }))
 
     expect(servicosNaLista()).toEqual(['Hidratação', 'Luzes', 'Sobrancelha'])
-    expect(screen.getByText('não compareceu')).toBeInTheDocument()
+    expect(screen.getByText('Não compareceu')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Cancelar agendamento de/ })).not.toBeInTheDocument()
   })
 

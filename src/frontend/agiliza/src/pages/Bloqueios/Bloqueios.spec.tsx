@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route } from 'react-router'
@@ -7,6 +7,9 @@ import type { Bloqueio } from '../../services/agendaProfissionalService'
 import { renderizarComRotas } from '../../test/renderizar'
 import { API, servidor } from '../../test/servidor'
 import { Bloqueios } from './Bloqueios'
+
+const avisar = vi.hoisted(() => ({ sucesso: vi.fn(), erro: vi.fn(), info: vi.fn() }))
+vi.mock('../../services/aviso', () => ({ avisar }))
 
 const ALMOCO: Bloqueio = { id: 'b1', data: '2026-11-10', horaInicio: '12:00:00', horaFim: '13:00:00', motivo: 'almoço' }
 const FOLGA: Bloqueio = { id: 'b2', data: '2026-11-12', horaInicio: null, horaFim: null, motivo: null }
@@ -26,6 +29,7 @@ describe('Tela Bloqueios', () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    avisar.sucesso.mockClear()
   })
 
   it('lista os bloqueios registrados com data, período e motivo', async () => {
@@ -33,8 +37,8 @@ describe('Tela Bloqueios', () => {
     renderizar()
 
     const itens = await screen.findAllByRole('listitem')
-    expect(itens[0]).toHaveTextContent('12/11/2026Dia inteiro')
-    expect(itens[1]).toHaveTextContent('10/11/202612:00–13:00Motivo: almoço')
+    expect(itens[0]).toHaveTextContent(/10\/11\/2026.*12:00–13:00Motivo: almoço/)
+    expect(itens[1]).toHaveTextContent(/12\/11\/2026.*Dia inteiro/)
     expect(screen.getByLabelText('Data')).toHaveValue('2026-11-09')
   })
 
@@ -64,7 +68,7 @@ describe('Tela Bloqueios', () => {
     await userEvent.type(screen.getByLabelText('Motivo'), ' consulta ')
     await userEvent.click(screen.getByRole('button', { name: 'Adicionar bloqueio' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Bloqueio registrado. Ele também aparece na agenda do dia.')
+    await waitFor(() => expect(avisar.sucesso).toHaveBeenCalledWith('Bloqueio registrado', 'Ele também aparece na agenda do dia.'))
     expect(corpo).toEqual({ data: '2026-11-09', horaInicio: '14:00', horaFim: '15:30', motivo: 'consulta' })
     expect(screen.getByRole('listitem')).toHaveTextContent('14:00–15:30')
     expect(screen.getByLabelText('Motivo')).toHaveValue('')
@@ -83,7 +87,7 @@ describe('Tela Bloqueios', () => {
     await screen.findByText('Nenhum bloqueio registrado.')
 
     await userEvent.click(screen.getByRole('checkbox', { name: 'Bloquear o dia inteiro' }))
-    expect(screen.queryByLabelText('Início')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByLabelText('Início')).not.toBeInTheDocument())
     await userEvent.click(screen.getByRole('button', { name: 'Adicionar bloqueio' }))
 
     expect(await screen.findByRole('listitem')).toHaveTextContent('Dia inteiro')
@@ -113,9 +117,8 @@ describe('Tela Bloqueios', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Já existe um agendamento ou bloqueio neste período.')
   })
 
-  it('remove um bloqueio depois da confirmação do navegador', async () => {
+  it('remove um bloqueio depois de confirmar no diálogo', async () => {
     responderLista()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     let removido: string | undefined
     servidor.use(
       http.delete(`${API}/minha-agenda/bloqueios/:id`, ({ params }) => {
@@ -126,18 +129,22 @@ describe('Tela Bloqueios', () => {
     renderizar()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Excluir bloqueio de 2026-11-10' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Remover bloqueio?' })
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Remover' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Bloqueio removido.')
+    await waitFor(() => expect(avisar.sucesso).toHaveBeenCalledWith('Bloqueio removido', 'O horário voltou a ficar disponível.'))
     expect(removido).toBe('b1')
-    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1))
   })
 
   it('não remove quando o usuário cancela a confirmação', async () => {
     responderLista()
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderizar()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Excluir bloqueio de 2026-11-10' }))
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })

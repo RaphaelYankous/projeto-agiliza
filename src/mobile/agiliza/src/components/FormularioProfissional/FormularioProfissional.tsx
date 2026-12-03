@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { ActivityIndicator, StyleSheet, Text, View, type TextInputInstance } from 'react-native'
+import { ActivityIndicator, Text, View, type TextInputInstance } from 'react-native'
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Alerta } from '@/components/Alerta/Alerta'
@@ -12,7 +12,7 @@ import { useRolagemAteErro } from '@/hooks/useRolagemAteErro'
 import { listarServicos, type Servico } from '@/services/estabelecimentoService'
 import type { FotoEscolhida } from '@/services/fotoAparelho'
 import { ProfissionalError, type DadosNovoProfissional } from '@/services/profissionaisService'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { formatarPreco } from '@/utils/formatacao'
 import { mascararCpf, mascararTelefone } from '@/utils/mascaras'
 import {
@@ -23,6 +23,8 @@ import {
   SENHA_TAMANHO_MINIMO,
   validarTelefone,
 } from '@/utils/validacao'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 export type ValoresProfissional = DadosNovoProfissional & { foto?: FotoEscolhida }
 
@@ -93,6 +95,8 @@ export function FormularioProfissional({
   textoEnviando,
   aoEnviar,
 }: FormularioProfissionalProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const rolagemRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
   const sobrenomeRef = useRef<TextInputInstance>(null)
   const emailRef = useRef<TextInputInstance>(null)
@@ -177,7 +181,7 @@ export function FormularioProfissional({
   if (!servicos && !erroCarga) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando serviços" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando serviços" />
       </View>
     )
   }
@@ -341,7 +345,7 @@ export function FormularioProfissional({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -386,4 +390,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: cores.borda,
   },
-})
+}))

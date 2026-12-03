@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { iniciaisDe } from '@/components/Avatar/Avatar'
 import { Botao } from '@/components/Botao/Botao'
@@ -8,6 +8,7 @@ import { CampoFoto } from '@/components/CampoFoto/CampoFoto'
 import { EditorNome } from '@/components/EditorNome/EditorNome'
 import { Icone } from '@/components/Icone/Icone'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
+import { SeletorAparencia } from '@/components/SeletorAparencia/SeletorAparencia'
 import { PainelConfirmacao } from '@/components/PainelConfirmacao/PainelConfirmacao'
 import { useAuth } from '@/contexts/AuthContext'
 import type { FotoEscolhida } from '@/services/fotoAparelho'
@@ -15,7 +16,9 @@ import {
   atualizarFoto, atualizarNome, consultarAvaliacoes, consultarPerfil, mensagemDeErroDoPerfil, removerFoto,
   type AvaliacoesProfissional, type MeuPerfilProfissional,
 } from '@/services/perfilProfissionalService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type EstadoAvaliacoes =
   | { status: 'carregando' }
@@ -23,6 +26,8 @@ type EstadoAvaliacoes =
   | { status: 'pronto'; dados: AvaliacoesProfissional }
 
 export function PerfilProfissional() {
+  const styles = useEstilos()
+  const cores = useCores()
   const { sair } = useAuth()
   const [perfil, setPerfil] = useState<MeuPerfilProfissional | null>(null)
   const [carregando, setCarregando] = useState(true)
@@ -122,7 +127,7 @@ export function PerfilProfissional() {
       refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} colors={[cores.coral]} tintColor={cores.coral} />}
     >
       <Text accessibilityRole="header" style={styles.titulo}>Perfil profissional</Text>
-      {carregando && <ActivityIndicator color={cores.navy} accessibilityLabel="Carregando perfil" />}
+      {carregando && <ActivityIndicator color={cores.texto} accessibilityLabel="Carregando perfil" />}
       {erro ? <Alerta variante="erro">{erro}</Alerta> : null}
       {!carregando && !perfil && <Botao variante="secundario" onPress={atualizar}>Tentar novamente</Botao>}
       {perfil && (
@@ -201,6 +206,7 @@ export function PerfilProfissional() {
         descricao="Fale com o suporte por e-mail ou WhatsApp"
         onPress={() => router.push('/profissional/fale-conosco')}
       />
+      <SeletorAparencia />
       <ItemAtalho icone="sair" rotulo="Sair" descricao="Encerrar sessão" onPress={sair} />
       {perfil && editandoNome && (
         <EditorNome nome={perfil.nome} sobrenome={perfil.sobrenome} aoSalvar={salvarNome} aoFechar={() => setEditandoNome(false)} />
@@ -222,7 +228,7 @@ export function PerfilProfissional() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   pagina: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { padding: espacos.md, paddingBottom: espacos.xl, gap: espacos.md, width: '100%', maxWidth: 820, alignSelf: 'center' },
   titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto, textAlign: 'center' },
@@ -236,4 +242,4 @@ const styles = StyleSheet.create({
   textoNota: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.ouroEscuro },
   painel: { gap: espacos.md, padding: espacos.md, backgroundColor: cores.superficie, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.padrao },
   item: { gap: espacos.xs, paddingBottom: espacos.sm, borderBottomWidth: 1, borderBottomColor: cores.borda },
-})
+}))

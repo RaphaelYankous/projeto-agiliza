@@ -14,7 +14,7 @@
   align-self: flex-start;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-coral);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -28,9 +28,9 @@
 
 .titulo {
   font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 .instrucao {
@@ -53,14 +53,14 @@
   width: 56px;
   height: 56px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-coral-light);
-  color: var(--color-coral);
+  background-color: var(--gray-100);
+  color: var(--color-text-muted);
 }
 
 .valor {
   font-size: 16px;
   font-weight: 600;
-  color: var(--color-navy);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
@@ -90,7 +90,7 @@
 
 .voltar:focus-visible,
 .acao:focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 

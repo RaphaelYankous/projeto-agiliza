@@ -1,6 +1,6 @@
 import { Stack, useFocusEffect } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { CartaoPremio } from '@/components/CartaoPremio/CartaoPremio'
@@ -15,9 +15,11 @@ import {
   type ComprovanteResgate as Comprovante,
 } from '@/services/fidelidadeService'
 import type { Premio } from '@/services/premiosService'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { faltamPontos, pontos } from '@/utils/formatoPremio'
 import { ComprovanteResgate } from './ComprovanteResgate'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type Dados = {
   nome?: string
@@ -52,10 +54,13 @@ async function buscarDados(id: string): Promise<Dados> {
 }
 
 function Separador() {
+  const styles = useEstilos()
   return <View style={styles.separador} />
 }
 
 export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const [estado, setEstado] = useState<EstadoCarga>({ status: 'carregando' })
   const [atualizando, setAtualizando] = useState(false)
   const [paraResgatar, setParaResgatar] = useState<Premio | null>(null)
@@ -152,7 +157,7 @@ export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps
     return (
       <View style={styles.centro}>
         {cabecalho}
-        <ActivityIndicator size="large" color={cores.navy} accessibilityLabel="Carregando prêmios" />
+        <ActivityIndicator size="large" color={cores.texto} accessibilityLabel="Carregando prêmios" />
       </View>
     )
   }
@@ -277,7 +282,7 @@ export function PremiosEstabelecimento({ id, nome }: PremiosEstabelecimentoProps
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   centro: {
     flex: 1,
     alignItems: 'center',
@@ -353,4 +358,4 @@ const styles = StyleSheet.create({
   separador: {
     height: 12,
   },
-})
+}))

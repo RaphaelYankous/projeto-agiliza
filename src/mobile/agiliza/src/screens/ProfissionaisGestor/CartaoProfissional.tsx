@@ -1,12 +1,14 @@
 import { Image } from 'expo-image'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
 import { Icone } from '@/components/Icone/Icone'
 import type { ProfissionalDaLista } from '@/services/profissionaisService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { servicosVisiveis } from './formatoProfissional'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 type CartaoProfissionalProps = {
   profissional: ProfissionalDaLista
@@ -16,6 +18,8 @@ type CartaoProfissionalProps = {
 }
 
 export function CartaoProfissional({ profissional, aoAbrirHorarios, aoEditar, aoExcluir }: CartaoProfissionalProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const nomeCompleto = `${profissional.nome} ${profissional.sobrenome}`
   const { visiveis, restantes } = servicosVisiveis(profissional.servicos)
 
@@ -94,7 +98,7 @@ export function CartaoProfissional({ profissional, aoAbrirHorarios, aoEditar, ao
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores, sombras) => ({
   cartao: {
     gap: espacos.md,
     padding: espacos.md,
@@ -148,4 +152,4 @@ const styles = StyleSheet.create({
   acao: {
     flex: 1,
   },
-})
+}))

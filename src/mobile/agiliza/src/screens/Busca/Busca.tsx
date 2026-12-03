@@ -1,18 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ActivityIndicator,
-  Alert,
-  AppState,
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type NativeEventSubscription,
-} from 'react-native'
-import { Stack } from 'expo-router'
+import Animated, { FadeInDown } from 'react-native-reanimated'
+import { Esqueleto } from '@/components/Esqueleto/Esqueleto'
+import { haptics } from '@/utils/haptics'
+import { ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, Text, TextInput, View, type NativeEventSubscription } from 'react-native'
+import { Stack, useLocalSearchParams } from 'expo-router'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Icone } from '@/components/Icone/Icone'
 import { MapaEstabelecimentos } from '@/components/MapaEstabelecimentos/MapaEstabelecimentos'
@@ -22,8 +13,10 @@ import {
   type EstabelecimentoBusca,
   BuscaEstabelecimentoError,
 } from '@/services/estabelecimentoService'
-import { cores, espacos, fontes, raios, sombras, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { CartaoEstabelecimento } from './CartaoEstabelecimento'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const FILTROS = [
   { value: 'distancia', label: 'Usar distância' },
@@ -52,8 +45,29 @@ function ordenarResultados(resultados: EstabelecimentoBusca[], filtro: Filtro): 
   })
 }
 
+const CATEGORIAS = [
+  { valor: 'cabelo', rotulo: 'Cabelo' },
+  { valor: 'barba', rotulo: 'Barba' },
+  { valor: 'unhas', rotulo: 'Unhas' },
+  { valor: 'estetica', rotulo: 'Estética' },
+  { valor: 'maquiagem', rotulo: 'Maquiagem' },
+]
+
 export function Busca() {
+  const styles = useEstilos()
+  const cores = useCores()
+  const parametros = useLocalSearchParams<{ categoria?: string }>()
+  const [categoria, setCategoria] = useState(parametros.categoria ?? '')
+  const [categoriaRecebida, setCategoriaRecebida] = useState(parametros.categoria)
+  const [bemAvaliados, setBemAvaliados] = useState(false)
+  const [abertoAgora, setAbertoAgora] = useState(false)
   const [nome, setNome] = useState('')
+
+  // Vindo da aba Início com outra categoria: aplica a nova escolha.
+  if (parametros.categoria !== categoriaRecebida) {
+    setCategoriaRecebida(parametros.categoria)
+    setCategoria(parametros.categoria ?? '')
+  }
   const localizacao = useLocalizacao()
   const [filtroEscolhido, setFiltroEscolhido] = useState<Filtro>()
   const filtro: Filtro = filtroEscolhido ?? (localizacao.posicao ? 'distancia' : 'avaliacao')
@@ -120,7 +134,15 @@ export function Busca() {
     const temporizador = setTimeout(() => {
       setCarregando(true)
       setErro(undefined)
-      buscarEstabelecimentos({ nome, ordenarPor: filtro, lat, lng })
+      buscarEstabelecimentos({
+        nome,
+        ordenarPor: filtro,
+        lat,
+        lng,
+        categoria: categoria || undefined,
+        notaMinima: bemAvaliados ? 4 : undefined,
+        abertoAgora: abertoAgora || undefined,
+      })
         .then((dados) => {
           if (ativo) setResultados(dados)
         })
@@ -136,7 +158,12 @@ export function Busca() {
       ativo = false
       clearTimeout(temporizador)
     }
-  }, [filtro, lat, lng, localizacao.carregando, localizando, nome])
+  }, [filtro, lat, lng, localizacao.carregando, localizando, nome, categoria, bemAvaliados, abertoAgora])
+
+  function alternar(acao: () => void) {
+    haptics.selecao()
+    acao()
+  }
 
   const resultadosFiltrados = useMemo(
     () => ordenarResultados(resultados, filtro),
@@ -182,12 +209,49 @@ export function Busca() {
           ))}
         </ScrollView>
 
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtros}>
+          {CATEGORIAS.map((opcao) => {
+            const ativa = categoria === opcao.valor
+            return (
+              <Pressable
+                key={opcao.valor}
+                accessibilityRole="button"
+                accessibilityLabel={`Categoria ${opcao.rotulo}`}
+                accessibilityState={{ selected: ativa }}
+                onPress={() => alternar(() => setCategoria(ativa ? '' : opcao.valor))}
+                style={[styles.chip, ativa && styles.chipAtivo]}
+              >
+                <Text style={[styles.chipTexto, ativa && styles.chipTextoAtivo]}>{opcao.rotulo}</Text>
+              </Pressable>
+            )
+          })}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: bemAvaliados }}
+            onPress={() => alternar(() => setBemAvaliados((v) => !v))}
+            style={[styles.chip, bemAvaliados && styles.chipAtivo]}
+          >
+            <Text style={[styles.chipTexto, bemAvaliados && styles.chipTextoAtivo]}>★ Nota 4+</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: abertoAgora }}
+            onPress={() => alternar(() => setAbertoAgora((v) => !v))}
+            style={[styles.chip, abertoAgora && styles.chipAtivo]}
+          >
+            <Text style={[styles.chipTexto, abertoAgora && styles.chipTextoAtivo]}>Aberto agora</Text>
+          </Pressable>
+        </ScrollView>
+
         <MapaEstabelecimentos estabelecimentos={resultadosFiltrados} cliente={localizacao.posicao} />
 
         {buscando && (
-          <View style={styles.carregando}>
-            <ActivityIndicator color={cores.navy} />
-            <Text style={styles.textoSuave}>Buscando estabelecimentos…</Text>
+          <View>
+            <View style={styles.carregando}>
+              <ActivityIndicator color={cores.texto} />
+              <Text style={styles.textoSuave}>Buscando estabelecimentos…</Text>
+            </View>
+            <Esqueleto variante="lista" quantidade={3} rotulo="Buscando estabelecimentos" />
           </View>
         )}
         {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
@@ -201,8 +265,10 @@ export function Busca() {
                 ? '1 estabelecimento encontrado'
                 : `${resultadosFiltrados.length} estabelecimentos encontrados`}
             </Text>
-            {resultadosFiltrados.map((estabelecimento) => (
-              <CartaoEstabelecimento key={estabelecimento.id} estabelecimento={estabelecimento} />
+            {resultadosFiltrados.map((estabelecimento, indice) => (
+              <Animated.View key={estabelecimento.id} entering={FadeInDown.delay(Math.min(indice, 8) * 40)}>
+                <CartaoEstabelecimento estabelecimento={estabelecimento} />
+              </Animated.View>
             ))}
           </View>
         )}
@@ -211,20 +277,24 @@ export function Busca() {
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   conteudo: { padding: espacos.md, gap: espacos.sm, backgroundColor: cores.fundo },
-  titulo: { marginTop: espacos.sm, fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
+  titulo: { marginTop: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.titulo, letterSpacing: -0.4, color: cores.texto },
   descricao: { marginBottom: espacos.sm, fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
-  busca: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, minHeight: 52, paddingHorizontal: espacos.md, borderWidth: 1, borderColor: cores.linhaSuave, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
-  input: { flex: 1, height: 50, fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
+  busca: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, minHeight: 46, paddingHorizontal: 14, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.padrao, backgroundColor: cores.superficie },
+  input: { flex: 1, height: 44, fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
   filtros: { gap: espacos.sm, paddingVertical: espacos.sm },
   filtro: { paddingHorizontal: espacos.md, paddingVertical: espacos.sm, borderWidth: 1, borderColor: cores.borda, borderRadius: 999, backgroundColor: cores.superficie },
-  filtroAtivo: { borderColor: cores.coral, backgroundColor: cores.coralClaro },
+  filtroAtivo: { borderColor: cores.realce, backgroundColor: cores.neutro },
   filtroTexto: { fontFamily: fontes.media, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   filtroTextoAtivo: { color: cores.coralEscuro },
+  chip: { paddingHorizontal: espacos.md, paddingVertical: 6, borderRadius: 999, backgroundColor: cores.neutro },
+  chipAtivo: { backgroundColor: cores.marca },
+  chipTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.texto },
+  chipTextoAtivo: { color: cores.branco },
   carregando: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: espacos.sm, paddingVertical: espacos.lg },
   textoSuave: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   erro: { padding: espacos.md, borderRadius: raios.padrao, backgroundColor: cores.perigoFundo, fontFamily: fontes.media, color: cores.perigo },
   lista: { gap: espacos.sm, marginTop: espacos.sm },
   subtitulo: { marginBottom: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.texto },
-})
+}))

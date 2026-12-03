@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useFotoPerfil } from '../../contexts/FotoPerfilContext'
 import { useFecharAoInteragirFora } from '../../hooks/useFecharAoInteragirFora'
 import { CAMINHO_PERFIL } from '../../routes/caminhoPerfil'
+import { ROTULO_PERFIL } from '../../services/sessao'
 import { Icone } from '../Icone'
 import styles from './MenuUsuario.module.css'
 
@@ -42,11 +43,19 @@ export function MenuUsuario() {
         aria-controls={menuId}
         onClick={() => setAberto((atual) => !atual)}
       >
-        {foto ? <img className={styles.foto} src={foto} alt="" /> : <Icone nome="usuario" tamanho={32} />}
+        {foto ? (
+          <img className={styles.foto} src={foto} alt="" />
+        ) : (
+          <span className={styles.inicial} aria-hidden="true">{usuario.email.charAt(0).toUpperCase()}</span>
+        )}
       </button>
 
       {aberto && (
         <div id={menuId} className={styles.menu} role="menu" aria-label="Menu do usuário">
+          <div className={styles.cabecalho}>
+            <span>Conectado como</span>
+            <strong>{ROTULO_PERFIL[usuario.perfil]}</strong>
+          </div>
           {caminhoPerfil ? (
             <Link to={caminhoPerfil} role="menuitem" className={styles.item} onClick={fechar}>
               <Icone nome="pessoa" tamanho={18} />
@@ -58,6 +67,11 @@ export function MenuUsuario() {
               Perfil
             </button>
           )}
+          <Link to="/fale-conosco" role="menuitem" className={styles.item} onClick={fechar}>
+            <Icone nome="email" tamanho={18} />
+            Ajuda e suporte
+          </Link>
+          <div className={styles.divisor} role="separator" />
           <button type="button" role="menuitem" className={styles.item} onClick={aoSair}>
             <Icone nome="sair" tamanho={18} />
             Sair

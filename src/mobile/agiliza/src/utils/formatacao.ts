@@ -5,6 +5,15 @@ export function formatarPreco(valorEmCentavos: number): string {
   })
 }
 
+/** Preço curto para indicadores: R$ 32,5 mil a partir de R$ 10 mil. */
+export function formatarPrecoCompacto(valorEmCentavos: number): string {
+  const reais = valorEmCentavos / 100
+  if (Math.abs(reais) < 10_000) return formatarPreco(valorEmCentavos)
+  const mil = reais / 1000
+  if (Math.abs(mil) < 1000) return `R$ ${mil.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
+  return `R$ ${(mil / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
+}
+
 function doisDigitos(valor: number): string {
   return String(valor).padStart(2, '0')
 }

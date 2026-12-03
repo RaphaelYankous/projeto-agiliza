@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
-import { cores, espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 const ESTRELAS = [1, 2, 3, 4, 5] as const
 
@@ -23,6 +25,8 @@ export function SeletorEstrelas({
   erro,
   tamanho = 36,
 }: SeletorEstrelasProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   if (somenteLeitura) {
     return (
       <View
@@ -80,7 +84,7 @@ export function SeletorEstrelas({
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   campo: {
     alignItems: 'center',
     gap: espacos.sm,
@@ -112,4 +116,4 @@ const styles = StyleSheet.create({
     color: cores.perigo,
     textAlign: 'center',
   },
-})
+}))

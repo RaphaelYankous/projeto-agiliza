@@ -46,7 +46,7 @@ button.estrela:active {
 }
 
 button.estrela:focus-visible {
-  outline: 3px solid var(--color-navy);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 

@@ -1,11 +1,13 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { useCallback, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, Text, View } from 'react-native'
 import { Botao } from '@/components/Botao/Botao'
 import { PainelInferior } from '@/components/PainelInferior/PainelInferior'
-import { cores, espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
 import { formatarData, formatarParaISO } from '@/utils/datas'
 import { Icone } from '../Icone/Icone'
+import { criarEstilos } from '@/styles/criarEstilos'
+import { useCores } from '@/contexts/TemaContext'
 
 export type CampoDataProps = {
   rotulo: string
@@ -23,6 +25,8 @@ function paraData(iso: string): Date {
 }
 
 export function CampoData({ rotulo, valor, aoAlterar, desabilitado = false }: CampoDataProps) {
+  const styles = useEstilos()
+  const cores = useCores()
   const [painelAberto, setPainelAberto] = useState(false)
   const [escolhida, setEscolhida] = useState(() => paraData(valor))
   const valorFormatado = formatarData(formatarParaISO(paraData(valor)))
@@ -93,7 +97,7 @@ export function CampoData({ rotulo, valor, aoAlterar, desabilitado = false }: Ca
   )
 }
 
-const styles = StyleSheet.create({
+const useEstilos = criarEstilos((cores) => ({
   campo: {
     gap: 6,
   },
@@ -114,7 +118,7 @@ const styles = StyleSheet.create({
     borderRadius: raios.padrao,
   },
   caixaPressionada: {
-    borderColor: cores.navy,
+    borderColor: cores.realce,
   },
   caixaDesabilitada: {
     backgroundColor: cores.neutro,
@@ -133,4 +137,4 @@ const styles = StyleSheet.create({
     fontSize: tamanhosFonte.titulo,
     color: cores.texto,
   },
-})
+}))
