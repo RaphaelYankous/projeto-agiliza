@@ -44,11 +44,25 @@
   color: #ffffff;
 }
 
+.primary:disabled,
+.danger:disabled {
+  background-color: var(--gray-200);
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+
 .primary:hover:not(:disabled) {
   background-color: #b23a28;
 }
 
-:root[data-theme='dark'] .primary:hover:not(:disabled) {
+:root[data-theme='dark'] .primary:disabled,
+.danger:disabled {
+  background-color: var(--gray-200);
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+
+.primary:hover:not(:disabled) {
   background-color: #e05a47;
 }
 
