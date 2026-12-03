@@ -5,11 +5,14 @@
 }
 .voltar {
   display: inline-block;
-  margin-bottom: 28px;
-  color: var(--color-link);
-  font-size: 14px;
-  font-weight: 700;
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   text-decoration: none;
+}
+.voltar:hover {
+  color: var(--color-text);
 }
 .cabecalho {
   display: flex;
@@ -22,33 +25,37 @@
   margin-bottom: 6px;
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .cabecalho h1 {
-  font-size: clamp(26px, 4vw, 36px);
-  letter-spacing: 0;
+  font-size: var(--font-size-2xl);
+  letter-spacing: -0.02em;
 }
 .mes {
   display: flex;
   align-items: center;
-  gap: 16px;
-  text-transform: capitalize;
+  gap: 12px;
+}
+.mes strong::first-letter,
+.tituloGrade span::first-letter {
+  text-transform: uppercase;
 }
 .mes strong {
+  display: inline-block;
   min-width: 130px;
   text-align: center;
-  font-size: 16px;
+  font-size: var(--font-size-md);
 }
 .mes button {
   width: 36px;
   height: 36px;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: 25px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }
@@ -70,11 +77,11 @@
 .navegacaoDias > button {
   width: 36px;
   height: 36px;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: 25px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }
@@ -96,23 +103,23 @@
 }
 .dia span {
   font-size: 12px;
-  text-transform: capitalize;
 }
 .dia strong {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
   color: var(--color-text);
-  font-size: 18px;
+  font-size: var(--font-size-base);
+  font-variant-numeric: tabular-nums;
 }
 .diaAtivo {
-  color: var(--color-coral);
+  color: var(--color-text);
 }
 .diaAtivo strong {
-  background: var(--color-coral);
-  color: white;
+  background: var(--color-selecao);
+  color: var(--color-on-selecao);
 }
 .dia:disabled {
   opacity: 0.35;
@@ -131,41 +138,43 @@
   margin-bottom: 18px;
 }
 .tituloGrade h2 {
-  font-size: 20px;
+  font-size: var(--font-size-lg);
 }
 .tituloGrade span {
+  display: inline-block;
   color: var(--color-text-muted);
-  font-size: 14px;
-  text-transform: capitalize;
+  font-size: var(--font-size-sm);
 }
 .grade {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
 }
 .horario {
-  min-height: 50px;
+  min-height: 42px;
+  font-variant-numeric: tabular-nums;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .horario:hover:not(:disabled) {
-  border-color: var(--color-coral);
-  color: var(--color-coral);
+  border-color: var(--color-strong);
 }
-.horarioAtivo {
-  border-color: var(--color-coral);
-  background: var(--color-coral);
-  color: white;
+.horarioAtivo,
+.horarioAtivo:hover:not(:disabled) {
+  border-color: var(--color-selecao);
+  background: var(--color-selecao);
+  color: var(--color-on-selecao);
 }
 .indisponivel {
   border-color: transparent;
-  background: var(--color-neutral-200);
-  color: var(--color-text-muted);
+  background: transparent;
+  color: var(--color-text-subtle);
+  text-decoration: line-through;
   cursor: not-allowed;
 }
 .indisponivel small {
@@ -197,11 +206,11 @@
   background: var(--color-surface);
 }
 .pontoSelecionado {
-  background: var(--color-coral);
-  border-color: var(--color-coral) !important;
+  background: var(--color-selecao);
+  border-color: var(--color-selecao) !important;
 }
 .pontoIndisponivel {
-  background: var(--color-neutral-200);
+  background: var(--gray-100);
   border-color: transparent !important;
 }
 .confirmar {
@@ -210,19 +219,25 @@
   bottom: 28px;
   z-index: 10;
   min-width: 240px;
-  padding: 15px 24px;
+  height: 44px;
+  padding: 0 24px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--color-coral);
-  color: white;
+  background: var(--color-coral-dark);
+  color: #ffffff;
   font: inherit;
-  font-weight: 800;
-  box-shadow: 0 8px 22px rgba(7, 47, 59, 0.18);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
   cursor: pointer;
 }
+.confirmar:hover:not(:disabled) {
+  background: #b23a28;
+}
 .confirmar:disabled {
-  background: var(--color-border);
+  background: var(--gray-200);
   color: var(--color-text-muted);
+  box-shadow: none;
   cursor: not-allowed;
 }
 .aviso {

@@ -44,11 +44,11 @@ export function DestaquesCliente() {
       {recentes.length > 0 && (
         <section aria-labelledby="titulo-recentes">
           <h2 id="titulo-recentes" className={styles.titulo}>
-            <Icone nome="desfazer" tamanho={18} /> Agende de novo
+            Agende de novo
           </h2>
           <ul className={styles.trilho}>
             {recentes.map((item, indice) => (
-              <motion.li key={`${item.servico.id}-${item.profissional.id}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: indice * 0.05 }}>
+              <motion.li key={`${item.servico.id}-${item.profissional.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: indice * 0.04 }}>
                 <Link
                   className={styles.recente}
                   to={`/cliente/horarios?estabelecimentoId=${item.estabelecimento.id}&profissionalId=${item.profissional.id}&servicoId=${item.servico.id}`}
@@ -56,7 +56,7 @@ export function DestaquesCliente() {
                 >
                   <span className={styles.recenteServico}>{item.servico.nome}</span>
                   <span className={styles.recenteDetalhe}>com {item.profissional.nome}</span>
-                  <span className={styles.recenteLocal}><Icone nome="loja" tamanho={14} /> {item.estabelecimento.nome}</span>
+                  <span className={styles.recenteLocal}>{item.estabelecimento.nome}</span>
                   <span className={styles.recenteRodape}>
                     <small>Última vez {tempoDesde(item.ultimaVez)}</small>
                     <strong>{formatarPreco(item.servico.preco)} <Icone nome="seta-direita" tamanho={14} /></strong>
@@ -71,11 +71,11 @@ export function DestaquesCliente() {
       {favoritos.length > 0 && (
         <section aria-labelledby="titulo-favoritos">
           <h2 id="titulo-favoritos" className={styles.titulo}>
-            <Icone nome="coracao" tamanho={18} /> Seus favoritos
+            Seus favoritos
           </h2>
           <ul className={styles.trilho}>
             {favoritos.map((item, indice) => (
-              <motion.li key={item.id} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: indice * 0.05 }}>
+              <motion.li key={item.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: indice * 0.04 }}>
                 <Link to={`/estabelecimentos/${item.id}`} className={styles.favorito}>
                   <span className={styles.favoritoFoto}>
                     <FotoEstabelecimento id={item.id} nome={item.nome} fotoAtualizadaEm={item.fotoAtualizadaEm} alt="" carregamento="lazy" tamanhoIcone={28} />

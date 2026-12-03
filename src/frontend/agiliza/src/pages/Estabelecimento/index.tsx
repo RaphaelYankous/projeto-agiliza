@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { ActionButton } from '../../components/ActionButton'
 import { Alert } from '../../components/Alert'
 import { Avaliacoes } from '../../components/Avaliacoes'
 import { BotaoFavorito } from '../../components/BotaoFavorito'
@@ -17,6 +18,8 @@ import { listarProfissionaisPublicos, type ProfissionalPublico } from '../../ser
 import { listarFotosGaleria, type FotoGaleria } from '../../services/galeriaService'
 import { OpcaoProfissional } from './OpcaoProfissional'
 import styles from './Estabelecimento.module.css'
+import { formatarPreco } from '../../utils/formatacao'
+import { mascararTelefone } from '../../utils/mascaras'
 import { Carregando } from '../../components/Carregando'
 import { EstadoVazio } from '../../components/EstadoVazio'
 
@@ -122,6 +125,9 @@ export function Estabelecimento() {
   }
   const fotosGaleria = galeria?.id === estabelecimento.id ? galeria.fotos : []
 
+  const precoServico = servico ? formatarPreco(servico.preco) : null
+  const podeAgendar = Boolean(profissional && servico)
+
   return (
     <section className={styles.pagina}>
       <Link to="/buscar" className={styles.voltar}>
@@ -132,141 +138,169 @@ export function Estabelecimento() {
       <header className={styles.cabecalho}>
         <div className={styles.tituloLinha}>
           <h1 className={styles.titulo}>{estabelecimento.nome}</h1>
-          {estabelecimento.fidelidade && (
-            <span className={styles.selo}>Programa de fidelidade</span>
-          )}
           <span className={styles.favorito}>
             <BotaoFavorito estabelecimentoId={estabelecimento.id} nome={estabelecimento.nome} />
           </span>
         </div>
+        <p className={styles.meta}>
+          <span>
+            <Icone nome="local" tamanho={14} />
+            {estabelecimento.endereco}
+          </span>
+          {estabelecimento.fidelidade && <span className={styles.selo}>Programa de fidelidade</span>}
+        </p>
         {estabelecimento.descricao && (
           <p className={styles.descricao}>{estabelecimento.descricao}</p>
         )}
       </header>
 
-      <FotoEstabelecimento
-        className={styles.capa}
-        id={estabelecimento.id}
-        nome={estabelecimento.nome}
-        fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
-        tamanhoIcone={56}
-      />
-
-      <div className={styles.cartao}>
-        <div className={styles.campo}>
-          <span className={styles.rotulo}>Endereço</span>
-          <span className={styles.valor}>
-            <Icone nome="local" tamanho={18} />
-            {estabelecimento.endereco}
-          </span>
-        </div>
-
-        <div className={styles.campo}>
-          <span className={styles.rotulo}>Telefone</span>
-          <span className={styles.valor}>{estabelecimento.telefone}</span>
-        </div>
-
-        <div className={styles.campo}>
-          <span className={styles.rotulo}>Horário de funcionamento</span>
-          <span className={styles.valor}>
-            {formatarHorario(estabelecimento.horarioAbertura)} às{' '}
-            {formatarHorario(estabelecimento.horarioFechamento)}
-          </span>
-        </div>
-
-        <div className={styles.campo}>
-          <span className={styles.rotulo}>E-mail</span>
-          <span className={styles.valor}>{estabelecimento.email}</span>
-        </div>
-
-        {estabelecimento.redeSocial && estabelecimento.redeSocial.length > 0 && (
-          <div className={styles.campo}>
-            <span className={styles.rotulo}>Redes sociais</span>
-            <span className={styles.valor}>
-              {estabelecimento.redeSocial.map((rede) => {
-                const url = urlSegura(rede)
-                return url ? (
-                  <a
-                    key={rede}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.linkRede}
-                  >
-                    {rede}
-                  </a>
-                ) : (
-                  <span key={rede}>{rede}</span>
-                )
-              })}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {fotosGaleria.length > 0 && (
-        <section className={styles.galeria} aria-labelledby="titulo-galeria">
-          <h2 id="titulo-galeria" className={styles.tituloGaleria}>
-            Fotos
-          </h2>
-          <GaleriaFotos idEstabelecimento={estabelecimento.id} fotos={fotosGaleria} aoAbrir={setAmpliada} />
-          <GaleriaAmpliada
-            idEstabelecimento={estabelecimento.id}
-            nome={estabelecimento.nome}
-            fotos={fotosGaleria}
-            indice={ampliada}
-            aoFechar={() => setAmpliada(null)}
-          />
-        </section>
+      {estabelecimento.fotoAtualizadaEm && (
+        <FotoEstabelecimento
+          className={styles.capa}
+          id={estabelecimento.id}
+          nome={estabelecimento.nome}
+          fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
+          tamanhoIcone={40}
+        />
       )}
 
-      <section className={styles.escolha}>
-        <h2>Nossos serviços</h2>
-        <p>Escolha primeiro o serviço, depois o profissional e o horário.</p>
-        <div className={styles.opcoes}>
-          {servicos.map((item) => <button key={item.id} type="button" aria-pressed={item.id === servicoSelecionado} className={item.id === servicoSelecionado ? styles.opcaoAtiva : ''} onClick={() => escolherServico(item.id)}>
-            <strong>{item.nome}</strong><small>{item.preco ? `R$ ${(item.preco / 100).toFixed(2).replace('.', ',')}` : ''} · {item.duracao} min</small>
-          </button>)}
-        </div>
-        {servico && <>
-          <h2>Escolha o profissional</h2>
-          {profissionaisDoServico.length > 0 ? (
-            <ul className={styles.profissionais}>
-              {profissionaisDoServico.map((item) => (
-                <li key={item.id}>
-                  <OpcaoProfissional
-                    profissional={item}
-                    selecionado={item.id === profissional?.id}
-                    aoSelecionar={() => setProfissionalSelecionado(item.id)}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EstadoVazio icone="equipe" titulo="Nenhum profissional disponível para este serviço." compacto>Escolha outro serviço ou volte mais tarde.</EstadoVazio>
+      <div className={styles.grade}>
+        <div className={styles.principal}>
+          <section className={styles.bloco} aria-labelledby="titulo-servicos">
+            <h2 id="titulo-servicos">Serviços</h2>
+            {servicos.length === 0 ? (
+              <p className={styles.semServicos}>Nenhum serviço disponível no momento.</p>
+            ) : (
+              <ul className={styles.servicos}>
+                {servicos.map((item) => {
+                  const ativo = item.id === servicoSelecionado
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        aria-pressed={ativo}
+                        className={[styles.servico, ativo ? styles.servicoAtivo : ''].join(' ')}
+                        onClick={() => escolherServico(item.id)}
+                      >
+                        <span className={styles.servicoNome}>
+                          <strong>{item.nome}</strong>
+                          <small>{item.duracao} min</small>
+                        </span>
+                        <span className={styles.servicoPreco}>{item.preco ? formatarPreco(item.preco) : '—'}</span>
+                        <span className={styles.servicoMarca} aria-hidden="true">
+                          {ativo && <Icone nome="confirmar" tamanho={14} />}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+
+            {servico && <>
+              <h2 className={styles.subtituloBloco}>Escolha o profissional</h2>
+              {profissionaisDoServico.length > 0 ? (
+                <ul className={styles.profissionais}>
+                  {profissionaisDoServico.map((item) => (
+                    <li key={item.id}>
+                      <OpcaoProfissional
+                        profissional={item}
+                        selecionado={item.id === profissional?.id}
+                        aoSelecionar={() => setProfissionalSelecionado(item.id)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EstadoVazio icone="equipe" titulo="Nenhum profissional disponível para este serviço." compacto>Escolha outro serviço ou volte mais tarde.</EstadoVazio>
+              )}
+            </>}
+          </section>
+
+          {fotosGaleria.length > 0 && (
+            <section className={styles.bloco} aria-labelledby="titulo-galeria">
+              <h2 id="titulo-galeria">Fotos</h2>
+              <GaleriaFotos idEstabelecimento={estabelecimento.id} fotos={fotosGaleria} aoAbrir={setAmpliada} />
+              <GaleriaAmpliada
+                idEstabelecimento={estabelecimento.id}
+                nome={estabelecimento.nome}
+                fotos={fotosGaleria}
+                indice={ampliada}
+                aoFechar={() => setAmpliada(null)}
+              />
+            </section>
           )}
-        </>}
-      </section>
 
-      <section className={styles.secaoAvaliacoes} aria-labelledby="titulo-avaliacoes">
-        <h2 id="titulo-avaliacoes">Avaliações</h2>
-        <Avaliacoes estabelecimentoId={estabelecimento.id} />
-      </section>
-
-      <section className={styles.agendamento}>
-        <div>
-          <h2>Agende seu atendimento</h2>
-          <p>Escolha um serviço e encontre o melhor horário para você.</p>
+          <section className={styles.bloco} aria-labelledby="titulo-avaliacoes">
+            <h2 id="titulo-avaliacoes">Avaliações</h2>
+            <Avaliacoes estabelecimentoId={estabelecimento.id} />
+          </section>
         </div>
-        <button
-          type="button"
-          className={styles.botaoAgendar}
-          disabled={!profissional || !servico}
-          onClick={() => profissional && servico && navigate(`/cliente/horarios?estabelecimentoId=${estabelecimento.id}&profissionalId=${profissional.id}&servicoId=${servico.id}`, { state: { origem: `/estabelecimentos/${estabelecimento.id}` } })}
-        >
-          Agendar horário
-        </button>
-      </section>
+
+        <aside className={styles.lateral}>
+          <section className={styles.reserva} aria-label="Agendamento">
+            <h2>Agendar</h2>
+            <dl className={styles.resumoReserva}>
+              <div>
+                <dt>Serviço</dt>
+                <dd>{servico ? servico.nome : 'Escolha um serviço'}</dd>
+              </div>
+              <div>
+                <dt>Profissional</dt>
+                <dd>{profissional ? `${profissional.nome} ${profissional.sobrenome}` : servico ? 'Escolha um profissional' : '—'}</dd>
+              </div>
+              {servico && (
+                <div>
+                  <dt>Duração e valor</dt>
+                  <dd>{servico.duracao} min · {precoServico}</dd>
+                </div>
+              )}
+            </dl>
+            <ActionButton
+              fullWidth
+              disabled={!podeAgendar}
+              onClick={() => profissional && servico && navigate(`/cliente/horarios?estabelecimentoId=${estabelecimento.id}&profissionalId=${profissional.id}&servicoId=${servico.id}`, { state: { origem: `/estabelecimentos/${estabelecimento.id}` } })}
+            >
+              Agendar horário
+            </ActionButton>
+          </section>
+
+          <section className={styles.informacoes} aria-label="Informações">
+            <div className={styles.campo}>
+              <span className={styles.rotulo}>Horário</span>
+              <span className={styles.valor}>
+                {formatarHorario(estabelecimento.horarioAbertura)} às{' '}
+                {formatarHorario(estabelecimento.horarioFechamento)}
+              </span>
+            </div>
+            <div className={styles.campo}>
+              <span className={styles.rotulo}>Telefone</span>
+              <span className={styles.valor}>{mascararTelefone(estabelecimento.telefone)}</span>
+            </div>
+            <div className={styles.campo}>
+              <span className={styles.rotulo}>E-mail</span>
+              <span className={styles.valor}>{estabelecimento.email}</span>
+            </div>
+            {estabelecimento.redeSocial && estabelecimento.redeSocial.length > 0 && (
+              <div className={styles.campo}>
+                <span className={styles.rotulo}>Redes sociais</span>
+                <span className={styles.valorLista}>
+                  {estabelecimento.redeSocial.map((rede) => {
+                    const url = urlSegura(rede)
+                    return url ? (
+                      <a key={rede} href={url} target="_blank" rel="noreferrer" className={styles.linkRede}>
+                        {rede}
+                      </a>
+                    ) : (
+                      <span key={rede}>{rede}</span>
+                    )
+                  })}
+                </span>
+              </div>
+            )}
+          </section>
+        </aside>
+      </div>
     </section>
   )
 }

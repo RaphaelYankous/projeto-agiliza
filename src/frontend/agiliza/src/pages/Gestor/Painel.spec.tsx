@@ -74,40 +74,38 @@ describe('Painel do gestor', () => {
     vi.useRealTimers()
   })
 
-  it('mostra os dados do estabelecimento, os totais e o resumo do mês', async () => {
+  it('mostra o estabelecimento, o status de funcionamento e o resumo da operação', async () => {
     responderPainel()
     renderizar()
 
     expect(screen.getByRole('status')).toHaveTextContent('Carregando dados do estabelecimento...')
-    const cartao = await screen.findByRole('article')
+    const operacao = await screen.findByRole('region', { name: 'Resumo da operação' })
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Painel · Barbearia do Pedro' })).toBeInTheDocument()
-    expect(within(cartao).getByText('Aberto agora')).toBeInTheDocument()
-    expect(within(cartao).getByText('(31) 98888-1001')).toBeInTheDocument()
-    expect(within(cartao).getByText('11.222.333/0001-81')).toBeInTheDocument()
-    expect(within(cartao).getByText('09:00 às 19:00')).toBeInTheDocument()
-    expect(within(cartao).getByText('Ativa')).toBeInTheDocument()
-    expect(within(cartao).getByText('3')).toBeInTheDocument()
-    expect(within(cartao).getByText('2')).toBeInTheDocument()
-    expect(await within(cartao).findByText(/R\$\s495,00/)).toBeInTheDocument()
-    expect(within(cartao).getByText('11')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeInTheDocument()
+    expect(screen.getByText('Barbearia do Pedro')).toBeInTheDocument()
+    expect(screen.getByText(/Aberto agora · 09:00–19:00/)).toBeInTheDocument()
+    expect(within(operacao).getByText('3')).toBeInTheDocument()
+    expect(within(operacao).getByText('2')).toBeInTheDocument()
+    expect(within(operacao).getByText('Ativa')).toBeInTheDocument()
+    expect(await within(operacao).findByText('1')).toBeInTheDocument()
+    expect(within(operacao).getByRole('link', { name: 'Ver agenda' })).toHaveAttribute('href', '/gestor/agenda')
   })
 
-  it('mostra "Fechado agora" fora do horário e "Não utilizada" sem fidelidade', async () => {
+  it('mostra "Fechado agora" fora do horário e a fidelidade desligada', async () => {
     vi.setSystemTime(new Date(2026, 10, 9, 20, 30))
     responderPainel({ estabelecimento: estabelecimentoGestor({ fidelidade: false }) })
     renderizar()
 
-    expect(await screen.findByText('Fechado agora')).toBeInTheDocument()
-    expect(screen.getByText('Não utilizada')).toBeInTheDocument()
+    expect(await screen.findByText('Desligada')).toBeInTheDocument()
+    expect(screen.getByText(/Fechado agora/)).toBeInTheDocument()
   })
 
-  it('usa "—" quando um total falha e avisa quando o resumo do mês não carrega', async () => {
+  it('usa "—" quando um total ou o resumo do dia não carregam', async () => {
     responderPainel({ servicos: 'erro', resumo: 'erro' })
     renderizar()
 
-    expect(await screen.findByText('Resumo indisponível no momento.')).toBeInTheDocument()
-    expect(screen.getByText('—')).toBeInTheDocument()
+    const operacao = await screen.findByRole('region', { name: 'Resumo da operação' })
+    await waitFor(() => expect(within(operacao).getAllByText('—')).toHaveLength(2))
   })
 
   it('convida a cadastrar um estabelecimento quando o gestor ainda não tem', async () => {
@@ -127,21 +125,21 @@ describe('Painel do gestor', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o painel.')
     await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
 
-    expect(await screen.findByRole('article')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Resumo da operação' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('leva para a edição e para a galeria', async () => {
     responderPainel()
     const { unmount } = renderizar()
-    await screen.findByRole('article')
+    await screen.findByRole('region', { name: 'Resumo da operação' })
 
     await userEvent.click(screen.getByRole('button', { name: 'Dados do estabelecimento' }))
     expect(screen.getByText(/^Edição em \/gestor\/editar-estabelecimento/)).toBeInTheDocument()
     unmount()
 
     renderizar()
-    await screen.findByRole('article')
+    await screen.findByRole('region', { name: 'Resumo da operação' })
     await userEvent.click(screen.getByRole('button', { name: 'Fotos do estabelecimento' }))
     expect(screen.getByText('Galeria em /gestor/galeria')).toBeInTheDocument()
   })

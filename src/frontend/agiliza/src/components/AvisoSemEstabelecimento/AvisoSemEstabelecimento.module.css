@@ -5,7 +5,7 @@
   text-align: center;
   gap: 12px;
   padding: 20px 24px;
-  background-color: var(--color-coral-light);
+  background-color: var(--gray-100);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }

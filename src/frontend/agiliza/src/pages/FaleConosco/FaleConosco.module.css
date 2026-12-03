@@ -28,7 +28,7 @@
 
 .titulo {
   font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-text);
 }
@@ -53,7 +53,7 @@
   width: 56px;
   height: 56px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-coral-light);
+  background-color: var(--gray-100);
   color: var(--color-text-muted);
 }
 

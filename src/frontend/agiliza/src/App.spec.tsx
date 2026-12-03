@@ -202,7 +202,7 @@ describe('Aplicação: rotas e layout', () => {
     expect(itemPerfil).toHaveAttribute('href', '/gestor/perfil')
     expect(itemPerfil).not.toHaveAttribute('aria-disabled')
 
-    await userEvent.click(screen.getByRole('heading', { name: 'Painel do Gestor' }))
+    await userEvent.click(screen.getByRole('heading', { name: 'Visão geral' }))
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 

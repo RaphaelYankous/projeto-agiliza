@@ -13,7 +13,7 @@
 }
 .cabecalho h1 {
   font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-text);
 }
@@ -21,7 +21,7 @@
   background: none;
   border: 0;
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .hoje:disabled {
@@ -95,7 +95,7 @@
 }
 .horario {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .bloco {
   width: 100%;

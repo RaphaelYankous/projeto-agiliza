@@ -1,1 +1,1 @@
-export { CaixaGrafico, CartaoKpi, GraficoEvolucao, GraficoRanking, GraficoRosca, MapaCalor, SeletorPeriodo } from './Graficos'
+export { CaixaGrafico, CartaoKpi, FaixaKpis, GraficoEvolucao, GraficoRanking, GraficoRosca, MapaCalor, SeletorPeriodo } from './Graficos'

@@ -1,7 +1,5 @@
 import { useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
-import { Cartao } from '../../components/Cartao'
-import { Icone } from '../../components/Icone'
 import type { ServicoDaLista } from '../../services/servicosService'
 import { formatarPreco } from '../../utils/formatacao'
 import styles from './Servicos.module.css'
@@ -11,42 +9,37 @@ type CartaoServicoProps = {
   aoExcluir: (servico: ServicoDaLista) => void
 }
 
+/** Linha do catálogo de serviços: nome, preço e duração, com as ações à direita. */
 export function CartaoServico({ servico, aoExcluir }: CartaoServicoProps) {
   const navigate = useNavigate()
   const duracao = `${servico.duracao} ${servico.duracao === 1 ? 'minuto' : 'minutos'}`
 
   return (
-    <Cartao
-      midia={
-        <span className={styles.icone} aria-hidden="true">
-          <Icone nome="tesoura" tamanho={32} />
-        </span>
-      }
-      titulo={servico.nome}
-      rodape={
-        <>
-          <ActionButton
-            variant="outline"
-            fullWidth
-            aria-label={`Editar ${servico.nome}`}
-            onClick={() => navigate(`/gestor/servicos/${servico.id}/editar`)}
-          >
-            Editar
-          </ActionButton>
-          <ActionButton
-            variant="dangerOutline"
-            fullWidth
-            aria-label={`Excluir ${servico.nome}`}
-            onClick={() => aoExcluir(servico)}
-          >
-            Excluir
-          </ActionButton>
-        </>
-      }
-    >
-      <p className={styles.preco}>
-        {formatarPreco(servico.preco)} • {duracao}
-      </p>
-    </Cartao>
+    <article className={styles.linha}>
+      <div className={styles.linhaInfo}>
+        <h2 className={styles.nome}>{servico.nome}</h2>
+        <p className={styles.preco}>
+          {formatarPreco(servico.preco)} • {duracao}
+        </p>
+      </div>
+      <div className={styles.linhaAcoes}>
+        <ActionButton
+          variant="secondary"
+          className={styles.botaoPequeno}
+          aria-label={`Editar ${servico.nome}`}
+          onClick={() => navigate(`/gestor/servicos/${servico.id}/editar`)}
+        >
+          Editar
+        </ActionButton>
+        <ActionButton
+          variant="dangerOutline"
+          className={styles.botaoPequeno}
+          aria-label={`Excluir ${servico.nome}`}
+          onClick={() => aoExcluir(servico)}
+        >
+          Excluir
+        </ActionButton>
+      </div>
+    </article>
   )
 }

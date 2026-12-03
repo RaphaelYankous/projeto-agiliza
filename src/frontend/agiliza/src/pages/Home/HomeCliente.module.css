@@ -1,9 +1,19 @@
 .home {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  max-width: 1100px;
-  margin: 0 auto;
+  gap: var(--space-6);
+}
+
+.cabecalho p {
+  margin-top: 4px;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.titulo {
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .tituloOculto {
@@ -22,17 +32,17 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 52px;
-  padding: 0 20px;
+  height: 44px;
+  padding: 0 14px;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-subtle);
 }
 
 .busca:focus-within {
   border-color: var(--color-strong);
-  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
 }
 
 .campoBusca {
@@ -43,18 +53,18 @@
   outline: none;
   background: transparent;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-base);
   color: var(--color-text);
 }
 
 .campoBusca::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-text-subtle);
 }
 
 .categorias {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-2);
 }
 
 .colunas {
@@ -73,26 +83,29 @@
 }
 
 .subtitulo {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
   color: var(--color-text);
 }
 
 .aviso {
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-coral-light);
-  color: var(--color-text);
-  font-size: 13px;
-  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.aviso svg {
+  margin-top: 2px;
 }
 
 .cartaoMapa {
-  padding: 16px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-navy-line);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--color-surface);
 }
 
 /* isolation: mantém os z-index internos do Leaflet dentro do mapa,
@@ -100,9 +113,8 @@
 .mapa {
   position: relative;
   isolation: isolate;
-  height: 400px;
+  height: 420px;
   overflow: hidden;
-  border-radius: var(--radius-md);
   background-color: var(--color-neutral-200);
 }
 
@@ -123,26 +135,44 @@
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  overflow: hidden;
   list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
 }
 
-.cartaoEstabelecimento {
+.lista:empty {
+  display: none;
+}
+
+.cartaoEstabelecimento + .cartaoEstabelecimento {
+  border-top: 1px solid var(--color-border);
+}
+
+.linkEstabelecimento {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 16px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-navy-line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  gap: 14px;
+  width: 100%;
+  padding: 12px var(--space-4);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration) var(--ease);
 }
-.linkEstabelecimento { display: flex; align-items: center; gap: 14px; width: 100%; color: inherit; text-decoration: none; }
-.linkEstabelecimento:focus-visible { outline: 2px solid var(--color-coral); outline-offset: 4px; }
+
+.linkEstabelecimento:hover {
+  background-color: var(--color-surface-muted);
+}
+
+.linkEstabelecimento:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
 
 .foto {
-  width: 100px;
-  height: 80px;
+  width: 64px;
+  height: 64px;
   border-radius: var(--radius-md);
 }
 
@@ -154,19 +184,19 @@
 }
 
 .nomeEstabelecimento {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--font-size-md);
+  font-weight: 600;
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
 .detalhes {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
 .erro {
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
   background-color: var(--color-danger-bg);
   color: var(--color-danger);
@@ -197,37 +227,6 @@
 
 .marcadorUsuario {
   background-color: var(--color-brand);
-}
-
-.ajuda {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 40px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-brand);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  color: var(--color-white);
-  font: inherit;
-  font-size: 18px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.ajuda:hover {
-  background-color: var(--color-brand-dark);
-}
-
-.ajuda:focus-visible {
-  outline: 3px solid var(--color-coral);
-  outline-offset: 2px;
 }
 
 @media (max-width: 768px) {

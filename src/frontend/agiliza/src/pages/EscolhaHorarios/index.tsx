@@ -210,7 +210,6 @@ export function EscolhaHorarios() {
       <Link to={location.state?.origem ?? '/'} className={styles.voltar}>← Voltar</Link>
       <header className={styles.cabecalho}>
         <div>
-          <p className={styles.eyebrow}>Agendamento</p>
           <h1>Escolha um horário</h1>
         </div>
         <div className={styles.mes}>

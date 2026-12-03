@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Icone } from '../../components/Icone'
 import {
@@ -8,8 +8,6 @@ import {
   type ResumoEstabelecimento,
   type ResumoMensalEstabelecimento,
 } from '../../services/gestorService'
-import { formatarPreco } from '../../utils/formatacao'
-import { mascararCnpj, mascararTelefone } from '../../utils/mascaras'
 import { PainelDesempenho } from './PainelDesempenho'
 import styles from './Painel.module.css'
 
@@ -48,129 +46,37 @@ function rotuloStatus(status: StatusFuncionamento) {
   return 'Horário não informado'
 }
 
-function CartaoEstabelecimento({
+function ResumoOperacao({
   resumo: { estabelecimento, servicos, profissionais },
   resumoMensal,
 }: {
   resumo: ResumoEstabelecimento
   resumoMensal: ResumoMensalEstabelecimento | null
 }) {
-  const navigate = useNavigate()
-  const status = statusFuncionamento(
-    estabelecimento.horarioAbertura,
-    estabelecimento.horarioFechamento,
-  )
-
+  const itens = [
+    { rotulo: 'Agendamentos hoje', valor: resumoMensal?.agendamentosHoje, link: '/gestor/agenda', acao: 'Ver agenda' },
+    { rotulo: 'Serviços ativos', valor: servicos, link: '/gestor/servicos', acao: 'Gerenciar' },
+    { rotulo: 'Profissionais', valor: profissionais, link: '/gestor/profissionais', acao: 'Gerenciar' },
+    {
+      rotulo: 'Fidelidade',
+      valor: estabelecimento.fidelidade ? 'Ativa' : 'Desligada',
+      link: '/gestor/fidelidade',
+      acao: 'Configurar',
+    },
+  ]
   return (
-    <article className={styles.cartao}>
-      <div className={styles.cartaoTopo}>
-        <div>
-          <h2 className={styles.nome}>{estabelecimento.nome}</h2>
-          <p className={styles.razao}>{estabelecimento.razaoSocial}</p>
+    <section className={styles.operacao} aria-label="Resumo da operação">
+      {itens.map((item) => (
+        <div key={item.rotulo} className={styles.operacaoItem}>
+          <span className={styles.operacaoRotulo}>{item.rotulo}</span>
+          <strong className={styles.operacaoValor}>{item.valor ?? '—'}</strong>
+          <Link to={item.link} className={styles.operacaoLink}>
+            {item.acao}
+            <Icone nome="seta-direita" tamanho={14} />
+          </Link>
         </div>
-        <span
-          className={[
-            styles.selo,
-            status === 'aberto'
-              ? styles.aberto
-              : status === 'fechado'
-                ? styles.fechado
-                : styles.indefinido,
-          ].join(' ')}
-        >
-          {rotuloStatus(status)}
-        </span>
-      </div>
-
-      {estabelecimento.descricao && (
-        <p className={styles.descricao}>{estabelecimento.descricao}</p>
-      )}
-
-      <dl className={styles.informacoes}>
-        <div className={styles.info}>
-          <dt>Endereço</dt>
-          <dd>{estabelecimento.endereco}</dd>
-        </div>
-        <div className={styles.info}>
-          <dt>Telefone</dt>
-          <dd>{mascararTelefone(estabelecimento.telefone)}</dd>
-        </div>
-        <div className={styles.info}>
-          <dt>E-mail</dt>
-          <dd>{estabelecimento.email}</dd>
-        </div>
-        <div className={styles.info}>
-          <dt>Horário</dt>
-          <dd>
-            {formatarHora(estabelecimento.horarioAbertura)} às{' '}
-            {formatarHora(estabelecimento.horarioFechamento)}
-          </dd>
-        </div>
-        <div className={styles.info}>
-          <dt>CNPJ</dt>
-          <dd>{mascararCnpj(estabelecimento.cnpj)}</dd>
-        </div>
-        <div className={styles.info}>
-          <dt>Fidelidade</dt>
-          <dd>{estabelecimento.fidelidade ? 'Ativa' : 'Não utilizada'}</dd>
-        </div>
-      </dl>
-
-      <div className={styles.estatisticas}>
-        <div className={styles.estatistica}>
-          <span className={styles.numero}>{servicos ?? '—'}</span>
-          <span className={styles.rotulo}>Serviços cadastrados</span>
-        </div>
-        <div className={styles.estatistica}>
-          <span className={styles.numero}>{profissionais ?? '—'}</span>
-          <span className={styles.rotulo}>Profissionais na equipe</span>
-        </div>
-      </div>
-      <div className={styles.resumo}>
-        <h3 className={styles.resumoTitulo}>Resumo do mês</h3>
-        {resumoMensal ? (
-          <div className={styles.resumoCards}>
-            <div className={styles.resumoCard}>
-              <span className={styles.resumoIcone}><Icone nome="tesoura" tamanho={20} /></span>
-              <span className={styles.resumoNumero}>{resumoMensal.servicosRealizados}</span>
-              <span className={styles.resumoRotulo}>Serviços realizados no mês</span>
-            </div>
-            <div className={styles.resumoCard}>
-              <span className={styles.resumoIcone}><Icone nome="agenda" tamanho={20} /></span>
-              <span className={styles.resumoNumero}>{resumoMensal.agendamentos}</span>
-              <span className={styles.resumoRotulo}>Agendamentos do mês</span>
-            </div>
-            <div className={styles.resumoCard}>
-              <span className={styles.resumoIcone}><Icone nome="painel" tamanho={20} /></span>
-              <span className={styles.resumoNumero}>
-                {formatarPreco(resumoMensal.faturamentoEstimado)}
-              </span>
-              <span className={styles.resumoRotulo}>Faturamento estimado no mês</span>
-            </div>
-            <div className={styles.resumoCard}>
-              <span className={styles.resumoIcone}><Icone nome="relogio" tamanho={20} /></span>
-              <span className={styles.resumoNumero}>{resumoMensal.agendamentosHoje}</span>
-              <span className={styles.resumoRotulo}>Agendamentos hoje</span>
-            </div>
-          </div>
-        ) : (
-          <p className={styles.resumoIndisponivel}>Resumo indisponível no momento.</p>
-        )}
-      </div>
-      <div className={styles.acoes}>
-        <ActionButton
-          variant="secondary"
-          onClick={() => navigate('/gestor/editar-estabelecimento')}
-        >
-          <Icone nome="painel" tamanho={18} />
-          Dados do estabelecimento
-        </ActionButton>
-        <ActionButton variant="secondary" onClick={() => navigate('/gestor/galeria')}>
-          <Icone nome="loja" tamanho={18} />
-          Fotos do estabelecimento
-        </ActionButton>
-      </div>
-    </article>
+      ))}
+    </section>
   )
 }
 
@@ -213,17 +119,38 @@ export function PainelGestor() {
     setTentativa((atual) => atual + 1)
   }
 
-  const titulo = resumo ? `Painel · ${resumo.estabelecimento.nome}` : 'Painel do Gestor'
+  const status = resumo
+    ? statusFuncionamento(resumo.estabelecimento.horarioAbertura, resumo.estabelecimento.horarioFechamento)
+    : null
 
   return (
     <section className={styles.pagina}>
       <header className={styles.cabecalho}>
         <div>
-          <h1 className={styles.titulo}>{titulo}</h1>
-          <p className={styles.subtitulo}>
-            Acompanhe os dados do seu estabelecimento e acesse a gestão.
-          </p>
+          <h1 className={styles.titulo}>Visão geral</h1>
+          {resumo && (
+            <p className={styles.subtitulo}>
+              <span>{resumo.estabelecimento.nome}</span>
+              {status && (
+                <span className={[styles.status, status === 'aberto' ? styles.aberto : ''].join(' ')}>
+                  <i aria-hidden="true" />
+                  {rotuloStatus(status)} · {formatarHora(resumo.estabelecimento.horarioAbertura)}–{formatarHora(resumo.estabelecimento.horarioFechamento)}
+                </span>
+              )}
+            </p>
+          )}
         </div>
+        {resumo && (
+          <div className={styles.acoesCabecalho}>
+            <ActionButton variant="secondary" onClick={() => navigate('/gestor/galeria')}>
+              Fotos do estabelecimento
+            </ActionButton>
+            <ActionButton variant="secondary" onClick={() => navigate('/gestor/editar-estabelecimento')}>
+              <Icone nome="lapis" tamanho={16} />
+              Dados do estabelecimento
+            </ActionButton>
+          </div>
+        )}
       </header>
 
       {carregando && (
@@ -263,9 +190,8 @@ export function PainelGestor() {
 
       {!carregando && !erro && resumo && (
         <>
+          <ResumoOperacao resumo={resumo} resumoMensal={resumoMensal} />
           <PainelDesempenho />
-          <h2 className={styles.secao}>Seu estabelecimento</h2>
-          <CartaoEstabelecimento resumo={resumo} resumoMensal={resumoMensal} />
         </>
       )}
     </section>

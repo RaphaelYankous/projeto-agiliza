@@ -156,9 +156,7 @@ export function Buscar() {
     <section className={styles.busca}>
       <header className={styles.cabecalho}>
         <h1 className={styles.titulo}>Buscar</h1>
-        <p className={styles.descricao}>
-          Encontre o estabelecimento ideal: filtre por categoria, nota e quem está aberto agora.
-        </p>
+        <p className={styles.descricao}>Salões, barbearias e espaços de beleza perto de você.</p>
       </header>
 
       <div className={styles.painel}>
@@ -212,10 +210,10 @@ export function Buscar() {
           ))}
           <span className={styles.separador} aria-hidden="true" />
           <Chip ativo={bemAvaliados} aria-pressed={bemAvaliados} onClick={() => alternarFiltro(() => setBemAvaliados((v) => !v))}>
-            <Icone nome="estrela" tamanho={14} /> Nota 4+
+            Nota 4+
           </Chip>
           <Chip ativo={abertoAgora} aria-pressed={abertoAgora} onClick={() => alternarFiltro(() => setAbertoAgora((v) => !v))}>
-            <Icone nome="relogio" tamanho={14} /> Aberto agora
+            Aberto agora
           </Chip>
         </div>
 
@@ -280,59 +278,56 @@ export function Buscar() {
           <motion.li
             key={estabelecimento.id}
             className={styles.cartao}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: Math.min(indice, 8) * 0.04 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: Math.min(indice, 8) * 0.03 }}
           >
             <div className={styles.foto}>
-            <FotoEstabelecimento
-              className={styles.avatar}
-              id={estabelecimento.id}
-              nome={estabelecimento.nome}
-              fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
-              alt=""
-              carregamento="lazy"
-            />
+              <FotoEstabelecimento
+                className={styles.avatar}
+                id={estabelecimento.id}
+                nome={estabelecimento.nome}
+                fotoAtualizadaEm={estabelecimento.fotoAtualizadaEm}
+                alt=""
+                carregamento="lazy"
+                tamanhoIcone={30}
+              />
+              <span className={styles.favorito}>
+                <BotaoFavorito estabelecimentoId={estabelecimento.id} nome={estabelecimento.nome} flutuante />
+              </span>
             </div>
 
             <div className={styles.conteudo}>
-              <div className={styles.linhaTitulo}>
-                <h2 className={styles.nome}>{estabelecimento.nome}</h2>
-                {estabelecimento.fidelidade && <span className={styles.selo}>Fidelidade</span>}
+              <h2 className={styles.nome}>{estabelecimento.nome}</h2>
+
+              <p className={styles.metricas}>
+                <span className={styles.metrica}>
+                  <Icone nome="estrela" tamanho={13} preenchido />
+                  {estabelecimento.avaliacaoMedia !== null
+                    ? `${formatarNota(estabelecimento.avaliacaoMedia)} (${estabelecimento.totalAvaliacoes})`
+                    : 'Sem avaliações'}
+                </span>
+                {estabelecimento.distanciaKm !== null && (
+                  <span className={styles.metrica}>{formatarDistancia(estabelecimento.distanciaKm)}</span>
+                )}
+              </p>
+
+              <p className={styles.endereco}>{estabelecimento.endereco}</p>
+
+              <div className={styles.rodapeCartao}>
+                <span className={styles.preco}>
+                  {estabelecimento.precoMinimo !== null
+                    ? `A partir de ${formatarPreco(estabelecimento.precoMinimo)}`
+                    : 'Preço não informado'}
+                </span>
                 {estabelecimento.abertoAgora !== undefined && (
                   <span className={estabelecimento.abertoAgora ? styles.aberto : styles.fechado}>
                     {estabelecimento.abertoAgora ? 'Aberto agora' : 'Fechado'}
                   </span>
                 )}
-                <span className={styles.favorito}>
-                  <BotaoFavorito estabelecimentoId={estabelecimento.id} nome={estabelecimento.nome} />
-                </span>
               </div>
 
-              <p className={styles.endereco}>{estabelecimento.endereco}</p>
-
-              <div className={styles.metricas}>
-                <span className={styles.metrica}>
-                  <Icone nome="estrela" tamanho={16} />
-                  {estabelecimento.avaliacaoMedia !== null
-                    ? `${formatarNota(estabelecimento.avaliacaoMedia)} (${estabelecimento.totalAvaliacoes})`
-                    : 'Sem avaliações'}
-                </span>
-
-                {estabelecimento.distanciaKm !== null && (
-                  <span className={styles.metrica}>
-                    <Icone nome="local" tamanho={16} />
-                    {formatarDistancia(estabelecimento.distanciaKm)}
-                  </span>
-                )}
-
-                <span className={styles.metrica}>
-                  <Icone nome="tesoura" tamanho={16} />
-                  {estabelecimento.precoMinimo !== null
-                    ? `A partir de ${formatarPreco(estabelecimento.precoMinimo)}`
-                    : 'Preço não informado'}
-                </span>
-              </div>
+              {estabelecimento.fidelidade && <span className={styles.selo}>Fidelidade</span>}
 
               <Link
                 to={`/estabelecimentos/${estabelecimento.id}`}

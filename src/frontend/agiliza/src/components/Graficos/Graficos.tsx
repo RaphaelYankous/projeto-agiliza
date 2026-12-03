@@ -1,9 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -14,46 +12,45 @@ import {
   YAxis,
   type TooltipContentProps,
 } from 'recharts'
-import { Icone, type NomeIcone } from '../Icone'
+import type { NomeIcone } from '../Icone'
 import styles from './Graficos.module.css'
 
 const COR = {
   coral: 'var(--color-chart-1)',
   marca: 'var(--color-chart-2)',
-  ouro: 'var(--color-chart-3)',
+  cinza: 'var(--color-chart-3)',
   verde: 'var(--color-chart-4)',
-  cinza: 'var(--color-chart-5)',
+  ouro: 'var(--color-chart-5)',
   grade: 'var(--color-chart-grid)',
-  texto: 'var(--color-text-muted)',
+  texto: 'var(--color-text-subtle)',
 }
 
-/* ---------- Cartão de indicador (KPI) ---------- */
+/* ---------- Indicadores (KPI) ---------- */
 
 type CartaoKpiProps = {
   rotulo: string
   valor: string
-  icone: NomeIcone
+  /** Mantido por compatibilidade; os KPIs não exibem ícone. */
+  icone?: NomeIcone
   /** Variação em relação ao período anterior (0.12 = +12%). */
   variacao?: number | null
   /** Quando subir é ruim (ex.: cancelamentos), a cor da variação inverte. */
   menorMelhor?: boolean
   detalhe?: ReactNode
   serie?: number[]
+  /** Mantido por compatibilidade; todos os KPIs têm o mesmo peso visual. */
   destaque?: boolean
 }
 
-export function CartaoKpi({ rotulo, valor, icone, variacao, menorMelhor = false, detalhe, serie, destaque = false }: CartaoKpiProps) {
+export function CartaoKpi({ rotulo, valor, variacao, menorMelhor = false, detalhe, serie }: CartaoKpiProps) {
   const temVariacao = variacao !== undefined && variacao !== null && Number.isFinite(variacao)
   const subiu = temVariacao && variacao! > 0.0005
   const caiu = temVariacao && variacao! < -0.0005
   const positivo = menorMelhor ? caiu : subiu
   const negativo = menorMelhor ? subiu : caiu
   return (
-    <div className={[styles.kpi, destaque ? styles.kpiDestaque : ''].join(' ')}>
-      <div className={styles.kpiTopo}>
-        <span className={styles.kpiIcone} aria-hidden="true"><Icone nome={icone} tamanho={18} /></span>
-        <span className={styles.kpiRotulo}>{rotulo}</span>
-      </div>
+    <div className={styles.kpi}>
+      <span className={styles.kpiRotulo}>{rotulo}</span>
       <strong className={styles.kpiValor}>{valor}</strong>
       <div className={styles.kpiRodape}>
         {temVariacao ? (
@@ -65,16 +62,21 @@ export function CartaoKpi({ rotulo, valor, icone, variacao, menorMelhor = false,
           detalhe && <span className={styles.kpiDetalhe}>{detalhe}</span>
         )}
       </div>
-      {serie && serie.length > 1 && <Sparkline valores={serie} cor={destaque ? 'var(--color-white)' : COR.coral} />}
+      {serie && serie.length > 1 && <Sparkline valores={serie} />}
     </div>
   )
 }
 
-function Sparkline({ valores, cor }: { valores: number[]; cor: string }) {
+/** Faixa de indicadores num único cartão, separados por divisórias. */
+export function FaixaKpis({ children }: { children: ReactNode }) {
+  return <div className={styles.faixaKpis}>{children}</div>
+}
+
+function Sparkline({ valores }: { valores: number[] }) {
   const max = Math.max(...valores, 1)
   const min = Math.min(...valores, 0)
   const largura = 100
-  const altura = 28
+  const altura = 24
   const pontos = valores.map((valor, indice) => {
     const x = (indice / (valores.length - 1)) * largura
     const y = altura - ((valor - min) / (max - min || 1)) * (altura - 2) - 1
@@ -82,7 +84,7 @@ function Sparkline({ valores, cor }: { valores: number[]; cor: string }) {
   })
   return (
     <svg className={styles.sparkline} viewBox={`0 0 ${largura} ${altura}`} preserveAspectRatio="none" aria-hidden="true">
-      <polyline points={pontos.join(' ')} fill="none" stroke={cor} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={pontos.join(' ')} fill="none" stroke="var(--color-chart-2)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -119,58 +121,76 @@ function DicaPadrao({ active, payload, label, formatadores }: TooltipContentProp
   )
 }
 
-/* ---------- Área: faturamento e agendamentos no tempo ---------- */
+/* ---------- Evolução no tempo (uma métrica por vez, um eixo só) ---------- */
 
 type SerieArea = { rotulo: string; faturamento: number; agendamentos: number }
+type Metrica = 'faturamento' | 'agendamentos'
 
 export function GraficoEvolucao({ dados, formatarValor }: { dados: SerieArea[]; formatarValor: (centavos: number) => string }) {
+  const [metrica, setMetrica] = useState<Metrica>('faturamento')
+  const nome = metrica === 'faturamento' ? 'Faturamento' : 'Agendamentos'
+  const formatar = metrica === 'faturamento' ? formatarValor : (valor: number) => String(valor)
   return (
-    <div className={styles.areaGrafico}>
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={dados} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-          <defs>
-            <linearGradient id="gradFaturamento" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={COR.coral} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={COR.coral} stopOpacity={0} />
-            </linearGradient>
-            <linearGradient id="gradAgendamentos" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={COR.marca} stopOpacity={0.22} />
-              <stop offset="100%" stopColor={COR.marca} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid vertical={false} stroke={COR.grade} />
-          <XAxis dataKey="rotulo" tickLine={false} axisLine={false} tick={{ fill: COR.texto, fontSize: 12 }} minTickGap={24} />
-          <YAxis yAxisId="valor" tickLine={false} axisLine={false} width={64} tick={{ fill: COR.texto, fontSize: 12 }} tickFormatter={formatarValor} />
-          <YAxis yAxisId="qtd" orientation="right" tickLine={false} axisLine={false} width={32} allowDecimals={false} tick={{ fill: COR.texto, fontSize: 12 }} />
-          <Tooltip
-            cursor={{ stroke: COR.grade, strokeWidth: 2 }}
-            content={(props) => <DicaPadrao {...(props as TooltipContentProps<number, string>)} formatadores={{ faturamento: formatarValor }} />}
-          />
-          <Area yAxisId="qtd" type="monotone" dataKey="agendamentos" name="Agendamentos" stroke={COR.marca} strokeWidth={2} fill="url(#gradAgendamentos)" />
-          <Area yAxisId="valor" type="monotone" dataKey="faturamento" name="Faturamento" stroke={COR.coral} strokeWidth={2.5} fill="url(#gradFaturamento)" activeDot={{ r: 5 }} />
-        </AreaChart>
-      </ResponsiveContainer>
+    <div className={styles.evolucao}>
+      <div className={styles.metricas} role="radiogroup" aria-label="Métrica do gráfico">
+        {(['faturamento', 'agendamentos'] as const).map((opcao) => (
+          <button
+            key={opcao}
+            type="button"
+            role="radio"
+            aria-checked={metrica === opcao}
+            className={metrica === opcao ? styles.metricaAtiva : ''}
+            onClick={() => setMetrica(opcao)}
+          >
+            {opcao === 'faturamento' ? 'Faturamento' : 'Agendamentos'}
+          </button>
+        ))}
+      </div>
+      <div className={styles.areaGrafico}>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={dados} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+            <defs>
+              <linearGradient id="gradEvolucao" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={COR.coral} stopOpacity={0.14} />
+                <stop offset="100%" stopColor={COR.coral} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke={COR.grade} />
+            <XAxis dataKey="rotulo" tickLine={false} axisLine={false} tick={{ fill: COR.texto, fontSize: 12 }} minTickGap={28} />
+            <YAxis tickLine={false} axisLine={false} width={metrica === 'faturamento' ? 64 : 32} allowDecimals={false} tick={{ fill: COR.texto, fontSize: 12 }} tickFormatter={formatar} />
+            <Tooltip
+              cursor={{ stroke: 'var(--color-border-strong)', strokeWidth: 1 }}
+              content={(props) => <DicaPadrao {...(props as TooltipContentProps<number, string>)} formatadores={{ [metrica]: formatar }} />}
+            />
+            <Area type="monotone" dataKey={metrica} name={nome} stroke={COR.coral} strokeWidth={2} fill="url(#gradEvolucao)" activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--color-surface)' }} isAnimationActive={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   )
 }
 
-/* ---------- Barras horizontais: ranking ---------- */
+/* ---------- Ranking em barras finas (HTML) ---------- */
 
 export function GraficoRanking({ dados, formatarValor }: { dados: { nome: string; quantidade: number; faturamento: number }[]; formatarValor: (centavos: number) => string }) {
+  const maior = Math.max(1, ...dados.map((item) => item.quantidade))
   return (
-    <div className={styles.rankingGrafico} style={{ height: Math.max(160, dados.length * 44) }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={dados} layout="vertical" margin={{ top: 0, right: 12, bottom: 0, left: 0 }} barCategoryGap={10}>
-          <XAxis type="number" hide />
-          <YAxis type="category" dataKey="nome" width={130} tickLine={false} axisLine={false} tick={{ fill: 'var(--color-text)', fontSize: 13 }} />
-          <Tooltip
-            cursor={{ fill: 'var(--color-navy-soft)' }}
-            content={(props) => <DicaPadrao {...(props as TooltipContentProps<number, string>)} formatadores={{ faturamento: formatarValor }} />}
-          />
-          <Bar dataKey="quantidade" name="Atendimentos" radius={[0, 6, 6, 0]} fill={COR.coral} background={{ fill: 'var(--color-neutral-100)', radius: 6 }} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <ol className={styles.barras}>
+      {dados.map((item) => (
+        <li key={item.nome} title={`${item.nome}: ${item.quantidade} atendimento(s) · ${formatarValor(item.faturamento)}`}>
+          <div className={styles.barrasTopo}>
+            <span>{item.nome}</span>
+            <span className={styles.barrasValor}>
+              {item.quantidade}
+              <small>{formatarValor(item.faturamento)}</small>
+            </span>
+          </div>
+          <div className={styles.barrasTrilho} aria-hidden="true">
+            <span style={{ width: `${(item.quantidade / maior) * 100}%` }} />
+          </div>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -183,7 +203,7 @@ export function GraficoRosca({ dados, centro }: { dados: { nome: string; valor: 
       <div className={styles.roscaGrafico}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={total ? dados : [{ nome: 'Sem dados', valor: 1, cor: 'cinza' }]} dataKey="valor" nameKey="nome" innerRadius="68%" outerRadius="100%" paddingAngle={total ? 2 : 0} stroke="none" startAngle={90} endAngle={-270}>
+            <Pie data={total ? dados : [{ nome: 'Sem dados', valor: 1, cor: 'cinza' }]} dataKey="valor" nameKey="nome" innerRadius="76%" outerRadius="100%" paddingAngle={total ? 1.5 : 0} stroke="var(--color-surface)" strokeWidth={2} startAngle={90} endAngle={-270} isAnimationActive={false}>
               {(total ? dados : [{ cor: 'cinza' as const }]).map((item, indice) => (
                 <Cell key={indice} fill={total ? COR[item.cor] : 'var(--color-neutral-200)'} />
               ))}
@@ -209,7 +229,7 @@ export function GraficoRosca({ dados, centro }: { dados: { nome: string; valor: 
   )
 }
 
-/* ---------- Mapa de calor: dia da semana × hora ---------- */
+/* ---------- Mapa de calor: dia da semana × hora (rampa de um tom) ---------- */
 
 const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
@@ -223,7 +243,7 @@ export function MapaCalor({ dados }: { dados: { diaSemana: number; hora: number;
 
   return (
     <div className={styles.mapa}>
-      <div className={styles.mapaGrade} style={{ gridTemplateColumns: `40px repeat(${horas.length}, minmax(22px, 1fr))` }} role="table" aria-label="Agendamentos por dia e hora">
+      <div className={styles.mapaGrade} style={{ gridTemplateColumns: `32px repeat(${horas.length}, minmax(18px, 1fr))` }} role="table" aria-label="Agendamentos por dia e hora">
         <span />
         {horas.map((hora) => <span key={hora} className={styles.mapaHora}>{hora}h</span>)}
         {[1, 2, 3, 4, 5, 6, 0].map((dia) => (
@@ -237,7 +257,7 @@ export function MapaCalor({ dados }: { dados: { diaSemana: number; hora: number;
                   key={hora}
                   role="cell"
                   className={styles.mapaCelula}
-                  style={{ background: quantidade ? `color-mix(in srgb, var(--color-coral) ${Math.round(15 + intensidade * 85)}%, transparent)` : undefined }}
+                  style={{ background: quantidade ? `color-mix(in srgb, var(--color-seq-5) ${Math.round(12 + intensidade * 88)}%, var(--color-seq-1))` : undefined }}
                   title={`${DIAS_CURTOS[dia]} ${hora}h: ${quantidade} agendamento(s)`}
                 />
               )
@@ -245,11 +265,16 @@ export function MapaCalor({ dados }: { dados: { diaSemana: number; hora: number;
           </div>
         ))}
       </div>
-      {pico && pico.quantidade > 0 && (
-        <p className={styles.mapaPico}>
-          <Icone nome="raio" tamanho={14} /> Pico: <strong>{DIAS_CURTOS[pico.diaSemana]} às {pico.hora}h</strong> — reforce a equipe nesse horário.
-        </p>
-      )}
+      <div className={styles.mapaRodape}>
+        {pico && pico.quantidade > 0 ? (
+          <p className={styles.mapaPico}>
+            Pico: <strong>{DIAS_CURTOS[pico.diaSemana]} às {pico.hora}h</strong>
+          </p>
+        ) : <span />}
+        <span className={styles.escala} aria-hidden="true">
+          Menos <i /> Mais
+        </span>
+      </div>
     </div>
   )
 }

@@ -10,10 +10,10 @@ import { formatarDataHora } from '../../utils/formatacao'
 import styles from './MeusAgendamentos.module.css'
 
 const ROTULO_STATUS: Record<StatusAgendamento, string> = {
-  [STATUS_AGENDAMENTO.PENDENTE]: 'pendente',
-  [STATUS_AGENDAMENTO.CONCLUIDO]: 'concluído',
-  [STATUS_AGENDAMENTO.CANCELADO]: 'cancelado',
-  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: 'não compareceu',
+  [STATUS_AGENDAMENTO.PENDENTE]: 'Confirmado',
+  [STATUS_AGENDAMENTO.CONCLUIDO]: 'Concluído',
+  [STATUS_AGENDAMENTO.CANCELADO]: 'Cancelado',
+  [STATUS_AGENDAMENTO.NAO_COMPARECEU]: 'Não compareceu',
 }
 
 const CLASSE_STATUS: Record<StatusAgendamento, string> = {

@@ -21,10 +21,9 @@ function saudacao(hora: number) {
 
 type Estado = { status: 'carregando' } | { status: 'pronto'; agenda: AgendaDoDia } | { status: 'erro' }
 
-function Indicador({ icone, valor, rotulo, destaque = false }: { icone: NomeIcone; valor: string; rotulo: string; destaque?: boolean }) {
+function Indicador({ valor, rotulo, destaque = false }: { icone?: NomeIcone; valor: string; rotulo: string; destaque?: boolean }) {
   return (
     <div className={[styles.indicador, destaque ? styles.destaque : ''].join(' ')}>
-      <span className={styles.indicadorIcone} aria-hidden="true"><Icone nome={icone} tamanho={18} /></span>
       <strong>{valor}</strong>
       <span>{rotulo}</span>
     </div>

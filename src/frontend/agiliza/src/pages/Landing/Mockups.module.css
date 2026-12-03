@@ -83,7 +83,7 @@
 .rotuloMock {
   padding: 0 16px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -124,7 +124,7 @@
   border-radius: 50%;
   background: var(--color-neutral-200);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -178,7 +178,7 @@
   background: var(--color-coral);
   color: var(--color-white);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -277,7 +277,7 @@
   background: var(--color-success-bg);
   color: var(--color-success);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -328,7 +328,7 @@
 
 .nomeEquipe {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .agendado,

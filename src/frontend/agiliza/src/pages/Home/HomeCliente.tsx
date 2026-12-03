@@ -168,7 +168,10 @@ export function HomeCliente() {
 
   return (
     <section className={styles.home}>
-      <h1 className={styles.tituloOculto}>Início</h1>
+      <header className={styles.cabecalho}>
+        <h1 className={styles.titulo}>Início</h1>
+        <p>Encontre um horário perto de você ou volte a um lugar que você já conhece.</p>
+      </header>
 
       <div className={styles.busca}>
         <Icone nome="buscar" tamanho={20} />
@@ -209,7 +212,8 @@ export function HomeCliente() {
 
           {avisoLocalizacao && (
             <p role="status" className={styles.aviso}>
-              {avisoLocalizacao} Mostrando a região dos estabelecimentos.
+              <Icone nome="local" tamanho={14} />
+              <span>{avisoLocalizacao} Mostrando a região dos estabelecimentos.</span>
             </p>
           )}
 
@@ -303,9 +307,6 @@ export function HomeCliente() {
         </section>
       </div>
 
-      <Link to="/fale-conosco" className={styles.ajuda} aria-label="Ajuda">
-        ?
-      </Link>
     </section>
   )
 }

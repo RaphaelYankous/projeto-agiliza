@@ -15,7 +15,7 @@ function HomePadrao() {
   return (
     <section className={styles.home}>
       <h1 className={styles.titulo}>Início</h1>
-      <p className={styles.saudacao}>Olá! Boas-vindas ao Agiliza.</p>
+      <p className={styles.saudacao}>Seu dia e os atalhos para o que você mais usa.</p>
 
       {usuario?.perfil === 'profissional' && <HojeProfissional />}
 
@@ -26,15 +26,17 @@ function HomePadrao() {
           const conteudo = (
             <>
               <span className={styles.icone}>
-                <Icone nome={item.icone} tamanho={24} />
+                <Icone nome={item.icone} tamanho={18} />
               </span>
               <div className={styles.texto}>
                 <h2 className={styles.rotulo}>{item.rotulo}</h2>
                 <p className={styles.descricao}>{item.descricao}</p>
               </div>
-              <span className={item.caminho ? styles.seloAtivo : styles.selo}>
-                {item.caminho ? 'Acessar' : 'Em breve'}
-              </span>
+              {item.caminho ? (
+                <span className={styles.seta} aria-hidden="true"><Icone nome="seta-direita" tamanho={16} /></span>
+              ) : (
+                <span className={styles.selo}>Em breve</span>
+              )}
             </>
           )
 

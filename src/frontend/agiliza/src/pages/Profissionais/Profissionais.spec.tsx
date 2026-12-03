@@ -51,7 +51,7 @@ describe('Tela Profissionais', () => {
     expect(cartoes).toHaveLength(2)
 
     const carla = within(cartoes[0])
-    expect(carla.getByRole('heading', { name: 'Carla' })).toBeInTheDocument()
+    expect(carla.getByRole('heading', { name: 'Carla Mendes' })).toBeInTheDocument()
     expect(carla.getByRole('img', { name: 'Foto de Carla Mendes' })).toHaveAttribute('src', CARLA.foto)
     expect(carla.getByText('carla@email.com')).toHaveAttribute('title', 'carla@email.com')
     const servicos = within(carla.getByRole('list', { name: 'Serviços de Carla Mendes' })).getAllByRole('listitem')

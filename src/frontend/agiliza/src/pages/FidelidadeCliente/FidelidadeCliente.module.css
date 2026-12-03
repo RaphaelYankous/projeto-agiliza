@@ -12,7 +12,7 @@
 
 .titulo {
   font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-text);
 }
@@ -62,7 +62,7 @@
 
 .vazio h2 {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -151,7 +151,7 @@
 
 .nome {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -181,8 +181,9 @@
 
 .pontos {
   font-size: 20px;
-  font-weight: 700;
-  color: var(--color-gold);
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .verPremios {

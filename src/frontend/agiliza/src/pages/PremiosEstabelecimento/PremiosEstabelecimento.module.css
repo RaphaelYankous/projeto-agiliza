@@ -35,7 +35,7 @@
 
 .titulo {
   font-size: 32px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -82,7 +82,7 @@
 
 .valorSaldo {
   font-size: 36px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
 }
 
@@ -105,7 +105,7 @@
 
 .tituloSecao {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -146,7 +146,7 @@
 
 .pontosPremio {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-gold);
 }
 
@@ -206,7 +206,7 @@
 
 .tituloComprovante {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -243,7 +243,7 @@
 .gradeComprovante dd {
   margin-top: 4px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -294,7 +294,7 @@
 }
 
 .detalhesModal dd {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 

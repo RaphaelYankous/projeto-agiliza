@@ -3,8 +3,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
@@ -14,13 +14,12 @@
 }
 
 .botao:hover {
-  border-color: var(--color-coral);
-  color: var(--color-coral);
+  border-color: var(--gray-400);
+  color: var(--color-text);
 }
 
-.marcado {
-  border-color: transparent;
-  background: var(--color-coral-light);
+.marcado,
+.marcado:hover {
   color: var(--color-coral);
 }
 

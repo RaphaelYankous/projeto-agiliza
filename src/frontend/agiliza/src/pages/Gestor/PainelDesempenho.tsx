@@ -6,13 +6,13 @@ import { EstadoVazio } from '../../components/EstadoVazio'
 import {
   CaixaGrafico,
   CartaoKpi,
+  FaixaKpis,
   GraficoEvolucao,
   GraficoRanking,
   GraficoRosca,
   MapaCalor,
   SeletorPeriodo,
 } from '../../components/Graficos'
-import { Icone } from '../../components/Icone'
 import {
   buscarEstatisticasDoEstabelecimento,
   ultimosDias,
@@ -40,9 +40,9 @@ function iniciais(nome: string) {
 }
 
 const aparecer = (indice: number) => ({
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0 },
-  transition: { delay: indice * 0.05, duration: 0.3, ease: [0.2, 0.7, 0.2, 1] as const },
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { delay: indice * 0.04, duration: 0.25, ease: [0.2, 0.7, 0.2, 1] as const },
 })
 
 /** Métricas do estabelecimento (RF-012): KPIs, evolução, rankings e horários de pico. */
@@ -89,39 +89,31 @@ export function PainelDesempenho() {
       </EstadoVazio>
     ) : (
       <>
-        <div className={styles.kpis}>
-          <motion.div {...aparecer(0)}>
-            <CartaoKpi destaque rotulo="Faturamento" icone="grafico" valor={formatarPreco(totais.faturamento)}
-              variacao={variacao(totais.faturamento, anterior.faturamento)} serie={dados.serie.map((p) => p.faturamento)} />
-          </motion.div>
-          <motion.div {...aparecer(1)}>
-            <CartaoKpi rotulo="Atendimentos" icone="tesoura" valor={String(totais.concluidos)}
-              variacao={variacao(totais.concluidos, anterior.concluidos)} serie={dados.serie.map((p) => p.concluidos)} />
-          </motion.div>
-          <motion.div {...aparecer(2)}>
-            <CartaoKpi rotulo="Ticket médio" icone="presente" valor={formatarPreco(totais.ticketMedio)}
-              variacao={variacao(totais.ticketMedio, anterior.ticketMedio)} />
-          </motion.div>
-          <motion.div {...aparecer(3)}>
-            <CartaoKpi rotulo="Avaliação média" icone="estrela" valor={totais.notaMedia ? `${formatarNota(totais.notaMedia)} ★` : '—'}
-              detalhe={`${totais.totalAvaliacoes} avaliações no período`}
-              variacao={totais.notaMedia && anterior.notaMedia ? variacao(totais.notaMedia, anterior.notaMedia) : undefined} />
-          </motion.div>
-        </div>
+        <FaixaKpis>
+          <CartaoKpi rotulo="Faturamento" valor={formatarPreco(totais.faturamento)}
+            variacao={variacao(totais.faturamento, anterior.faturamento)} serie={dados.serie.map((p) => p.faturamento)} />
+          <CartaoKpi rotulo="Atendimentos" valor={String(totais.concluidos)}
+            variacao={variacao(totais.concluidos, anterior.concluidos)} serie={dados.serie.map((p) => p.concluidos)} />
+          <CartaoKpi rotulo="Ticket médio" valor={formatarPreco(totais.ticketMedio)}
+            variacao={variacao(totais.ticketMedio, anterior.ticketMedio)} />
+          <CartaoKpi rotulo="Avaliação média" valor={totais.notaMedia ? formatarNota(totais.notaMedia) : '—'}
+            detalhe={`${totais.totalAvaliacoes} avaliações no período`}
+            variacao={totais.notaMedia && anterior.notaMedia ? variacao(totais.notaMedia, anterior.notaMedia) : undefined} />
+        </FaixaKpis>
 
         <div className={styles.linha}>
-          <motion.div {...aparecer(4)} className={styles.largo}>
-            <CaixaGrafico titulo="Evolução" subtitulo="Faturamento realizado e agendamentos por dia">
+          <motion.div {...aparecer(0)}>
+            <CaixaGrafico titulo="Evolução diária">
               <GraficoEvolucao
                 formatarValor={formatarPrecoCompacto}
                 dados={dados.serie.map((ponto) => ({ rotulo: rotuloDia(ponto.data, dados.periodo.dias), faturamento: ponto.faturamento, agendamentos: ponto.agendamentos }))}
               />
             </CaixaGrafico>
           </motion.div>
-          <motion.div {...aparecer(5)}>
-            <CaixaGrafico titulo="Status dos agendamentos" subtitulo={`Taxa de cancelamento: ${(totais.taxaCancelamento * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`}>
+          <motion.div {...aparecer(1)}>
+            <CaixaGrafico titulo="Status dos agendamentos" subtitulo={`${(totais.taxaCancelamento * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% de cancelamento`}>
               <GraficoRosca
-                centro={{ valor: String(dados.status.concluidos + dados.status.pendentes + dados.status.cancelados + dados.status.naoCompareceu), rotulo: 'no período' }}
+                centro={{ valor: String(dados.status.concluidos + dados.status.pendentes + dados.status.cancelados + dados.status.naoCompareceu), rotulo: 'agendamentos' }}
                 dados={[
                   { nome: 'Concluídos', valor: dados.status.concluidos, cor: 'verde' },
                   { nome: 'Agendados', valor: dados.status.pendentes, cor: 'marca' },
@@ -134,64 +126,70 @@ export function PainelDesempenho() {
         </div>
 
         <div className={styles.linhaMeio}>
-          <motion.div {...aparecer(6)}>
+          <motion.div {...aparecer(2)}>
             <CaixaGrafico titulo="Serviços mais procurados">
               {dados.topServicos.length ? (
                 <GraficoRanking dados={dados.topServicos} formatarValor={formatarPreco} />
               ) : <p className={styles.semDados}>Nenhum serviço agendado no período.</p>}
             </CaixaGrafico>
           </motion.div>
-          <motion.div {...aparecer(7)}>
-            <CaixaGrafico titulo="Clientes" subtitulo="Quem voltou e quem chegou agora">
+          <motion.div {...aparecer(3)}>
+            <CaixaGrafico titulo="Horários de pico">
+              <MapaCalor dados={dados.mapaCalor} />
+            </CaixaGrafico>
+          </motion.div>
+        </div>
+
+        <div className={styles.linhaEquipe}>
+          <motion.div {...aparecer(4)}>
+            <CaixaGrafico titulo="Equipe" subtitulo="Ordenada por faturamento no período">
+              <div className={styles.tabelaRolagem}>
+                <table className={styles.tabela}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Profissional</th>
+                      <th scope="col" className={styles.numero}>Atendimentos</th>
+                      <th scope="col" className={styles.numero}>Nota</th>
+                      <th scope="col" className={styles.numero}>Faturamento</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dados.profissionais.map((profissional) => (
+                      <tr key={profissional.id}>
+                        <td>
+                          <span className={styles.pessoa}>
+                            <span className={styles.avatar} aria-hidden="true">{iniciais(profissional.nome)}</span>
+                            {profissional.nome}
+                          </span>
+                        </td>
+                        <td className={styles.numero}>{profissional.atendimentos}</td>
+                        <td className={styles.numero}>
+                          {profissional.notaMedia !== null ? formatarNota(profissional.notaMedia) : '—'}
+                        </td>
+                        <td className={styles.numero}>{formatarPreco(profissional.faturamento)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CaixaGrafico>
+          </motion.div>
+          <motion.div {...aparecer(5)}>
+            <CaixaGrafico titulo="Clientes">
               <div className={styles.clientes}>
+                <div className={styles.clientesNumeros}>
+                  <div><strong>{totais.clientesRecorrentes}</strong><span><i className={styles.corRecorrente} />Recorrentes</span></div>
+                  <div><strong>{totais.clientesNovos}</strong><span><i className={styles.corNovo} />Novos</span></div>
+                </div>
                 <div className={styles.barraClientes} aria-hidden="true">
                   <span style={{ width: `${totalClientes ? (totais.clientesRecorrentes / totalClientes) * 100 : 0}%` }} />
                 </div>
-                <div className={styles.clientesNumeros}>
-                  <div><strong>{totais.clientesRecorrentes}</strong><span>recorrentes</span></div>
-                  <div><strong>{totais.clientesNovos}</strong><span>novos</span></div>
-                </div>
                 <p className={styles.dicaCliente}>
-                  <Icone nome="coracao" tamanho={14} />
                   {totalClientes
                     ? `${Math.round((totais.clientesRecorrentes / totalClientes) * 100)}% dos clientes do período já tinham vindo antes.`
                     : 'Ainda sem clientes no período.'}
                 </p>
               </div>
-            </CaixaGrafico>
-          </motion.div>
-        </div>
-
-        <div className={styles.linhaMeio}>
-          <motion.div {...aparecer(8)}>
-            <CaixaGrafico titulo="Ranking da equipe" subtitulo="Atendimentos concluídos no período">
-              <ol className={styles.ranking}>
-                {dados.profissionais.map((profissional, indice) => {
-                  const maior = Math.max(1, ...dados.profissionais.map((p) => p.faturamento))
-                  return (
-                    <li key={profissional.id}>
-                      <span className={[styles.posicao, indice < 3 ? styles[`medalha${indice + 1}`] : ''].join(' ')}>{indice + 1}</span>
-                      <span className={styles.avatar} aria-hidden="true">{iniciais(profissional.nome)}</span>
-                      <div className={styles.rankingCorpo}>
-                        <div className={styles.rankingTopo}>
-                          <strong>{profissional.nome}</strong>
-                          <span>{formatarPreco(profissional.faturamento)}</span>
-                        </div>
-                        <div className={styles.rankingBarra}><span style={{ width: `${(profissional.faturamento / maior) * 100}%` }} /></div>
-                        <small>
-                          {profissional.atendimentos} atendimentos
-                          {profissional.notaMedia !== null && <> · <Icone nome="estrela" tamanho={12} preenchido /> {formatarNota(profissional.notaMedia)}</>}
-                        </small>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ol>
-            </CaixaGrafico>
-          </motion.div>
-          <motion.div {...aparecer(9)}>
-            <CaixaGrafico titulo="Horários de pico" subtitulo="Agendamentos por dia da semana e hora">
-              <MapaCalor dados={dados.mapaCalor} />
             </CaixaGrafico>
           </motion.div>
         </div>
@@ -202,10 +200,7 @@ export function PainelDesempenho() {
   return (
     <section className={styles.desempenho} aria-labelledby="titulo-desempenho">
       <div className={styles.cabecalho}>
-        <div>
-          <h2 id="titulo-desempenho">Desempenho</h2>
-          <p>Compare com o período anterior e descubra seus horários mais movimentados.</p>
-        </div>
+        <h2 id="titulo-desempenho">Desempenho</h2>
         <SeletorPeriodo dias={dias} aoAlterar={trocarPeriodo} />
       </div>
       {conteudo}

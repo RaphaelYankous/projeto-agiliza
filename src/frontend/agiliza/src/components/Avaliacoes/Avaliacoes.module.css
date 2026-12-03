@@ -23,12 +23,11 @@
 
 .resumo {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
+  grid-template-columns: 140px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-6);
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--color-navy-soft);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .media {
@@ -40,9 +39,9 @@
 }
 
 .media strong {
-  font-size: 48px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
@@ -72,14 +71,15 @@
 }
 
 .distribuicao small {
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
 .barra {
-  height: 8px;
+  height: 6px;
   overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-neutral-200);
+  border-radius: 3px;
+  background: var(--gray-100);
 }
 
 .barra span {
@@ -101,7 +101,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-5) 0;
+  padding: var(--space-4) 0;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -119,12 +119,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-pill);
-  background: var(--color-coral-light);
-  color: var(--color-text);
-  font-weight: 800;
+  background: var(--gray-100);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
 }
 
 .itemQuem {
@@ -146,6 +147,7 @@
 .comentario {
   font-size: var(--font-size-md);
   line-height: 1.6;
+  color: var(--color-text);
 }
 
 .detalhe {
@@ -160,11 +162,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-left: var(--space-6);
+  margin-left: var(--space-5);
   padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--color-coral);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  background: var(--color-navy-soft);
+  border-left: 2px solid var(--color-border-strong);
+  background: var(--color-surface-muted);
   font-size: var(--font-size-sm);
 }
 
@@ -181,17 +182,16 @@
   gap: 6px;
   padding: 6px 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .botaoResponder:hover {
-  border-color: var(--color-coral);
-  color: var(--color-link);
+  border-color: var(--gray-400);
 }
 
 .formResposta {
@@ -216,8 +216,8 @@
 
 .formResposta textarea:focus {
   outline: none;
-  border-color: var(--color-coral);
-  box-shadow: var(--focus-ring-coral);
+  border-color: var(--color-strong);
+  box-shadow: var(--focus-ring);
 }
 
 .formAcoes {
