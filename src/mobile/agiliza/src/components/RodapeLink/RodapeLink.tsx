@@ -31,6 +31,6 @@ const useEstilos = criarEstilos((cores) => ({
   },
   link: {
     fontFamily: fontes.seminegrito,
-    color: cores.coral,
+    color: cores.coralEscuro,
   },
 }))

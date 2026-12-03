@@ -63,11 +63,11 @@ describe('CarrosselFotos', () => {
     }
   })
 
-  it('mostra só o ícone de loja, sem indicador, quando não há fotos', async () => {
+  it('mostra só as iniciais do nome, sem indicador, quando não há fotos', async () => {
     await render(<CarrosselFotos fotos={[]} nome="Salão Bela" />)
 
     expect(screen.queryByRole('image')).not.toBeOnTheScreen()
-    expect(screen.getByTestId('icone-loja', { includeHiddenElements: true })).toBeOnTheScreen()
+    expect(screen.getByTestId('capa-iniciais', { includeHiddenElements: true })).toHaveTextContent('SB')
     expect(indicador()).not.toBeOnTheScreen()
   })
 
@@ -154,7 +154,7 @@ describe('CarrosselFotos', () => {
       )
     })
 
-    it('não abre a tela cheia pelo ícone de loja quando não há fotos', async () => {
+    it('não abre a tela cheia pela capa quando não há fotos', async () => {
       await render(<CarrosselFotos fotos={[]} nome="Salão Bela" />)
 
       expect(screen.queryByRole('image')).not.toBeOnTheScreen()

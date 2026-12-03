@@ -46,14 +46,14 @@ describe('SeletorSegmentado', () => {
     expect(screen.getByText('S')).toBeOnTheScreen()
   })
 
-  it('usa cantos arredondados no formato quadrado e pílula por padrão', async () => {
+  it('usa cantos levemente arredondados nos dois formatos', async () => {
     const opcoes = [{ valor: 'a', rotulo: 'A' }]
     await render(<SeletorSegmentado rotulo="Grupo" opcoes={opcoes} valor="a" aoAlterar={jest.fn()} />)
-    expect(screen.getByRole('radio', { name: 'A' })).toHaveStyle({ borderRadius: 999 })
+    expect(screen.getByRole('radio', { name: 'A' })).toHaveStyle({ borderRadius: 6 })
 
     await render(
       <SeletorSegmentado rotulo="Grupo" opcoes={opcoes} valor="a" aoAlterar={jest.fn()} formato="quadrado" />,
     )
-    expect(screen.getByRole('radio', { name: 'A' })).toHaveStyle({ borderRadius: 10 })
+    expect(screen.getByRole('radio', { name: 'A' })).toHaveStyle({ borderRadius: 6 })
   })
 })

@@ -32,17 +32,17 @@ describe('CampoData no navegador', () => {
     expect(aoAlterar).not.toHaveBeenCalled()
   })
 
-  it('usa navy no foco e no hover e restaura a borda ao sair', async () => {
+  it('usa a cor de realce no foco e no hover e restaura a borda ao sair', async () => {
     await render(<CampoData rotulo="Data" valor="2026-11-22" aoAlterar={jest.fn()} />)
     const campo = screen.getByLabelText('Data')
     expect(campo.props.style.border).toBe(`1px solid ${cores.borda}`)
     await fireEvent(campo, 'focus')
-    expect(campo.props.style.border).toBe(`1px solid ${cores.navy}`)
-    expect(campo.props.style.outlineColor).toBe(cores.navy)
+    expect(campo.props.style.border).toBe(`1px solid ${cores.realce}`)
+    expect(campo.props.style.outlineColor).toBe(cores.realce)
     await fireEvent(campo, 'blur')
     expect(campo.props.style.border).toBe(`1px solid ${cores.borda}`)
     await fireEvent(campo, 'mouseEnter')
-    expect(campo.props.style.border).toBe(`1px solid ${cores.navy}`)
+    expect(campo.props.style.border).toBe(`1px solid ${cores.realce}`)
     await fireEvent(campo, 'mouseLeave')
     expect(campo.props.style.border).toBe(`1px solid ${cores.borda}`)
   })

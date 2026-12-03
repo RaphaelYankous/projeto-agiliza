@@ -57,7 +57,7 @@ export function CartaoAgendamento({
       </View>
 
       <View style={styles.linhaData}>
-        <Icone nome="relogio" tamanho={16} cor={cores.coral} />
+        <Icone nome="relogio" tamanho={16} cor={cores.textoSuave} />
         <Text style={styles.detalhe}>{formatarDataHora(dataHoraInicio, agora)}</Text>
       </View>
 
@@ -159,12 +159,12 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     borderRadius: raios.padrao,
   },
   botaoCancelarPressionado: {
-    backgroundColor: cores.coralClaro,
+    backgroundColor: cores.perigoFundo,
   },
   textoCancelar: {
-    fontFamily: fontes.negrito,
+    fontFamily: fontes.media,
     fontSize: tamanhosFonte.medio,
-    color: cores.coral,
+    color: cores.perigo,
   },
   botaoAvaliar: {
     justifyContent: 'center',

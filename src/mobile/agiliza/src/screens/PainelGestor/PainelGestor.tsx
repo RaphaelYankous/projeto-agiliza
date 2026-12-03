@@ -3,7 +3,6 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { Alerta } from '@/components/Alerta/Alerta'
 import { Botao } from '@/components/Botao/Botao'
-import { CartaoIndicador } from '@/components/CartaoIndicador/CartaoIndicador'
 import { EstadoVazio } from '@/components/EstadoVazio/EstadoVazio'
 import { Etiqueta } from '@/components/Etiqueta/Etiqueta'
 import { ItemAtalho } from '@/components/ItemAtalho/ItemAtalho'
@@ -15,7 +14,6 @@ import { buscarResumoMensal, type ResumoMensal } from '@/services/agendamentosSe
 import { listarServicos, type MeuEstabelecimento } from '@/services/estabelecimentoService'
 import { listarProfissionais } from '@/services/profissionaisService'
 import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
-import { formatarPreco } from '@/utils/formatacao'
 import { horaCurta, statusFuncionamento, type StatusFuncionamento } from '@/utils/horarios'
 import { mascararTelefone } from '@/utils/mascaras'
 import { criarEstilos } from '@/styles/criarEstilos'
@@ -91,34 +89,10 @@ function CartaoEstabelecimento({ estabelecimento, dados }: { estabelecimento: Me
       ) : null}
       <LinhaInfo icone="relogio" rotulo="Horário" valor={horario} />
       <View style={styles.contadores}>
+        <Contador valor={dados.resumo?.agendamentosHoje ?? null} rotulo="Agendamentos hoje" />
         <Contador valor={dados.servicos} rotulo="Serviços cadastrados" />
         <Contador valor={dados.profissionais} rotulo="Profissionais na equipe" />
       </View>
-    </View>
-  )
-}
-
-function ResumoDoMes({ resumo }: { resumo: ResumoMensal | null }) {
-  const styles = useEstilos()
-  return (
-    <View style={styles.secao}>
-      <Text style={styles.tituloSecao} accessibilityRole="header">
-        Resumo do mês
-      </Text>
-      {resumo ? (
-        <View style={styles.grade}>
-          <CartaoIndicador icone="tesoura" valor={resumo.servicosRealizados} rotulo="Serviços realizados no mês" />
-          <CartaoIndicador icone="calendario" valor={resumo.agendamentos} rotulo="Agendamentos do mês" />
-          <CartaoIndicador
-            icone="painel"
-            valor={formatarPreco(resumo.faturamentoEstimado)}
-            rotulo="Faturamento estimado no mês"
-          />
-          <CartaoIndicador icone="relogio" valor={resumo.agendamentosHoje} rotulo="Agendamentos hoje" />
-        </View>
-      ) : (
-        <Text style={styles.indisponivel}>Resumo indisponível no momento.</Text>
-      )}
     </View>
   )
 }
@@ -167,7 +141,7 @@ export function PainelGestor() {
   }, [aviso])
 
   const carregado = !semEstabelecimento && estabelecimento && dados
-  const titulo = carregado && estabelecimento.nome ? `Painel · ${estabelecimento.nome}` : 'Painel'
+  const titulo = 'Painel'
 
   let conteudo
   if (carregando) {
@@ -205,7 +179,6 @@ export function PainelGestor() {
         {mensagem && <Alerta variante={mensagem.variante}>{mensagem.texto}</Alerta>}
         <CartaoEstabelecimento estabelecimento={estabelecimento} dados={dados} />
         <DesempenhoGestor />
-        <ResumoDoMes resumo={dados.resumo} />
         <Gestao />
       </>
     )
@@ -226,7 +199,7 @@ export function PainelGestor() {
   )
 }
 
-const useEstilos = criarEstilos((cores, sombras) => ({
+const useEstilos = criarEstilos((cores) => ({
   pagina: {
     backgroundColor: cores.fundo,
   },
@@ -248,9 +221,8 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     padding: espacos.md,
     backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.linhaSuave,
+    borderColor: cores.borda,
     borderRadius: raios.cartao,
-    ...sombras.leve,
   },
   topoCartao: {
     flexDirection: 'row',
@@ -262,26 +234,32 @@ const useEstilos = criarEstilos((cores, sombras) => ({
   },
   nome: {
     flexShrink: 1,
-    fontFamily: fontes.negrito,
+    fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
   },
   contadores: {
     flexDirection: 'row',
-    gap: espacos.sm,
     marginTop: espacos.sm,
+    marginHorizontal: -espacos.md,
+    marginBottom: -espacos.md,
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
   },
   contador: {
     flex: 1,
-    gap: espacos.xs,
-    padding: espacos.sm,
-    backgroundColor: cores.neutro,
-    borderRadius: raios.padrao,
+    gap: 2,
+    paddingVertical: 12,
+    paddingHorizontal: espacos.md,
+    borderLeftWidth: 1,
+    borderLeftColor: cores.borda,
+    marginLeft: -1,
   },
   numeroContador: {
-    fontFamily: fontes.negrito,
-    fontSize: tamanhosFonte.titulo,
+    fontFamily: fontes.seminegrito,
+    fontSize: tamanhosFonte.secao,
     color: cores.texto,
+    fontVariant: ['tabular-nums'],
   },
   rotuloContador: {
     fontFamily: fontes.regular,
@@ -292,7 +270,7 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     gap: espacos.md,
   },
   tituloSecao: {
-    fontFamily: fontes.negrito,
+    fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.normal,
     color: cores.texto,
   },

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated'
 import { GraficoBarras } from '@/components/Graficos/GraficoBarras'
 import { Bloco } from '@/components/Esqueleto/Esqueleto'
-import { Icone, type NomeIcone } from '@/components/Icone/Icone'
+import type { NomeIcone } from '@/components/Icone/Icone'
 import { SeletorSegmentado } from '@/components/SeletorSegmentado/SeletorSegmentado'
-import { useCores } from '@/contexts/TemaContext'
 import { buscarEstatisticas, variacao, type EstatisticasEstabelecimento } from '@/services/novidadesService'
 import { criarEstilos } from '@/styles/criarEstilos'
 import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
@@ -17,19 +16,16 @@ const PERIODOS = [
   { valor: '90', rotulo: '90 dias' },
 ] as const
 
-function Kpi({ icone, rotulo, valor, delta, destaque = false, indice }: { icone: NomeIcone; rotulo: string; valor: string; delta?: number | null; destaque?: boolean; indice: number }) {
+// O ícone e o destaque ficam na assinatura por compatibilidade; os KPIs têm o mesmo peso visual.
+function Kpi({ rotulo, valor, delta, indice }: { icone?: NomeIcone; rotulo: string; valor: string; delta?: number | null; destaque?: boolean; indice: number }) {
   const styles = useEstilos()
-  const cores = useCores()
   const temDelta = delta !== undefined && delta !== null && Number.isFinite(delta)
   const subiu = temDelta && delta! > 0.0005
   const caiu = temDelta && delta! < -0.0005
   return (
-    <Animated.View entering={FadeInDown.delay(indice * 60)} style={[styles.kpi, destaque && styles.kpiDestaque]}>
-      <View style={[styles.kpiIcone, destaque && styles.kpiIconeDestaque]}>
-        <Icone nome={icone} tamanho={16} cor={cores.coral} />
-      </View>
-      <Text style={[styles.kpiRotulo, destaque && styles.textoClaroSuave]}>{rotulo}</Text>
-      <Text style={[styles.kpiValor, destaque && styles.textoClaro]} numberOfLines={1} adjustsFontSizeToFit>{valor}</Text>
+    <Animated.View entering={FadeIn.delay(indice * 40)} style={styles.kpi}>
+      <Text style={styles.kpiRotulo}>{rotulo}</Text>
+      <Text style={styles.kpiValor} numberOfLines={1} adjustsFontSizeToFit>{valor}</Text>
       {temDelta && (
         <Text style={[styles.delta, subiu && styles.deltaPositivo, caiu && styles.deltaNegativo]}>
           {subiu ? '▲' : caiu ? '▼' : '•'} {Math.abs(delta! * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%
@@ -134,32 +130,36 @@ export function DesempenhoGestor() {
   )
 }
 
-const useEstilos = criarEstilos((cores, sombras) => ({
+const useEstilos = criarEstilos((cores) => ({
   secao: { gap: espacos.md },
-  titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.secao, color: cores.texto },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: espacos.sm },
-  kpi: { flexBasis: '47%', flexGrow: 1, gap: 4, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
-  kpiDestaque: { backgroundColor: cores.marca },
-  kpiIcone: { width: 30, height: 30, borderRadius: raios.padrao, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.coralClaro },
-  kpiIconeDestaque: { backgroundColor: 'rgba(255,255,255,0.12)' },
-  kpiRotulo: { marginTop: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.minimo, color: cores.textoSuave },
-  kpiValor: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
-  textoClaro: { color: cores.branco },
-  textoClaroSuave: { color: cores.sobreNavy },
-  delta: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.minimo, color: cores.textoSuave },
+  titulo: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.subtitulo, color: cores.texto },
+  grade: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    overflow: 'hidden',
+    borderRadius: raios.cartao,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    backgroundColor: cores.borda,
+    gap: 1,
+  },
+  kpi: { flexBasis: '48%', flexGrow: 1, gap: 2, padding: espacos.md, backgroundColor: cores.superficie },
+  kpiRotulo: { fontFamily: fontes.media, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
+  kpiValor: { fontFamily: fontes.seminegrito, fontSize: 22, letterSpacing: -0.4, color: cores.texto, fontVariant: ['tabular-nums'] },
+  delta: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.minimo, color: cores.textoSuave },
   deltaPositivo: { color: cores.sucesso },
   deltaNegativo: { color: cores.perigo },
-  cartao: { gap: espacos.sm, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
-  cartaoTitulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.normal, color: cores.texto },
-  ranking: { gap: 4 },
+  cartao: { gap: espacos.sm, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie, borderWidth: 1, borderColor: cores.borda },
+  cartaoTitulo: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio + 1, color: cores.texto },
+  ranking: { gap: 6 },
   rankingTopo: { flexDirection: 'row', justifyContent: 'space-between', gap: espacos.sm },
-  rankingNome: { flex: 1, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.texto },
-  rankingValor: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.medio, color: cores.texto },
+  rankingNome: { flex: 1, fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto },
+  rankingValor: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.texto, fontVariant: ['tabular-nums'] },
   barra: { height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: cores.neutro },
-  barraCheia: { height: '100%', borderRadius: 3, backgroundColor: cores.coral },
-  pessoa: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, paddingVertical: 4 },
-  posicao: { width: 16, fontFamily: fontes.negrito, color: cores.textoSuave, textAlign: 'center' },
-  avatar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.marca },
-  avatarTexto: { fontFamily: fontes.negrito, color: cores.branco },
+  barraCheia: { height: '100%', borderRadius: 3, backgroundColor: cores.grafico2 },
+  pessoa: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, paddingVertical: 6 },
+  posicao: { width: 16, fontFamily: fontes.media, color: cores.textoSuave, textAlign: 'center' },
+  avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.neutro },
+  avatarTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.minimo, color: cores.textoSuave },
   pessoaDetalhe: { fontFamily: fontes.regular, fontSize: tamanhosFonte.minimo, color: cores.textoSuave },
 }))

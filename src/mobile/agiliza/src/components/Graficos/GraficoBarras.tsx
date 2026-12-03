@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Text, View, type LayoutChangeEvent } from 'react-native'
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
+import Svg, { Rect } from 'react-native-svg'
 import { useCores } from '@/contexts/TemaContext'
 import { criarEstilos } from '@/styles/criarEstilos'
 import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
@@ -39,12 +39,6 @@ export function GraficoBarras({ dados, altura = 140, formatar = String, descrica
       )}
       {largura > 0 && (
         <Svg width={largura} height={altura}>
-          <Defs>
-            <LinearGradient id="barra" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={cores.coral} stopOpacity="1" />
-              <Stop offset="1" stopColor={cores.coral} stopOpacity="0.45" />
-            </LinearGradient>
-          </Defs>
           {dados.map((ponto, indice) => {
             const alturaBarra = Math.max(2, (ponto.valor / maximo) * (altura - 6))
             return (
@@ -55,8 +49,7 @@ export function GraficoBarras({ dados, altura = 140, formatar = String, descrica
                 width={larguraBarra}
                 height={alturaBarra}
                 rx={Math.min(4, larguraBarra / 2)}
-                fill={indice === indiceMaior ? cores.coral : 'url(#barra)'}
-                opacity={indice === indiceMaior ? 1 : 0.75}
+                fill={indice === indiceMaior ? cores.coral : cores.grafico2}
               />
             )
           })}
@@ -73,7 +66,7 @@ export function GraficoBarras({ dados, altura = 140, formatar = String, descrica
 
 const useEstilos = criarEstilos((cores) => ({
   destaque: { marginBottom: espacos.sm, fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
-  destaqueValor: { fontFamily: fontes.negrito, color: cores.texto },
+  destaqueValor: { fontFamily: fontes.seminegrito, color: cores.texto },
   eixo: { flexDirection: 'row', justifyContent: 'space-between', marginTop: espacos.xs },
   marca: { fontFamily: fontes.regular, fontSize: 11, color: cores.textoSuave },
 }))

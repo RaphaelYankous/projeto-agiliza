@@ -82,31 +82,30 @@ export function Botao({
   )
 }
 
-const useEstilos = criarEstilos((cores, sombras) => ({
+const useEstilos = criarEstilos((cores) => ({
   botao: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: espacos.sm,
-    minHeight: 48,
-    paddingVertical: 12,
-    paddingHorizontal: espacos.lg,
+    minHeight: 46,
+    paddingVertical: 11,
+    paddingHorizontal: espacos.md + 4,
     borderRadius: raios.padrao,
     borderWidth: 1,
     borderColor: 'transparent',
   },
+  // Coral escurecido: o texto branco passa no contraste AA.
   primario: {
-    backgroundColor: cores.coral,
-    ...sombras.coral,
+    backgroundColor: cores.coralEscuro,
   },
   secundario: {
     backgroundColor: cores.superficie,
     borderColor: cores.borda,
-    ...sombras.leve,
   },
   contorno: {
     backgroundColor: cores.superficie,
-    borderColor: cores.realce,
+    borderColor: cores.borda,
   },
   perigo: {
     backgroundColor: cores.perigo,
@@ -122,29 +121,26 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     paddingHorizontal: espacos.sm,
   },
   inativo: {
-    opacity: 0.6,
-    boxShadow: 'none',
+    opacity: 0.5,
   },
   pressionado: {
     transform: [{ scale: 0.98 }],
   },
-  // Rótulo em negrito para o branco continuar legível sobre o coral.
   texto: {
-    fontFamily: fontes.negrito,
-    fontSize: tamanhosFonte.normal,
-    letterSpacing: 0.2,
+    fontFamily: fontes.seminegrito,
+    fontSize: 15,
   },
 }))
 
 const usePressionados = criarEstilos((cores) => ({
   primario: {
-    backgroundColor: cores.coralEscuro,
+    backgroundColor: cores.coralPressionado,
   },
   secundario: {
     backgroundColor: cores.neutro,
   },
   contorno: {
-    backgroundColor: cores.informacaoFundo,
+    backgroundColor: cores.neutro,
   },
   perigo: {
     backgroundColor: cores.perigoEscuro,

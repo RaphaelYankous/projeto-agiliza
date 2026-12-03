@@ -108,10 +108,10 @@ afterEach(() => {
 
 describe('PainelGestor', () => {
   describe('dados do estabelecimento', () => {
-    it('mostra o nome do estabelecimento no título', async () => {
+    it('mostra "Painel" no título, sem repetir o nome do estabelecimento', async () => {
       await abrir()
 
-      expect(await screen.findByRole('heading', { name: 'Painel · Barbearia Silva' })).toBeOnTheScreen()
+      expect(await screen.findByRole('heading', { name: 'Painel' })).toBeOnTheScreen()
     })
 
     it('mostra o nome, o endereço, o telefone formatado e o horário', async () => {
@@ -154,31 +154,20 @@ describe('PainelGestor', () => {
     })
   })
 
-  describe('resumo do mês', () => {
-    it('mostra os quatro indicadores do mês', async () => {
+  describe('agendamentos de hoje', () => {
+    it('mostra quantos agendamentos há hoje junto das contagens', async () => {
       await abrir()
 
-      expect(await screen.findByRole('header', { name: 'Resumo do mês' })).toBeOnTheScreen()
-      expect(screen.getByLabelText('Serviços realizados no mês: 14')).toBeOnTheScreen()
-      expect(screen.getByLabelText('Agendamentos do mês: 30')).toBeOnTheScreen()
-      expect(screen.getByLabelText(/^Faturamento estimado no mês: /)).toBeOnTheScreen()
-      expect(screen.getByLabelText('Agendamentos hoje: 4')).toBeOnTheScreen()
+      expect(await screen.findByLabelText('Agendamentos hoje: 4')).toBeOnTheScreen()
       expect(buscarResumoMock).toHaveBeenCalledWith('est-1')
     })
 
-    it('mostra o faturamento estimado em reais', async () => {
-      await abrir()
-
-      const faturamento = await screen.findByLabelText(/^Faturamento estimado no mês: /)
-      expect(faturamento).toHaveTextContent(/R\$\s620,00/)
-    })
-
-    it('avisa que o resumo está indisponível e mantém o resto do painel', async () => {
+    it('mostra "—" quando o resumo não carrega e mantém o resto do painel', async () => {
       buscarResumoMock.mockRejectedValue(new Error('falhou'))
 
       await abrir()
 
-      expect(await screen.findByText('Resumo indisponível no momento.')).toBeOnTheScreen()
+      expect(await screen.findByLabelText('Agendamentos hoje: —')).toBeOnTheScreen()
       expect(screen.getByText('Barbearia Silva')).toBeOnTheScreen()
       expect(screen.getByRole('header', { name: 'Gestão' })).toBeOnTheScreen()
     })

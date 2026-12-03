@@ -98,7 +98,7 @@ export function Notificacoes() {
             style={({ pressed }) => [styles.item, !item.lida && styles.naoLida, pressed && styles.pressionado]}
           >
             <View style={[styles.icone, item.lida && styles.iconeLido]}>
-              <Icone nome={ICONE[item.tipo] ?? 'sino'} tamanho={18} cor={item.lida ? cores.textoSuave : cores.coral} />
+              <Icone nome={ICONE[item.tipo] ?? 'sino'} tamanho={18} cor={item.lida ? cores.textoSuave : cores.texto} />
             </View>
             <View style={styles.textos}>
               <Text style={[styles.titulo, item.lida && styles.tituloLido]}>{item.titulo}</Text>
@@ -118,7 +118,7 @@ const useEstilos = criarEstilos((cores) => ({
   conteudo: { padding: espacos.md, gap: espacos.sm, flexGrow: 1 },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: espacos.xs },
   contador: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
-  marcarTodas: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.coral },
+  marcarTodas: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.coralEscuro },
   item: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -127,7 +127,7 @@ const useEstilos = criarEstilos((cores) => ({
     borderRadius: raios.cartao,
     backgroundColor: cores.superficie,
   },
-  naoLida: { borderWidth: 1, borderColor: cores.coralClaro },
+  naoLida: { borderWidth: 1, borderColor: cores.borda },
   pressionado: { opacity: 0.85 },
   icone: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.coralClaro },
   iconeLido: { backgroundColor: cores.neutro },

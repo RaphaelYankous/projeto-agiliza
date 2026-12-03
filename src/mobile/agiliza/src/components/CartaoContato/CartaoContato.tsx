@@ -20,7 +20,7 @@ export function CartaoContato({ icone, titulo, valor, descricao, rotuloAcao, aoA
   return (
     <View style={styles.cartao}>
       <View style={styles.icone}>
-        <Icone nome={icone} cor={cores.coral} tamanho={28} />
+        <Icone nome={icone} cor={cores.textoSuave} tamanho={22} />
       </View>
       <Text accessibilityRole="header" style={styles.titulo}>
         {titulo}
@@ -54,7 +54,7 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: cores.coralClaro,
+    backgroundColor: cores.neutro,
   },
   titulo: { fontFamily: fontes.negrito, fontSize: 18, color: cores.texto, textAlign: 'center' },
   valor: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto, textAlign: 'center' },

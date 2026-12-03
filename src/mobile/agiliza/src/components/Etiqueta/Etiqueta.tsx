@@ -22,14 +22,14 @@ export function Etiqueta({ children, rotulo, variante = 'destaque' }: EtiquetaPr
 const useEstilos = criarEstilos((cores) => ({
   etiqueta: {
     overflow: 'hidden',
-    paddingVertical: espacos.xs,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    fontFamily: fontes.seminegrito,
-    fontSize: tamanhosFonte.pequeno,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    fontFamily: fontes.media,
+    fontSize: tamanhosFonte.minimo,
   },
   destaque: {
-    backgroundColor: cores.coralClaro,
+    backgroundColor: cores.neutro,
     color: cores.texto,
   },
   sucesso: {

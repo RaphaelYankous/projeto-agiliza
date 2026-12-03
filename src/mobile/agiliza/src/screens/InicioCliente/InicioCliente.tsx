@@ -113,7 +113,7 @@ export function InicioCliente() {
                 style={({ pressed }) => [styles.proximo, pressed && styles.pressionado]}
               >
                 <View style={styles.proximoTopo}>
-                  <Text style={styles.proximoRotulo}>SEU PRÓXIMO HORÁRIO</Text>
+                  <Text style={styles.proximoRotulo}>Seu próximo horário</Text>
                   <View style={styles.selo}>
                     <Text style={styles.seloTexto}>{quandoFalta(dados.proximo.dataHoraInicio)}</Text>
                   </View>
@@ -123,7 +123,7 @@ export function InicioCliente() {
                   com {dados.proximo.profissional.nome} · {dados.proximo.estabelecimento.nome}
                 </Text>
                 <View style={styles.proximoRodape}>
-                  <Icone nome="calendario" tamanho={16} cor={cores.coral} />
+                  <Icone nome="calendario" tamanho={16} cor={cores.textoSuave} />
                   <Text style={styles.proximoQuando}>
                     {maiusculaInicial(new Date(dados.proximo.dataHoraInicio).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}
                   </Text>
@@ -151,7 +151,7 @@ export function InicioCliente() {
                   style={({ pressed }) => [styles.categoria, pressed && styles.pressionado]}
                 >
                   <View style={styles.categoriaIcone}>
-                    <Icone nome={categoria.icone} cor={cores.coral} />
+                    <Icone nome={categoria.icone} tamanho={18} cor={cores.textoSuave} />
                   </View>
                   <Text style={styles.categoriaTexto}>{categoria.rotulo}</Text>
                 </Pressable>
@@ -211,7 +211,7 @@ export function InicioCliente() {
                       style={({ pressed }) => [styles.favorito, pressed && styles.pressionado]}
                     >
                       <View style={styles.favoritoIcone}>
-                        <Icone nome="coracao" cor={cores.coral} preenchido />
+                        <Icone nome="coracao" tamanho={18} cor={cores.coral} preenchido />
                       </View>
                       <View style={styles.favoritoTextos}>
                         <Text style={styles.favoritoNome} numberOfLines={1}>{item.nome}</Text>
@@ -233,66 +233,87 @@ export function InicioCliente() {
   )
 }
 
-const useEstilos = criarEstilos((cores, sombras) => ({
+const useEstilos = criarEstilos((cores) => ({
   tela: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { padding: espacos.md, paddingBottom: espacos.xxl, gap: espacos.md },
-  pressionado: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  pressionado: { opacity: 0.85 },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cabecalhoTextos: { gap: 2 },
-  data: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.coral },
-  titulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.destaque, color: cores.texto },
+  data: { fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
+  titulo: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.titulo, letterSpacing: -0.4, color: cores.texto },
   botaoRedondo: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: cores.superficie,
-    ...sombras.leve,
+    borderWidth: 1,
+    borderColor: cores.borda,
   },
   busca: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacos.sm,
-    paddingHorizontal: espacos.md,
-    height: 50,
-    borderRadius: raios.pilula,
+    paddingHorizontal: 14,
+    height: 46,
+    borderRadius: raios.padrao,
     backgroundColor: cores.superficie,
     borderWidth: 1,
     borderColor: cores.borda,
   },
   buscaTexto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   proximo: {
-    gap: espacos.xs,
-    padding: espacos.lg,
-    borderRadius: raios.grande,
-    backgroundColor: cores.marca,
-    ...sombras.media,
-  },
-  proximoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  proximoRotulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.minimo, letterSpacing: 1, color: cores.sobreNavy },
-  selo: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: raios.pilula, backgroundColor: cores.coral },
-  seloTexto: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.minimo, color: cores.branco },
-  proximoServico: { marginTop: espacos.sm, fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.branco },
-  proximoDetalhe: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.sobreNavy },
-  proximoRodape: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, marginTop: espacos.md },
-  proximoQuando: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.branco },
-  convite: { gap: espacos.xs, padding: espacos.lg, borderRadius: raios.grande, backgroundColor: cores.coralClaro },
-  conviteTitulo: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.subtitulo, color: cores.texto },
-  conviteTexto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
-  secao: { marginTop: espacos.sm, fontFamily: fontes.negrito, fontSize: tamanhosFonte.subtitulo, color: cores.texto },
-  trilho: { gap: espacos.sm, paddingRight: espacos.md },
-  categoria: {
-    alignItems: 'center',
-    gap: espacos.xs,
-    width: 84,
-    paddingVertical: espacos.md,
+    gap: 2,
+    padding: espacos.md,
     borderRadius: raios.cartao,
     backgroundColor: cores.superficie,
-    ...sombras.leve,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    borderLeftWidth: 3,
+    borderLeftColor: cores.coral,
   },
-  categoriaIcone: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.coralClaro },
-  categoriaTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.minimo, color: cores.texto },
+  proximoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  proximoRotulo: { fontFamily: fontes.media, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
+  selo: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: raios.pequeno, borderWidth: 1, borderColor: cores.borda },
+  seloTexto: { fontFamily: fontes.media, fontSize: tamanhosFonte.minimo, color: cores.texto },
+  proximoServico: { marginTop: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.secao, letterSpacing: -0.3, color: cores.texto },
+  proximoDetalhe: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
+  proximoRodape: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacos.sm,
+    marginTop: espacos.md,
+    paddingTop: espacos.sm + 4,
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
+  },
+  proximoQuando: { fontFamily: fontes.media, fontSize: tamanhosFonte.medio, color: cores.texto },
+  convite: {
+    gap: espacos.xs,
+    padding: espacos.md,
+    borderRadius: raios.cartao,
+    backgroundColor: cores.superficie,
+    borderWidth: 1,
+    borderColor: cores.borda,
+  },
+  conviteTitulo: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
+  conviteTexto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
+  secao: { marginTop: espacos.sm, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.subtitulo - 1, color: cores.texto },
+  trilho: { gap: espacos.sm, paddingRight: espacos.md },
+  categoria: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: raios.pilula,
+    backgroundColor: cores.superficie,
+    borderWidth: 1,
+    borderColor: cores.borda,
+  },
+  categoriaIcone: { alignItems: 'center', justifyContent: 'center' },
+  categoriaTexto: { fontFamily: fontes.media, fontSize: tamanhosFonte.pequeno, color: cores.texto },
   recente: {
     width: 200,
     gap: 2,
@@ -302,23 +323,37 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     borderWidth: 1,
     borderColor: cores.borda,
   },
-  recenteServico: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.normal, color: cores.texto },
+  recenteServico: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio + 1, color: cores.texto },
   recenteDetalhe: { fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
-  recenteRodape: { flexDirection: 'row', justifyContent: 'space-between', marginTop: espacos.sm },
+  recenteRodape: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: espacos.sm,
+    paddingTop: espacos.sm,
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
+  },
   recenteQuando: { fontFamily: fontes.regular, fontSize: tamanhosFonte.minimo, color: cores.textoSuave },
-  recentePreco: { fontFamily: fontes.negrito, fontSize: tamanhosFonte.pequeno, color: cores.coral },
-  favoritos: { gap: espacos.sm },
+  recentePreco: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.texto },
+  favoritos: {
+    overflow: 'hidden',
+    borderRadius: raios.cartao,
+    backgroundColor: cores.superficie,
+    borderWidth: 1,
+    borderColor: cores.borda,
+  },
   favorito: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacos.md,
-    padding: espacos.md,
-    borderRadius: raios.cartao,
-    backgroundColor: cores.superficie,
-    ...sombras.leve,
+    paddingVertical: 12,
+    paddingHorizontal: espacos.md,
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
+    marginTop: -1,
   },
-  favoritoIcone: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.coralClaro },
+  favoritoIcone: { width: 36, height: 36, borderRadius: raios.padrao, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.neutro },
   favoritoTextos: { flex: 1, gap: 2 },
-  favoritoNome: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.normal, color: cores.texto },
+  favoritoNome: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio + 1, color: cores.texto },
   favoritoInfo: { fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
 }))

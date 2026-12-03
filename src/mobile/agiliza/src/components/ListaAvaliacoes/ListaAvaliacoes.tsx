@@ -70,7 +70,7 @@ function Item({ avaliacao, gestor, aoAtualizar }: { avaliacao: AvaliacaoPublica;
       )}
       {gestor && !respondendo && (
         <Pressable accessibilityRole="button" onPress={() => setRespondendo(true)} style={styles.botaoResponder} hitSlop={6}>
-          <Icone nome={avaliacao.resposta ? 'lapis' : 'email'} tamanho={14} cor={cores.coral} />
+          <Icone nome={avaliacao.resposta ? 'lapis' : 'email'} tamanho={14} cor={cores.textoSuave} />
           <Text style={styles.botaoResponderTexto}>{avaliacao.resposta ? 'Editar resposta' : 'Responder'}</Text>
         </Pressable>
       )}
@@ -185,18 +185,18 @@ const useEstilos = criarEstilos((cores) => ({
   barraCheia: { height: '100%', borderRadius: 3, backgroundColor: cores.ouro },
   item: { gap: espacos.sm, padding: espacos.md, borderRadius: raios.cartao, backgroundColor: cores.superficie, borderWidth: 1, borderColor: cores.linhaSuave },
   itemTopo: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm },
-  avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.coralClaro },
-  avatarTexto: { fontFamily: fontes.negrito, color: cores.coral },
+  avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.neutro },
+  avatarTexto: { fontFamily: fontes.seminegrito, color: cores.textoSuave },
   cliente: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.medio, color: cores.texto },
   linha: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm },
   quando: { fontFamily: fontes.regular, fontSize: tamanhosFonte.minimo, color: cores.textoSuave },
   comentario: { fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.texto, lineHeight: 20 },
   detalhe: { fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
-  resposta: { gap: 2, marginLeft: espacos.md, paddingLeft: espacos.sm, borderLeftWidth: 3, borderLeftColor: cores.coral },
+  resposta: { gap: 2, marginLeft: espacos.md, paddingLeft: espacos.sm, borderLeftWidth: 2, borderLeftColor: cores.borda },
   respostaTitulo: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.texto },
   respostaTexto: { fontFamily: fontes.regular, fontSize: tamanhosFonte.pequeno, color: cores.textoSuave },
   botaoResponder: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
-  botaoResponderTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.coral },
+  botaoResponderTexto: { fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.pequeno, color: cores.coralEscuro },
   formulario: { gap: espacos.sm },
   campo: { minHeight: 80, padding: espacos.sm, borderRadius: raios.padrao, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.fundo, color: cores.texto, fontFamily: fontes.regular, textAlignVertical: 'top' },
 }))

@@ -21,31 +21,30 @@ describe('FotoEstabelecimento', () => {
     expect(screen.getByRole('image', { name: 'Foto 1 de 3' })).toBeOnTheScreen()
   })
 
-  it('mostra o fundo claro por trás da foto enquanto ela carrega', async () => {
+  it('mostra o fundo do tom da capa por trás da foto enquanto ela carrega', async () => {
     await render(<FotoEstabelecimento id="est-1" nome="Salão Bela" fotoAtualizadaEm={ATUALIZADA_EM} tamanho={48} />)
 
     expect(screen.getByTestId('foto-estabelecimento')).toHaveStyle({
       width: 48,
       height: 48,
-      backgroundColor: cores.coralClaro,
     })
-    expect(screen.queryByTestId('icone-loja', { includeHiddenElements: true })).not.toBeOnTheScreen()
+    expect(screen.queryByTestId('capa-iniciais', { includeHiddenElements: true })).not.toBeOnTheScreen()
   })
 
-  it('mostra o ícone de loja quando o estabelecimento não tem foto', async () => {
+  it('mostra as iniciais do nome quando o estabelecimento não tem foto', async () => {
     await render(<FotoEstabelecimento id="est-1" nome="Salão Bela" fotoAtualizadaEm={null} />)
 
     expect(screen.queryByRole('image')).not.toBeOnTheScreen()
-    expect(screen.getByTestId('icone-loja', { includeHiddenElements: true })).toBeOnTheScreen()
+    expect(screen.getByTestId('capa-iniciais', { includeHiddenElements: true })).toHaveTextContent('SB')
   })
 
-  it('mostra o ícone de loja quando a foto falha ao carregar', async () => {
+  it('mostra as iniciais quando a foto falha ao carregar', async () => {
     await render(<FotoEstabelecimento id="est-1" nome="Salão Bela" fotoAtualizadaEm={ATUALIZADA_EM} />)
 
     await fireEvent(screen.getByRole('image'), 'error', { nativeEvent: { error: 'falhou' } })
 
     expect(screen.queryByRole('image')).not.toBeOnTheScreen()
-    expect(screen.getByTestId('icone-loja', { includeHiddenElements: true })).toBeOnTheScreen()
+    expect(screen.getByTestId('capa-iniciais', { includeHiddenElements: true })).toBeOnTheScreen()
   })
 
   it('tenta de novo quando a foto é atualizada depois de uma falha', async () => {

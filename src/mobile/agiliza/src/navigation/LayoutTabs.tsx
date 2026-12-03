@@ -49,14 +49,14 @@ export function LayoutTabs({ abas }: LayoutTabsProps) {
   )
 }
 
-const useEstilos = criarEstilos((cores, sombras) => ({
+const useEstilos = criarEstilos((cores) => ({
   barra: {
     backgroundColor: cores.superficie,
-    borderTopWidth: 0,
-    ...sombras.barraInferior,
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
   },
   rotulo: {
-    fontFamily: fontes.seminegrito,
+    fontFamily: fontes.media,
   },
   desabilitada: {
     opacity: 0.4,

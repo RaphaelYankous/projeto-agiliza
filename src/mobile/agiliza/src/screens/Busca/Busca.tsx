@@ -285,7 +285,7 @@ const useEstilos = criarEstilos((cores, sombras) => ({
   input: { flex: 1, height: 50, fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
   filtros: { gap: espacos.sm, paddingVertical: espacos.sm },
   filtro: { paddingHorizontal: espacos.md, paddingVertical: espacos.sm, borderWidth: 1, borderColor: cores.borda, borderRadius: 999, backgroundColor: cores.superficie },
-  filtroAtivo: { borderColor: cores.coral, backgroundColor: cores.coralClaro },
+  filtroAtivo: { borderColor: cores.realce, backgroundColor: cores.neutro },
   filtroTexto: { fontFamily: fontes.media, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
   filtroTextoAtivo: { color: cores.coralEscuro },
   chip: { paddingHorizontal: espacos.md, paddingVertical: 6, borderRadius: 999, backgroundColor: cores.neutro },

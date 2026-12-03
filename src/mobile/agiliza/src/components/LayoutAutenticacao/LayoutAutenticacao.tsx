@@ -1,7 +1,8 @@
 import type { ReactNode, Ref } from 'react'
-import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { espacos, fontes, raios, tamanhosFonte } from '@/styles/tema'
+import { Marca } from '@/components/Marca/Marca'
+import { espacos, fontes, tamanhosFonte } from '@/styles/tema'
 import { criarEstilos } from '@/styles/criarEstilos'
 
 type LayoutAutenticacaoProps = {
@@ -13,9 +14,7 @@ type LayoutAutenticacaoProps = {
 export function LayoutAutenticacao({ titulo, children, ref }: LayoutAutenticacaoProps) {
   const styles = useEstilos()
   return (
-    <SafeAreaView style={styles.pagina} edges={['bottom', 'left', 'right']}>
-      <SafeAreaView style={styles.faixa} edges={['top']} />
-
+    <SafeAreaView style={styles.pagina} edges={['top', 'bottom', 'left', 'right']}>
       <KeyboardAvoidingView
         testID="evitar-teclado"
         style={styles.flex}
@@ -28,14 +27,7 @@ export function LayoutAutenticacao({ titulo, children, ref }: LayoutAutenticacao
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.marca}>
-            <Image
-              accessible
-              source={require('@/assets/images/logo-agiliza-escuro.png')}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityRole="image"
-              accessibilityLabel="Agiliza"
-            />
+            <Marca tamanho={30} />
             <Text style={styles.frase}>Agende seu horário em segundos</Text>
           </View>
 
@@ -51,66 +43,41 @@ export function LayoutAutenticacao({ titulo, children, ref }: LayoutAutenticacao
   )
 }
 
-const ALTURA_MARCA = 220
-
-const useEstilos = criarEstilos((cores, sombras) => ({
+const useEstilos = criarEstilos((cores) => ({
   pagina: {
     flex: 1,
-    backgroundColor: cores.fundo,
-  },
-  faixa: {
-    backgroundColor: cores.marca,
+    backgroundColor: cores.superficie,
   },
   flex: {
     flex: 1,
   },
   conteudo: {
     flexGrow: 1,
-    alignItems: 'center',
-    paddingHorizontal: espacos.md,
+    paddingHorizontal: espacos.lg,
+    paddingTop: espacos.xl,
     paddingBottom: espacos.xxl,
   },
-  // Faixa navy com a logo clara; o cartão sobe por cima dela, como no web.
   marca: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: ALTURA_MARCA,
-    marginHorizontal: -espacos.md,
-    paddingTop: espacos.md,
-    paddingBottom: espacos.xxl + espacos.lg,
-    backgroundColor: cores.marca,
-    borderBottomLeftRadius: raios.grande,
-    borderBottomRightRadius: raios.grande,
-  },
-  logo: {
-    width: 88,
-    height: 99,
+    alignItems: 'flex-start',
+    gap: espacos.sm,
+    marginBottom: espacos.xl,
   },
   frase: {
-    marginTop: espacos.md,
-    fontFamily: fontes.media,
-    fontSize: tamanhosFonte.normal,
-    color: cores.sobreNavy,
-    textAlign: 'center',
+    fontFamily: fontes.regular,
+    fontSize: tamanhosFonte.medio,
+    color: cores.textoSuave,
   },
   cartao: {
     alignSelf: 'stretch',
     maxWidth: 500,
     width: '100%',
     marginHorizontal: 'auto',
-    marginTop: -espacos.xxl,
-    paddingVertical: espacos.lg,
-    paddingHorizontal: espacos.md,
-    backgroundColor: cores.superficie,
-    borderRadius: raios.grande,
-    ...sombras.forte,
   },
   titulo: {
     marginBottom: espacos.lg,
-    fontFamily: fontes.negrito,
+    fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.titulo,
+    letterSpacing: -0.4,
     color: cores.texto,
-    textAlign: 'center',
   },
 }))

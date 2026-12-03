@@ -685,12 +685,12 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     backgroundColor: cores.superficie,
   },
   botaoHojePressionado: {
-    backgroundColor: cores.coralClaro,
+    backgroundColor: cores.neutro,
   },
   textoHoje: {
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.medio,
-    color: cores.coral,
+    color: cores.texto,
   },
   navegacaoMes: {
     flexDirection: 'row',
@@ -727,8 +727,8 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     ...sombras.leve,
   },
   diaAtivo: {
-    backgroundColor: cores.coral,
-    borderColor: cores.coral,
+    backgroundColor: cores.marca,
+    borderColor: cores.marca,
   },
   diaNome: {
     fontFamily: fontes.media,
@@ -777,7 +777,7 @@ const useEstilos = criarEstilos((cores, sombras) => ({
     backgroundColor: cores.superficie,
   },
   blocoPressionado: {
-    borderColor: cores.coral,
+    borderColor: cores.realce,
   },
   livre: {
     borderStyle: 'dashed',
@@ -845,7 +845,7 @@ const useEstilos = criarEstilos((cores, sombras) => ({
   textoLink: {
     fontFamily: fontes.seminegrito,
     fontSize: tamanhosFonte.medio,
-    color: cores.coral,
+    color: cores.coralEscuro,
     textDecorationLine: 'underline',
   },
   painel: {

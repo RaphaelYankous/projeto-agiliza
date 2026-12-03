@@ -20,7 +20,7 @@ export function EstadoVazio({ icone, titulo, descricao, acao }: EstadoVazioProps
     <View style={styles.estado}>
       <View style={styles.anel}>
         <View style={styles.circulo}>
-          <Icone nome={icone} cor={cores.coral} tamanho={28} />
+          <Icone nome={icone} cor={cores.textoSuave} tamanho={22} />
         </View>
       </View>
       <View style={styles.textos}>
@@ -44,18 +44,15 @@ const useEstilos = criarEstilos((cores) => ({
     paddingHorizontal: espacos.md,
   },
   anel: {
-    padding: 8,
-    borderRadius: 48,
-    borderWidth: 1,
-    borderColor: cores.coralClaro,
+    padding: 0,
   },
   circulo: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: cores.coralClaro,
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: cores.neutro,
   },
   textos: {
     alignItems: 'center',

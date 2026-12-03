@@ -134,7 +134,7 @@ describe('Busca', () => {
       expect(screen.queryByText('Distância não informada')).not.toBeOnTheScreen()
     })
 
-    it('mostra a foto do estabelecimento e o ícone de loja sem foto', async () => {
+    it('mostra a foto do estabelecimento e as iniciais sem foto', async () => {
       await abrir()
       await screen.findByText('Salão Cabelo & Cia')
 
@@ -142,7 +142,7 @@ describe('Busca', () => {
       expect(within(comFoto).getByRole('image', { includeHiddenElements: true })).toHaveProp('source', [
         { uri: `${api.defaults.baseURL}/estabelecimentos/est-1/foto?v=${new Date('2026-11-20T10:00:00.000Z').getTime()}` },
       ])
-      expect(within(semFoto).getByTestId('icone-loja', { includeHiddenElements: true })).toBeOnTheScreen()
+      expect(within(semFoto).getByTestId('capa-iniciais', { includeHiddenElements: true })).toBeOnTheScreen()
     })
 
     it('anuncia cada card como botão com o resumo e sem a foto separada', async () => {

@@ -3,6 +3,7 @@ import { useCallback, useContext, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Icone } from '@/components/Icone/Icone'
 import { AuthContext } from '@/contexts/AuthContext'
+import { useCores } from '@/contexts/TemaContext'
 import { contarNaoLidas } from '@/services/novidadesService'
 import { criarEstilos } from '@/styles/criarEstilos'
 import { fontes } from '@/styles/tema'
@@ -10,6 +11,7 @@ import { fontes } from '@/styles/tema'
 /** Sino do cabeçalho com o número de notificações não lidas. */
 export function SinoCabecalho() {
   const styles = useEstilos()
+  const cores = useCores()
   // Sem provider (telas isoladas em testes) o sino simplesmente não aparece.
   const usuario = useContext(AuthContext)?.usuario
   const [naoLidas, setNaoLidas] = useState(0)
@@ -35,7 +37,7 @@ export function SinoCabecalho() {
       onPress={() => router.push(`/${usuario.perfil}/notificacoes`)}
       style={({ pressed }) => [styles.botao, pressed && styles.pressionado]}
     >
-      <Icone nome="sino" cor="#ffffff" tamanho={22} />
+      <Icone nome="sino" cor={cores.texto} tamanho={22} />
       {naoLidas > 0 && (
         <View style={styles.selo}>
           <Text style={styles.seloTexto}>{naoLidas > 9 ? '9+' : naoLidas}</Text>
@@ -60,7 +62,7 @@ const useEstilos = criarEstilos((cores) => ({
     justifyContent: 'center',
     backgroundColor: cores.coral,
     borderWidth: 2,
-    borderColor: cores.navy,
+    borderColor: cores.superficie,
   },
   seloTexto: { fontFamily: fontes.negrito, fontSize: 9, color: cores.branco },
 }))

@@ -188,7 +188,7 @@ const useEstilos = criarEstilos((cores, sombras) => ({
   estabelecimento: {
     fontFamily: fontes.media,
     fontSize: tamanhosFonte.pequeno,
-    color: cores.coral,
+    color: cores.textoSuave,
   },
   menu: {
     gap: espacos.sm,

@@ -12,7 +12,17 @@ function animacao() {
 
 const passa = <T>(v: T) => v
 
-const Animated = { View, Text, ScrollView, Image, createAnimatedComponent: passa, call: () => {} }
+const Animated = {
+  View,
+  Text,
+  ScrollView,
+  Image,
+  createAnimatedComponent: passa,
+  call: () => {},
+  // Chamadas pelo @gorhom/bottom-sheet ao carregar o módulo.
+  addWhitelistedUIProps: () => {},
+  addWhitelistedNativeProps: () => {},
+}
 
 export default Animated
 export { View, Text, ScrollView, Image }
