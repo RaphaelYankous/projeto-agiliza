@@ -263,7 +263,7 @@ const useEstilos = criarEstilos((cores) => ({
   },
   rotuloContador: {
     fontFamily: fontes.regular,
-    fontSize: tamanhosFonte.pequeno,
+    fontSize: tamanhosFonte.minimo,
     color: cores.textoSuave,
   },
   secao: {

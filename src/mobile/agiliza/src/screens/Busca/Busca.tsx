@@ -277,12 +277,12 @@ export function Busca() {
   )
 }
 
-const useEstilos = criarEstilos((cores, sombras) => ({
+const useEstilos = criarEstilos((cores) => ({
   conteudo: { padding: espacos.md, gap: espacos.sm, backgroundColor: cores.fundo },
-  titulo: { marginTop: espacos.sm, fontFamily: fontes.negrito, fontSize: tamanhosFonte.titulo, color: cores.texto },
+  titulo: { marginTop: espacos.xs, fontFamily: fontes.seminegrito, fontSize: tamanhosFonte.titulo, letterSpacing: -0.4, color: cores.texto },
   descricao: { marginBottom: espacos.sm, fontFamily: fontes.regular, fontSize: tamanhosFonte.medio, color: cores.textoSuave },
-  busca: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, minHeight: 52, paddingHorizontal: espacos.md, borderWidth: 1, borderColor: cores.linhaSuave, borderRadius: raios.cartao, backgroundColor: cores.superficie, ...sombras.leve },
-  input: { flex: 1, height: 50, fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
+  busca: { flexDirection: 'row', alignItems: 'center', gap: espacos.sm, minHeight: 46, paddingHorizontal: 14, borderWidth: 1, borderColor: cores.borda, borderRadius: raios.padrao, backgroundColor: cores.superficie },
+  input: { flex: 1, height: 44, fontFamily: fontes.regular, fontSize: tamanhosFonte.normal, color: cores.texto },
   filtros: { gap: espacos.sm, paddingVertical: espacos.sm },
   filtro: { paddingHorizontal: espacos.md, paddingVertical: espacos.sm, borderWidth: 1, borderColor: cores.borda, borderRadius: 999, backgroundColor: cores.superficie },
   filtroAtivo: { borderColor: cores.realce, backgroundColor: cores.neutro },
